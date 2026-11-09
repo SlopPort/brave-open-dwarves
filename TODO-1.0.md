@@ -1,124 +1,295 @@
 # Brave Open Dwarves: droga do 1.0
 
-Stan: 0.33 + commity do `4ef7b47`. Testy desktopowe przechodzą. Nowa fizyka, kolizje, cios wojownika i czary nie były jeszcze uruchamiane na Huawei.
+Stan: 0.33, commit `009a1f6`, wypchnięty jako SlopPort. Testy desktopowe i fuzz (880 000 kroków) przechodzą, Huawei 98/98.
+Identyfikatory zadań (np. `F-03`) służą do commitów i raportów.
 
 ## Definicja 1.0
 
-- [ ] Kampania 1–50 przechodzi się ręcznie od początku do końca, obiema postaciami tam, gdzie gra na to pozwala
-- [ ] Wszystkie mechaniki użyte w mapach działają; każda różnica wobec oryginału jest wypisana w README
-- [ ] Muzyka, dźwięki, oryginalne menu, HUD i ekran końcowy
-- [ ] Stabilne 60 FPS na Huawei P9 Lite, 30 minut gry bez awarii
-- [ ] Zapis przeżywa aktualizację z 0.33 do 1.0 albo gra jasno informuje, że wymaga nowego startu
-- [ ] APK ani repozytorium nie zawierają zasobów oryginału
+- [ ] Kampania 1–50 przechodzi się ręcznie od początku do końca
+- [ ] Każda mechanika użyta w mapach działa albo jest wypisana w README jako różnica
+- [ ] Muzyka, wszystkie dźwięki, oryginalne menu, HUD i ekran końcowy
+- [ ] Stabilne 60 FPS na P9 Lite, 30 minut gry bez awarii
+- [ ] Zapis z 0.33 działa w 1.0 albo gra jasno prosi o nowy start
+- [ ] APK i repozytorium bez zasobów oryginału i danych osobistych
 
-Legenda: **[PC]** zrobione i sprawdzone na komputerze, **[TEL]** wymaga Huawei.
+## Workflow
 
-## 0.34: walidacja dotychczasowych zmian [TEL]
+### Rozmiar zadania
 
-- [x] Uruchomić `DeviceTestRunner`, poprawić asercje zależne od starej fizyki (98/98, `analysis/huawei-033-device-tests.txt`)
-- [ ] Sprawdzić drganie kroku 75 Hz na ekranie 60 Hz; w razie potrzeby dodać interpolację rysowania
-- [ ] Ocenić skok z przytrzymaniem na dotyku
-- [ ] Sprawdzić klatki `torn_1..4` i sople
-- [ ] Przejść mapy 1–5 po zmianie kolizji 70×75
+Jedno zadanie to jedna mechanika i jeden commit, najwyżej około 2 godziny pracy. Większe rozbij przed startem.
 
-## 0.35: dokończenie fizyki [PC]
+### Cykl zadania
 
-- [ ] Współrzędne portu przeliczyć na oryginalne: środek x, stopy y (`0x10`, `0x14`) lub udokumentować stałe przesunięcie
-- [x] Podłoże: sonda `0x415ce0` (szerokość/8, typ 1 lub flaga 0x20); osłona i flaga 0x400 czekają na czar tarczy
-- [ ] Wejście i zejście z drabiny: `0x40a7f1`, `0x40a956`, `0x40ab8b`, zejście `0x415e20`
-- [ ] Automatyczne powtarzanie skoku i flaga `0x4c` bit 4 / `0x4b0c80` (`0x40a8fa`)
-- [ ] Spadanie i ruch drugiego bohatera: pełny odczyt `0x40cbfb..0x40cc67`
-- [ ] Windy: wnętrze kabiny, zgniatanie, `0x414b40`, `0x415e90..0x416046`
-- [ ] Odpychanie po trafieniu i ograniczenia sterowania
-- [ ] Woda: plusk, utrata osłony (`0x40b84f`)
-- [x] BFS: osiągalność wyjścia i kluczy na 55 mapach przy nowych kolizjach (`tests/ReachReport.java`, przybliżony: 18/55)
-- [ ] Rozstrzygnąć wysokość 75 px: 10 map (4, 5, 8, 9, 21, 24, 26, 35, 1004, 1005) jest nieosiągalnych tylko przy tej wysokości
+1. **Wybór:** pierwsze niezrobione zadanie bieżącej wersji, chyba że ma niespełnioną zależność.
+2. **Dowód:** odczytaj funkcję z EXE przez `tools` lub REA, zapisz adresy VA i stałe.
+3. **Notatka:** dopisz ustalenia do `analysis/FORMAT.md`, łącznie z tym, czego nie ustalono.
+4. **Test:** dodaj test, który nie przechodzi albo opisuje nowe zachowanie.
+5. **Kod:** logika w `data/` bez Androida, rysowanie i dotyk tylko w widoku.
+6. **Weryfikacja:** `.\test-all.ps1`, a przy zmianie reguł gry także `tests/ReachReport.java`.
+7. **Commit:** `F-03: krótki opis`, autor SlopPort, po zielonych testach.
+8. **Odhaczenie:** `[x]` tutaj, z numerem commita.
 
-## 0.36: bronie i czary [PC]
+### Poziomy dowodu
 
-- [ ] Czar 5, potrójny ogień: tabele `0x49e388/0x49e3a8`, klatki `mis_*`
-- [ ] Czar 6, typ 7: pełna logika
-- [ ] Czar 7, głaz, typ 11: ruch, kolizje, `0x40bc7f`, wybuch w `0x405a70`
-- [ ] Czar 9, tarcza: `+0x3c=500`, działanie w `0x415dd2`, drugi tryb strzału
-- [ ] Czar 10, gwiazdy, typ 13: orbita i naprowadzanie
-- [ ] Czar 11, wstrząs: `0x40bdde`, licznik `0x4b0444`
-- [ ] Tornado: czy przebija cele
-- [ ] Tabela wojownika `0x49e4c8`, wszystkie 12 ataków, `0x40d760` i wykonanie w `0x40dbc0`
-- [ ] Zasięg ciosu z typu pocisku 4 zamiast własnego
-- [ ] Przedłużanie przerwy (`0x32`, `0x4a6250`, `0x4a626c`) oraz stany rzucania
-- [ ] Pociski w locie i timer ataku w zapisie (nowa wersja `RunState` z migracją)
-- [ ] Tarcze trafień i efekty pocisków `0x405ce0`, `0x405a70`
+Każde zadanie kończy się jednym z oznaczeń:
+
+- **EXE:** wartość i logika odczytane z konkretnych adresów
+- **WNIOSEK:** wyprowadzone z układu kodu, opisane jako wniosek
+- **PORT:** własne przybliżenie, koniecznie na liście różnic w README
+
+Nie wolno oznaczać zgadywania jako EXE. Mechanikę bez dowodu blokuj w grze, jak czary 5, 6, 7, 9, 10, 11, albo oznacz jako PORT.
+
+### Bramki
+
+| Bramka | Kiedy | Warunek |
+|---|---|---|
+| PC | każdy commit | `test-all.ps1` zielony |
+| Huawei auto | koniec wersji lub zmiana widoku | build, instalacja, `DeviceTestRunner` bez błędów, wynik w `analysis/huawei-<wersja>-device-tests.txt` |
+| Ręczna | koniec wersji z oznaczeniem [RĘCZNIE] | lista punktów wykonana przez człowieka |
+| Publikacja | przed `git push` | kontrola: autor SlopPort, brak prawdziwego nazwiska, gmaila, numeru seryjnego i plików `.pcx/.wav/.dat/.exe/.dll/.apk/.keystore` |
+
+### Wersje i wypychanie
+
+- Koniec wersji: podnieś `versionCode`, `versionName`, domyślną wersję w `build.ps1` i `tools/package_sources.py`, dopisz `CHANGELOG.md`, zbuduj APK.
+- Wypychaj po ukończonej wersji lub na prośbę, tylko z konta SlopPort.
+- Zapis zmienia format: podnieś wersję `RunState`, dodaj migrację i test starego zapisu.
+- Błąd znaleziony przy pracy: osobne zadanie `B-xx` w sekcji Bugi, chyba że blokuje bieżące.
+- Zmiana regresji w teście: opisz w commicie, dlaczego stare oczekiwanie było błędne.
+
+### Praca równoległa
+
+Niezależne strumienie: dźwięk (`S`), UI (`U`), analiza przedmiotów (`W`). Fizyka (`F`) idzie przed walką (`C`), AI (`A`) i bossami (`B`), bo wpływa na ich testy.
+
+## Bugi i ryzyka
+
+- [ ] B-01 **Blokada:** ustalić, czy wysokość 75 px blokuje mapy 4, 5, 8, 9, 21, 24, 26, 35, 1004, 1005
+- [ ] B-02 Tornado może nie znikać po trafieniu w oryginale
+- [ ] B-03 Trzymany skok na windzie może nie mieć blokady z `0x40a8fa`
+
+## 0.34: walidacja [RĘCZNIE]
+
+Wymaga B-01 przed dalszą fizyką.
+
+- [x] V-01 `DeviceTestRunner` po refaktorze: 98/98
+- [ ] V-02 Drganie 75 Hz na ekranie 60 Hz
+- [ ] V-03 Skok z przytrzymaniem pod palcem
+- [ ] V-04 Klatki `torn_1..4` na ekranie
+- [ ] V-05 Sople na ekranie
+- [ ] V-06 Klucze na mapie 4
+- [ ] V-07 Wyjście na mapie 8
+- [ ] V-08 Mapa 35 od startu do wyjścia
+
+## 0.35: fizyka [PC]
+
+- [ ] F-01 Odczytać użycie `0x10`, `0x14` przy rysowaniu i ustalić przesunięcie względem portu
+- [ ] F-02 Przejście współrzędnych na środek x i stopy y w `GameSession`
+- [ ] F-03 Dostosować `CombatWorld`, drzwi i przedmioty do współrzędnych F-02
+- [ ] F-04 Migracja pozycji w zapisie po F-02
+- [ ] F-05 Ponowny odczyt `0x415980`, `0x415ae0`, `0x416060` z pełną sondą boczną
+- [ ] F-06 Ponowny odczyt sufitu `0x415c40`, test korytarza dwukafelkowego
+- [ ] F-07 Rozstrzygnąć B-01 i uruchomić `ReachReport`
+- [ ] F-08 Drabina: chwytanie w górę `0x40a7f1`
+- [ ] F-09 Drabina: chwytanie w dół `0x40a956`
+- [ ] F-10 Drabina: ruch i wyjście u góry `0x40ab8b`
+- [ ] F-11 Drabina: ruch boczny i zejście `0x40ad36`, `0x415e20`
+- [ ] F-12 Znaczenie bitu `0x10` w `+0x4c` i `0x4b0c80`
+- [ ] F-13 Blokada powtarzania skoku (B-03)
+- [ ] F-14 Drugi bohater: drabina `0x40ca00`
+- [ ] F-15 Drugi bohater: spadanie `0x40cbfb..0x40cc67`
+- [ ] F-16 Winda: podparcie `0x415e90`
+- [ ] F-17 Winda: przenoszenie i wejście na kabinę
+- [ ] F-18 Winda: zgniatanie i kolizje kabiny
+- [ ] F-19 Winda: losowe opóźnienie startu
+- [x] F-20 Odpychanie: odczyt pól po trafieniu (EXE, `0x40b490`, `0x40b620`)
+- [ ] F-21 Odpychanie: implementacja i blokada sterowania
+- [ ] F-22 Woda: plusk `0x40b7bb` jako zdarzenie
+- [ ] F-23 Woda: utrata osłony `0x40b84f`
+- [ ] F-24 Stany aktora 0–4 w `GameSession` zamiast `climbing` i `rise`
+- [ ] F-25 Stan skoku w zapisie
+- [ ] F-26 `ReachReport`: windy jako połączenia
+- [ ] F-27 `ReachReport`: drzwi i klucze w kolejności
+- [ ] F-28 Bramka Huawei auto, wydanie 0.35
+
+## 0.36: walka bohaterów [PC]
+
+Zależy od F-02.
+
+- [ ] C-01 Rekord pocisku w `CombatWorld`: dane z tabeli `0x49e0e8` zamiast warunków w konstruktorze
+- [ ] C-02 Test tabeli typów 1–27
+- [ ] C-03 Wspólne pole `0x18`, odejmowanie zasięgu i wygasanie `0x405a00`
+- [ ] C-04 Odczyt kolizji pocisków `0x4054d0`
+- [ ] C-05 Przebijanie celów i B-02
+- [ ] C-06 Odczyt licznika przerwy: `0x32`, `0x4a6250`, `0x40af10`
+- [ ] C-07 Przeliczenie przerw 25/25/19/6 względem tabeli
+- [ ] C-08 Czar 5: odczyt tabel `0x49e388`, `0x49e3a8`
+- [ ] C-09 Czar 5: klatki `mis_*` i trzy strzały
+- [ ] C-10 Czar 6: lot typu 7, klatki
+- [ ] C-11 Czar 6: efekt trafienia
+- [ ] C-12 Czar 7: konstruktor i ruch głazu
+- [ ] C-13 Czar 7: wybuch `0x405a70`
+- [ ] C-14 Czar 9: pole `+0x3c`, licznik i HUD osłony
+- [ ] C-15 Czar 9: flaga `0x400` w podłożu i drugi tryb
+- [ ] C-16 Czar 10: orbita typu 13
+- [ ] C-17 Czar 10: naprowadzanie i dźwięk
+- [ ] C-18 Czar 11: dobór miejsc `0x40be17`
+- [ ] C-19 Czar 11: licznik `0x4b0444` i obrażenia
+- [ ] C-20 Odczyt tabeli wojownika `0x49e4c8`
+- [ ] C-21 Odczyt wykonania ataku `0x40dbc0`
+- [ ] C-22 Zasięg ciosu z typu 4
+- [ ] C-23 Ataki wojownika 0, 2, 3
+- [ ] C-24 Ataki wojownika 4–7
+- [ ] C-25 Ataki wojownika 8–11
+- [ ] C-26 Wybór ataków wojownika w sterowaniu
+- [ ] C-27 Pociski w locie w zapisie
+- [ ] C-28 Timer ataku w zapisie
+- [ ] C-29 Fuzz: wszystkie czary i ataki
+- [ ] C-30 Bramka Huawei auto, wydanie 0.36
 
 ## 0.37: przeciwnicy [PC]
 
-- [ ] Typy 2–6: pełne AI z EXE (`0x4090c0`, `0x409730`, `0x409cc0`, `0x40e810`) w miejsce uproszczonych patroli
-- [ ] Rodzenie szkieletów (`skel_born`, `0x40def0`) i rzuty (`skel_throw`)
-- [ ] Obrażenia kontaktowe i wzajemne kolizje
-- [ ] Przegląd wszystkich typów przeciwników z 55 map: każdy obsłużony lub zgłoszony
+- [ ] A-01 Odczyt wspólnych pól przeciwnika i dyspozytora tabeli `0x49eac0`
+- [ ] A-02 Rozmiary typów 2–6 z tabeli
+- [ ] A-03 Typ 2: ruch
+- [ ] A-04 Typ 2: atak
+- [ ] A-05 Typ 3: lot `0x4090c0`
+- [ ] A-06 Typ 3: atak
+- [ ] A-07 Typ 4: ruch
+- [ ] A-08 Typ 4: atak
+- [ ] A-09 Typ 5: ruch `0x40e810`
+- [ ] A-10 Typ 5: rzuty `skel_throw`
+- [ ] A-11 Rodzenie szkieletów `0x40def0`
+- [ ] A-12 Typ 6: ruch `0x409730` lub `0x409cc0`
+- [ ] A-13 Typ 6: strzał
+- [ ] A-14 Obrażenia kontaktowe według typów
+- [ ] A-15 Reakcje na trafienie
+- [ ] A-16 Animacje stanów
+- [ ] A-17 Zapis nowych stanów AI
+- [ ] A-18 Bramka Huawei auto, wydanie 0.37
 
-## 0.38: bossowie [PC, potem TEL]
+## 0.38: bossowie [PC, RĘCZNIE]
 
-- [ ] Robak: pozostałe stany
-- [ ] Minotaur: przywoływanie, stan 12 (`0x408c27`, `0x408ef0`), grawitacja i czasy
-- [ ] Pająk: pozostałe fazy
-- [ ] Ognisty boss: stan specjalny (`0x407e60`), ruch
-- [ ] Licz: fazy śmierci i odrodzenia, warunek ostatniego wyjścia
-- [ ] Pasek życia i muzyka bossa
-- [ ] [TEL] Ręczna walka z każdym z 5 bossów obiema postaciami
+- [ ] B-10 Robak: pełna maszyna stanów
+- [ ] B-11 Minotaur: stan 12 i przywoływanie `0x408c27`
+- [ ] B-12 Minotaur: `0x408ef0`, ruch i czasy
+- [ ] B-13 Pająk: fazy po pajęczynie
+- [ ] B-14 Pająk: śmierć `DeadSpider`
+- [ ] B-15 Ognisty boss: stan specjalny `0x407e60`
+- [ ] B-16 Ognisty boss: ruch
+- [ ] B-17 Licz: fazy śmierci i odrodzenia
+- [ ] B-18 Licz: warunek ostatniego wyjścia
+- [ ] B-19 Testy skryptowe wygranej z każdym bossem
+- [ ] B-20 [RĘCZNIE] Walka z każdym z 5 bossów
+- [ ] B-21 Wydanie 0.38
 
 ## 0.39: świat i kampania [PC]
 
-- [ ] Spis wszystkich ID przedmiotów i flag komórek z map; każdy obsłużony lub uzasadniony
-- [ ] Pułapki, głazy, ogień, liny, mosty (`Data/Optimizer/*.ini`, `LevelType*.ini`)
-- [ ] Wpisy Marker: znaczenie 179 wpisów
-- [ ] Przedmiot 34: hasło i punkt kontrolny, zegar (`Clock`, `0x4163f1`)
-- [ ] Mapy 1001–1005: warunki wejścia
-- [ ] Punktacja końcowa, `hiscore.dat`, tabela wyników
-- [ ] Wybór postaci i start kampanii; ukrycie przełączania map w trybie deweloperskim
+- [ ] W-01 Odczyt obsługi przedmiotów `0x4162b0`
+- [ ] W-02 Przedmioty 9, 10, 11
+- [ ] W-03 Przedmiot 20
+- [ ] W-04 Przedmiot 34: hasło i punkt kontrolny
+- [ ] W-05 Przedmioty 51–54
+- [ ] W-06 Przedmioty 70, 71, 79, 88
+- [ ] W-07 Przedmioty 162 i 182: czy są błędem danych
+- [ ] W-08 Zegar `0x4163f1`
+- [ ] W-09 Spis flag komórek na 55 mapach
+- [ ] W-10 Flagi bez obsługi: po jednym zadaniu na flagę
+- [ ] W-11 Głazy i pułapki
+- [ ] W-12 Liny i mosty, `Data/Optimizer/*.ini`
+- [ ] W-13 `LevelType*.ini`: znaczenie pól
+- [ ] W-14 Wpisy Marker typu 1
+- [ ] W-15 Wpisy Marker typu 2
+- [ ] W-16 Mapy 1001–1005: warunki wejścia
+- [ ] W-17 Format `hiscore.dat`
+- [ ] W-18 Tabela wyników
+- [ ] W-19 Wybór postaci i start kampanii
+- [ ] W-20 Tryb deweloperski dla przełączania map i MAPY
+- [ ] W-21 Bot przejścia map bez wrogów, raport blokad
+- [ ] W-22 Wydanie 0.39
 
-## 0.40: dźwięk [PC, potem TEL]
+## 0.40: dźwięk [PC, RĘCZNIE]
 
-- [ ] Menedżer próbek: wszystkie 30 WAV, limit kanałów, pętle `Walk` i `Climb`
-- [ ] Każde miejsce odtwarzania z `FORMAT.md` przypięte do zdarzenia; argumenty `0x64`, `0x32` zrozumiane
-- [ ] Dźwięk w `GameSession.Host` z testem kolejności zdarzeń
-- [ ] Dekoder IT: nagłówek, wzorce, próbki, kompresja IT214
-- [ ] Odtwarzacz IT z efektami używanymi przez 7 utworów; render do WAV na komputerze
-- [ ] Podpięcie `MusicRules`, ustalenie flagi `0x4b0460`, `happy_end.it`, muzyka menu
-- [ ] Głośność w ustawieniach
-- [ ] [TEL] Opóźnienie, miksowanie, brak trzasków, pauza w tle
+- [ ] S-01 `Host.sound(zdarzenie)` i test kolejności
+- [ ] S-02 Ładowanie 30 próbek
+- [ ] S-03 Parametry `0x4447d0`: głośność, panorama
+- [ ] S-04 Pętle `Walk`, `Climb`
+- [ ] S-05 Dźwięki ruchu i wody
+- [ ] S-06 Dźwięki przedmiotów, drzwi i wind
+- [ ] S-07 Dźwięki czarów
+- [ ] S-08 Dźwięki przeciwników i bossów
+- [ ] S-09 Parser IT: nagłówek i rozkazy
+- [ ] S-10 Parser IT: instrumenty i próbki
+- [ ] S-11 Dekompresja IT214/IT215
+- [ ] S-12 Dekoder wzorców
+- [ ] S-13 Mikser: interpolacja i głośność
+- [ ] S-14 Spis efektów użytych w 7 utworach
+- [ ] S-15 Efekty: po jednym zadaniu na grupę
+- [ ] S-16 Render utworów do WAV i test sumy kontrolnej
+- [ ] S-17 `AudioTrack` na wątku tła
+- [ ] S-18 Podpięcie `MusicRules`, flaga `0x4b0460`
+- [ ] S-19 Muzyka menu i `happy_end.it`
+- [ ] S-20 Ustawienia głośności
+- [ ] S-21 [RĘCZNIE] Odsłuch 7 utworów i trzaski
+- [ ] S-22 Wydanie 0.40
 
-## 0.41: grafika i UI [PC, potem TEL]
+## 0.41: grafika i UI [PC, RĘCZNIE]
 
-- [ ] Fonty `*.fnt`, `fonts.frm`, panele `PANEL.FRM`, `weapanel.frm`
-- [ ] Oryginalny HUD w miejsce tekstów
-- [ ] Menu z `Menu.pcx`, `selectdwarf.tga`, `Front.tga`; loader TGA
-- [ ] Pomoc `Help/*.txt`, zakończenie `HappyEnd`
-- [ ] Zdarzenia ANM i skala czasu
-- [ ] Pełne animacje bohaterów: walka, czary, trafienie, śmierć
-- [ ] Efekty: cząsteczki, plusk, efekt 254, wybuchy
-- [ ] Ekran wyboru czarów zamiast dotykania napisu CZAR
-- [ ] Usunąć historyczne demo `GameView` i przeniesienie narzędzi za tryb deweloperski
-- [ ] [TEL] Układ i rozmiar przycisków, dotyk wielopunktowy, opcjonalna przezroczysta nakładka
+- [ ] U-01 Parser `*.fnt`, `fonts.frm`
+- [ ] U-02 Rysowanie oryginalnym fontem
+- [ ] U-03 `PANEL.FRM` i `weapanel.frm`
+- [ ] U-04 HUD: zdrowie i klucze
+- [ ] U-05 HUD: energia i wybrany czar
+- [ ] U-06 Loader TGA
+- [ ] U-07 Menu główne
+- [ ] U-08 Wybór postaci `selectdwarf.tga`
+- [ ] U-09 Pomoc `Help/*.txt`
+- [ ] U-10 Zakończenie `HappyEnd`
+- [ ] U-11 Zdarzenia i skala czasu ANM
+- [ ] U-12 Animacje bohaterów: walka i czary
+- [ ] U-13 Animacje: trafienie i śmierć
+- [ ] U-14 Efekty cząsteczkowe, efekt 254
+- [ ] U-15 Plusk i wybuchy
+- [ ] U-16 Ekran wyboru czaru
+- [ ] U-17 Przezroczysta nakładka sterowania
+- [ ] U-18 Układ przycisków w ustawieniach
+- [ ] U-19 Usunięcie demo `GameView`
+- [ ] U-20 [RĘCZNIE] Czytelność i dotyk
+- [ ] U-21 Wydanie 0.41
 
-## 0.42: niezawodność [PC, potem TEL]
+## 0.42: niezawodność [PC, RĘCZNIE]
 
-- [ ] Pełne migracje zapisów, uszkodzone pliki, zapis atomowy
-- [ ] Kopia i usuwanie zaimportowanych danych, komunikaty błędów importu
-- [ ] Ograniczenie alokacji w pętli i pamięci bitmap; profil na najcięższych mapach
-- [ ] Wyjątki ze sterowaniem awarią: czytelny komunikat zamiast zamknięcia
-- [x] Headless: 55 map, wiele ziaren, losowe wejścia, brak wyjątków i wyjścia poza mapę (`tests/FuzzTest.java`, 880 000 kroków)
-- [ ] Przenieść testy logiki z `DeviceTestRunner` na komputer
-- [ ] [TEL] 30 minut gry, temperatura, cykl tło/powrót, obrót, niski poziom baterii
+- [x] R-01 Fuzz 55 map z losowym wejściem
+- [x] R-02 Nagłówki WAV i IT
+- [ ] R-03 Migracje zapisów od wersji 1
+- [ ] R-04 Zapis atomowy: przegląd `.tmp` i `.bak`
+- [ ] R-05 Uszkodzony import, brak miejsca
+- [ ] R-06 Usuwanie zaimportowanych danych
+- [ ] R-07 Czytelny ekran błędu zamiast awarii
+- [ ] R-08 Pomiar alokacji w `step()` i rysowaniu
+- [ ] R-09 Usunięcie alokacji `new Rect` z pętli rysowania
+- [ ] R-10 Pomiar FPS na najcięższych mapach przez `adb`
+- [ ] R-11 Przeniesienie testów logiki z `DeviceTestRunner` na PC
+- [ ] R-12 Ścieżka JDK w `test-readers.ps1`
+- [ ] R-13 [RĘCZNIE] 30 minut gry, tło i powrót
+- [ ] R-14 Wydanie 0.42
 
-## 0.9: kandydat na wydanie [TEL]
+## 0.9: kandydat [RĘCZNIE]
 
-- [ ] Ręczne przejście kampanii 1–50, lista błędów, poprawki blokujące
-- [ ] Porównanie z oryginałem przez dgVoodoo na wybranych mapach: tempo, skoki, walka
-- [ ] Sprawdzenie na innym urządzeniu lub emulatorze API 21 i 35
+- [ ] Q-01 Kampania rozdział 1, mapy 1–10
+- [ ] Q-02 Rozdział 2, mapy 11–20
+- [ ] Q-03 Rozdział 3, mapy 21–30
+- [ ] Q-04 Rozdział 4, mapy 31–40
+- [ ] Q-05 Rozdział 5, mapy 41–50
+- [ ] Q-06 Porównanie z oryginałem: tempo, skoki, walka
+- [ ] Q-07 Emulatory API 21 i 35
+- [ ] Q-08 Poprawki blokujące z Q-01..Q-07
 
-## 1.0: wydanie
+## 1.0: wydanie [PC]
 
-- [ ] README od nowa, `CHANGELOG.md`, lista znanych różnic
-- [ ] Licencja i kontrola zawartości: bez zasobów, bez danych osobistych; ocena publikacji notatek z EXE
-- [ ] Klucz podpisu wydania poza repozytorium, `versionCode`, nazwa pakietu
-- [ ] Wydanie GitHub z APK, sumą SHA256 i instrukcją importu `Gnomes.dat`
+- [ ] D-01 README od nowa
+- [ ] D-02 `CHANGELOG.md`
+- [ ] D-03 Lista różnic: wszystkie oznaczenia PORT
+- [ ] D-04 Licencja i ocena publikacji notatek z EXE
+- [ ] D-05 Klucz wydania poza repozytorium
+- [ ] D-06 Porządek w `dist/` i przenoszenie starych APK
+- [ ] D-07 Instrukcja importu `Gnomes.dat`
+- [ ] D-08 Bramka publikacji i wydanie GitHub z APK i SHA256
