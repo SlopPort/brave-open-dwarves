@@ -144,6 +144,10 @@ public final class GameSession {
         state.environment = environment.snapshot();
         state.immunity = combat.immunity;
         state.webbed = combat.webbed;
+        state.climbing = climbing;
+        state.ground = ground;
+        state.rise = rise;
+        state.hitStun = hitStun;
         state.bankedScore = bankedScore;
         state.completed = completed;
         try { state.write(saveFile); } catch (IOException e) { error = "Nie udalo sie zapisac: " + e.getMessage(); }
@@ -172,7 +176,8 @@ public final class GameSession {
         environment.restore(state.environment);
         bankedScore = state.bankedScore;
         completed = state.completed;
-        climbing = level.ladder((int) (x + 16) / 64, (int) (y + 25) / 64);
+        if (state.motionSaved) { climbing = state.climbing; ground = state.ground; rise = state.rise; hitStun = state.hitStun; }
+        else climbing = level.ladder((int) (x + 16) / 64, (int) (y + 25) / 64);
         for (int i = 0; i < state.taken.length; i++) level.items[i].taken = state.taken[i];
         state.restoreFoes(combat);
         System.arraycopy(state.energy, 0, combat.energy, 0, 4);

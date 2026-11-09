@@ -105,7 +105,7 @@ Wymaga B-01 przed dalszą fizyką.
 - [x] F-22 Woda: plusk `0x40b7bb` jako zdarzenie (EXE; licznik zdarzeń, bez dźwięku)
 - [ ] F-23 Woda: utrata osłony `0x40b84f` (nierozstrzygnięte: czeka na czar osłony `+0x3c`)
 - [ ] F-24 Stany aktora 0–4 w `GameSession` zamiast `climbing` i `rise`
-- [ ] F-25 Stan skoku w zapisie
+- [x] F-25 Stan skoku w zapisie (zapis v13)
 - [ ] F-26 `ReachReport`: windy jako połączenia
 - [ ] F-27 `ReachReport`: drzwi i klucze w kolejności
 - [ ] F-28 Bramka Huawei auto, wydanie 0.35

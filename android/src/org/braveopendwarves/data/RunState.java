@@ -12,6 +12,9 @@ public final class RunState {
     public float[] environment={0,0,128,0};
     public int[] energy={25,0,0,0};
     public int[] abilityLevels={1,0,0,0};
+    public boolean motionSaved,climbing,ground;
+    public float rise;
+    public int hitStun;
     public int selectedSpell;
     public int bankedScore;
     public boolean completed;
@@ -56,7 +59,7 @@ public final class RunState {
     public void write(File target)throws IOException{
         File temp=new File(target.getParentFile(),target.getName()+".tmp");
         try(DataOutputStream out=new DataOutputStream(new BufferedOutputStream(new FileOutputStream(temp)))){
-            out.writeInt(0x424f4431);out.writeInt(12);out.writeUTF(levelName);out.writeUTF(digest);
+            out.writeInt(0x424f4431);out.writeInt(13);out.writeUTF(levelName);out.writeUTF(digest);
             out.writeFloat(x);out.writeFloat(y);out.writeInt(health);out.writeInt(keys);out.writeInt(treasure);out.writeInt(kills);out.writeInt(facing);out.writeBoolean(wizard);
             out.writeInt(taken.length);for(boolean t:taken)out.writeBoolean(t);
             out.writeInt(foeX.length);for(int i=0;i<foeX.length;i++){out.writeFloat(foeX[i]);out.writeFloat(foeY[i]);out.writeInt(foeHp[i]);out.writeInt(foeDirection[i]);}
@@ -66,6 +69,7 @@ public final class RunState {
             out.writeInt(bankedScore);out.writeBoolean(completed);out.writeFloat(immunity);out.writeFloat(webbed);
             for(int i=0;i<foeX.length;i++)for(float v:foeMotion==null?new float[6]:foeMotion[i])out.writeFloat(v);
             for(int value:energy)out.writeInt(value);out.writeFloat(energyClock);for(int level:abilityLevels)out.writeByte(level);out.writeInt(selectedSpell);
+            out.writeBoolean(climbing);out.writeBoolean(ground);out.writeFloat(rise);out.writeInt(hitStun);
         }
         File backup=new File(target.getPath()+".bak");
         if(target.exists()){
@@ -84,7 +88,7 @@ public final class RunState {
         if(source.length()>1000000)throw new IOException("Punkt kontrolny jest za duzy");
         try(DataInputStream in=new DataInputStream(new BufferedInputStream(new FileInputStream(source)))){
             if(in.readInt()!=0x424f4431)throw new IOException("Nieobslugiwany zapis");
-            int version=in.readInt();if(version<1||version>12)throw new IOException("Nieobslugiwany zapis");
+            int version=in.readInt();if(version<1||version>13)throw new IOException("Nieobslugiwany zapis");
             RunState s=new RunState();s.legacyHealth=version<6;s.levelName=in.readUTF();s.digest=in.readUTF();s.x=in.readFloat();s.y=in.readFloat();s.health=in.readInt();s.keys=in.readInt();s.treasure=in.readInt();s.kills=in.readInt();s.facing=in.readInt();s.wizard=in.readBoolean();
             int n=in.readInt();if(n<0||n>20000)throw new IOException("Bledny licznik przedmiotow");s.taken=new boolean[n];for(int i=0;i<n;i++)s.taken[i]=in.readBoolean();
             n=in.readInt();if(n<0||n>20000)throw new IOException("Bledny licznik przeciwnikow");s.foeX=new float[n];s.foeY=new float[n];s.foeHp=new int[n];s.foeDirection=new int[n];
@@ -99,6 +103,7 @@ public final class RunState {
             if(version>=11)s.energyClock=in.readFloat();
             if(version>=12){for(int i=0;i<4;i++)s.abilityLevels[i]=in.readUnsignedByte();s.selectedSpell=in.readInt();}
             else if(!s.wizard){s.abilityLevels=new int[]{0,1,0,0};s.selectedSpell=1;}
+            if(version>=13){s.motionSaved=true;s.climbing=in.readBoolean();s.ground=in.readBoolean();s.rise=in.readFloat();s.hitStun=in.readInt();}
             if(in.read()!=-1)throw new IOException("Nadmiarowe dane zapisu");return s;
         }
     }
@@ -110,6 +115,7 @@ public final class RunState {
             if(foeHp.length==combat.foes.size())for(int i=0;i<foeHp.length;i++){int type=combat.foes.get(i).type;if(foeHp[i]<0||foeHp[i]>VitalStats.legacyHealth(type))throw new IOException("Nieprawidlowe stare zdrowie przeciwnika");foeHp[i]=(int)Math.ceil(foeHp[i]*(double)VitalStats.health(type)/VitalStats.legacyHealth(type));}
             legacyHealth=false;
         }
+        if(Float.isNaN(rise)||Float.isInfinite(rise)||rise<0||rise>GameSession.JUMP_HEIGHT||hitStun<0||hitStun>GameSession.HIT_STEPS)throw new IOException("Nieprawidlowy stan ruchu");
         if(Float.isNaN(energyClock)||Float.isInfinite(energyClock)||energyClock<0||energyClock>=128)throw new IOException("Nieprawidlowy licznik energii");
         if(abilityLevels==null||abilityLevels.length!=4||!CombatWorld.spellImplemented(selectedSpell))throw new IOException("Nieprawidlowy wybor czaru");
         for(int levelValue:abilityLevels)if(levelValue<0||levelValue>255)throw new IOException("Nieprawidlowy poziom umiejetnosci");
