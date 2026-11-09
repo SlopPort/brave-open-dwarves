@@ -81,7 +81,7 @@ Wymaga B-01 przed dalszą fizyką.
 
 ## 0.35: fizyka [PC]
 
-- [ ] F-01 Odczytać użycie `0x10`, `0x14` przy rysowaniu i ustalić przesunięcie względem portu
+- [x] F-01 Odczytać użycie `0x10`, `0x14` przy rysowaniu i ustalić przesunięcie względem portu (EXE, `0x420a10`)
 - [ ] F-02 Przejście współrzędnych na środek x i stopy y w `GameSession`
 - [ ] F-03 Dostosować `CombatWorld`, drzwi i przedmioty do współrzędnych F-02
 - [ ] F-04 Migracja pozycji w zapisie po F-02

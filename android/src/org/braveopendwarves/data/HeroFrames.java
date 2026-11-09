@@ -5,6 +5,9 @@ package org.braveopendwarves.data;
 public final class HeroFrames {
     private static final int[] WALK={0,1,2,3},CLIMB={0,1,2,1};
     private HeroFrames(){}
+    /** EXE 0x420a10: left = centre - 40, top = feet - 5 - 80; port centre = x+16, feet = y+49. */
+    public static float drawLeft(float x){return x+16-40;}
+    public static float drawTop(float y){return y+49-5-80;}
     public static int frame(int facing,boolean moving,boolean grounded,boolean climbing,boolean climbingMoving,float verticalSpeed,float time){
         int phase=((int)(Math.max(0,time)*OriginalClock.HZ/8))&3;
         if(climbing)return 16+CLIMB[climbingMoving?phase:0];

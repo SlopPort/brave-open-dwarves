@@ -135,7 +135,7 @@ public final class OriginalGameView extends View {
         }
         if(combat.swing>0){paint.setColor(0xffeddfad);paint.setStrokeWidth(5);c.drawLine(x+16+facing*28,y+10,x+16+facing*76,y+40,paint);}
         int frame=HeroFrames.frame(facing,left||right,ground,climbing,up||down,vy,time);
-        if(combat.immunity<=0||((int)(combat.immunity*12))%2==0)tile(c,wizard?mage:warrior,frame,80,x-24,y-28);
+        if(combat.immunity<=0||((int)(combat.immunity*12))%2==0)tile(c,wizard?mage:warrior,frame,80,HeroFrames.drawLeft(x),HeroFrames.drawTop(y));
         if(combat.webbed>0){paint.setColor(Color.WHITE);c.drawBitmap(shots,new Rect(webFrame.x,webFrame.y,webFrame.x+webFrame.width,webFrame.y+webFrame.height),new RectF(x-44,y-40,x+76,y+66),paint);}
         drawLifts(c,true);
     }

@@ -327,3 +327,9 @@ Reakcja bohatera na trafienie (0x40b490 i 0x40b5b0): stan +0x24=5, licznik +0x28
 
 PORT: symulacja `GameSession` przechodzi przepaść na mapie 35 bohaterem 70×75 w dwuwierszowym korytarzu (test w `SessionTest`). Zgłoszona blokada tej mapy była fałszywym alarmem modelu komórkowego, który wymagał całego wolnego wiersza nad głową.
 WNIOSEK: reguła `ReachReport` o przeskoku jednej pustej kolumny podnosi wynik z 18/55 do 21/55 (odpadają mapy 4, 35, 1005). Raport nadal jest przybliżony: nie symuluje drzwi, kluczy ani wind. Mapy 5, 8, 9, 21, 24, 26 i 1004 pozostają nierozstrzygnięte.
+
+## F-01: pozycja klatki aktora przy rysowaniu
+
+EXE `0x4209f0..0x420b13`: rozmiar klatki pobierany z `edx=1` (`0x414fa0`/`0x414ff0`, dla bohatera 80×80; `edx=0` daje kolizyjne 70×75). Lewa krawędź = `+0x10 - kamera_x(0x4b045c) - szer/2`, dół = `+0x14 - kamera_y(0x4b0458) - 5`, góra = dół - wys. Prostokąt źródłowy z wrappera `0x415040`, kopiowanie `Blt` z przycięciem `0x420810`.
+EXE: rekord tabeli metod aktora ma 0x18 bajtów i zaczyna się od `0x49eab8` (`(typ-1)*0x18`), kolejność: prostokąt klatki, aktualizacja, szerokość, wysokość, reakcja na trafienie, kolejna metoda. `0x40f160` i `0x40efe0` należą więc do typu 2, nie 1.
+WNIOSEK: stojąc na podłożu `+0x14` = ostatni wiersz nad kafelkiem, co odpowiada `y+49` w porcie. Rysowanie portu: `x-24`, `y-36` (wcześniej `y-28`).
