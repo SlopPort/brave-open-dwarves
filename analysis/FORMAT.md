@@ -344,3 +344,7 @@ PORT: usunięto starą kontrolę sufitu `x+2..x+29` poza drabiną; drabiny obejm
 
 EXE `0x4158f0`: flaga 0x10 komórki w punkcie (środek, stopy + dy). Chwyt w górę `0x40a7f1`: drabina przy -64 i -2, stopy -2, kierunek 0. Chwyt w dół `0x40a956`: drabina przy +2 (sonda i odczyt), stopy +2, kierunek 4. Oba: stan 2, środek = kolumna*64 + 32.
 WNIOSEK: wywołania sondy z chwytem leżą tylko w obsłudze stanu 0, więc w locie drabiny się nie chwyta. Pełny podział funkcji stanów odczyta F-24.
+
+## F-10, F-11: stan drabiny
+
+EXE `0x40ab6d`, kolejność przycisków: góra, dół, prawo, lewo; brak grawitacji i skoku. Góra: drabina przy stopy-2 przesuwa o 2 i wyrównuje kolumnę; inaczej stan 0, kierunek prawo i `0x415e20` (stopy = wiersz(stopy+1)*64-1). Dół: drabina przy stopy+2 przesuwa o 2; bez drabiny nic się nie dzieje. Bok: przy wolnej sondzie `0x415980`/`0x415ae0` krok 3 (woda 2) i stan 0. Dźwięk `0x4a6748` jeszcze nie jest podłączony.

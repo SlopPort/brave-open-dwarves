@@ -141,6 +141,15 @@ public final class SessionTest {
             rung.up = true;
             rung.step();
             check(rung.climbing && rung.centerX() == 29 * 64 + 32, "ground grab snaps to the ladder column");
+            float climbFeet = rung.feetY();
+            rung.jump = rung.jumpHeld = true;
+            rung.combat.foes.clear();
+            rung.step();
+            check(rung.climbing && climbFeet - rung.feetY() == GameSession.CLIMB_SPEED, "ladder ignores jump, moves 2 px");
+            rung.jumpHeld = false;
+            for (int i = 0; i < 400 && rung.climbing; i++) { rung.combat.foes.clear(); rung.step(); }
+            check(!rung.climbing && rung.ground && rung.feetY() % 64 == 63, "leaving the top aligns feet to a row");
+
             GameSession air = new GameSession(archive, save, HOST);
             air.load(air.levels.indexOf("Data/Levels/Level0035.dat"));
             air.combat.foes.clear();

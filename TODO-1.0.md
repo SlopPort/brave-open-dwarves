@@ -90,8 +90,8 @@ Wymaga B-01 przed dalszą fizyką.
 - [ ] F-07 Rozstrzygnąć B-01 i uruchomić `ReachReport`
 - [x] F-08 Drabina: chwytanie w górę `0x40a7f1` (EXE)
 - [x] F-09 Drabina: chwytanie w dół `0x40a956` (EXE)
-- [ ] F-10 Drabina: ruch i wyjście u góry `0x40ab8b`
-- [ ] F-11 Drabina: ruch boczny i zejście `0x40ad36`, `0x415e20`
+- [x] F-10 Drabina: ruch i wyjście u góry `0x40ab8b` (EXE)
+- [x] F-11 Drabina: ruch boczny i zejście `0x40ad36`, `0x415e20` (EXE)
 - [ ] F-12 Znaczenie bitu `0x10` w `+0x4c` i `0x4b0c80`
 - [ ] F-13 Blokada powtarzania skoku (B-03)
 - [ ] F-14 Drugi bohater: drabina `0x40ca00`

@@ -188,8 +188,6 @@ public final class GameSession {
         }
     }
 
-    private boolean solid(int c, int r, boolean climb) { return level.solid(c, r) && !(climb && level.ladder(c, r)); }
-
     /** Runs one fixed simulation step. */
     public void step() {
         float dt = STEP;
@@ -227,8 +225,7 @@ public final class GameSession {
     }
 
     /** Floor probe from 0x415ce0: outside the map, type 1, or platform flag 0x20. */
-    private boolean floor(int column, int row, boolean climb) {
-        if (climb) return solid(column, row, true);
+    private boolean floor(int column, int row) {
         if (column < 0 || row < 0 || column >= level.width || row >= level.height) return true;
         int[] cell = level.cell(column, row);
         return cell[0] == 1 || (cell[5] & 0x20) != 0;
@@ -261,24 +258,50 @@ public final class GameSession {
 
     private boolean ladderAt(int column, int pixelY) { return level.ladder(column, Math.floorDiv(pixelY, 64)); }
 
+    /** Ladder state 2 from 0x40ab6d: no gravity or jump; up, then down, then sideways, in that priority. */
+    private void climbStep() {
+        int column = (int) Math.floor(centerX() / 64), feet = (int) feetY();
+        boolean water = environment.water;
+        int side = water ? WATER_SPEED : WALK_SPEED;
+        jump = false;
+        vy = 0;
+        rise = 0;
+        ground = false;
+        if (up) {
+            if (ladderAt(column, feet - CLIMB_SPEED)) { y = Math.max(0, y - CLIMB_SPEED); x = column * 64 + 16; }
+            else { climbing = false; facing = 1; y = Math.max(0, Math.floorDiv(feet + 1, 64) * 64 - 50); ground = true; } // 0x415e20
+        } else if (down) {
+            if (ladderAt(column, feet + CLIMB_SPEED)) { y += CLIMB_SPEED; x = column * 64 + 16; }
+        } else if (right || left) {
+            int dx = right ? side : -side;
+            facing = right ? 1 : -1;
+            if (sideFree(dx)) { x = Math.max(0, Math.min(level.width * 64 - 32, x + dx)); climbing = false; }
+        }
+    }
+
     private void move(float dt) {
-        boolean onLadder = level.ladder((int) (x + 16) / 64, (int) (y + 25) / 64) || level.ladder((int) (x + 16) / 64, (int) (y + 51) / 64);
+        if (climbing) { climbStep(); return; }
         // Grabbing happens only from the ground state: up needs the ladder at feet-64 and feet-2 (0x40a7f1), down at feet+2 (0x40a956).
         int ladderColumn = (int) Math.floor(centerX() / 64), feet = (int) feetY();
-        boolean grabUp = ground && !climbing && up && ladderAt(ladderColumn, feet - 64) && ladderAt(ladderColumn, feet - 2);
-        boolean grabDown = ground && !climbing && !grabUp && down && ladderAt(ladderColumn, feet + 2);
-        boolean climb = climbing ? onLadder : grabUp || grabDown;
-        if (grabUp) y -= 2; else if (grabDown) y += 2;
-        // Snap to the ladder column when grabbing it (0x40a87d).
-        if (climb && !climbing) x = (int) (x + 16) / 64 * 64 + 16;
-        climbing = climb;
+        boolean grabUp = ground && up && ladderAt(ladderColumn, feet - 64) && ladderAt(ladderColumn, feet - 2);
+        boolean grabDown = ground && !grabUp && down && ladderAt(ladderColumn, feet + 2);
+        if (grabUp || grabDown) {
+            y = Math.max(0, y + (grabUp ? -CLIMB_SPEED : CLIMB_SPEED));
+            x = ladderColumn * 64 + 16;
+            climbing = true;
+            ground = false;
+            jump = false;
+            vy = 0;
+            rise = 0;
+            return;
+        }
         // Original movement is constant pixels per step: 0x40a6ed walk, 0x40aa56 rise, 0x40ae12 fall.
         boolean water = environment.water;
         float walk = (water ? WATER_SPEED : WALK_SPEED) * OriginalClock.HZ, vertical = (water ? WATER_SPEED : AIR_SPEED) * OriginalClock.HZ;
         float vx = right ? walk : left ? -walk : 0;
         if (vx != 0) facing = vx > 0 ? 1 : -1;
         // Holding the button jumps again on landing (0x40a8b0).
-        if ((jump && (ground || climb)) || (jumpHeld && ground)) { rise = JUMP_HEIGHT; ground = false; climb = climbing = false; }
+        if ((jump && ground) || (jumpHeld && ground)) { rise = JUMP_HEIGHT; ground = false; }
         jump = false;
         if (!jumpHeld) rise = 0;
         // The second hero moves faster while rising (0x40c95e..0x40c9c4).
@@ -287,17 +310,15 @@ public final class GameSession {
         if (vx != 0 && !sideFree(vx * dt)) nx = x;
         if (rise > 0 && !free((int) Math.floor(centerX() / 64), Math.floorDiv((int) feetY() - HERO_HEIGHT, 64))) rise = 0;
         x = Math.max(0, Math.min(level.width * 64 - 32, nx));
-        if (climb) vy = ((down ? CLIMB_SPEED : 0) - (up ? CLIMB_SPEED : 0)) * OriginalClock.HZ;
-        else if (rise > 0) { vy = -vertical; rise -= vertical * dt; }
+        if (rise > 0) { vy = -vertical; rise -= vertical * dt; }
         else vy = vertical;
         float ny = y + vy * dt;
         ground = false;
         if (vy >= 0) {
             int r = (int) ((ny + 50) / 64), reach = HERO_WIDTH / 8;
             int leftColumn = (int) Math.floor((centerX() - reach) / 64), rightColumn = (int) Math.floor((centerX() + reach) / 64);
-            if (floor(leftColumn, r, climb) || floor(rightColumn, r, climb)) { ny = r * 64 - 50; vy = 0; ground = true; }
+            if (floor(leftColumn, r) || floor(rightColumn, r)) { ny = r * 64 - 50; vy = 0; ground = true; }
         }
-        else if (climb) { int r = (int) Math.floor(ny / 64); for (int c = (int) (x + 2) / 64; c <= (int) (x + 29) / 64; c++) if (solid(c, r, climb)) { ny = (r + 1) * 64; vy = 0; rise = 0; break; } }
         if (vy >= 0) for (LiftWorld.Lift lift : lifts.lifts) {
             float floor = lift.floor();
             if (x + 29 > lift.x - lift.halfWidth() && x + 2 < lift.x + lift.halfWidth() && y + 50 <= floor + 3 && ny + 50 >= floor && floor - 50 <= ny) { ny = floor - 50; vy = 0; ground = true; }
