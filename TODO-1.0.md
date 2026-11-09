@@ -108,7 +108,7 @@ Wymaga B-01 przed dalszą fizyką.
 - [x] F-25 Stan skoku w zapisie (zapis v13)
 - [x] F-26 `ReachReport`: windy jako połączenia (41/55, model przybliżony)
 - [x] F-27 `ReachReport`: drzwi i klucze w kolejności (42/55; drzwi wyjścia to jedyna blokada kluczami)
-- [ ] F-28 Bramka Huawei auto, wydanie 0.35
+- [ ] F-28 Bramka Huawei auto, wydanie 0.35 (częściowo: testy urządzenia 98/98 po F-27; wydanie czeka na F-02, F-03, F-04, F-24)
 
 ## 0.36: walka bohaterów [PC]
 
