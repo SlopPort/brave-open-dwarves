@@ -348,3 +348,8 @@ WNIOSEK: wywołania sondy z chwytem leżą tylko w obsłudze stanu 0, więc w lo
 ## F-10, F-11: stan drabiny
 
 EXE `0x40ab6d`, kolejność przycisków: góra, dół, prawo, lewo; brak grawitacji i skoku. Góra: drabina przy stopy-2 przesuwa o 2 i wyrównuje kolumnę; inaczej stan 0, kierunek prawo i `0x415e20` (stopy = wiersz(stopy+1)*64-1). Dół: drabina przy stopy+2 przesuwa o 2; bez drabiny nic się nie dzieje. Bok: przy wolnej sondzie `0x415980`/`0x415ae0` krok 3 (woda 2) i stan 0. Dźwięk `0x4a6748` jeszcze nie jest podłączony.
+
+## F-12, F-13: blokady startu skoku (B-03)
+
+EXE: bit 0x10 pola +0x4c ustawia podparcie windą (`0x415ff1`), kasuje `0x415e7b`. `0x4b0c80` to opcja `Jump in lift` z `Gnomes.ini` (`0x417436`, wartość domyślna 0): na windzie skok działa tylko przy opcji różnej od zera (`0x40a8fa`). `0x40a8d9`: drabina przy stopy-64 wyłącza skok.
+PORT: opcja jest stała i wyłączona.

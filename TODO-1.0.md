@@ -64,7 +64,7 @@ Niezależne strumienie: dźwięk (`S`), UI (`U`), analiza przedmiotów (`W`). Fi
 
 - [ ] B-01 **Blokada (częściowo):** mapa 35 to fałszywy alarm, mapy 4 i 1005 odpadły w raporcie; nierozstrzygnięte 5, 8, 9, 21, 24, 26, 1004
 - [ ] B-02 Tornado może nie znikać po trafieniu w oryginale
-- [ ] B-03 Trzymany skok na windzie może nie mieć blokady z `0x40a8fa`
+- [x] B-03 Trzymany skok na windzie może nie mieć blokady z `0x40a8fa` (EXE: blokada opcją `Jump in lift`)
 
 ## 0.34: walidacja [RĘCZNIE]
 
@@ -92,8 +92,8 @@ Wymaga B-01 przed dalszą fizyką.
 - [x] F-09 Drabina: chwytanie w dół `0x40a956` (EXE)
 - [x] F-10 Drabina: ruch i wyjście u góry `0x40ab8b` (EXE)
 - [x] F-11 Drabina: ruch boczny i zejście `0x40ad36`, `0x415e20` (EXE)
-- [ ] F-12 Znaczenie bitu `0x10` w `+0x4c` i `0x4b0c80`
-- [ ] F-13 Blokada powtarzania skoku (B-03)
+- [x] F-12 Znaczenie bitu `0x10` w `+0x4c` i `0x4b0c80` (EXE)
+- [x] F-13 Blokada powtarzania skoku (B-03) (EXE)
 - [ ] F-14 Drugi bohater: drabina `0x40ca00`
 - [ ] F-15 Drugi bohater: spadanie `0x40cbfb..0x40cc67`
 - [ ] F-16 Winda: podparcie `0x415e90`

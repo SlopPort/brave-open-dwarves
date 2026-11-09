@@ -150,6 +150,22 @@ public final class SessionTest {
             for (int i = 0; i < 400 && rung.climbing; i++) { rung.combat.foes.clear(); rung.step(); }
             check(!rung.climbing && rung.ground && rung.feetY() % 64 == 63, "leaving the top aligns feet to a row");
 
+            GameSession riding = null;
+            for (int map = 0; map < maps && riding == null; map++) {
+                GameSession t = new GameSession(archive, save, HOST);
+                t.load(map);
+                if (t.lifts.lifts.isEmpty()) continue;
+                LiftWorld.Lift lift = t.lifts.lifts.get(0);
+                t.combat.foes.clear();
+                t.x = lift.x - 16;
+                t.y = lift.floor() - 50;
+                t.ground = true;
+                t.jump = t.jumpHeld = true;
+                t.step();
+                if (t.onLift) riding = t;
+            }
+            check(riding != null && riding.vy >= 0, "lift blocks jumping with the option off");
+
             GameSession air = new GameSession(archive, save, HOST);
             air.load(air.levels.indexOf("Data/Levels/Level0035.dat"));
             air.combat.foes.clear();

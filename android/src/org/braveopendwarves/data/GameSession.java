@@ -23,6 +23,9 @@ public final class GameSession {
     /** Hero collision size from 0x40a300/0x40a330. */
     public static final int HERO_WIDTH = 70, HERO_HEIGHT = 75;
     public static final int HIT_STEPS = 20, HIT_PUSH = 5;
+    /** Gnomes.ini option read at 0x417436; the original default is off. */
+    public static final boolean JUMP_IN_LIFT = false;
+    public boolean onLift;
     public int hitStun;
     private float rise;
     /** Jump button currently down; releasing it ends the rise. */
@@ -196,6 +199,7 @@ public final class GameSession {
         if (combat.health <= 0) { resetInput(); return; }
         LiftWorld.Lift passenger = null;
         if (vy >= 0) for (LiftWorld.Lift lift : lifts.lifts) if (lift.supports(x, y + 50)) { passenger = lift; break; }
+        onLift = passenger != null;
         lifts.update(dt);
         if (passenger != null) {
             float carriedX = x + passenger.x - passenger.previousX, carriedY = y + passenger.y - passenger.previousY;
@@ -301,7 +305,8 @@ public final class GameSession {
         float vx = right ? walk : left ? -walk : 0;
         if (vx != 0) facing = vx > 0 ? 1 : -1;
         // Holding the button jumps again on landing (0x40a8b0).
-        if ((jump && ground) || (jumpHeld && ground)) { rise = JUMP_HEIGHT; ground = false; }
+        // 0x40a8d9: a ladder overhead takes the button; 0x40a8fa: a lift blocks jumping unless the Jump in lift option is set.
+        if ((jump || jumpHeld) && ground && !ladderAt(ladderColumn, feet - 64) && !(onLift && !JUMP_IN_LIFT)) { rise = JUMP_HEIGHT; ground = false; }
         jump = false;
         if (!jumpHeld) rise = 0;
         // The second hero moves faster while rising (0x40c95e..0x40c9c4).
