@@ -45,7 +45,7 @@ public final class RunState {
         for(int i=0;i<liftState.length;i++){
             float[] s=liftState[i];LiftWorld.Lift l=world.lifts.get(i);
             for(float v:s)if(Float.isNaN(v)||Float.isInfinite(v))throw new IOException("Nieprawidlowy stan windy");
-            if(s[0]<0||s[1]<0||s[0]>512*64||s[1]>512*64||s[2]<0||s[2]>2.01f||s[3]<0||s[3]>=.011f||(s[4]!=0&&s[4]!=1)||s[5]<0||s[5]>3||s[5]!=(int)s[5]||s[6]!=l.type)throw new IOException("Nieprawidlowy stan windy");
+            if(s[0]<0||s[1]<0||s[0]>512*64||s[1]>512*64||s[2]<0||s[2]>10.01f||s[3]<0||s[3]>=.011f||(s[4]!=0&&s[4]!=1)||s[5]<0||s[5]>3||s[5]!=(int)s[5]||s[6]!=l.type)throw new IOException("Nieprawidlowy stan windy");
         }
         for(int i=0;i<liftState.length;i++){float[] s=liftState[i];LiftWorld.Lift l=world.lifts.get(i);l.x=l.previousX=s[0];l.y=l.previousY=s[1];l.wait=s[2];l.clock=s[3];l.direction=(int)s[4];l.phase=(int)s[5];}
     }

@@ -2,13 +2,13 @@ package org.braveopendwarves.data;
 import java.util.*;
 
 /** Lift geometry and rail tests recovered from Gnomes.exe 414990/414b40.
- * Initial wait is fixed at two seconds; the original randomizes it. */
+ * The first wait is random as at 414a17; later waits at rail ends stay two seconds. */
 public final class LiftWorld {
     public final ArrayList<Lift> lifts=new ArrayList<Lift>();
     private final OriginalLevel level;
     public static final class Lift {
         public final int type,column,row;
-        public float x,y,previousX,previousY,wait=2,clock;
+        public float x,y,previousX,previousY,wait=(2000+CombatWorld.randomBelow(8000))/1000f,clock;
         public int direction=1,phase;
         Lift(OriginalLevel.Marker m){type=m.type;column=m.x;row=m.y;x=column*64+32;y=type==1?(row+1)*64-1:(row+3)*64;previousX=x;previousY=y;}
         public float floor(){return y+(type==1?32:0);}

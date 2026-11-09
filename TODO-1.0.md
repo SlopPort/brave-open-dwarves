@@ -99,7 +99,7 @@ Wymaga B-01 przed dalszą fizyką.
 - [x] F-16 Winda: podparcie `0x415e90` (EXE)
 - [x] F-17 Winda: przenoszenie i wejście na kabinę (EXE)
 - [x] F-18 Winda: zgniatanie i kolizje kabiny (EXE; zgniatania nie znaleziono w funkcjach wind)
-- [ ] F-19 Winda: losowe opóźnienie startu
+- [x] F-19 Winda: losowe opóźnienie startu (EXE, `0x414a17`)
 - [x] F-20 Odpychanie: odczyt pól po trafieniu (EXE, `0x40b490`, `0x40b620`)
 - [x] F-21 Odpychanie: implementacja i blokada sterowania (EXE, `0x40b620`)
 - [ ] F-22 Woda: plusk `0x40b7bb` jako zdarzenie

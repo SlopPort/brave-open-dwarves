@@ -12,6 +12,7 @@ public final class LiftTest {
         check(l.x==160&&l.y==191&&l.floor()==223,"horizontal initial geometry");
         check(l.supports(160,223)&&!l.supports(26,223),"support bounds");
         check(l.overlaps(l.x-l.halfWidth()-17)&&!l.overlaps(l.x-l.halfWidth()-18),"quarter width reach");
+        check(l.wait>=2&&l.wait<10,"first wait is 2..10 seconds");
         l.wait=0;w.update(.025f);check(l.x==162&&l.previousX==160,"ten millisecond steps");
         l.x=350;l.clock=0;w.update(.02f);check(l.x==350&&l.direction==0&&l.wait>1.9f,"rail end reverses and waits");
         map=map(2);w=new LiftWorld(map);l=w.lifts.get(0);

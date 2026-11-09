@@ -367,3 +367,7 @@ EXE `0x415e60`: punkty środek ± szerokość/4 względem kabiny [x-hw, x+hw), h
 EXE `0x416002..0x416031`: stopy = pokład-1, kabina typu 1 dodaje do x swoją zmianę położenia, bez sondy ściany; stan 0.
 EXE `0x416060` (z sond bocznych): tylko kabiny typu 2; blokada, gdy pokład y jest w [stopy-wysokość, stopy-5) i odległość w kierunku patrzenia (+0xc) mieści się w [0, szerokość/2+32).
 WNIOSEK: w odczytanych funkcjach wind nie ma obrażeń od zgniecenia. Nie przeszukano całego kodu pod tym kątem.
+
+## F-19: pierwsze opóźnienie windy
+
+EXE `0x414a08..0x414a2b`: pole +0x22 = bieżący czas + `0x4061d0(2000, 10000)`, czyli 2000 + los z `0x4061a0(8000)` ms. Port losuje z `CombatWorld`, więc ziarno testów nadal daje powtarzalny przebieg.

@@ -192,7 +192,7 @@ public final class SessionTest {
                         t.combat.foes.clear();
                         t.x = lift.x - 16;
                         t.y = lift.floor() - 50;
-                        for (int i = 0; i < 400; i++) {
+                        for (int i = 0; i < 800; i++) {
                             float before = t.x - lift.x;
                             t.combat.foes.clear();
                             t.step();
