@@ -130,6 +130,27 @@ public final class SessionTest {
             for (int i = 0; i < 25; i++) { low.combat.foes.clear(); low.step(); low.jumpHeld = true; highest = Math.min(highest, low.feetY()); }
             check(highest > 703 - GameSession.JUMP_HEIGHT && (int) highest - GameSession.HERO_HEIGHT - 4 < 576, "ceiling stops the jump in a two-tile corridor: " + highest);
 
+            GameSession rung = new GameSession(archive, save, HOST);
+            rung.load(rung.levels.indexOf("Data/Levels/Level0035.dat"));
+            rung.combat.foes.clear();
+            rung.x = 29 * 64 + 11;
+            rung.y = 654;
+            rung.step();
+            check(rung.ground, "stands below the ladder");
+            rung.combat.foes.clear();
+            rung.up = true;
+            rung.step();
+            check(rung.climbing && rung.centerX() == 29 * 64 + 32, "ground grab snaps to the ladder column");
+            GameSession air = new GameSession(archive, save, HOST);
+            air.load(air.levels.indexOf("Data/Levels/Level0035.dat"));
+            air.combat.foes.clear();
+            air.x = 29 * 64 + 11;
+            air.y = 620;
+            air.ground = false;
+            air.up = true;
+            air.step();
+            check(!air.climbing, "no ladder grab while airborne");
+
             GameSession clock = new GameSession(archive, save, HOST);
             clock.load(0);
             clock.tick(.05f);

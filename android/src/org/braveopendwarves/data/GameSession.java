@@ -259,9 +259,16 @@ public final class GameSession {
         if (sideFree(dx)) x = Math.max(0, Math.min(level.width * 64 - 32, x + dx));
     }
 
+    private boolean ladderAt(int column, int pixelY) { return level.ladder(column, Math.floorDiv(pixelY, 64)); }
+
     private void move(float dt) {
         boolean onLadder = level.ladder((int) (x + 16) / 64, (int) (y + 25) / 64) || level.ladder((int) (x + 16) / 64, (int) (y + 51) / 64);
-        boolean climb = onLadder && (up || down || climbing);
+        // Grabbing happens only from the ground state: up needs the ladder at feet-64 and feet-2 (0x40a7f1), down at feet+2 (0x40a956).
+        int ladderColumn = (int) Math.floor(centerX() / 64), feet = (int) feetY();
+        boolean grabUp = ground && !climbing && up && ladderAt(ladderColumn, feet - 64) && ladderAt(ladderColumn, feet - 2);
+        boolean grabDown = ground && !climbing && !grabUp && down && ladderAt(ladderColumn, feet + 2);
+        boolean climb = climbing ? onLadder : grabUp || grabDown;
+        if (grabUp) y -= 2; else if (grabDown) y += 2;
         // Snap to the ladder column when grabbing it (0x40a87d).
         if (climb && !climbing) x = (int) (x + 16) / 64 * 64 + 16;
         climbing = climb;

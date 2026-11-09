@@ -339,3 +339,8 @@ WNIOSEK: stojąc na podłożu `+0x14` = ostatni wiersz nad kafelkiem, co odpowia
 EXE `0x415c40`: sufit to jeden punkt (środek, stopy - wysokość), komórka musi istnieć i mieć typ 0. EXE `0x411d90` zwraca NULL poza mapą, także dla wiersza < 0, więc sonda boczna i sufit blokują wtedy ruch.
 EXE `0x415980`: trzy punkty na stopach, głowie i w połowie wysokości, przy środek + dx + 3/8 szerokości; wymaga też zera z `0x416060`, czyli braku kolizji z kabinami wind (typ 2 w `0x4a9e10`). Tej części port jeszcze nie ma (F-18).
 PORT: usunięto starą kontrolę sufitu `x+2..x+29` poza drabiną; drabiny obejmie F-10.
+
+## F-08, F-09: chwytanie drabiny
+
+EXE `0x4158f0`: flaga 0x10 komórki w punkcie (środek, stopy + dy). Chwyt w górę `0x40a7f1`: drabina przy -64 i -2, stopy -2, kierunek 0. Chwyt w dół `0x40a956`: drabina przy +2 (sonda i odczyt), stopy +2, kierunek 4. Oba: stan 2, środek = kolumna*64 + 32.
+WNIOSEK: wywołania sondy z chwytem leżą tylko w obsłudze stanu 0, więc w locie drabiny się nie chwyta. Pełny podział funkcji stanów odczyta F-24.
