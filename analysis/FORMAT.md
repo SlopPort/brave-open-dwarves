@@ -553,3 +553,8 @@ Typ 4 `0x40ebe0`, komórka 92x105 (nie 90, jak zakładał port). Stan 0: t = {0,
 ## A-17: zapis stanów AI
 
 Zapis w wersji 15 dopisuje na końcu 8 liczb na przeciwnika: odrodzenie, ukrycie, flagi wiszenia, zawieszenia i wznoszenia, licznik trzepotu, pauzę oraz zegar animacji. To format portu, nie EXE. Zakresy walidacji wynikają z liczników EXE (1125, 100, 20, 75 ticków). Zapisy wersji <= 14 nie mają tych pól: przeciwnik martwy w takim zapisie nie ma licznika odrodzenia i pozostaje martwy do końca poziomu.
+
+
+## A-18: bramka Huawei 0.37
+
+Automatyczne testy na urządzeniu: 98/98 (`analysis/huawei-037-device-tests.txt`). Pierwsze uruchomienie zatrzymał test drabiny na mapie 0; po dodaniu nietykalności na czas testu przechodzi, co wskazuje na przeciwnika trafiającego bohatera przy większym zasięgu kontaktu z A-14a. Nie jest to zmiana zachowania drabiny. Testy nie oceniają wyglądu klatek przeciwników.
