@@ -121,8 +121,8 @@ ZaleĹĽy od F-02.
 - [x] C-05 Przebijanie celĂłw i B-02
 - [x] C-06 Odczyt licznika przerwy: `0x32`, `0x4a6250`, `0x40af10`
 - [x] C-07 Przeliczenie przerw 25/25/19/6 wzglÄ™dem tabeli
-- [ ] C-08 Czar 5: odczyt tabel `0x49e388`, `0x49e3a8`
-- [ ] C-09 Czar 5: klatki `mis_*` i trzy strzaĹ‚y
+- [x] C-08 Czar 5: odczyt tabel `0x49e388`, `0x49e3a8`
+- [x] C-09 Czar 5: klatki `mis_*` i trzy strzaĹ‚y
 - [ ] C-10 Czar 6: lot typu 7, klatki
 - [ ] C-11 Czar 6: efekt trafienia
 - [ ] C-12 Czar 7: konstruktor i ruch gĹ‚azu

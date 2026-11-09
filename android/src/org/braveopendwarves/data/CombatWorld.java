@@ -30,12 +30,17 @@ public final class CombatWorld {
     private static final int[] SPELL_DELAY={8,8,8,1,8,10,8,10,8,8,8,2};
     /** EXE 0x40af10: 16 ticks of shot pose, then counter must exceed the delay. */
     public static int castTicks(int spell){return 16+SPELL_DELAY[spell]+1;}
+    /** EXE direction tables 0x49e388 and 0x49e3a8, multiplied by the shot speed. */
+    public static final float[] DIR_X={0,1,1.4f,1,0,-1,-1.4f,-1},DIR_Y={-1.4f,-1,0,1,1.4f,1,0,-1.4f};
+    /** Sizes of mis_8,9,6,3,2,1,4,7 (frame cache 0x4a614c, indexed by direction). */
+    static final int[] MISSILE_W={12,25,30,25,12,24,30,25},MISSILE_H={30,23,12,23,30,23,12,23};
+    private boolean spellFiveFlip;
     public static final class Bolt {
         public float x,y,life=1.5f;
         public float verticalSpeed,age;
         public int damage,variant;
-        public int width(){return kind==6?((((int)(age*OriginalClock.HZ)/4)&1)==0?63:64):kind==5?(speed>0&&((int)(age*OriginalClock.HZ)/4)%3==2?57:58):kind==8?62:kind==14?15:kind==9?(variant==0?12:variant==1?25:30):kind==26?120:kind==3?30:kind==27?38:65;}
-        public int height(){return kind==6?(speed<0&&(((int)(age*OriginalClock.HZ)/4)&1)==1?16:17):kind==5?56:kind==8?30:kind==14?36:kind==9?(variant==0?30:variant==1?23:12):kind==26?106:kind==3?12:kind==27?((((int)(age*OriginalClock.HZ)/16)&1)==0?31:33):34;}
+        public int width(){return kind==6?((((int)(age*OriginalClock.HZ)/4)&1)==0?63:64):kind==5?(speed>0&&((int)(age*OriginalClock.HZ)/4)%3==2?57:58):kind==8?62:kind==14?15:kind==9?MISSILE_W[variant]:kind==26?120:kind==3?30:kind==27?38:65;}
+        public int height(){return kind==6?(speed<0&&(((int)(age*OriginalClock.HZ)/4)&1)==1?16:17):kind==5?56:kind==8?30:kind==14?36:kind==9?MISSILE_H[variant]:kind==26?106:kind==3?12:kind==27?((((int)(age*OriginalClock.HZ)/16)&1)==0?31:33):34;}
         public final float speed;
         public final boolean hostile;
         public final int kind;
@@ -52,7 +57,7 @@ public final class CombatWorld {
     public void collectPowerOrb(int type){int channel=ItemRules.powerOrbChannel(type);if(channel>=0)abilityLevels[channel]=(abilityLevels[channel]+1)&255;}
     /** Spell id is channel+tier*4; costs from 0x49e400. */
     public static final int SPELL_COUNT=12;
-    public static boolean spellImplemented(int id){return id>=0&&id<5||id==8;}
+    public static boolean spellImplemented(int id){return id>=0&&id<6||id==8;}
     private static final int[] SPELL_COST={1,2,2,1,5,3,5,5,7,3,7,7};
     /** Unlock rule from 0x417768: channel level must reach tier+1. */
     public boolean spellUnlocked(int id){return spellImplemented(id)&&abilityLevels[id%4]>=id/4+1;}
@@ -124,6 +129,7 @@ public final class CombatWorld {
         if(wizard)energy[selectedSpell%4]-=cost;
         cooldown=wizard?OriginalClock.seconds(castTicks(selectedSpell)):OriginalClock.seconds(10);
         if(wizard&&selectedSpell==8){for(int i=0;i<7;i++){Bolt b=new Bolt(viewportX+10+random.nextInt(Math.max(1,(int)viewportWidth-20)),viewportY,0,false,14);b.damage=15;b.verticalSpeed=OriginalClock.speed(7+random.nextInt(4));bolts.add(b);}return true;}
+        if(wizard&&selectedSpell==5){spellFiveFlip=!spellFiveFlip;int[] rays=spellFiveFlip?new int[]{0,3,5}:new int[]{1,4,7};for(int ray:rays){Bolt b=new Bolt(x+16,y+24,DIR_X[ray]*OriginalClock.speed(4),false,9);b.variant=ray;b.verticalSpeed=DIR_Y[ray]*OriginalClock.speed(4);bolts.add(b);}return true;}
         if(wizard&&selectedSpell==4){float origin=x+16+direction*35,shotY=y+24;if(clear(x+16,y+24,origin,shotY)){Bolt b=new Bolt(origin,shotY,direction*OriginalClock.speed(6),false,10);bolts.add(b);}return true;}
         if(wizard){float origin=x+16+direction*24,shotY=selectedSpell==3?y+30-random.nextInt(20):y+22;if(clear(x+16,y+22,origin,shotY))bolts.add(new Bolt(origin,shotY,direction*OriginalClock.speed(selectedSpell==3?10:8),false,selectedSpell==0?1:selectedSpell==1?5:selectedSpell==2?8:6));}
         else{

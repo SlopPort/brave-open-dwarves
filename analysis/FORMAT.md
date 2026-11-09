@@ -408,3 +408,8 @@ Rekordy 0x18 bajtów, indeks = typ 1–27: +0 obrażenia, +4 budżet drogi, +8 f
 ## C-06, C-07: przerwa między czarami (EXE)
 
 `0x40af10`: licznik +0x32 rośnie co tick. Bez flagi 0x4c bit 1: gdy licznik > `0x4a6250`, strzał ustawia flagę i zeruje licznik. Z flagą: gdy licznik > 15, flaga znika i licznik się zeruje. `0x4a6250` to pole +8 tabeli `0x49e400` (`0x40ba36`): 8,8,8,1,8,10,8,10,8,8,8,2. Przy trzymanym przycisku okres to 16 + opóźnienie + 1 ticków, czyli 25,25,25,18,25,27,25,27,25,25,25,19; stare 19 i 6 dla czarów 2 i 3 były błędne. Po puszczeniu przycisku `0x40afd5` ustawia licznik 0x309, więc następny strzał jest gotowy po 16 tickach pozy. Tego skrótu port nie ma, bo `CombatWorld` nie zna stanu przycisku. Kolejność zwiększania licznika względem tego wywołania to WNIOSEK z `0x40a4dc`.
+
+
+## C-08, C-09: czar 5 (EXE)
+
+Blok `0x40bbbb`: globalna przełączka `0x4a6254` wybiera kierunki {0,3,5} lub {1,4,7}, niezależnie od zwrotu bohatera; każdy pocisk typu 9 startuje ze środka x i stopy-25. Prędkość to 4 razy tabele `0x49e388`/`0x49e3a8` (`0x4030c1`): x 0,1,1.4,1,0,-1,-1.4,-1; y -1.4,-1,0,1,1.4,1,0,-1.4. Klatki z pamięci `0x4a614c` po kierunku: mis_8,9,6,3,2,1,4,7. Przełączki port nie zapisuje w stanie gry.
