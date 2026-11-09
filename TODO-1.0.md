@@ -102,8 +102,8 @@ Wymaga B-01 przed dalszą fizyką.
 - [x] F-19 Winda: losowe opóźnienie startu (EXE, `0x414a17`)
 - [x] F-20 Odpychanie: odczyt pól po trafieniu (EXE, `0x40b490`, `0x40b620`)
 - [x] F-21 Odpychanie: implementacja i blokada sterowania (EXE, `0x40b620`)
-- [ ] F-22 Woda: plusk `0x40b7bb` jako zdarzenie
-- [ ] F-23 Woda: utrata osłony `0x40b84f`
+- [x] F-22 Woda: plusk `0x40b7bb` jako zdarzenie (EXE; licznik zdarzeń, bez dźwięku)
+- [ ] F-23 Woda: utrata osłony `0x40b84f` (nierozstrzygnięte: czeka na czar osłony `+0x3c`)
 - [ ] F-24 Stany aktora 0–4 w `GameSession` zamiast `climbing` i `rise`
 - [ ] F-25 Stan skoku w zapisie
 - [ ] F-26 `ReachReport`: windy jako połączenia

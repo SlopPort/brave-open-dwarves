@@ -371,3 +371,8 @@ WNIOSEK: w odczytanych funkcjach wind nie ma obrażeń od zgniecenia. Nie przesz
 ## F-19: pierwsze opóźnienie windy
 
 EXE `0x414a08..0x414a2b`: pole +0x22 = bieżący czas + `0x4061d0(2000, 10000)`, czyli 2000 + los z `0x4061a0(8000)` ms. Port losuje z `CombatWorld`, więc ziarno testów nadal daje powtarzalny przebieg.
+
+## F-22, F-23: plusk i osłona
+
+EXE `0x40b6f0`: komórka wody liczona przy stopy-1. `0x40b7b7`: poprzednia pozycja (+0x18, +0x1c) w komórce bez 0x80 i bieżąca w wodzie daje dźwięk `0x4a6718` i 10 cząstek. WNIOSEK: pola +0x18/+0x1c to pozycja z poprzedniego kroku. PORT: licznik `splashes`, dźwięk i cząstki podłączy warstwa prezentacji.
+EXE: +0x3c to licznik czaru osłony, ustawiany na 500 w `0x40bd43` i `0x40da85`, zerowany w wodzie dla typu 1 (`0x40b85a`). Portu nie ma tego czaru, więc F-23 czeka na niego. Dla typu innego niż 1 niezerowe +0x3c wstrzymuje obrażenia od wody (`0x40b869`).

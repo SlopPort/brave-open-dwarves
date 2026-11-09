@@ -7,10 +7,17 @@ public final class EnvironmentWorld {
     public float clock;
     public int counter,interval=128,remainder;
     public boolean water;
+    /** Splash events so far; presentation code consumes the difference. */
+    public int splashes;
+    private float lastX=Float.NaN,lastY=Float.NaN;
     public EnvironmentWorld(OriginalLevel map){level=map;}
     public void update(float dt,float x,float y,CombatWorld combat){
         if(combat.health<=0)return;
-        int[] cell=level.cell((int)Math.floor((x+16)/64),(int)Math.floor((y+49)/64));
+        int[] cell=level.cell((int)Math.floor((x+16)/64),(int)Math.floor((y+48)/64));
+        int[] previous=Float.isNaN(lastX)?null:level.cell((int)Math.floor((lastX+16)/64),(int)Math.floor((lastY+48)/64));
+        lastX=x;lastY=y;
+        // 0x40b7b7: entering water from a dry cell plays the splash and spawns ten particles.
+        if(cell!=null&&(cell[5]&0x80)!=0&&previous!=null&&(previous[5]&0x80)==0)splashes++;
         water=cell!=null&&(cell[5]&0x80)!=0;
         if(cell!=null&&(cell[5]&0x400)!=0){combat.health=0;return;}
         if(!water){clock=0;counter=0;interval=128;return;}

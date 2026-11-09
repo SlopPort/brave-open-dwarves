@@ -203,6 +203,25 @@ public final class SessionTest {
             }
             check(cabins > 0 && carried > 0, "cabins and carrying exercised: " + cabins + " " + carried);
 
+            int splashCells = 0;
+            for (int map = 0; map < maps && splashCells == 0; map++) {
+                GameSession t = new GameSession(archive, save, HOST);
+                t.load(map);
+                for (int c = 0; c < t.level.width && splashCells == 0; c++) for (int r = 1; r < t.level.height && splashCells == 0; r++) {
+                    if ((t.level.cell(c, r)[5] & 0x80) == 0 || (t.level.cell(c, r)[5] & 0x400) != 0 || (t.level.cell(c, r - 1)[5] & 0x480) != 0) continue;
+                    EnvironmentWorld e = new EnvironmentWorld(t.level);
+                    float px = c * 64;
+                    e.update(GameSession.STEP, px, (r - 1) * 64, t.combat);
+                    check(e.splashes == 0, "dry cell does not splash");
+                    e.update(GameSession.STEP, px, r * 64, t.combat);
+                    check(e.splashes == 1 && e.water, "entering water splashes once");
+                    e.update(GameSession.STEP, px, r * 64, t.combat);
+                    check(e.splashes == 1, "staying in water does not splash");
+                    splashCells++;
+                }
+            }
+            check(splashCells > 0, "splash exercised");
+
             GameSession air = new GameSession(archive, save, HOST);
             air.load(air.levels.indexOf("Data/Levels/Level0035.dat"));
             air.combat.foes.clear();
