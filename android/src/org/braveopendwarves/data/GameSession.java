@@ -22,6 +22,8 @@ public final class GameSession {
     public static final int WALK_SPEED = 3, AIR_SPEED = 4, WATER_SPEED = 2, CLIMB_SPEED = 2, JUMP_HEIGHT = 120;
     /** Hero collision size from 0x40a300/0x40a330. */
     public static final int HERO_WIDTH = 70, HERO_HEIGHT = 75;
+    public static final int HIT_STEPS = 20, HIT_PUSH = 5;
+    public int hitStun;
     private float rise;
     /** Jump button currently down; releasing it ends the rise. */
     public boolean jumpHeld;
@@ -79,6 +81,7 @@ public final class GameSession {
             paused = false;
             error = null;
             accumulator = 0;
+            hitStun = 0;
             resetInput();
         } catch (IOException e) {
             error = e.getMessage();
@@ -196,13 +199,17 @@ public final class GameSession {
             // Stop carrying at a ceiling or wall; full original crush handling is still unknown.
             if (!level.solid((int) (carriedX + 2) / 64, (int) (carriedY + 2) / 64) && !level.solid((int) (carriedX + 29) / 64, (int) (carriedY + 2) / 64)) { x = carriedX; y = carriedY; ground = true; }
         }
-        if (combat.webbed <= 0) move(dt); else { vy = 0; jump = false; }
+        if (hitStun > 0) knockBack();
+        else if (combat.webbed <= 0) move(dt);
+        else { vy = 0; jump = false; }
         combat.regenerateEnergy(dt, wizard);
         if (fire) combat.attack(x, y, facing, wizard);
         combat.viewportX = Math.max(0, Math.min(level.width * 64 - 960, x - 450));
         combat.viewportY = Math.max(0, Math.min(level.height * 64 - 420, y - 180));
         combat.viewportWidth = 960;
+        int healthBefore = combat.health;
         combat.update(dt, x, y);
+        if (combat.health < healthBefore && combat.health > 0) startHitReaction();
         environment.update(dt, x, y, combat);
         if (combat.health <= 0) { resetInput(); return; }
         collectItems();
@@ -231,6 +238,21 @@ public final class GameSession {
     private boolean sideFree(float dx) {
         int column = (int) Math.floor((x + 16 + dx + Math.signum(dx) * (HERO_WIDTH * 3 / 8)) / 64), feet = (int) y + 49;
         return free(column, Math.floorDiv(feet, 64)) && free(column, Math.floorDiv(feet - HERO_HEIGHT / 2, 64)) && free(column, Math.floorDiv(feet - HERO_HEIGHT, 64));
+    }
+
+    /** Enters the original hit state 5 (0x40b545): no control for 20 steps. */
+    public void startHitReaction() { hitStun = HIT_STEPS; }
+
+    /** Hit state update from 0x40b620: pushed 5 px per step against the facing direction. */
+    private void knockBack() {
+        hitStun--;
+        vy = 0;
+        rise = 0;
+        jump = false;
+        climbing = false;
+        ground = false;
+        float dx = -facing * HIT_PUSH;
+        if (sideFree(dx)) x = Math.max(0, Math.min(level.width * 64 - 32, x + dx));
     }
 
     private void move(float dt) {

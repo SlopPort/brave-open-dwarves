@@ -101,7 +101,7 @@ Wymaga B-01 przed dalszą fizyką.
 - [ ] F-18 Winda: zgniatanie i kolizje kabiny
 - [ ] F-19 Winda: losowe opóźnienie startu
 - [x] F-20 Odpychanie: odczyt pól po trafieniu (EXE, `0x40b490`, `0x40b620`)
-- [ ] F-21 Odpychanie: implementacja i blokada sterowania
+- [x] F-21 Odpychanie: implementacja i blokada sterowania (EXE, `0x40b620`)
 - [ ] F-22 Woda: plusk `0x40b7bb` jako zdarzenie
 - [ ] F-23 Woda: utrata osłony `0x40b84f`
 - [ ] F-24 Stany aktora 0–4 w `GameSession` zamiast `climbing` i `rise`

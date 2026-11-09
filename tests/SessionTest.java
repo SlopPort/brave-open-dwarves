@@ -86,6 +86,26 @@ public final class SessionTest {
             SpriteFrames frames = new SpriteFrames(archive.read("Data/SHOTS.FRM"), shots.width, shots.height);
             for (int i = 1; i <= 4; i++) check(frames.get("torn_" + i) != null, "tornado frame " + i);
 
+            int pushed = 0;
+            for (int map = 0; map < maps; map++) {
+                GameSession p = new GameSession(archive, save, HOST);
+                p.load(map);
+                p.combat.foes.clear();
+                for (int i = 0; i < 400 && !p.ground; i++) p.step();
+                if (!p.ground) continue;
+                float startX = p.x, startY = p.y;
+                p.facing = 1;
+                p.left = p.right = false;
+                p.startHitReaction();
+                p.right = true;
+                p.step();
+                check(p.y == startY && p.hitStun == GameSession.HIT_STEPS - 1, "hit state ignores control and gravity");
+                if (startX - p.x == GameSession.HIT_PUSH) pushed++;
+                for (int i = 1; i < GameSession.HIT_STEPS; i++) p.step();
+                check(p.hitStun == 0, "hit state lasts twenty steps");
+            }
+            check(pushed > 20, "hit pushes against facing: " + pushed);
+
             GameSession clock = new GameSession(archive, save, HOST);
             clock.load(0);
             clock.tick(.05f);
