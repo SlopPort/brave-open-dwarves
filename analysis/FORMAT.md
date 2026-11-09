@@ -514,3 +514,9 @@ Port: dźwięki, cząstki i klatki stanów pominięte; liczniki bez zapisu (A-17
 
 Aktualizacja `0x409cc0` (nie `0x409730`). Stan 0: 1 px na tick przy sondach (1, +-32), blokada zmienia kierunek. Po kroku, gdy zegar > +0x32, bohater na poziomie i odległość w [64, 256): stan 9 na 79 ticków. Stan 9: przy liczniku 1 pocisk typu 3 (x +-16, y -8), przy 0 +0x32 = zegar + 50 + [-20, 20). Śmierć `0x40a260`: stan 4 na 600 ticków, potem `0x415460` (powrót na start, pełne HP), losowy kierunek, stan 6 na 100 ticków. Brak grawitacji.
 Port: dźwięk `0x4a6764` i cząstki pominięte, pocisk wrogi jak przy typie 4, liczniki bez zapisu (A-17).
+
+
+## A-14: kontakt (EXE)
+
+`0x416ac0` nie rozróżnia typów przeciwnika: bez osłony +0x3c przekazuje stałe 5 do `0x40b5b0` lub `0x40d610`. Odrzuca stany bohatera 4 i 5 oraz niezerowe +0x36. Dotyczy tylko aktorów z bitem 2 w +0x4c; bit jest kasowany w stanach 4 i 6, więc ukryty przeciwnik nie zadaje kontaktu (to potwierdza wcześniejszą decyzję portu). Nietoperz w stanie 7 ma bit ustawiony, ale w porcie każda pozycja kontaktu mieści się w jego strefie budzenia.
+Prostokąt: |x wroga - x bohatera| < W wroga/2 + W bohatera/4, |środek y wroga - (stopy bohatera - H/2)| < H wroga/2 + H bohatera/4. Bohater 1: `0x40a300(0)` = 70, `0x40a330` = 75 lub 80; bohater 2: `0x40c110(0)` = 80, `0x40c140` = 75 lub 120 (argument wysokości nie został odczytany). Port używa nadal 13 i 24 wokół prostokąta 32x50: niezgodność otwarta jako A-14a.
