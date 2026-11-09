@@ -153,8 +153,8 @@ Zależy od F-02.
 - [x] A-04 Typ 2: atak
 - [x] A-05 Typ 3: lot `0x4090c0`
 - [x] A-06 Typ 3: atak
-- [ ] A-07 Typ 4: ruch
-- [ ] A-08 Typ 4: atak
+- [x] A-07 Typ 4: ruch
+- [x] A-08 Typ 4: atak
 - [ ] A-09 Typ 5: ruch `0x40e810`
 - [ ] A-10 Typ 5: rzuty `skel_throw`
 - [ ] A-11 Rodzenie szkieletów `0x40def0`
