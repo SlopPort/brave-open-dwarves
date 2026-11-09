@@ -47,6 +47,7 @@ public final class CombatTest {
         w=new CombatWorld(map());f=new CombatWorld.Foe(5,200,166);f.hiddenTime=1;w.foes.add(f);w.update(1f/75,f.center()-16,f.y+20);check(w.health==20,"hidden foe has no contact");
         w=new CombatWorld(map());f=new CombatWorld.Foe(5,200,166);f.pauseTime=1;w.foes.add(f);w.update(1f/75,248+65-16,206);check(w.health==20,"contact misses at half width plus 17");w=new CombatWorld(map());f=new CombatWorld.Foe(5,200,166);f.pauseTime=1;w.foes.add(f);w.update(1f/75,248+64-16,206);check(w.health==15,"contact reaches half width plus 16");
         OriginalLevel wall14=map();wall14.cell(4,3)[0]=1;w=new CombatWorld(wall14);f=new CombatWorld.Foe(5,200,166);f.pauseTime=1;w.foes.add(f);w.update(1f/75,248+64-16,206);check(w.health==15,"contact has no wall test");
+        w=new CombatWorld(map());f=new CombatWorld.Foe(5,200,166);w.foes.add(f);w.immunity=100;w.bolts.add(new CombatWorld.Bolt(f.center(),210,0,false,1));int before15=f.hp;w.update(1f/75,0,0);check(f.hp==before15-10&&Math.abs(f.x-202)<.01f&&f.direction==1&&f.attackTime==0&&f.pauseTime==0&&f.hiddenTime==0,"a survived hit has no knockback or stun");
         OriginalLevel edge=map();edge.cell(3,4)[0]=0;
         w=new CombatWorld(edge);f=new CombatWorld.Foe(4,90,151);w.foes.add(f);
         for(int i=0;i<600;i++)w.update(1f/120,0,0);check(f.x+92<=194&&f.y<=151.1f,"patrol avoids missing floor");

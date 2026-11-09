@@ -162,7 +162,7 @@ Zależy od F-02.
 - [x] A-13 Typ 6: strzał
 - [x] A-14 Obrażenia kontaktowe według typów
 - [x] A-14a Prostokąt bohatera przy kontakcie: 70x75 lub 80x75 z EXE zamiast 32x50, razem z kotwicą sond poziomu
-- [ ] A-15 Reakcje na trafienie
+- [x] A-15 Reakcje na trafienie
 - [ ] A-16 Animacje stanów
 - [ ] A-17 Zapis nowych stanów AI
 - [ ] A-18 Bramka Huawei auto, wydanie 0.37

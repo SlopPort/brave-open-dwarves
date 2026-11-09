@@ -525,3 +525,9 @@ Prostokąt: |x wroga - x bohatera| < W wroga/2 + W bohatera/4, |środek y wroga 
 ## A-14a: prostokąt bohatera (EXE)
 
 Oba wywołania `0x416ac0` podają `edx=0` przed metodą wysokości, więc bohater 1 ma 70x75, a bohater 2 ma 80x75 (`0x40c110(0)`, `0x40c140(0)`). Margines x to W/4 = 17 (bohater 2: 20), margines y to 75/4 = 18, środek y bohatera to stopy - 37; pętla kontaktu nie ma testu ścian. Port wylicza stopy jako y + 49, jak `GameSession.feetY`. `CombatWorld.update` nie wie, która postać jest aktywna, więc używa 17 dla obu: dla bohatera 2 margines jest o 3 px za mały. Sonda poziomu `0x416ee0` używa teraz wysokości 75 zamiast 49.
+
+
+## A-15: reakcje na trafienie (EXE)
+
+Metody trafienia typów 2 (`0x40f320`), 3 (`0x407370`), 4 (`0x40ee10`), 5 (`0x40e6f0`) i 6 (`0x40a260`) odejmują obrażenia od +0x20 i nic więcej, dopóki HP > 0: bez odrzutu, ogłuszenia i zmiany kierunku. Przy HP <= 0 ustawiają stan 4 z licznikiem odrodzenia (750, 1125, 1125, 1125, 600), cząstki `0x413d90`, a typ 4 dodatkowo pięć pocisków. Zwracają 1, co w `0x416ac0` dolicza punkty `0x49ec0c` do `0x4a89fc`.
+Port: cząstki pominięte; punktów za pokonanie nadal nie dolicza (`GameSession.totalScore` liczy tylko przedmioty).
