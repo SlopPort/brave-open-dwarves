@@ -1,3 +1,4 @@
+import java.util.*;
 import java.io.File;
 import java.util.Random;
 import java.util.TreeMap;
@@ -17,8 +18,12 @@ public final class FuzzTest {
         check(s.x >= 0 && s.x <= s.level.width * 64 - 32 && s.y >= 0 && s.y <= s.level.height * 64 - 50, where + " outside map " + s.x + "," + s.y);
         check(s.combat.health <= 20, where + " health above maximum " + s.combat.health);
         for (int e : s.combat.energy) check(e >= 0, where + " negative energy");
+        check(s.combat.bolts.size() <= CombatWorld.MAX_SAVED_BOLTS, where + " too many bolts " + s.combat.bolts.size());
+        check(CombatWorld.validTimers(s.combat.saveTimers()), where + " invalid attack timers");
+        for (float[] b : s.combat.saveBolts()) { check(CombatWorld.validBolt(b), where + " invalid bolt kind " + b[15]); kindsSeen.add((int) b[15]); }
         for (CombatWorld.Foe f : s.combat.foes) check(!Float.isNaN(f.x) && !Float.isNaN(f.y), where + " non-finite foe");
     }
+    static final TreeSet<Integer> kindsSeen = new TreeSet<Integer>();
     static void check(boolean ok, String message) { if (!ok) throw new AssertionError(message); }
 
     static void input(GameSession s, Random r) {
@@ -31,6 +36,7 @@ public final class FuzzTest {
         s.jump = s.jumpHeld;
         if (r.nextInt(8) == 0) s.wizard = !s.wizard;
         if (r.nextInt(6) == 0) s.combat.cycleSpell();
+        if (r.nextInt(3) == 0) { Arrays.fill(s.combat.abilityLevels, 3); Arrays.fill(s.combat.energy, 100); s.combat.selectedSpell = r.nextInt(12); s.combat.cooldown = 0; s.fire = true; }
         if (r.nextInt(30) == 0) { int channel = r.nextInt(4); s.combat.abilityLevels[channel] = Math.max(s.combat.abilityLevels[channel], 1 + r.nextInt(3)); s.combat.energy[r.nextInt(4)] = 100; }
     }
 
@@ -52,7 +58,7 @@ public final class FuzzTest {
                 s.save();
                 GameSession restored = new GameSession(archive, save, HOST);
                 try { restored.restore(); } catch (Exception e) { throw new AssertionError(where + " restore failed: " + e.getMessage() + " spell=" + s.combat.selectedSpell, e); }
-                check(restored.x == s.x && restored.y == s.y && restored.combat.health == s.combat.health, where + " checkpoint mismatch");
+                check(restored.x == s.x && restored.y == s.y && restored.combat.health == s.combat.health && restored.combat.bolts.size() == s.combat.bolts.size() && restored.combat.shield == s.combat.shield, where + " checkpoint mismatch");
                 restored.paused = false;
                 s = restored;
             }
@@ -85,6 +91,8 @@ public final class FuzzTest {
             System.out.println("unsupported item types (id=count): " + items);
             System.out.println("enemy types on maps (id=count): " + foes);
             for (int map = 0; map < maps; map++) for (long seed = 1; seed <= 4; seed++) total += fuzz(archive, save, map, seed * 1000 + map);
+            for (int kind : new int[]{1, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 16, 17, 18, 19, 20, 21, 22, 23, 24}) check(kindsSeen.contains(kind), "fuzz never produced projectile type " + kind);
+            System.out.println("projectile types seen: " + kindsSeen);
         } finally {
             save.delete();
         }
