@@ -168,7 +168,7 @@ Zależy od F-02.
 - [x] A-16b Animacje stanów typu 3 `0x407170`
 - [x] A-16c Animacje stanów typu 4 `0x40ebe0`
 - [x] A-16d Animacje stanów typu 6 `0x40a020`
-- [ ] A-17 Zapis nowych stanów AI
+- [x] A-17 Zapis nowych stanów AI
 - [ ] A-18 Bramka Huawei auto, wydanie 0.37
 
 ## 0.38: bossowie [PC, RĘCZNIE]

@@ -548,3 +548,8 @@ Port rysował typy 2-6 ze starymi przesunięciami sprzed A-02; teraz komórka le
 
 Typ 3 `0x407170`, komórka 44x54. Stan 4: pusto. Stan 7: x = 3W, y = 0. Stan 0: t = {0,2,0,2} z `0x49e3c8`, co 5 ticków; prawo x = tW, lewo x = 452 - (t+1)W, y = 0. Stan 6: n = 5 - licznik*5/100, x = nW, y = H dla n < 4, inaczej 0. Baza lewej strony 0x1c4 = 452 nie jest wielokrotnością 44: to wartość z kodu, nie uproszczenie.
 Typ 4 `0x40ebe0`, komórka 92x105 (nie 90, jak zakładał port). Stan 0: t = {0,1,2,3} z `0x49e5d0`, co 8 ticków; prawo kolumna 5-t wiersz 0, lewo kolumna t wiersz 1. Stan 9: t = `0x49e5e0[licznik*3/30]` = {5,4,5}, te same wzory. Stan 4: kolumna 0, wiersz 3. Stan 6: kolumna 4 - licznik*3/40, wiersz 3. Rysowania nie sprawdzono na ekranie.
+
+
+## A-17: zapis stanów AI
+
+Zapis w wersji 15 dopisuje na końcu 8 liczb na przeciwnika: odrodzenie, ukrycie, flagi wiszenia, zawieszenia i wznoszenia, licznik trzepotu, pauzę oraz zegar animacji. To format portu, nie EXE. Zakresy walidacji wynikają z liczników EXE (1125, 100, 20, 75 ticków). Zapisy wersji <= 14 nie mają tych pól: przeciwnik martwy w takim zapisie nie ma licznika odrodzenia i pozostaje martwy do końca poziomu.
