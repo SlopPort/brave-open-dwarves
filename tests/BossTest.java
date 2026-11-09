@@ -6,7 +6,7 @@ public final class BossTest {
         w.update(.01f,50,206);check(boss.attackTime>1,"boss starts windup in range");float position=boss.x;
         for(int i=0;i<40;i++)w.update(.01f,50,206);check(boss.x==position,"boss holds position while attacking");
         check(!w.bolts.isEmpty()&&w.bolts.get(0).hostile,"boss fires during attack");
-        check(w.bolts.get(0).kind==25&&Math.abs(w.bolts.get(0).speed)==750&&w.bolts.get(0).life<512f/750,"boss projectile type speed and range budget");
+        check(w.bolts.get(0).kind==25&&Math.abs(w.bolts.get(0).speed)==750&&w.bolts.get(0).life<52f/75,"boss projectile type speed and range budget");
         boss.hp=1;w.cooldown=0;check(w.attack(boss.x-50,boss.y,1,false)&&boss.hp<=0&&w.kills==1,"boss can be defeated by melee");
         ExitDoor door=new ExitDoor(CombatTest.map());door.unlock();check(door.progress==0,"boss unlock begins door animation");
         try(GogArchive archive=new GogArchive(new java.io.File("Gnomes.dat"))){OriginalLevel level=new OriginalLevel(archive.read("Data/Levels/Level0010.dat"));w=new CombatWorld(level);check(w.foes.size()==1&&w.foes.get(0).type==9,"original map 10 includes boss");}

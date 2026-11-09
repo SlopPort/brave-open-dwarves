@@ -21,6 +21,8 @@ public final class CombatWorld {
     }
     /** EXE table 0x49e0e8, index = projectile type: damage, range budget, speed per tick. */
     public static final int[][] BOLT_TABLE={{0,0,0},{10,256,8},{5,512,4},{4,512,10},{35,16,0},{13,384,8},{7,448,10},{2,32,4},{12,384,8},{5,512,4},{1,1920,6},{3,960,5},{10,320,5},{1,3200,5},{15,640,7},{2,64,2},{5,960,5},{1,384,8},{1,256,8},{1,6400,5},{1,512,8},{10,512,5},{1,256,1},{3,128,4},{5,512,8},{5,512,10},{1,1280,10},{3,512,4}};
+    /** EXE 0x40330a..0x403380: each tick budget -= speed (1 if speed is 0); the shot expires once budget < 0. */
+    public static int lifeTicks(int kind){int speed=Math.max(1,BOLT_TABLE[kind][2]);return BOLT_TABLE[kind][1]/speed+1;}
     public static final class Bolt {
         public float x,y,life=1.5f;
         public float verticalSpeed,age;
@@ -32,7 +34,7 @@ public final class CombatWorld {
         public final int kind;
         Bolt(float x,float y,float speed){this(x,y,speed,false);}
         Bolt(float x,float y,float speed,boolean hostile){this(x,y,speed,hostile,0);}
-        public Bolt(float x,float y,float speed,boolean hostile,int kind){this.x=x;this.y=y;this.speed=speed;this.hostile=hostile;this.kind=kind;if(kind>=1&&kind<BOLT_TABLE.length&&BOLT_TABLE[kind][2]>0){damage=BOLT_TABLE[kind][0];life=BOLT_TABLE[kind][1]/OriginalClock.speed(BOLT_TABLE[kind][2]);}else{damage=hostile?4:10;if(!hostile)life=256f/OriginalClock.speed(8);}}
+        public Bolt(float x,float y,float speed,boolean hostile,int kind){this.x=x;this.y=y;this.speed=speed;this.hostile=hostile;this.kind=kind;if(kind>=1&&kind<BOLT_TABLE.length){damage=BOLT_TABLE[kind][0];life=(lifeTicks(kind)-.25f)/OriginalClock.HZ;}else{damage=hostile?4:10;if(!hostile)life=256f/OriginalClock.speed(8);}}
     }
     public final ArrayList<Foe> foes=new ArrayList<Foe>();
     public final ArrayList<Bolt> bolts=new ArrayList<Bolt>();
@@ -90,13 +92,13 @@ public final class CombatWorld {
         float[] horizontal={0,1,1.4f},vertical={-1.4f,-1,0};
         for(int ray=0;ray<3;ray++){
             Bolt shot=new Bolt(f.center(),f.y+f.height()-25,horizontal[ray]*OriginalClock.speed(4),true,9);
-            shot.variant=ray;shot.damage=2;shot.verticalSpeed=vertical[ray]*OriginalClock.speed(4);shot.life=512f/OriginalClock.speed(4);bolts.add(shot);
+            shot.variant=ray;shot.damage=2;shot.verticalSpeed=vertical[ray]*OriginalClock.speed(4);bolts.add(shot);
         }
     }
     private void radialSkulls(Foe f){
         for(int ray=0;ray<8;ray++){
             double angle=Math.toRadians(12+45*ray);Bolt shot=new Bolt(f.center()+f.direction*f.width()/2f,f.y+f.height()-15,(float)Math.cos(angle)*OriginalClock.speed(4),true,27);
-            shot.verticalSpeed=(float)Math.sin(angle)*OriginalClock.speed(4);shot.life=512f/OriginalClock.speed(4);bolts.add(shot);
+            shot.verticalSpeed=(float)Math.sin(angle)*OriginalClock.speed(4);bolts.add(shot);
         }
     }
     private void hitFoe(Foe f,int damage,int kind){
@@ -115,7 +117,7 @@ public final class CombatWorld {
         if(wizard)energy[selectedSpell%4]-=cost;
         cooldown=wizard?OriginalClock.seconds(selectedSpell==3?6:selectedSpell==2?19:25):OriginalClock.seconds(10);
         if(wizard&&selectedSpell==8){for(int i=0;i<7;i++){Bolt b=new Bolt(viewportX+10+random.nextInt(Math.max(1,(int)viewportWidth-20)),viewportY,0,false,14);b.damage=15;b.verticalSpeed=OriginalClock.speed(7+random.nextInt(4));bolts.add(b);}return true;}
-        if(wizard&&selectedSpell==4){float origin=x+16+direction*35,shotY=y+24;if(clear(x+16,y+24,origin,shotY)){Bolt b=new Bolt(origin,shotY,direction*OriginalClock.speed(6),false,10);b.damage=1;b.life=1920f/OriginalClock.speed(6);bolts.add(b);}return true;}
+        if(wizard&&selectedSpell==4){float origin=x+16+direction*35,shotY=y+24;if(clear(x+16,y+24,origin,shotY)){Bolt b=new Bolt(origin,shotY,direction*OriginalClock.speed(6),false,10);bolts.add(b);}return true;}
         if(wizard){float origin=x+16+direction*24,shotY=selectedSpell==3?y+30-random.nextInt(20):y+22;if(clear(x+16,y+22,origin,shotY))bolts.add(new Bolt(origin,shotY,direction*OriginalClock.speed(selectedSpell==3?10:8),false,selectedSpell==0?1:selectedSpell==1?5:selectedSpell==2?8:6));}
         else{
             swing=.16f;
@@ -158,7 +160,7 @@ public final class CombatWorld {
             if(f.type==10){
                 if(f.attackTime>0){float before=f.attackTime;f.attackTime=Math.max(0,f.attackTime-dt);
                     if(before>OriginalClock.seconds(60)&&f.attackTime<=OriginalClock.seconds(60))for(int ray=0;ray<8;ray++){
-                        double angle=Math.toRadians(12+45*ray);Bolt shot=new Bolt(f.center()+f.direction*45,f.y+height-15,(float)Math.cos(angle)*OriginalClock.speed(4),true,27);shot.verticalSpeed=(float)Math.sin(angle)*OriginalClock.speed(4);shot.life=512f/OriginalClock.speed(4);bolts.add(shot);
+                        double angle=Math.toRadians(12+45*ray);Bolt shot=new Bolt(f.center()+f.direction*45,f.y+height-15,(float)Math.cos(angle)*OriginalClock.speed(4),true,27);shot.verticalSpeed=(float)Math.sin(angle)*OriginalClock.speed(4);bolts.add(shot);
                     }
                     if(f.attackTime==0)f.attackCooldown=3;
                 }else if(f.attackCooldown<=0){f.direction=heroX+16>=f.center()?1:-1;f.attackTime=OriginalClock.seconds(79);}

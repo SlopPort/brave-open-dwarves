@@ -392,3 +392,7 @@ PORT: mapy mają tylko komórki typu 0 i 1, a jedyną blokadą kluczami są drzw
 ## C-01: tabela pocisków 0x49e0e8 (EXE)
 
 Rekordy 0x18 bajtów, indeks = typ 1–27: +0 obrażenia, +4 budżet drogi, +8 float prędkość. Port trzyma te wartości w `CombatWorld.BOLT_TABLE` i liczy czas życia jako droga/prędkość. Typ 4 ma prędkość 0, więc tego wzoru nie da się użyć (WNIOSEK: port nie tworzy tego typu). Pola +0x10 i +0x14 (callback) nie są jeszcze użyte. Tabela podaje dla typu 9 obrażenia 5; żywiołak ognia zmniejsza je do 2 w `0x4078fa..0x407909` (EXE), więc port ustawia to w miejscu tworzenia pocisku. Typ 24 ma 5 obrażeń, a żywiołak podwaja je do 10 (`0x407ae4`), nie do 20 jak w starym teście.
+
+## C-03: zasięg i wygasanie (EXE)
+
+`0x40330a..0x403380`: co tick po ruchu budżet +2 maleje o prędkość skalarną +0x1a, a gdy ta jest 0, o 1. Gdy budżet < 0, `0x405a00` woła callback z tabeli (+0x14) i zeruje typ. Liczba ticków życia to droga/prędkość + 1; typ 4 ma 17 ticków. Pocisk z obrażeniami < 0 znika w `0x4032c5` bez callbacku. Czas życia w porcie ma margines 0,25 ticka na błąd sumowania float (decyzja portu, nie EXE). Callbacki typów 6, 11, 16, 19, 22 nie są jeszcze podłączone (m.in. C-13).
