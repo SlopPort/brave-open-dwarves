@@ -30,12 +30,15 @@ public final class CombatTest {
         w=new CombatWorld(blocked);w.attack(100,206,1,true);check(w.bolts.isEmpty(),"muzzle cannot spawn inside wall");
         w=new CombatWorld(blocked);w.attack(50,206,1,true);w.update(.5f,50,206);check(w.bolts.isEmpty(),"projectile cannot tunnel through wall");
         int[][] exeSize={{2,64,25},{3,44,54},{4,92,105},{5,96,90},{6,64,32}};for(int[] e:exeSize){CombatWorld.Foe sized=new CombatWorld.Foe(e[0],0,0);check(sized.width()==e[1]&&sized.height()==e[2],"EXE size of type "+e[0]);}
+        w=new CombatWorld(map());f=new CombatWorld.Foe(2,200,231);w.foes.add(f);w.immunity=100;w.update(1f/75,0,0);check(Math.abs(f.x-201)<.01f&&f.y==231,"worm crawls one pixel per tick without gravity");
+        OriginalLevel gap=map();gap.cell(3,4)[0]=0;w=new CombatWorld(gap);f=new CombatWorld.Foe(2,118,231);w.foes.add(f);w.immunity=100;for(int n=0;n<4;n++)w.update(1f/75,0,0);check(f.direction==-1&&f.x<=120.1f,"worm turns before a missing floor cell");
+        w=new CombatWorld(map());f=new CombatWorld.Foe(2,200,231);f.direction=1;f.hp=1;w.foes.add(f);w.bolts.add(new CombatWorld.Bolt(232,243,0,false,1));w.immunity=100;w.update(1f/75,0,0);check(f.hp<=0&&w.kills==1,"worm can be killed");for(int n=0;n<750;n++)w.update(1f/75,0,0);check(f.hp==5&&f.x==200&&w.kills==0&&f.hiddenTime>0,"worm returns after 750 ticks");float hiddenAt=f.x;for(int n=0;n<99;n++)w.update(1f/75,0,0);check(f.x==hiddenAt,"worm stays hidden for 100 ticks");
         OriginalLevel edge=map();edge.cell(3,4)[0]=0;
         w=new CombatWorld(edge);f=new CombatWorld.Foe(4,90,151);w.foes.add(f);
         for(int i=0;i<600;i++)w.update(1f/120,0,0);check(f.x+92<=194&&f.y<=151.1f,"patrol avoids missing floor");
         w=new CombatWorld(map());f=new CombatWorld.Foe(3,200,100);w.foes.add(f);
         for(int i=0;i<120;i++)w.update(1f/120,0,0);check(Math.abs(f.y-100)<.01f,"bat does not fall");
-        w=new CombatWorld(map());f=new CombatWorld.Foe(2,200,200);w.foes.add(f);
+        w=new CombatWorld(map());f=new CombatWorld.Foe(2,200,231);w.foes.add(f);
         for(int i=0;i<120;i++)w.update(1f/120,0,0);check(Math.abs(f.y+25-256)<.1f,"worm rests on floor using short body");
         w=new CombatWorld(map());f=new CombatWorld.Foe(6,400,224);w.foes.add(f);
         for(int i=0;i<360;i++)w.update(1f/120,100,206);check(w.health<20,"crawler projectile damages hero");check(f.hp==15,"hostile bolt does not damage shooter");

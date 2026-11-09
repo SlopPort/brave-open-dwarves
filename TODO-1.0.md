@@ -149,8 +149,8 @@ Zależy od F-02.
 
 - [x] A-01 Odczyt wspólnych pól przeciwnika i dyspozytora tabeli `0x49eac0`
 - [x] A-02 Rozmiary typów 2–6 z tabeli
-- [ ] A-03 Typ 2: ruch
-- [ ] A-04 Typ 2: atak
+- [x] A-03 Typ 2: ruch
+- [x] A-04 Typ 2: atak
 - [ ] A-05 Typ 3: lot `0x4090c0`
 - [ ] A-06 Typ 3: atak
 - [ ] A-07 Typ 4: ruch
