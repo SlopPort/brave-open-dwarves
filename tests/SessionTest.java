@@ -179,6 +179,30 @@ public final class SessionTest {
             for (int i = 0; i < 3; i++) { second.step(); second.combat.foes.clear(); }
             check(second.climbing && startFeet - second.feetY() == 6, "second hero uses the same ladder state");
 
+            int cabins = 0, carried = 0;
+            for (int map = 0; map < maps; map++) {
+                GameSession t = new GameSession(archive, save, HOST);
+                t.load(map);
+                for (LiftWorld.Lift lift : t.lifts.lifts) {
+                    if (lift.type == 2) {
+                        check(lift.blocksSide(lift.x - 66, lift.y + 6, 1) && !lift.blocksSide(lift.x - 67, lift.y + 6, 1) && !lift.blocksSide(lift.x - 10, lift.y + 6, -1), "cabin side reach");
+                        check(!lift.blocksSide(lift.x - 10, lift.y + 5, 1), "cabin above the lower bound does not block");
+                        cabins++;
+                    } else if (carried == 0) {
+                        t.combat.foes.clear();
+                        t.x = lift.x - 16;
+                        t.y = lift.floor() - 50;
+                        for (int i = 0; i < 400; i++) {
+                            float before = t.x - lift.x;
+                            t.combat.foes.clear();
+                            t.step();
+                            if (t.onLift && lift.x != lift.previousX && t.x - lift.x == before && t.feetY() == lift.floor() - 1) carried++;
+                        }
+                    }
+                }
+            }
+            check(cabins > 0 && carried > 0, "cabins and carrying exercised: " + cabins + " " + carried);
+
             GameSession air = new GameSession(archive, save, HOST);
             air.load(air.levels.indexOf("Data/Levels/Level0035.dat"));
             air.combat.foes.clear();

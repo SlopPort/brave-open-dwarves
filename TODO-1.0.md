@@ -97,8 +97,8 @@ Wymaga B-01 przed dalszą fizyką.
 - [x] F-14 Drugi bohater: drabina `0x40ca00` (EXE: bez różnic)
 - [x] F-15 Drugi bohater: spadanie `0x40cbfb..0x40cc67` (EXE: bez różnic, właściwa funkcja `0x40cca0`)
 - [x] F-16 Winda: podparcie `0x415e90` (EXE)
-- [ ] F-17 Winda: przenoszenie i wejście na kabinę
-- [ ] F-18 Winda: zgniatanie i kolizje kabiny
+- [x] F-17 Winda: przenoszenie i wejście na kabinę (EXE)
+- [x] F-18 Winda: zgniatanie i kolizje kabiny (EXE; zgniatania nie znaleziono w funkcjach wind)
 - [ ] F-19 Winda: losowe opóźnienie startu
 - [x] F-20 Odpychanie: odczyt pól po trafieniu (EXE, `0x40b490`, `0x40b620`)
 - [x] F-21 Odpychanie: implementacja i blokada sterowania (EXE, `0x40b620`)

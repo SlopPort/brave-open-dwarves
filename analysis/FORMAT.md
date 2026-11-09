@@ -361,3 +361,9 @@ EXE: `0x40ca00` ma te same stałe, sondy i kolejność co `0x40ab6d`. Spadanie `
 ## F-16: podparcie windą
 
 EXE `0x415e60`: punkty środek ± szerokość/4 względem kabiny [x-hw, x+hw), hw 48 dla typu 1 i 32 dla typu 2; pokład typu 1 to y+32. Bez argumentu: |pokład - stopy| < 4 ustawia bit 0x10, stopy = pokład-1, a dla typu 1 przenosi x o przesunięcie kabiny i ustawia stan 0. Z argumentem 1: kabina typu 2 zatrzymuje wznoszenie przy 10 <= stopy-pokład < 80.
+
+## F-17, F-18: przenoszenie i kolizje kabin
+
+EXE `0x416002..0x416031`: stopy = pokład-1, kabina typu 1 dodaje do x swoją zmianę położenia, bez sondy ściany; stan 0.
+EXE `0x416060` (z sond bocznych): tylko kabiny typu 2; blokada, gdy pokład y jest w [stopy-wysokość, stopy-5) i odległość w kierunku patrzenia (+0xc) mieści się w [0, szerokość/2+32).
+WNIOSEK: w odczytanych funkcjach wind nie ma obrażeń od zgniecenia. Nie przeszukano całego kodu pod tym kątem.

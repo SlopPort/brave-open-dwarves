@@ -201,10 +201,11 @@ public final class GameSession {
         if (vy >= 0) for (LiftWorld.Lift lift : lifts.lifts) if (lift.supports(centerX(), feetY())) { passenger = lift; break; }
         onLift = passenger != null;
         lifts.update(dt);
+        // 0x416002: feet snap to the deck; a horizontal lift carries x without any wall probe.
         if (passenger != null) {
-            float carriedX = x + passenger.x - passenger.previousX, carriedY = y + passenger.y - passenger.previousY;
-            // Stop carrying at a ceiling or wall; full original crush handling is still unknown.
-            if (!level.solid((int) (carriedX + 2) / 64, (int) (carriedY + 2) / 64) && !level.solid((int) (carriedX + 29) / 64, (int) (carriedY + 2) / 64)) { x = carriedX; y = carriedY; ground = true; }
+            if (passenger.type == 1) x = Math.max(0, Math.min(level.width * 64 - 32, x + passenger.x - passenger.previousX));
+            y = Math.max(0, passenger.floor() - 50);
+            ground = true;
         }
         if (hitStun > 0) knockBack();
         else if (combat.webbed <= 0) move(dt);
@@ -241,6 +242,7 @@ public final class GameSession {
 
     /** Side probe from 0x415980/0x415ae0: feet, middle and head at 3/8 of the width from the center. */
     private boolean sideFree(float dx) {
+        for (LiftWorld.Lift lift : lifts.lifts) if (lift.blocksSide(centerX(), feetY(), facing)) return false;
         int column = (int) Math.floor((centerX() + dx + Math.signum(dx) * (HERO_WIDTH * 3 / 8)) / 64), feet = (int) feetY();
         return free(column, Math.floorDiv(feet, 64)) && free(column, Math.floorDiv(feet - HERO_HEIGHT / 2, 64)) && free(column, Math.floorDiv(feet - HERO_HEIGHT, 64));
     }
