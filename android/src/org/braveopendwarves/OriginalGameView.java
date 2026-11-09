@@ -129,7 +129,7 @@ public final class OriginalGameView extends View {
             if(bolt.kind==14)f=icicle;
             if(bolt.kind==9)f=fireMissiles[bolt.variant];
             if(bolt.kind==11){int frame=((int)(bolt.age*OriginalClock.HZ)/2)%4;f=rocks[bolt.variant<0?3-frame:frame];}
-            if(bolt.kind==12)f=shard;
+            if(bolt.kind==12||bolt.kind==16)f=shard;
             if(bolt.kind==13)f=stars[bolt.frame];
             if(bolt.kind==26)f=webFrame;
             if(bolt.kind==25)f=bolt.speed>0?bossBoltRight:bossBoltLeft;

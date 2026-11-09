@@ -43,11 +43,24 @@ public final class CombatWorld {
         else if(b.budget>BOLT_TABLE[13][1]-64)b.radius=BOLT_TABLE[13][1]-b.budget;
         else b.radius=64;
     }
+    /** EXE 0x40be17: eight type 16 rocks, each under a solid or off-map cell near the screen centre. */
+    private void castRockfall(float heroFeet){
+        int baseCol=Math.floorDiv((int)(viewportX+viewportWidth/2),64),baseRow=Math.floorDiv((int)heroFeet,64);
+        for(int i=0;i<8;i++){
+            int col=baseCol,row=baseRow;boolean found=false;
+            for(int tries=0;tries<100&&!found;tries++){
+                col=baseCol+randomBelow(12)-6;row=baseRow+randomBelow(8)-4;
+                int[] top=level.cell(col,row);if(top!=null&&top[0]!=1)continue;
+                row++;int[] below=level.cell(col,row);found=below!=null&&below[0]!=1;
+            }
+            int dir=randomBelow(10)<5?-1:1;Bolt b=new Bolt(col*64,row*64,dir*OriginalClock.speed(5),false,16);b.variant=dir;bolts.add(b);
+        }
+    }
     /** EXE 0x405700: ground probe at both frame edges; returns true and snaps on solid ground. */
     private boolean boulderGrounded(Bolt b){
-        int cx=(int)b.x,row=(int)Math.floor((b.y+29)/64);int[] a=level.cell(Math.floorDiv(cx+28,64),row),o=level.cell(Math.floorDiv(cx-28,64),row);
+        int halfW=b.width()/2,halfH=b.height()/2,cx=(int)b.x,row=(int)Math.floor((b.y+halfH)/64);int[] a=level.cell(Math.floorDiv(cx+halfW,64),row),o=level.cell(Math.floorDiv(cx-halfW,64),row);
         if(a==null&&o==null)return true;
-        if((a!=null&&(a[0]==1||(a[5]&0x20)!=0))||(o!=null&&(o[0]==1||(o[5]&0x20)!=0))){b.y=(int)Math.floor((b.y+30)/64)*64-29;return true;}
+        if((a!=null&&(a[0]==1||(a[5]&0x20)!=0))||(o!=null&&(o[0]==1||(o[5]&0x20)!=0))){b.y=(int)Math.floor((b.y+halfH+1)/64)*64-halfH;return true;}
         return false;
     }
     /** EXE 0x404ae1: rolls on ground, drops straight off ledges, explodes at obstacles (0x405830). */
@@ -66,8 +79,8 @@ public final class CombatWorld {
         public float x,y,life=1.5f;
         public float verticalSpeed,age;
         public int damage,variant,generation,angle,radius,budget,frame;
-        public int width(){return kind==13?31:kind==11?57:kind==12?27:kind==6?((((int)(age*OriginalClock.HZ)/4)&1)==0?63:64):kind==5?(speed>0&&((int)(age*OriginalClock.HZ)/4)%3==2?57:58):kind==8||kind==7?62:kind==14?15:kind==9?MISSILE_W[variant]:kind==26?120:kind==3?30:kind==27?38:65;}
-        public int height(){return kind==13?31:kind==11?59:kind==12?25:kind==6?(speed<0&&(((int)(age*OriginalClock.HZ)/4)&1)==1?16:17):kind==5?56:kind==8||kind==7?30:kind==14?36:kind==9?MISSILE_H[variant]:kind==26?106:kind==3?12:kind==27?((((int)(age*OriginalClock.HZ)/16)&1)==0?31:33):34;}
+        public int width(){return kind==16?27:kind==13?31:kind==11?57:kind==12?27:kind==6?((((int)(age*OriginalClock.HZ)/4)&1)==0?63:64):kind==5?(speed>0&&((int)(age*OriginalClock.HZ)/4)%3==2?57:58):kind==8||kind==7?62:kind==14?15:kind==9?MISSILE_W[variant]:kind==26?120:kind==3?30:kind==27?38:65;}
+        public int height(){return kind==16?25:kind==13?31:kind==11?59:kind==12?25:kind==6?(speed<0&&(((int)(age*OriginalClock.HZ)/4)&1)==1?16:17):kind==5?56:kind==8||kind==7?30:kind==14?36:kind==9?MISSILE_H[variant]:kind==26?106:kind==3?12:kind==27?((((int)(age*OriginalClock.HZ)/16)&1)==0?31:33):34;}
         public float speed;
         public final boolean hostile;
         public final int kind;
@@ -87,7 +100,7 @@ public final class CombatWorld {
     public void collectPowerOrb(int type){int channel=ItemRules.powerOrbChannel(type);if(channel>=0)abilityLevels[channel]=(abilityLevels[channel]+1)&255;}
     /** Spell id is channel+tier*4; costs from 0x49e400. */
     public static final int SPELL_COUNT=12;
-    public static boolean spellImplemented(int id){return id>=0&&id<11;}
+    public static boolean spellImplemented(int id){return id>=0&&id<12;}
     private static final int[] SPELL_COST={1,2,2,1,5,3,5,5,7,3,7,7};
     /** Unlock rule from 0x417768: channel level must reach tier+1. */
     public boolean spellUnlocked(int id){return spellImplemented(id)&&abilityLevels[id%4]>=id/4+1;}
@@ -164,6 +177,7 @@ public final class CombatWorld {
         if(wizard&&selectedSpell==7){Bolt b=new Bolt(x+16+direction*35,y+14,direction*OriginalClock.speed(5),false,11);b.variant=direction;bolts.add(b);return true;}
         if(wizard&&selectedSpell==9){if(!shield){shield=true;immunity=0;}else{int ray=direction>0?2:6;Bolt b=new Bolt(x+16,y+24,DIR_X[ray]*OriginalClock.speed(4),false,9);b.variant=ray;b.verticalSpeed=DIR_Y[ray]*OriginalClock.speed(4);bolts.add(b);}return true;}
         if(wizard&&selectedSpell==10){for(int i=0;i<5;i++){Bolt b=new Bolt(x+16,y+14,0,false,13);b.angle=i*360/5;b.budget=BOLT_TABLE[13][1];bolts.add(b);}return true;}
+        if(wizard&&selectedSpell==11){castRockfall(y+49);return true;}
         if(wizard&&selectedSpell==4){float origin=x+16+direction*35,shotY=y+24;if(clear(x+16,y+24,origin,shotY)){Bolt b=new Bolt(origin,shotY,direction*OriginalClock.speed(6),false,10);bolts.add(b);}return true;}
         if(wizard){float origin=x+16+direction*24,shotY=selectedSpell==3?y+30-random.nextInt(20):y+22;if(clear(x+16,y+22,origin,shotY))bolts.add(new Bolt(origin,shotY,direction*OriginalClock.speed(selectedSpell==3?10:8),false,selectedSpell==0?1:selectedSpell==1?5:selectedSpell==2?8:6));}
         else{
@@ -259,6 +273,7 @@ public final class CombatWorld {
             b.life-=dt;b.age+=dt;if(b.kind==26&&b.damage!=0)b.verticalSpeed+=.5f*OriginalClock.HZ*OriginalClock.HZ*dt;float previous=b.x,previousY=b.y;b.x+=b.speed*dt;b.y+=b.verticalSpeed*dt;
             if(b.kind==13)orbit(b,heroX+16,heroY+49);
             else if(b.kind==11)rollBoulder(b);
+            else if(b.kind==16){int[] here=level.cell((int)(b.x/64),(int)(b.y/64));if(here!=null&&(here[5]&0x400)!=0)b.life=0;else rollBoulder(b);}
             else if(b.kind==12){if(((int)(b.age*OriginalClock.HZ+.5f)&1)==0)b.verticalSpeed+=OriginalClock.HZ;}
             else if(!clear(previous,previousY,b.x,b.y))b.life=0;
             // EXE 0x404dd9: when the budget reaches 28 a type 7 shot copies itself one frame ahead.

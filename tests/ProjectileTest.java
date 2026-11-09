@@ -34,6 +34,9 @@ public final class ProjectileTest {
         CombatWorld.Bolt star=w.bolts.get(0);w.immunity=100;w.update(1f/75,100,160);check(star.budget==3195&&star.angle==3&&star.radius==5&&Math.abs(star.x-116)<.01f&&Math.abs(star.y-169)<.01f,"star starts on hero then grows radius");
         for(int n=0;n<20;n++)w.update(1f/75,100,160);check(star.radius==64&&star.angle==63&&star.frame==3,"star keeps radius 64");
         star.budget=255;int spiral=star.angle;float before=star.radius;w.update(1f/75,100,160);check(star.radius==before+5&&star.angle==spiral+1,"star spirals out at the end");
+        w=new CombatWorld(CombatTest.map());w.abilityLevels[3]=3;w.energy[3]=7;w.selectedSpell=11;w.viewportX=0;w.viewportWidth=512;check(w.attack(100,160,1,true)&&w.energy[3]==0&&w.bolts.size()==8,"spell 11 drops eight rocks");
+        for(CombatWorld.Bolt b:w.bolts)check(b.kind==16&&b.damage==5&&b.y==0&&b.x%64==0&&b.x>=0&&b.x<512&&Math.abs(b.speed)==375&&(b.speed>0)==(b.variant>0),"rocks spawn in open cells under the map ceiling");
+        CombatWorld.Bolt fall=w.bolts.get(0);w.immunity=100;w.update(1f/75,0,0);check(fall.speed==0&&fall.verticalSpeed==375,"rock falls first");for(int n=0;n<60&&fall.speed==0;n++)w.update(1f/75,0,0);check(fall.y==244&&Math.abs(fall.speed)==375,"rock lands with its own frame height then rolls");
         check(CombatWorld.piercing(10)&&!CombatWorld.piercing(1)&&!CombatWorld.piercing(25),"piercing flags from table");
         int[][] exe={{10,256,8},{5,512,4},{4,512,10},{35,16,0},{13,384,8},{7,448,10},{2,32,4},{12,384,8},{5,512,4},{1,1920,6},{3,960,5},{10,320,5},{1,3200,5},{15,640,7},{2,64,2},{5,960,5},{1,384,8},{1,256,8},{1,6400,5},{1,512,8},{10,512,5},{1,256,1},{3,128,4},{5,512,8},{5,512,10},{1,1280,10},{3,512,4}};
         check(CombatWorld.BOLT_TABLE.length==28,"projectile table has types 0-27");

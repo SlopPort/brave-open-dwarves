@@ -434,3 +434,8 @@ Port ogranicza kanał do 0 przy wygasaniu osłony; EXE mógłby tu zejść na -1
 ## C-16, C-17: czar 10, typ 13 (EXE)
 
 `0x40bd87`: 5 pocisków z kątem 360*i/5 w +0x22. Aktualizacja `0x404401`: klatka star_1..4 = (kąt/8)&3 przed dodaniem, kąt += 3, x = środek bohatera + r*cos, y = stopy - 40 + r*sin (40 = połowa wysokości z `0x40a330` przy argumencie 1; 4060b0 to cos, 406100 to sin, co widać po fcos w 0x448794). Promień +0x1e: przy budżecie < 256 rośnie o 5 i kąt cofa się o 2, przy budżecie > 3136 równa się 3200 - budżet, inaczej 64. Typ 13 nie ma testu ściany ani naprowadzania. Dźwięk po rzucie (`0x4447d0`) nie jest podłączony.
+
+
+## C-18, C-19: czar 11, typ 16 (EXE)
+
+`0x40bdde`: `0x4b0444` = 30 (drżenie ekranu, nie przeniesione), potem 8 pocisków typu 16. Dobór `0x40be17`: kolumna = środek ekranu/64 + losowo -6..5, wiersz = stopy/64 + losowo -4..3; komórka musi być poza mapą lub mieć typ 1, a komórka niżej istnieć i nie mieć typu 1; do 100 prób, po nich strzał powstaje na ostatnim wylosowanym miejscu. Pocisk startuje w (kol*64, wiersz*64), kierunek losowo w lewo lub w prawo, prędkość 5, obrażenia 5. Aktualizacja `0x4048db` jest jak głaz (spada, toczy się), ale z klatką l_rock 27x25, a flaga 0x400 w komórce kończy go od razu. Callback `0x405c20` to tylko efekt, którego port nie ma.
