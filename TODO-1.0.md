@@ -173,7 +173,7 @@ Zależy od F-02.
 
 ## 0.38: bossowie [PC, RĘCZNIE]
 
-- [ ] B-10 Robak: pełna maszyna stanów
+- [ ] B-10 Robak: pełna maszyna stanów (częściowo: czasy, zwrot i poziom z EXE; sondy zależą od rozmiaru klatki ANM, odrodzenie od nieodczytanego `0x4b046c`)
 - [ ] B-11 Minotaur: stan 12 i przywoływanie `0x408c27`
 - [ ] B-12 Minotaur: `0x408ef0`, ruch i czasy
 - [ ] B-13 Pająk: fazy po pajęczynie

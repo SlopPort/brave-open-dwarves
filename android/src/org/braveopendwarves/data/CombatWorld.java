@@ -62,7 +62,7 @@ public final class CombatWorld {
         public int width(){return type==12?92:type==11?80:type==8?186:type==10?90:type==9?160:type==2?64:type==3?44:type==4?92:type==5?96:type==6?64:32;}
         public float center(){return x+width()/2f;}
         public int maxHealth(){return VitalStats.health(type);}
-        public Foe(int type,float x,float y){this.type=type;this.x=x;this.y=y;spawnX=x;spawnY=y;hp=maxHealth();asleep=type==3;attackCooldown=(type==11||type==12)?fireDelay():type==4||type==5||type==6?0:.8f;if(type==11||type==12)teleportCooldown=OriginalClock.seconds(100+random.nextInt(200));}
+        public Foe(int type,float x,float y){this.type=type;this.x=x;this.y=y;spawnX=x;spawnY=y;hp=maxHealth();asleep=type==3;attackCooldown=(type==11||type==12)?fireDelay():type==4||type==5||type==6||type==9?0:.8f;if(type==11||type==12)teleportCooldown=OriginalClock.seconds(100+random.nextInt(200));}
     }
     /** EXE table 0x49e0e8, index = projectile type: damage, range budget, speed per tick. */
     public static final int[][] BOLT_TABLE={{0,0,0},{10,256,8},{5,512,4},{4,512,10},{35,16,0},{13,384,8},{7,448,10},{2,32,4},{12,384,8},{5,512,4},{1,1920,6},{3,960,5},{10,320,5},{1,3200,5},{15,640,7},{2,64,2},{5,960,5},{1,384,8},{1,256,8},{1,6400,5},{1,512,8},{10,512,5},{1,256,1},{3,128,4},{5,512,8},{5,512,10},{1,1280,10},{3,512,4}};
@@ -464,7 +464,7 @@ public final class CombatWorld {
             }
             boolean wall=level.solid(front,(int)((f.y+height/2)/64));
             boolean ledge=f.type!=3&&grounded&&!level.solid(front,feet);
-            if(f.type!=2&&f.type!=3&&f.type!=4&&f.type!=5&&f.type!=6&&(wall||ledge)&&f.turnCooldown<=0&&f.attackTime<=0){f.direction=-f.direction;f.turnCooldown=.15f;}
+            if(f.type!=2&&f.type!=3&&f.type!=4&&f.type!=5&&f.type!=6&&(wall||ledge)&&(f.turnCooldown<=0||f.type==9)&&f.attackTime<=0){f.direction=-f.direction;f.turnCooldown=.15f;}
             else if(f.type!=2&&f.type!=3&&f.type!=4&&f.type!=5&&f.type!=6&&!wall&&!ledge&&f.attackTime<=0)f.x+=f.direction*(f.type==8?OriginalClock.speed(4):f.type==9||f.type==10||f.type==11||f.type==12?OriginalClock.speed(3):55)*dt;
             if(f.type!=3&&f.type!=2&&f.type!=4&&f.type!=5&&f.type!=6){
                 f.vy+=1000*dt;float ny=f.y+f.vy*dt;
@@ -479,8 +479,8 @@ public final class CombatWorld {
                 else{float distance=(heroX+16-f.center())*f.direction;if(webbed<=0&&f.attackCooldown<=0&&distance>=32&&distance<384&&Math.abs(heroY+25-f.y-height/2)<90&&clear(f.center(),f.y+height/2,heroX+16,heroY+25))f.attackTime=OriginalClock.seconds(29);}
             }
             if(f.type==9){
-                if(f.attackTime>0){float before=f.attackTime;f.attackTime=Math.max(0,f.attackTime-dt);if(before>OriginalClock.seconds(60)&&f.attackTime<=OriginalClock.seconds(60))bolts.add(new Bolt(f.center()+f.direction*85,f.y+height-15,f.direction*OriginalClock.speed(10),true,25));if(f.attackTime==0)f.attackCooldown=1;}
-                else{float distance=(heroX+16-f.center())*f.direction;if(f.attackCooldown<=0&&distance>=128&&distance<384&&Math.abs(heroY+25-f.y-height/2)<70&&clear(f.center(),f.y+20,heroX+16,heroY+25))f.attackTime=OriginalClock.seconds(79);}
+                if(f.attackTime>0){float before=f.attackTime;f.attackTime=Math.max(0,f.attackTime-dt);if(before>OriginalClock.seconds(60)&&f.attackTime<=OriginalClock.seconds(60))bolts.add(new Bolt(f.center()+f.direction*85,f.y+height-15,f.direction*OriginalClock.speed(10),true,25));if(f.attackTime==0)f.attackCooldown=OriginalClock.seconds(50+randomBelow(40)-20);}
+                else{float distance=(heroX+16-f.center())*f.direction;int bossFeet=(int)f.y+height-1,heroBottom=(int)heroY+49;boolean level9=(heroBottom>=bossFeet-64&&heroBottom<=bossFeet)||(heroBottom-37>=bossFeet-64&&heroBottom-37<=bossFeet)||(heroBottom-75>=bossFeet-64&&heroBottom-75<=bossFeet);if(f.attackCooldown<=0&&distance>=128&&distance<384&&level9)f.attackTime=OriginalClock.seconds(79);}
             }
             if(f.type==10){
                 if(f.attackTime>0){float before=f.attackTime;f.attackTime=Math.max(0,f.attackTime-dt);

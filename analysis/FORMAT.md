@@ -558,3 +558,9 @@ Zapis w wersji 15 dopisuje na końcu 8 liczb na przeciwnika: odrodzenie, ukrycie
 ## A-18: bramka Huawei 0.37
 
 Automatyczne testy na urządzeniu: 98/98 (`analysis/huawei-037-device-tests.txt`). Pierwsze uruchomienie zatrzymał test drabiny na mapie 0; po dodaniu nietykalności na czas testu przechodzi, co wskazuje na przeciwnika trafiającego bohatera przy większym zasięgu kontaktu z A-14a. Nie jest to zmiana zachowania drabiny. Testy nie oceniają wyglądu klatek przeciwników.
+
+
+## B-10: robak `0x409730` (częściowo)
+
+Stan 0: 3 px na tick przy sondach (3, +-32), blokada natychmiast zmienia kierunek. Po kroku, gdy zegar > +0x32, bohater na poziomie i odległość w [128, 384): stan 9 na 79 ticków. Stan 9: przy liczniku 60 pocisk typu 25 (x +-W/2, y -15), przy 0 +0x32 = zegar + 50 + [-20, 20). Port przejął przerwę, warunek poziomu (bez testu ścian), natychmiastowy zwrot i brak początkowego opóźnienia.
+Nierozstrzygnięte: szerokość i wysokość `0x409630`/`0x4096b0` to prostokąt bieżącej klatki ANM (`0x401e60`), więc sondy ciała portu pozostają przybliżone (160x40). Śmierć `0x409b50`: stan 4, licznik 750000 gdy `0x4b046c % 10 == 0`, inaczej 750 ticków, potem powrót na start i stan 6 na 100. Znaczenie `0x4b046c` (zapis przy `0x412c9d`) nie zostało odczytane, więc port nie odradza robaka.
