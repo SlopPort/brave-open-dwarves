@@ -137,7 +137,7 @@ Zależy od F-02.
 - [x] C-21 Odczyt wykonania ataku `0x40dbc0`
 - [x] C-22 Zasięg ciosu z typu 4
 - [x] C-23 Ataki wojownika 0, 2, 3 (bez wyboru w sterowaniu, to C-26)
-- [ ] C-24 Ataki wojownika 4–7
+- [x] C-24 Ataki wojownika 4–7
 - [ ] C-25 Ataki wojownika 8–11
 - [ ] C-26 Wybór ataków wojownika w sterowaniu
 - [ ] C-27 Pociski w locie w zapisie

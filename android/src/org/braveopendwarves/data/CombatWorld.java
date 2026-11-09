@@ -65,6 +65,7 @@ public final class CombatWorld {
         int[] a=WARRIOR_ATTACK[pendingAttack];int kind=a[0];
         float x=heroX+16+(kind==4?0:pendingDirection*40),y=heroY+49+a[1];
         Bolt b=new Bolt(x,y,pendingDirection*OriginalClock.speed(BOLT_TABLE[kind][2]),false,kind);
+        if(kind==18){b.speed=0;b.variant=7;b.budget=BOLT_TABLE[18][1];b.angle=pendingDirection;}
         if(kind==12){b.speed=pendingDirection*OriginalClock.speed(15);b.verticalSpeed=-OriginalClock.speed(8);}
         bolts.add(b);
     }
@@ -76,6 +77,23 @@ public final class CombatWorld {
         if(best==null)return;
         float dx=best.center()-b.x,dy=best.y+best.height()/2-b.y,len=(float)Math.sqrt(dx*dx+dy*dy);if(len==0)return;
         b.speed=dx/len*OriginalClock.speed(5);b.verticalSpeed=dy/len*OriginalClock.speed(5);
+    }
+    /** EXE 0x416830 for the warrior projectiles: the real frame size instead of the port's old margins. */
+    private static boolean exactHit(int kind){return kind==4||kind==17||kind==18||kind==20||kind==21||kind==24;}
+    private static final int[] SPRAY_X={0,21,30,21,0,-21,-30,-21},SPRAY_Y={-30,-21,0,21,30,21,0,-21};
+    /** EXE 0x40408b: on even ticks emits a piercing type 8 shot in one of eight random directions. */
+    private void sprayStars(Bolt b,java.util.List<Bolt> born){
+        if(((int)(b.age*OriginalClock.HZ+.5f)&1)!=0)return;
+        int d=randomBelow(8);Bolt s=new Bolt(b.x+SPRAY_X[d],b.y+SPRAY_Y[d],b.speed+SPRAY_X[d]/2f*OriginalClock.HZ,false,8);
+        s.verticalSpeed=b.verticalSpeed+SPRAY_Y[d]/2f*OriginalClock.HZ;s.damage=b.damage;s.pierce=true;s.life=(64/BOLT_TABLE[8][2]+1-.25f)/OriginalClock.HZ;born.add(s);
+    }
+    /** EXE 0x403e2d: at budget 0xb0 a finger with charges left starts the next one, 1.5 widths ahead, on solid ground only. */
+    private void growFinger(Bolt b,java.util.List<Bolt> born){
+        b.budget-=BOLT_TABLE[18][2];
+        if(b.variant==0||b.budget!=0xb0)return;
+        Bolt next=new Bolt(b.x+b.angle*34*3/2,b.y,0,false,18);next.damage=b.damage;next.variant=b.variant-1;next.angle=b.angle;next.budget=BOLT_TABLE[18][1];b.variant=0;
+        int[] cell=level.cell((int)(next.x/64),(int)((next.y+32)/64));
+        if(cell!=null&&(cell[0]==1||(cell[5]&0x20)!=0))born.add(next);
     }
     /** EXE 0x405700: ground probe at both frame edges; returns true and snaps on solid ground. */
     private boolean boulderGrounded(Bolt b){
@@ -100,8 +118,10 @@ public final class CombatWorld {
         public float x,y,life=1.5f;
         public float verticalSpeed,age;
         public int damage,variant,generation,angle,radius,budget,frame;
-        public int width(){return kind==21?31:kind==4?100:kind==16?27:kind==13?31:kind==11?57:kind==12?27:kind==6?((((int)(age*OriginalClock.HZ)/4)&1)==0?63:64):kind==5?(speed>0&&((int)(age*OriginalClock.HZ)/4)%3==2?57:58):kind==8||kind==7?62:kind==14?15:kind==9?MISSILE_W[variant]:kind==26?120:kind==3?30:kind==27?38:65;}
-        public int height(){return kind==24?34:kind==21?31:kind==4?90:kind==16?25:kind==13?31:kind==11?59:kind==12?25:kind==6?(speed<0&&(((int)(age*OriginalClock.HZ)/4)&1)==1?16:17):kind==5?56:kind==8||kind==7?30:kind==14?36:kind==9?MISSILE_H[variant]:kind==26?106:kind==3?12:kind==27?((((int)(age*OriginalClock.HZ)/16)&1)==0?31:33):34;}
+        /** EXE flag +0x46 bit 2 set on one shot, independent of the type table. */
+        public boolean pierce;
+        public int width(){return kind==20?99:kind==18?34:kind==17||kind==21?31:kind==4?100:kind==16?27:kind==13?31:kind==11?57:kind==12?27:kind==6?((((int)(age*OriginalClock.HZ)/4)&1)==0?63:64):kind==5?(speed>0&&((int)(age*OriginalClock.HZ)/4)%3==2?57:58):kind==8||kind==7?62:kind==14?15:kind==9?MISSILE_W[variant]:kind==26?120:kind==3?30:kind==27?38:65;}
+        public int height(){return kind==20?65:kind==18?62*(budget>128?256-budget:budget)/128:kind==24?34:kind==17||kind==21?31:kind==4?90:kind==16?25:kind==13?31:kind==11?59:kind==12?25:kind==6?(speed<0&&(((int)(age*OriginalClock.HZ)/4)&1)==1?16:17):kind==5?56:kind==8||kind==7?30:kind==14?36:kind==9?MISSILE_H[variant]:kind==26?106:kind==3?12:kind==27?((((int)(age*OriginalClock.HZ)/16)&1)==0?31:33):34;}
         public float speed;
         public final boolean hostile;
         public final int kind;
@@ -194,7 +214,7 @@ public final class CombatWorld {
     }
     public boolean attack(float x,float y,int direction,boolean wizard){
         int cost=selectedSpell>=0&&selectedSpell<SPELL_COST.length?SPELL_COST[selectedSpell]:0;
-        int attackId=selectedWarrior>=0&&selectedWarrior<=3?selectedWarrior:1,warriorCost=attackId==1?0:WARRIOR_TABLE[attackId][0];
+        int attackId=selectedWarrior>=0&&selectedWarrior<=7?selectedWarrior:1,warriorCost=attackId==1?0:WARRIOR_TABLE[attackId][0];
         if(cooldown>0||health<=0||webbed>0||(wizard&&(!spellUnlocked(selectedSpell)||energy[selectedSpell%4]<cost))||(!wizard&&energy[attackId%4]<warriorCost))return false;
         if(!wizard)energy[attackId%4]-=warriorCost;
         if(wizard)energy[selectedSpell%4]-=cost;
@@ -210,7 +230,8 @@ public final class CombatWorld {
         if(wizard){float origin=x+16+direction*24,shotY=selectedSpell==3?y+30-random.nextInt(20):y+22;if(clear(x+16,y+22,origin,shotY))bolts.add(new Bolt(origin,shotY,direction*OriginalClock.speed(selectedSpell==3?10:8),false,selectedSpell==0?1:selectedSpell==1?5:selectedSpell==2?8:6));}
         else{
             swing=.16f;
-            pendingAttack=attackId;pendingDirection=direction;meleeWindup=OriginalClock.seconds(WARRIOR_ATTACK[attackId][2]);
+            pendingAttack=attackId;pendingDirection=direction;
+            if(attackId==5)releaseBlow(x,y);else meleeWindup=OriginalClock.seconds(WARRIOR_ATTACK[attackId][2]);
         }
         return true;
     }
@@ -306,6 +327,9 @@ public final class CombatWorld {
             else if(b.kind==16){int[] here=level.cell((int)(b.x/64),(int)(b.y/64));if(here!=null&&(here[5]&0x400)!=0)b.life=0;else rollBoulder(b);}
             else if(b.kind==12){if(((int)(b.age*OriginalClock.HZ+.5f)&1)==0)b.verticalSpeed+=OriginalClock.HZ;}
             else if(b.kind==21)homeBlow(b);
+            else if(b.kind==20){if(((int)(b.age*OriginalClock.HZ+.5f))/5<3)b.x=previous;}
+            else if(b.kind==17)sprayStars(b,born);
+            else if(b.kind==18)growFinger(b,born);
             else if(b.kind!=4&&b.kind!=24&&!clear(previous,previousY,b.x,b.y))b.life=0;
             // EXE 0x404dd9: when the budget reaches 28 a type 7 shot copies itself one frame ahead.
             if(b.kind==7&&b.generation>0&&b.life>0&&b.life<=7.85f/OriginalClock.HZ){int gap=b.speed>0?62-8:4-62;Bolt copy=new Bolt(b.x+gap,b.y,b.speed,b.hostile,7);copy.damage=b.damage;copy.age=b.age;copy.generation=b.generation-1;b.generation=0;born.add(copy);}
@@ -318,8 +342,8 @@ public final class CombatWorld {
                 if(shield&&immunity<=0&&health>0)energy[1]=Math.max(1,energy[1]-b.damage);
                 else if(immunity<=0&&health>0&&b.damage>0){health=Math.max(0,health-b.damage);immunity=OriginalClock.seconds(170);}b.life=0;
             }
-            if(!b.hostile&&b.life>0)for(Foe f:foes)if(f.hp>0&&Math.abs(f.center()-b.x)<f.width()/2+(b.kind==4?50:7)&&Math.abs(f.y+f.height()/2-b.y)<f.height()/2+(b.kind==4?45:8)){
-                hitFoe(f,b.damage,b.kind);if(!piercing(b.kind))b.life=0;break;
+            if(!b.hostile&&b.life>0)for(Foe f:foes)if(f.hp>0&&Math.abs(f.center()-b.x)<f.width()/2+(exactHit(b.kind)?b.width()/2:7)&&Math.abs(f.y+f.height()/2-b.y)<f.height()/2+(exactHit(b.kind)?b.height()/2:8)){
+                hitFoe(f,b.damage,b.kind);if(!piercing(b.kind)&&!b.pierce)b.life=0;break;
             }
             if(b.life<=0){bolts.remove(i);if(b.kind==11)shatter(b);}
         }
