@@ -86,7 +86,7 @@ public final class OriginalGameView extends View {
         }
         drawLifts(c,false);
         for(OriginalLevel.Item item:level.items)if(!item.taken&&item.type>=1&&item.type<=100)tile(c,items,item.type-1,32,item.x-16,item.y-16);
-        for(CombatWorld.Foe enemy:combat.foes)if(enemy.hp>0||enemy.type==5||enemy.type==8||enemy.type==9||enemy.type==10||enemy.type==11||enemy.type==12){
+        for(CombatWorld.Foe enemy:combat.foes)if(enemy.hp>0||enemy.type==4||enemy.type==5||enemy.type==8||enemy.type==9||enemy.type==10||enemy.type==11||enemy.type==12){
             if(enemy.type==8||enemy.type==9||enemy.type==10||enemy.type==11||enemy.type==12){
                 String sequence=(enemy.hp<=0?"Dead":enemy.attackTime>0?(enemy.type==10?"Kick":"Attack"):(enemy.type==10&&enemy.vy>1?"Fall":"Walk"))+(enemy.direction>0?"Right":"Left");
                 if(enemy.type==10&&enemy.hp<=0)sequence="Dead";
@@ -111,14 +111,14 @@ public final class OriginalGameView extends View {
                 c.drawBitmap(worm,new Rect(column*64,frame[1]*25,column*64+64,frame[1]*25+25),new RectF(enemy.x,enemy.y,enemy.x+64,enemy.y+25),paint);continue;
             }
             if(enemy.type==3){
-                int column=(int)(time*9)%6;paint.setColor(Color.WHITE);
-                c.save();if(enemy.direction<0){c.translate((enemy.x+22)*2,0);c.scale(-1,1);}
-                c.drawBitmap(bat,new Rect(column*44,0,column*44+44,54),new RectF(enemy.x,enemy.y,enemy.x+44,enemy.y+54),paint);c.restore();continue;
+                int[] cell=enemy.sheetFrame();paint.setColor(Color.WHITE);
+                
+                c.drawBitmap(bat,new Rect(cell[0],cell[1],cell[0]+44,cell[1]+54),new RectF(enemy.x,enemy.y,enemy.x+44,enemy.y+54),paint);continue;
             }
-            // This sheet has 90x105 cells, unlike the hero's 80x80 sheet.
-            int column=(int)(time*7)%6,row=enemy.direction>0?0:1;
+            // EXE 0x40e7b0: this sheet has 92x105 cells, unlike the hero's 80x80 sheet.
+            int[] cell=enemy.sheetFrame();
             paint.setColor(Color.WHITE);
-            c.drawBitmap(skeleton,new Rect(column*90,row*105,column*90+90,row*105+105),new RectF(enemy.center()-45,enemy.y,enemy.center()+45,enemy.y+105),paint);
+            c.drawBitmap(skeleton,new Rect(cell[0],cell[1],cell[0]+92,cell[1]+105),new RectF(enemy.x,enemy.y,enemy.x+92,enemy.y+105),paint);
         }
         for(CombatWorld.Bolt bolt:combat.bolts){
             SpriteFrames.Frame f=bolt.hostile?(bolt.speed>0?enemyBoltRight:enemyBoltLeft):(bolt.speed>0?boltRight:boltLeft);paint.setColor(Color.WHITE);

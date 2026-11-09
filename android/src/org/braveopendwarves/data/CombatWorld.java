@@ -29,6 +29,23 @@ public final class CombatWorld {
             else t=CRAWL_WALK[(int)(animClock*OriginalClock.HZ/(type==2?8:6)+.001f)%4];
             return new int[]{direction>0?t:9-t,0};
         }
+        private static final int[] BAT_FLY={0,2,0,2},TROLL_WALK={0,1,2,3},TROLL_THROW={5,4,5};
+        /** EXE 0x407170 (type 3, 44x54) and 0x40ebe0 (type 4, 92x105): left and top pixel of the cell. */
+        public int[] sheetFrame(){
+            int w=width(),h=height(),left=(int)Math.ceil(hiddenTime*OriginalClock.HZ-.001f);
+            if(type==3){
+                if(hiddenTime>0){int n=5-left*5/100;return new int[]{n*w,n<4?h:0};}
+                if(asleep)return new int[]{3*w,0};
+                int t=BAT_FLY[(int)(animClock*OriginalClock.HZ/5+.001f)%4];
+                return new int[]{direction>0?t*w:452-(t+1)*w,0};
+            }
+            if(hp<=0)return new int[]{0,3*h};
+            if(hiddenTime>0)return new int[]{(4-left*3/40)*w,3*h};
+            int t;
+            if(attackTime>0){int ticks=(int)Math.ceil(attackTime*OriginalClock.HZ-.001f);t=TROLL_THROW[Math.min(2,ticks*3/30)];}
+            else t=TROLL_WALK[(int)(animClock*OriginalClock.HZ/8+.001f)%4];
+            return new int[]{(direction>0?5-t:t)*w,direction>0?0:h};
+        }
         private static final int[] RISE_FRAMES={0,1,0,1,0,1,2,3,3};
         /** EXE 0x40e440: column and row of the 96x90 type 5 cell for the current state. */
         public int[] bruteFrame(){
@@ -207,7 +224,7 @@ public final class CombatWorld {
         f.asleep=false;f.direction=randomBelow(2)==0?1:-1;f.y+=32;f.flapClock=OriginalClock.seconds(20);f.climbing=false;
     }
     /** EXE state 0 of 0x406ec0: 2 px up or down, swapping every 20 ticks, and 4 px sideways until a wall 64 px ahead. */
-    private void flyBat(Foe f,float dt){
+    private void flyBat(Foe f,float dt){f.animClock+=dt;
         f.flapClock-=dt;if(f.flapClock<=.0001f){f.flapClock=OriginalClock.seconds(20);f.climbing=!f.climbing;}
         f.y+=(f.climbing?-1:1)*OriginalClock.speed(2)*dt;
         int cx=(int)f.center(),feet=(int)f.y+f.height()-1,ahead=cx+f.direction*80;
@@ -218,7 +235,7 @@ public final class CombatWorld {
     /** Shards of a dying type 4; hitFoe can run while the shot list is being walked. */
     private final java.util.ArrayList<Bolt> foeShards=new java.util.ArrayList<Bolt>();
     /** EXE state 0 and 9 of 0x40e810: one pixel per tick, then a 29 tick throw at a hero 64..319 px ahead on its level. */
-    private void walkTroll(Foe f,float dt,float heroX,float heroY){
+    private void walkTroll(Foe f,float dt,float heroX,float heroY){f.animClock+=dt;
         int cx=(int)f.center(),feet=(int)f.y+f.height()-1;
         if(f.attackTime>0){
             float before=f.attackTime,one=OriginalClock.seconds(1);f.attackTime=Math.max(0,f.attackTime-dt);
