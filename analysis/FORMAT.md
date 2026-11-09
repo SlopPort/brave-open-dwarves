@@ -537,3 +537,8 @@ Port: cząstki pominięte; punktów za pokonanie nadal nie dolicza (`GameSession
 
 `0x40e440`, komórka 96x90. Stan 4: kolumna 0, wiersz 3. Stan 0: t = `0x49e5c0[+0x30]` = {0,1,2,3}, klatka co 6 ticków; prawo: kolumna 5-t, wiersz 0, lewo: kolumna t, wiersz 1. Stan 10: t = 5 z `0x49e5b8`: prawo kolumna 0 wiersz 0, lewo kolumna 5 wiersz 1. Stan 11: +0x30 = bit 5 licznika, t = {3,2} z `0x49e5b0`; prawo kolumna 3-t, lewo t, wiersz 2. Stan 6: kolumna `0x49e590[8 - licznik*8/40]` = {0,1,0,1,0,1,2,3,3}, wiersz 3.
 Port rysował typy 2-6 ze starymi przesunięciami sprzed A-02; teraz komórka leży dokładnie na prostokącie aktora (EXE rysuje przy środku x i stopach). Pozostałe typy mają nadal przybliżone cykle: A-16a..d. Rysowania nie sprawdzono na ekranie.
+
+
+## A-16a, A-16d: klatki typów 2 i 6 (EXE)
+
+`0x40f160` i `0x40a020`, szerokość komórki 64. Kolumna: prawo t, lewo 9-t (baza 0x280 = 10 komórek, a t staje się -t-1). Stan 0: t = {0,1,2,1} z `0x49e614` (typ 2, co 8 ticków) i `0x49e3e4` (typ 6, co 6 ticków), wiersz 0. Stan 6: kolumna 5 - licznik*5/100, wiersz 1. Stan 4: prostokąt pusty, nic nie jest rysowane. Typ 6, stan 9: t = `0x49e3f4[licznik*3/80]` = {4,3,0}, wiersz 0. Rysowania nie sprawdzono na ekranie.

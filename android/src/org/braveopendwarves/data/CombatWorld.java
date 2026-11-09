@@ -20,6 +20,15 @@ public final class CombatWorld {
         public float pauseTime;
         /** Drives the 6 tick walk cycle of type 5; EXE counter +0x2c. */
         public float animClock;
+        private static final int[] CRAWL_WALK={0,1,2,1},SHOOT_AIM={4,3,0,1};
+        /** EXE 0x40f160 (type 2) and 0x40a020 (type 6): column and row of the 64 px wide cell. */
+        public int[] crawlFrame(){
+            if(hiddenTime>0){int left=(int)Math.ceil(hiddenTime*OriginalClock.HZ-.001f);return new int[]{5-left*5/100,1};}
+            int t;
+            if(type==6&&attackTime>0){int left=(int)Math.ceil(attackTime*OriginalClock.HZ-.001f);t=SHOOT_AIM[Math.min(3,left*3/80)];}
+            else t=CRAWL_WALK[(int)(animClock*OriginalClock.HZ/(type==2?8:6)+.001f)%4];
+            return new int[]{direction>0?t:9-t,0};
+        }
         private static final int[] RISE_FRAMES={0,1,0,1,0,1,2,3,3};
         /** EXE 0x40e440: column and row of the 96x90 type 5 cell for the current state. */
         public int[] bruteFrame(){
@@ -182,7 +191,7 @@ public final class CombatWorld {
         return kind!=19||(s[12]>=0&&s[12]<=9);
     }
     /** EXE 0x40f0c1 with probes 0x415980, 0x415ae0, 0x415ce0: one pixel per tick, turns at walls and ledges. */
-    private void crawlWorm(Foe f,float dt){
+    private void crawlWorm(Foe f,float dt){f.animClock+=dt;
         int cx=(int)f.center(),feet=(int)f.y+f.height()-1,ahead=cx+f.direction*25,ground=cx+f.direction*32;
         boolean open=true;
         for(int row:new int[]{feet,feet-25,feet-12}){int[] cell=level.cell(Math.floorDiv(ahead,64),Math.floorDiv(row,64));if(cell==null||cell[0]!=0)open=false;}
@@ -254,7 +263,7 @@ public final class CombatWorld {
         return footing(ground+12,feet+1)&&footing(ground-12,feet+1);
     }
     /** EXE 0x409cc0: one pixel per tick, then a 79 tick shot at a hero 64..255 px ahead on its level. */
-    private void walkShooter(Foe f,float dt,float heroX,float heroY){
+    private void walkShooter(Foe f,float dt,float heroX,float heroY){f.animClock+=dt;
         int cx=(int)f.center(),feet=(int)f.y+f.height()-1;
         if(f.attackTime>0){
             float before=f.attackTime,one=OriginalClock.seconds(1);f.attackTime=Math.max(0,f.attackTime-dt);

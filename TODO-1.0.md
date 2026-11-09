@@ -164,10 +164,10 @@ Zależy od F-02.
 - [x] A-14a Prostokąt bohatera przy kontakcie: 70x75 lub 80x75 z EXE zamiast 32x50, razem z kotwicą sond poziomu
 - [x] A-15 Reakcje na trafienie
 - [x] A-16 Animacje stanów typu 5 i kotwice rysowania typów 2-6
-- [ ] A-16a Animacje stanów typu 2 `0x40f160`
+- [x] A-16a Animacje stanów typu 2 `0x40f160`
 - [ ] A-16b Animacje stanów typu 3 `0x407170`
 - [ ] A-16c Animacje stanów typu 4 `0x40ebe0`
-- [ ] A-16d Animacje stanów typu 6 `0x40a020`
+- [x] A-16d Animacje stanów typu 6 `0x40a020`
 - [ ] A-17 Zapis nowych stanów AI
 - [ ] A-18 Bramka Huawei auto, wydanie 0.37
 

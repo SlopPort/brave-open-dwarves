@@ -103,12 +103,12 @@ public final class OriginalGameView extends View {
                 paint.setColor(Color.WHITE);c.drawBitmap(minoskel,new Rect(column*96,row*90,column*96+96,row*90+90),new RectF(enemy.x,enemy.y,enemy.x+96,enemy.y+90),paint);continue;
             }
             if(enemy.type==6){
-                int column=(int)(time*8)%4+(enemy.direction<0?6:0);paint.setColor(Color.WHITE);
-                c.drawBitmap(crawler,new Rect(column*64,0,column*64+64,32),new RectF(enemy.x,enemy.y,enemy.x+64,enemy.y+32),paint);continue;
+                int[] frame=enemy.crawlFrame();int column=frame[0];paint.setColor(Color.WHITE);
+                c.drawBitmap(crawler,new Rect(column*64,frame[1]*32,column*64+64,frame[1]*32+32),new RectF(enemy.x,enemy.y,enemy.x+64,enemy.y+32),paint);continue;
             }
             if(enemy.type==2){
-                int column=(int)(time*8)%4+(enemy.direction<0?6:0);paint.setColor(Color.WHITE);
-                c.drawBitmap(worm,new Rect(column*64,0,column*64+64,25),new RectF(enemy.x,enemy.y,enemy.x+64,enemy.y+25),paint);continue;
+                int[] frame=enemy.crawlFrame();int column=frame[0];paint.setColor(Color.WHITE);
+                c.drawBitmap(worm,new Rect(column*64,frame[1]*25,column*64+64,frame[1]*25+25),new RectF(enemy.x,enemy.y,enemy.x+64,enemy.y+25),paint);continue;
             }
             if(enemy.type==3){
                 int column=(int)(time*9)%6;paint.setColor(Color.WHITE);
