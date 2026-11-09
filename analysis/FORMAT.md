@@ -502,3 +502,9 @@ Port: wysokość bohatera 49 zamiast `0x414ff0(0)`, kierunek po przebudzeniu los
 
 Aktualizacja `0x40e810`. Stan 0: 1 px na tick, gdy `0x415980`/`0x415ae0` (arg 1) i `0x415ce0` (+-32) pozwalają, inaczej zawraca. Po udanym kroku, gdy zegar > +0x32, bohater jest na poziomie (`0x416ee0`), a odległość w kierunku patrzenia mieści się w [64, 320): stan 9 na 29 ticków. Stan 9: przy liczniku 1 pocisk typu 2 (x +-23, y -52), przy 0 +0x32 = zegar + 100 + [-20, 20) i stan 0. Trafienie `0x40ee10`: przy HP <= 0 pięć pocisków typu 2 (x 0, y -32), vx = {-2,-1,0,1,2}*2 z `0x49e600`, vy = {0,-1,-2,-1,0}*2 z `0x49e5ec`; stan 4 na 1125 ticków. Stan 4 przywraca HP z `0x49ebd8` (`0x415090`) bez resetu pozycji, kierunek losowy, stan 6 na 40 ticków, potem 0. Brak grawitacji.
 Port: pociski typu 4 traktuje jako wrogie, co wynika z właściciela, ale bit +0x46 nie został potwierdzony; dźwięki `0x4a6768`/`0x4a676c` i warunek `0x417210` pominięte; odłamki zabitego w pętli pocisków pojawiają się tick później; liczniki bez zapisu (A-17); wysokość bohatera 49 jak przy typie 3.
+
+
+## A-09, A-10, A-11: typ 5 (EXE)
+
+Uwaga: opisy zadań były błędne. `0x40e810` to typ 4; typ 5 to `0x40def0`. Metody aktualizacji `0x40def0` i trafienia `0x40e6f0` nie wołają `0x402a30` ani nie tworzą aktorów (`0x413d90` to cząstki), więc typ 5 nie rzuca i nie rodzi szkieletów tym kodem. Stan 0: 2 px na tick przy sondach (2, +-32); blokada: stan 11 na 75 ticków. Po kroku, gdy zegar > +0x32, bohater na poziomie i odległość w [64, 256): stan 10, licznik 192. Stan 10: licznik -4 na tick; <= 0: +0x32 = zegar + 35, stan 0; inaczej 4 px, a przy blokadzie zmiana kierunku i licznik 0. Stan 11: licznik do 0, stan 0 i zmiana kierunku. Śmierć: stan 4 na 1125 ticków, potem pełne HP w miejscu, losowy kierunek, stan 6 na 39 ticków.
+Port: dźwięki, cząstki i klatki stanów pominięte; liczniki bez zapisu (A-17).

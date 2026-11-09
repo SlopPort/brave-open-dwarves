@@ -155,9 +155,9 @@ Zależy od F-02.
 - [x] A-06 Typ 3: atak
 - [x] A-07 Typ 4: ruch
 - [x] A-08 Typ 4: atak
-- [ ] A-09 Typ 5: ruch `0x40e810`
-- [ ] A-10 Typ 5: rzuty `skel_throw`
-- [ ] A-11 Rodzenie szkieletów `0x40def0`
+- [x] A-09 Typ 5: ruch `0x40e810`
+- [x] A-10 Typ 5: rzuty `skel_throw`
+- [x] A-11 Rodzenie szkieletów `0x40def0`
 - [ ] A-12 Typ 6: ruch `0x409730` lub `0x409cc0`
 - [ ] A-13 Typ 6: strzał
 - [ ] A-14 Obrażenia kontaktowe według typów
