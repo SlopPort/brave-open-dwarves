@@ -125,8 +125,8 @@ ZaleĹĽy od F-02.
 - [x] C-09 Czar 5: klatki `mis_*` i trzy strzaĹ‚y
 - [x] C-10 Czar 6: lot typu 7, klatki
 - [x] C-11 Czar 6: efekt trafienia
-- [ ] C-12 Czar 7: konstruktor i ruch gĹ‚azu
-- [ ] C-13 Czar 7: wybuch `0x405a70`
+- [x] C-12 Czar 7: konstruktor i ruch gĹ‚azu
+- [x] C-13 Czar 7: wybuch `0x405a70`
 - [ ] C-14 Czar 9: pole `+0x3c`, licznik i HUD osĹ‚ony
 - [ ] C-15 Czar 9: flaga `0x400` w podĹ‚oĹĽu i drugi tryb
 - [ ] C-16 Czar 10: orbita typu 13

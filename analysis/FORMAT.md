@@ -418,3 +418,8 @@ Blok `0x40bbbb`: globalna przełączka `0x4a6254` wybiera kierunki {0,3,5} lub {
 ## C-10, C-11: czar 6, typ 7 (EXE)
 
 Rzut `0x40bc50`: typ 7 z przesunięciem połowy szerokości bohatera (35) w kierunku zwrotu, stopy-25, prędkość ±4 (`0x403067`), pole +0x1e = 7. Aktualizacja `0x404d8d`: klatki jak typ 8 (`0x4a61e0` + kierunek, wiek/4 modulo 3). Gdy +0x1e != 0 i budżet == 28, pocisk kopiuje się do wolnego miejsca: kopia ma +0x1e o 1 mniejsze i pełny budżet, a oryginał zeruje +0x1e. Przesunięcie kopii przy szerokości klatki 62: w prawo +54, w lewo -58 (`0x404e33..0x404ee5`, obliczone z rozkazów). C-11: typ 7 ma flagę przebijania i nie ma callbacku, więc trafienie nie ma osobnego efektu poza wspólną obsługą. Kolejność: EXE wstawia kopię do pierwszego wolnego slotu i może ją przetworzyć w tym samym ticku; port dodaje ją po pętli, więc kopia zaczyna ruch ticku następnym (przybliżenie). Bit właściciela kopia ma wyzerowany.
+
+
+## C-12, C-13: czar 7, głaz typu 11 (EXE)
+
+Rzut `0x40bc7f`: ±35 od środka, stopy-35, prędkość ±5 (`0x402fa1`). Aktualizacja `0x404ae1`: sonda `0x405700` przy obu krawędziach klatki 57x59 (poza mapą = grunt, typ 1 lub flaga 0x20 = grunt ze snapem). Toczy się na ziemi; w powietrzu vx=0 i spada z prędkością 5; po lądowaniu wraca do ±5 według zapisanego kierunku. `0x405830`: komórka o 5 kroków przed nim musi istnieć i mieć typ 0, inaczej wybuch. Wybuch `0x405a70` (także przy wyczerpaniu budżetu): 5 pocisków typu 12 w x i y przesuniętych o to samo losowe -8..7, vx 3*(-5..4), vy -3*(2..5). Typ 12 (`0x404853`): klatka l_rock, vy+1 co drugi tick; ani typ 11, ani 12 nie używają wspólnego testu ściany portu. Dźwięk 0x4a6740, kurz i efekt `0x413d90` nie są jeszcze w porcie.
