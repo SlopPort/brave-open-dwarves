@@ -520,3 +520,8 @@ Port: dźwięk `0x4a6764` i cząstki pominięte, pocisk wrogi jak przy typie 4, 
 
 `0x416ac0` nie rozróżnia typów przeciwnika: bez osłony +0x3c przekazuje stałe 5 do `0x40b5b0` lub `0x40d610`. Odrzuca stany bohatera 4 i 5 oraz niezerowe +0x36. Dotyczy tylko aktorów z bitem 2 w +0x4c; bit jest kasowany w stanach 4 i 6, więc ukryty przeciwnik nie zadaje kontaktu (to potwierdza wcześniejszą decyzję portu). Nietoperz w stanie 7 ma bit ustawiony, ale w porcie każda pozycja kontaktu mieści się w jego strefie budzenia.
 Prostokąt: |x wroga - x bohatera| < W wroga/2 + W bohatera/4, |środek y wroga - (stopy bohatera - H/2)| < H wroga/2 + H bohatera/4. Bohater 1: `0x40a300(0)` = 70, `0x40a330` = 75 lub 80; bohater 2: `0x40c110(0)` = 80, `0x40c140` = 75 lub 120 (argument wysokości nie został odczytany). Port używa nadal 13 i 24 wokół prostokąta 32x50: niezgodność otwarta jako A-14a.
+
+
+## A-14a: prostokąt bohatera (EXE)
+
+Oba wywołania `0x416ac0` podają `edx=0` przed metodą wysokości, więc bohater 1 ma 70x75, a bohater 2 ma 80x75 (`0x40c110(0)`, `0x40c140(0)`). Margines x to W/4 = 17 (bohater 2: 20), margines y to 75/4 = 18, środek y bohatera to stopy - 37; pętla kontaktu nie ma testu ścian. Port wylicza stopy jako y + 49, jak `GameSession.feetY`. `CombatWorld.update` nie wie, która postać jest aktywna, więc używa 17 dla obu: dla bohatera 2 margines jest o 3 px za mały. Sonda poziomu `0x416ee0` używa teraz wysokości 75 zamiast 49.

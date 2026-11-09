@@ -180,7 +180,7 @@ public final class CombatWorld {
     /** EXE 0x4073f0 and state 7 of 0x406ec0: hangs at the top of its cell until the hero is near and level with it. */
     private void hangBat(Foe f,float heroX,float heroY){
         if(!f.hung){f.hung=true;int feet=Math.floorDiv((int)f.y+f.height()-1,64)*64+f.height();f.y=feet-f.height()+1;}
-        int feet=(int)f.y+f.height()-1,low=feet-64,high=feet+1,top=(int)heroY,mid=top+24,bottom=top+49;
+        int feet=(int)f.y+f.height()-1,low=feet-64,high=feet+1,bottom=(int)heroY+49,top=bottom-75,mid=bottom-37;
         boolean level=(top>=low&&top<high)||(mid>=low&&mid<high)||(bottom>=low&&bottom<high);
         if(!level||Math.abs(f.center()-heroX-16)>=256)return;
         f.asleep=false;f.direction=randomBelow(2)==0?1:-1;f.y+=32;f.flapClock=OriginalClock.seconds(20);f.climbing=false;
@@ -211,7 +211,7 @@ public final class CombatWorld {
         if(!open||!footing(ground+11,feet+1)||!footing(ground-11,feet+1)){f.direction=-f.direction;return;}
         f.x+=f.direction*OriginalClock.speed(1)*dt;
         float distance=(heroX+16-f.center())*f.direction;
-        int low=feet-64,high=feet+1,top=(int)heroY,mid=top+24,bottom=top+49;
+        int low=feet-64,high=feet+1,bottom=(int)heroY+49,top=bottom-75,mid=bottom-37;
         boolean sameLevel=(top>=low&&top<high)||(mid>=low&&mid<high)||(bottom>=low&&bottom<high);
         if(f.attackCooldown<=0&&sameLevel&&distance>=64&&distance<320)f.attackTime=OriginalClock.seconds(29);
     }
@@ -231,7 +231,7 @@ public final class CombatWorld {
         }
         if(!bruteCanStep(f,2)){f.pauseTime=OriginalClock.seconds(75);return;}
         f.x+=f.direction*OriginalClock.speed(2)*dt;
-        int feet=(int)f.y+f.height()-1,low=feet-64,high=feet+1,top=(int)heroY,mid=top+24,bottom=top+49;
+        int feet=(int)f.y+f.height()-1,low=feet-64,high=feet+1,bottom=(int)heroY+49,top=bottom-75,mid=bottom-37;
         boolean sameLevel=(top>=low&&top<high)||(mid>=low&&mid<high)||(bottom>=low&&bottom<high);
         float distance=(heroX+16-f.center())*f.direction;
         if(f.attackCooldown<=0&&sameLevel&&distance>=64&&distance<256)f.attackTime=OriginalClock.seconds(48);
@@ -256,7 +256,7 @@ public final class CombatWorld {
         if(!open||!footing(ground+8,feet+1)||!footing(ground-8,feet+1)){f.direction=-f.direction;return;}
         f.x+=f.direction*OriginalClock.speed(1)*dt;
         float distance=(heroX+16-f.center())*f.direction;
-        int low=feet-64,high=feet+1,top=(int)heroY,mid=top+24,bottom=top+49;
+        int low=feet-64,high=feet+1,bottom=(int)heroY+49,top=bottom-75,mid=bottom-37;
         boolean sameLevel=(top>=low&&top<high)||(mid>=low&&mid<high)||(bottom>=low&&bottom<high);
         if(f.attackCooldown<=0&&sameLevel&&distance>=64&&distance<256)f.attackTime=OriginalClock.seconds(79);
     }
@@ -434,7 +434,7 @@ public final class CombatWorld {
                 if(f.vy>=0&&(level.solid((int)((f.x+3)/64),row)||level.solid((int)((f.x+f.width()-3)/64),row))){ny=row*64-height;f.vy=0;}
                 f.y=ny;
             }
-            if(immunity<=0&&Math.abs(f.center()-heroX-16)<f.width()/2+13&&Math.abs(f.y+height/2-heroY-25)<height/2+24&&clear(heroX+16,heroY+22,f.center(),f.y+height/2)){health=Math.max(0,health-5);immunity=OriginalClock.seconds(170);}
+            if(immunity<=0&&Math.abs(f.center()-heroX-16)<f.width()/2+17&&Math.abs(f.y+height-1-height/2-heroY-12)<height/2+18){health=Math.max(0,health-5);immunity=OriginalClock.seconds(170);}
             f.attackCooldown-=dt;
             if(f.type==8){
                 if(f.attackTime>0){float before=f.attackTime;f.attackTime=Math.max(0,f.attackTime-dt);if(before>OriginalClock.seconds(1)&&f.attackTime<=OriginalClock.seconds(1))bolts.add(new Bolt(f.center()+f.direction*93,f.y+height-15,f.direction*OriginalClock.speed(10),true,26));if(f.attackTime==0)f.attackCooldown=OriginalClock.seconds(10);}
