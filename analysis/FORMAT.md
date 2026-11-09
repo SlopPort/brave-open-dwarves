@@ -474,3 +474,8 @@ Uproszczenia portu: `0x4175a0` wymaga jeszcze flagi +0x4c bit 2 i warunku `0x417
 `0x40d680` przekazuje do ataku `0x40d760` słowo `0x4a89f8+0x18`. To to samo pole, które ustawia wybór czaru `0x417690`, więc wojownik i mag dzielą jeden numer i te same warunki odblokowania. Sam atak nie sprawdza odblokowania, tylko koszt, więc w porcie wojownik używa `selectedSpell`, wybieranego tym samym przyciskiem. Odrzucenie ataków 3, 7 poza stanem 0 dalej nie jest przeniesione, a przerwa po ataku wojownika to nadal 10 ticków.
 
 Atak jest też odrzucany, gdy zamach +0x38 trwa (`0x40d782`); port przenosi to w `attack`.
+
+
+## C-27, C-28: pociski i liczniki ataku w zapisie (port)
+
+To format portu, nie EXE: zapis v14 dopisuje flagę i 10 floatów liczników (przerwa, zamach, oczekujący atak, kierunek, osłona, jej zegar, przełączka czaru 5, cel ataku 10), potem licznik pocisków (najwyżej 2000) i po 16 floatów na pocisk. Starsze wersje wczytują się bez pocisków i bez liczników. `validate` odrzuca nieskończoności, zły typ i indeksy klatek poza tabelami. Oczekujący atak bez pocisku (8) przy trwającym zamachu jest odrzucany.

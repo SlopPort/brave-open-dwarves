@@ -140,8 +140,8 @@ Zależy od F-02.
 - [x] C-24 Ataki wojownika 4–7
 - [x] C-25 Ataki wojownika 8–11
 - [x] C-26 Wybór ataków wojownika w sterowaniu
-- [ ] C-27 Pociski w locie w zapisie
-- [ ] C-28 Timer ataku w zapisie
+- [x] C-27 Pociski w locie w zapisie
+- [x] C-28 Timer ataku w zapisie
 - [ ] C-29 Fuzz: wszystkie czary i ataki
 - [ ] C-30 Bramka Huawei auto, wydanie 0.36
 

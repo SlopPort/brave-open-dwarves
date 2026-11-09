@@ -139,6 +139,7 @@ public final class GameSession {
         state.energyClock = combat.energyClock;
         state.energy = combat.energy.clone();
         state.captureFoes(combat);
+        state.captureCombat(combat);
         state.captureLifts(lifts);
         state.doorProgress = door.progress;
         state.environment = environment.snapshot();
@@ -180,6 +181,7 @@ public final class GameSession {
         else climbing = level.ladder((int) (x + 16) / 64, (int) (y + 25) / 64);
         for (int i = 0; i < state.taken.length; i++) level.items[i].taken = state.taken[i];
         state.restoreFoes(combat);
+        state.restoreCombat(combat);
         System.arraycopy(state.energy, 0, combat.energy, 0, 4);
         combat.energyClock = state.energyClock;
         System.arraycopy(state.abilityLevels, 0, combat.abilityLevels, 0, 4);

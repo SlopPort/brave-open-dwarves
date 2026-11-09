@@ -129,6 +129,39 @@ public final class CombatWorld {
         Bolt next=new Bolt(b.x,b.y+122,0,false,23);next.damage=b.damage;next.variant=b.variant-1;next.angle=b.angle;next.budget=BOLT_TABLE[23][1];next.age=b.age;b.variant=0;born.add(next);
         spray(b,randomBelow(4)<2?3:5,born);
     }
+    public static final int TIMER_FIELDS=10,BOLT_FIELDS=16,MAX_SAVED_BOLTS=2000;
+    /** Port checkpoint of the attack timers; not an EXE structure. */
+    public float[] saveTimers(){return new float[]{cooldown,swing,meleeWindup,shieldClock,pendingSkyX,pendingSkyY,shield?1:0,pendingAttack,pendingDirection,spellFiveFlip?1:0};}
+    public void loadTimers(float[] t){cooldown=t[0];swing=t[1];meleeWindup=t[2];shieldClock=t[3];pendingSkyX=t[4];pendingSkyY=t[5];shield=t[6]==1;pendingAttack=(int)t[7];pendingDirection=(int)t[8];spellFiveFlip=t[9]==1;}
+    public static boolean validTimers(float[] t){
+        if(t==null||t.length!=TIMER_FIELDS)return false;
+        for(float v:t)if(Float.isNaN(v)||Float.isInfinite(v))return false;
+        float max=OriginalClock.seconds(500);
+        if(t[0]<0||t[0]>max||t[1]<0||t[1]>max||t[2]<0||t[2]>max||t[3]<0||t[3]>max||Math.abs(t[4])>100000||Math.abs(t[5])>100000)return false;
+        if((t[6]!=0&&t[6]!=1)||(t[9]!=0&&t[9]!=1)||(t[8]!=1&&t[8]!=-1)||t[7]!=(int)t[7]||t[7]<0||t[7]>11)return false;
+        return t[2]==0||WARRIOR_ATTACK[(int)t[7]][0]>=0;
+    }
+    public float[][] saveBolts(){
+        int n=Math.min(bolts.size(),MAX_SAVED_BOLTS);float[][] out=new float[n][];
+        for(int i=0;i<n;i++){Bolt b=bolts.get(i);out[i]=new float[]{b.x,b.y,b.life,b.verticalSpeed,b.age,b.speed,b.damage,b.variant,b.generation,b.angle,b.radius,b.budget,b.frame,b.pierce?1:0,b.hostile?1:0,b.kind};}
+        return out;
+    }
+    public void loadBolts(float[][] saved){
+        bolts.clear();
+        for(float[] s:saved){Bolt b=new Bolt(s[0],s[1],s[5],s[14]==1,(int)s[15]);b.life=s[2];b.verticalSpeed=s[3];b.age=s[4];b.damage=(int)s[6];b.variant=(int)s[7];b.generation=(int)s[8];b.angle=(int)s[9];b.radius=(int)s[10];b.budget=(int)s[11];b.frame=(int)s[12];b.pierce=s[13]==1;bolts.add(b);}
+    }
+    /** Rejects values that could index outside the frame tables when a damaged checkpoint is drawn. */
+    public static boolean validBolt(float[] s){
+        if(s==null||s.length!=BOLT_FIELDS)return false;
+        for(float v:s)if(Float.isNaN(v)||Float.isInfinite(v))return false;
+        for(int i=0;i<6;i++)if(Math.abs(s[i])>1000000)return false;
+        for(int i=6;i<13;i++)if(s[i]!=(int)s[i]||Math.abs(s[i])>16000000)return false;
+        if(s[4]<0||(s[13]!=0&&s[13]!=1)||(s[14]!=0&&s[14]!=1)||s[15]!=(int)s[15]||s[15]<0||s[15]>=BOLT_TABLE.length)return false;
+        int kind=(int)s[15];
+        if(kind==9&&(s[7]<0||s[7]>7))return false;
+        if(kind==13&&(s[12]<0||s[12]>3))return false;
+        return kind!=19||(s[12]>=0&&s[12]<=9);
+    }
     /** EXE 0x405700: ground probe at both frame edges; returns true and snaps on solid ground. */
     private boolean boulderGrounded(Bolt b){
         int halfW=b.width()/2,halfH=b.height()/2,cx=(int)b.x,row=(int)Math.floor((b.y+halfH)/64);int[] a=level.cell(Math.floorDiv(cx+halfW,64),row),o=level.cell(Math.floorDiv(cx-halfW,64),row);
