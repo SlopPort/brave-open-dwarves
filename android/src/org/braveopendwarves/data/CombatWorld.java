@@ -19,6 +19,8 @@ public final class CombatWorld {
         public int maxHealth(){return VitalStats.health(type);}
         public Foe(int type,float x,float y){this.type=type;this.x=x;this.y=y;hp=maxHealth();attackCooldown=(type==11||type==12)?fireDelay():.8f;if(type==11||type==12)teleportCooldown=OriginalClock.seconds(100+random.nextInt(200));}
     }
+    /** EXE table 0x49e0e8, index = projectile type: damage, range budget, speed per tick. */
+    public static final int[][] BOLT_TABLE={{0,0,0},{10,256,8},{5,512,4},{4,512,10},{35,16,0},{13,384,8},{7,448,10},{2,32,4},{12,384,8},{5,512,4},{1,1920,6},{3,960,5},{10,320,5},{1,3200,5},{15,640,7},{2,64,2},{5,960,5},{1,384,8},{1,256,8},{1,6400,5},{1,512,8},{10,512,5},{1,256,1},{3,128,4},{5,512,8},{5,512,10},{1,1280,10},{3,512,4}};
     public static final class Bolt {
         public float x,y,life=1.5f;
         public float verticalSpeed,age;
@@ -30,7 +32,7 @@ public final class CombatWorld {
         public final int kind;
         Bolt(float x,float y,float speed){this(x,y,speed,false);}
         Bolt(float x,float y,float speed,boolean hostile){this(x,y,speed,hostile,0);}
-        public Bolt(float x,float y,float speed,boolean hostile,int kind){this.x=x;this.y=y;this.speed=speed;this.hostile=hostile;this.kind=kind;damage=!hostile?(kind==6?7:kind==5?13:kind==8?12:10):kind==26?1:kind==25?5:kind==27?3:kind==9?2:kind==14?15:4;if(!hostile)life=(kind==5||kind==8?384f:256f)/OriginalClock.speed(8);if(!hostile&&kind==6)life=448f/OriginalClock.speed(10);if(kind==3||kind==25)life=512f/OriginalClock.speed(10);if(kind==14)life=640f/OriginalClock.speed(7);if(kind==26)life=1280f/OriginalClock.speed(10);}
+        public Bolt(float x,float y,float speed,boolean hostile,int kind){this.x=x;this.y=y;this.speed=speed;this.hostile=hostile;this.kind=kind;if(kind>=1&&kind<BOLT_TABLE.length&&BOLT_TABLE[kind][2]>0){damage=BOLT_TABLE[kind][0];life=BOLT_TABLE[kind][1]/OriginalClock.speed(BOLT_TABLE[kind][2]);}else{damage=hostile?4:10;if(!hostile)life=256f/OriginalClock.speed(8);}}
     }
     public final ArrayList<Foe> foes=new ArrayList<Foe>();
     public final ArrayList<Bolt> bolts=new ArrayList<Bolt>();
@@ -88,7 +90,7 @@ public final class CombatWorld {
         float[] horizontal={0,1,1.4f},vertical={-1.4f,-1,0};
         for(int ray=0;ray<3;ray++){
             Bolt shot=new Bolt(f.center(),f.y+f.height()-25,horizontal[ray]*OriginalClock.speed(4),true,9);
-            shot.variant=ray;shot.verticalSpeed=vertical[ray]*OriginalClock.speed(4);shot.life=512f/OriginalClock.speed(4);bolts.add(shot);
+            shot.variant=ray;shot.damage=2;shot.verticalSpeed=vertical[ray]*OriginalClock.speed(4);shot.life=512f/OriginalClock.speed(4);bolts.add(shot);
         }
     }
     private void radialSkulls(Foe f){

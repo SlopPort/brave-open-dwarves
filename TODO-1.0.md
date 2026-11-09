@@ -114,8 +114,8 @@ Wymaga B-01 przed dalszą fizyką.
 
 Zależy od F-02.
 
-- [ ] C-01 Rekord pocisku w `CombatWorld`: dane z tabeli `0x49e0e8` zamiast warunków w konstruktorze
-- [ ] C-02 Test tabeli typów 1–27
+- [x] C-01 Rekord pocisku w `CombatWorld`: dane z tabeli `0x49e0e8` zamiast warunków w konstruktorze
+- [x] C-02 Test tabeli typów 1–27
 - [ ] C-03 Wspólne pole `0x18`, odejmowanie zasięgu i wygasanie `0x405a00`
 - [ ] C-04 Odczyt kolizji pocisków `0x4054d0`
 - [ ] C-05 Przebijanie celów i B-02

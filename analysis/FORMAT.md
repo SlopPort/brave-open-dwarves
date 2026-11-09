@@ -388,3 +388,7 @@ PORT: `ReachReport` symuluje tor każdej kabiny logiką `LiftWorld` i łączy od
 ## F-27: klucze w raporcie osiągalności
 
 PORT: mapy mają tylko komórki typu 0 i 1, a jedyną blokadą kluczami są drzwi wyjścia (`keys == 7`), więc kolejność zbierania nie wpływa na osiągalność. Raport wymaga jednego klucza każdego koloru obecnego na mapie zamiast wszystkich przedmiotów-kluczy. Wynik: 42/55 (dochodzi mapa 7). Pozostałe 13 map jest nierozstrzygniętych przez model przybliżony.
+
+## C-01: tabela pocisków 0x49e0e8 (EXE)
+
+Rekordy 0x18 bajtów, indeks = typ 1–27: +0 obrażenia, +4 budżet drogi, +8 float prędkość. Port trzyma te wartości w `CombatWorld.BOLT_TABLE` i liczy czas życia jako droga/prędkość. Typ 4 ma prędkość 0, więc tego wzoru nie da się użyć (WNIOSEK: port nie tworzy tego typu). Pola +0x10 i +0x14 (callback) nie są jeszcze użyte. Tabela podaje dla typu 9 obrażenia 5; żywiołak ognia zmniejsza je do 2 w `0x4078fa..0x407909` (EXE), więc port ustawia to w miejscu tworzenia pocisku. Typ 24 ma 5 obrażeń, a żywiołak podwaja je do 10 (`0x407ae4`), nie do 20 jak w starym teście.

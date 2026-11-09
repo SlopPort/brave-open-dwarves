@@ -43,7 +43,7 @@ public final class BossTest {
         w=new CombatWorld(destination);boss=new CombatWorld.Foe(12,50,100);boss.teleportPending=true;w.foes.add(boss);w.immunity=100;w.update(.001f,20,20);check(boss.center()==352&&boss.y+105==191,"lich shares original teleport floor placement");
         for(int kind:new int[]{9,22,5,20,24,1}){
             w=new CombatWorld(CombatTest.map());boss=new CombatWorld.Foe(11,240,176);boss.teleportCooldown=10;w.foes.add(boss);w.immunity=100;CombatWorld.Bolt shot=new CombatWorld.Bolt(280,216,0,false,kind);w.bolts.add(shot);w.update(0,0,0);
-            int expected=kind==24?730:kind==1?740:750;check(boss.hp==expected&&boss.teleportCooldown==10,"fire elemental projectile immunity and vulnerability without hit teleport");
+            int expected=kind==24||kind==1?740:750;check(boss.hp==expected&&boss.teleportCooldown==10,"fire elemental projectile immunity and vulnerability without hit teleport");
         }
         w=new CombatWorld(CombatTest.map());boss=new CombatWorld.Foe(12,240,151);boss.teleportCooldown=10;w.foes.add(boss);w.immunity=100;w.bolts.add(new CombatWorld.Bolt(286,200,0,false,1));w.update(0,0,0);check(boss.hp==790&&Math.abs(boss.teleportCooldown-5f/75)<.0001f,"lich damage primes five-tick teleport");
         boss.teleportCooldown=2f/75;w.bolts.add(new CombatWorld.Bolt(286,200,0,false,1));w.update(0,0,0);check(Math.abs(boss.teleportCooldown-2f/75)<.0001f,"further hits do not postpone an earlier teleport");
