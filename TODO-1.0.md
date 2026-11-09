@@ -135,7 +135,7 @@ Zależy od F-02.
 - [ ] C-19 Czar 11: licznik `0x4b0444` i obrażenia (częściowo: obrażenia gotowe; drżenie ekranu `0x4b0444` czeka)
 - [x] C-20 Odczyt tabeli wojownika `0x49e4c8`
 - [x] C-21 Odczyt wykonania ataku `0x40dbc0`
-- [ ] C-22 Zasięg ciosu z typu 4
+- [x] C-22 Zasięg ciosu z typu 4
 - [ ] C-23 Ataki wojownika 0, 2, 3
 - [ ] C-24 Ataki wojownika 4–7
 - [ ] C-25 Ataki wojownika 8–11

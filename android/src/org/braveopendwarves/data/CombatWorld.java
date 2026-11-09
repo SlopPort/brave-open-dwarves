@@ -83,8 +83,8 @@ public final class CombatWorld {
         public float x,y,life=1.5f;
         public float verticalSpeed,age;
         public int damage,variant,generation,angle,radius,budget,frame;
-        public int width(){return kind==16?27:kind==13?31:kind==11?57:kind==12?27:kind==6?((((int)(age*OriginalClock.HZ)/4)&1)==0?63:64):kind==5?(speed>0&&((int)(age*OriginalClock.HZ)/4)%3==2?57:58):kind==8||kind==7?62:kind==14?15:kind==9?MISSILE_W[variant]:kind==26?120:kind==3?30:kind==27?38:65;}
-        public int height(){return kind==16?25:kind==13?31:kind==11?59:kind==12?25:kind==6?(speed<0&&(((int)(age*OriginalClock.HZ)/4)&1)==1?16:17):kind==5?56:kind==8||kind==7?30:kind==14?36:kind==9?MISSILE_H[variant]:kind==26?106:kind==3?12:kind==27?((((int)(age*OriginalClock.HZ)/16)&1)==0?31:33):34;}
+        public int width(){return kind==4?100:kind==16?27:kind==13?31:kind==11?57:kind==12?27:kind==6?((((int)(age*OriginalClock.HZ)/4)&1)==0?63:64):kind==5?(speed>0&&((int)(age*OriginalClock.HZ)/4)%3==2?57:58):kind==8||kind==7?62:kind==14?15:kind==9?MISSILE_W[variant]:kind==26?120:kind==3?30:kind==27?38:65;}
+        public int height(){return kind==4?90:kind==16?25:kind==13?31:kind==11?59:kind==12?25:kind==6?(speed<0&&(((int)(age*OriginalClock.HZ)/4)&1)==1?16:17):kind==5?56:kind==8||kind==7?30:kind==14?36:kind==9?MISSILE_H[variant]:kind==26?106:kind==3?12:kind==27?((((int)(age*OriginalClock.HZ)/16)&1)==0?31:33):34;}
         public float speed;
         public final boolean hostile;
         public final int kind;
@@ -120,6 +120,8 @@ public final class CombatWorld {
         if(levelNumber>0&&levelNumber%10==1){Arrays.fill(energy,0);Arrays.fill(abilityLevels,0);selectedSpell=wizard?0:1;energy[selectedSpell]=25;abilityLevels[selectedSpell]=1;}
     }
     public void replenishEnergy(int itemType){for(int i=0;i<4;i++)energy[i]=Math.min(100,energy[i]+ItemRules.energyGain(itemType,i));}
+    /** EXE actor +0x38: seconds until the pending type 4 blow appears. */
+    public float meleeWindup;
     public float immunity,cooldown,swing,webbed;
     public float viewportX,viewportY,viewportWidth=960;
     private final OriginalLevel level;
@@ -186,7 +188,7 @@ public final class CombatWorld {
         if(wizard){float origin=x+16+direction*24,shotY=selectedSpell==3?y+30-random.nextInt(20):y+22;if(clear(x+16,y+22,origin,shotY))bolts.add(new Bolt(origin,shotY,direction*OriginalClock.speed(selectedSpell==3?10:8),false,selectedSpell==0?1:selectedSpell==1?5:selectedSpell==2?8:6));}
         else{
             swing=.16f;
-            for(Foe f:foes)if(f.hp>0&&Math.abs(f.y+f.height()/2-y-25)<45&&(f.center()-x-16)*direction>=-f.width()/2&&(f.center()-x-16)*direction-f.width()/2<86&&clear(x+16,y+22,f.center(),f.y+f.height()/2)){hitFoe(f,35,0);}
+            meleeWindup=OriginalClock.seconds(WARRIOR_ATTACK[1][2]);
         }
         return true;
     }
@@ -195,6 +197,8 @@ public final class CombatWorld {
         // EXE 0x40a4a0: every 12th tick the shield drains one point of channel 1, and ends at zero.
         if(shield){shieldClock+=dt;while(shield&&shieldClock>=12f/OriginalClock.HZ){shieldClock-=12f/OriginalClock.HZ;if(--energy[1]<=0){energy[1]=0;shield=false;}}}
         webbed=Math.max(0,webbed-dt);immunity=Math.max(0,immunity-dt);cooldown=Math.max(0,cooldown-dt);swing=Math.max(0,swing-dt);
+        // EXE 0x40dbc0: the blow appears when the wind-up reaches zero, at the hero's position then.
+        if(meleeWindup>0){meleeWindup-=dt;if(meleeWindup<=.0001f){meleeWindup=0;bolts.add(new Bolt(heroX+16,heroY+49+WARRIOR_ATTACK[1][1],0,false,4));}}
         for(Foe f:foes)if(f.hp>0){
             if((f.type==11||f.type==12)&&f.teleportPending){teleport(f);continue;}
             f.turnCooldown=Math.max(0,f.turnCooldown-dt);
@@ -279,7 +283,7 @@ public final class CombatWorld {
             else if(b.kind==11)rollBoulder(b);
             else if(b.kind==16){int[] here=level.cell((int)(b.x/64),(int)(b.y/64));if(here!=null&&(here[5]&0x400)!=0)b.life=0;else rollBoulder(b);}
             else if(b.kind==12){if(((int)(b.age*OriginalClock.HZ+.5f)&1)==0)b.verticalSpeed+=OriginalClock.HZ;}
-            else if(!clear(previous,previousY,b.x,b.y))b.life=0;
+            else if(b.kind!=4&&!clear(previous,previousY,b.x,b.y))b.life=0;
             // EXE 0x404dd9: when the budget reaches 28 a type 7 shot copies itself one frame ahead.
             if(b.kind==7&&b.generation>0&&b.life>0&&b.life<=7.85f/OriginalClock.HZ){int gap=b.speed>0?62-8:4-62;Bolt copy=new Bolt(b.x+gap,b.y,b.speed,b.hostile,7);copy.damage=b.damage;copy.age=b.age;copy.generation=b.generation-1;b.generation=0;born.add(copy);}
         }
@@ -291,7 +295,7 @@ public final class CombatWorld {
                 if(shield&&immunity<=0&&health>0)energy[1]=Math.max(1,energy[1]-b.damage);
                 else if(immunity<=0&&health>0&&b.damage>0){health=Math.max(0,health-b.damage);immunity=OriginalClock.seconds(170);}b.life=0;
             }
-            if(!b.hostile&&b.life>0)for(Foe f:foes)if(f.hp>0&&Math.abs(f.center()-b.x)<f.width()/2+7&&Math.abs(f.y+f.height()/2-b.y)<f.height()/2+8){
+            if(!b.hostile&&b.life>0)for(Foe f:foes)if(f.hp>0&&Math.abs(f.center()-b.x)<f.width()/2+(b.kind==4?50:7)&&Math.abs(f.y+f.height()/2-b.y)<f.height()/2+(b.kind==4?45:8)){
                 hitFoe(f,b.damage,b.kind);if(!piercing(b.kind))b.life=0;break;
             }
             if(b.life<=0){bolts.remove(i);if(b.kind==11)shatter(b);}

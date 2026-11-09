@@ -7,7 +7,7 @@ public final class BossTest {
         for(int i=0;i<40;i++)w.update(.01f,50,206);check(boss.x==position,"boss holds position while attacking");
         check(!w.bolts.isEmpty()&&w.bolts.get(0).hostile,"boss fires during attack");
         check(w.bolts.get(0).kind==25&&Math.abs(w.bolts.get(0).speed)==750&&w.bolts.get(0).life<52f/75,"boss projectile type speed and range budget");
-        boss.hp=1;w.cooldown=0;check(w.attack(boss.x-50,boss.y,1,false)&&boss.hp<=0&&w.kills==1,"boss can be defeated by melee");
+        boss.hp=1;w.cooldown=0;float meleeX=boss.x-50,meleeY=boss.y;check(w.attack(meleeX,meleeY,1,false),"boss melee accepted");for(int n=0;n<10;n++)w.update(1f/75,meleeX,meleeY);check(boss.hp<=0&&w.kills==1,"boss can be defeated by melee");
         ExitDoor door=new ExitDoor(CombatTest.map());door.unlock();check(door.progress==0,"boss unlock begins door animation");
         try(GogArchive archive=new GogArchive(new java.io.File("Gnomes.dat"))){OriginalLevel level=new OriginalLevel(archive.read("Data/Levels/Level0010.dat"));w=new CombatWorld(level);check(w.foes.size()==1&&w.foes.get(0).type==9,"original map 10 includes boss");}
         w=new CombatWorld(CombatTest.map());boss=new CombatWorld.Foe(10,240,138);boss.attackCooldown=0;w.foes.add(boss);w.immunity=100;

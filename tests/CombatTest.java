@@ -8,11 +8,11 @@ public final class CombatTest {
         return new OriginalLevel(b);
     }
     public static void main(String[] args)throws Exception{
-        CombatWorld w=new CombatWorld(map());CombatWorld.Foe f=new CombatWorld.Foe(4,160,206);w.foes.add(f);f.hp=8;
-        check(w.attack(100,206,1,false),"melee accepted");check(f.hp<=0&&w.kills==1,"melee kill");
-        check(!w.attack(100,206,1,false),"cooldown enforced");
-        w=new CombatWorld(map());f=new CombatWorld.Foe(4,160,206);w.foes.add(f);
-        w.attack(100,206,-1,false);check(f.hp==50,"melee direction");
+        CombatWorld w=new CombatWorld(map());CombatWorld.Foe f=new CombatWorld.Foe(4,140,206);w.foes.add(f);f.hp=8;
+        check(w.attack(100,206,1,false),"melee accepted");for(int n=0;n<9;n++)w.update(1f/75,100,206);check(f.hp==8&&w.bolts.isEmpty(),"melee waits for ten tick wind-up");w.update(1f/75,100,206);check(f.hp<=0&&w.kills==1&&w.bolts.isEmpty(),"melee kill consumes the blow");
+        w.cooldown=1;check(!w.attack(100,206,1,false),"cooldown enforced");
+        w=new CombatWorld(map());f=new CombatWorld.Foe(4,140,206);w.foes.add(f);
+        w.attack(100,206,-1,false);for(int n=0;n<10;n++)w.update(1f/75,100,206);check(f.hp==15,"type 4 blow is centred on the hero and also hits behind");
         w=new CombatWorld(map());f=new CombatWorld.Foe(4,220,206);w.foes.add(f);
         for(int i=0;i<240;i++){w.attack(100,206,1,true);w.update(1f/120,100,206);}
         check(f.hp<=0&&w.kills==1,"projectiles hit and kill once");
@@ -26,7 +26,7 @@ public final class CombatTest {
         w.health=19;w.heal();w.heal();check(w.health==20,"health cap");
         OriginalLevel blocked=map();blocked.cell(2,3)[0]=1;
         w=new CombatWorld(blocked);f=new CombatWorld.Foe(4,180,206);w.foes.add(f);
-        w.attack(100,206,1,false);check(f.hp==50,"melee cannot cross wall");
+        f.x=140;w.attack(100,206,1,false);for(int n=0;n<10;n++)w.update(1f/75,100,206);check(f.hp==15,"type 4 blow has no wall test");
         w=new CombatWorld(blocked);w.attack(100,206,1,true);check(w.bolts.isEmpty(),"muzzle cannot spawn inside wall");
         w=new CombatWorld(blocked);w.attack(50,206,1,true);w.update(.5f,50,206);check(w.bolts.isEmpty(),"projectile cannot tunnel through wall");
         OriginalLevel edge=map();edge.cell(3,4)[0]=0;
@@ -38,7 +38,7 @@ public final class CombatTest {
         for(int i=0;i<120;i++)w.update(1f/120,0,0);check(Math.abs(f.y+20-256)<.1f,"worm rests on floor using short body");
         w=new CombatWorld(map());f=new CombatWorld.Foe(6,400,232);w.foes.add(f);
         for(int i=0;i<360;i++)w.update(1f/120,100,206);check(w.health<20,"crawler projectile damages hero");check(f.hp==15,"hostile bolt does not damage shooter");
-        w=new CombatWorld(map());f=new CombatWorld.Foe(5,160,196);w.foes.add(f);w.attack(100,206,1,false);check(f.hp==40&&w.kills==0,"large skeleton survives one melee strike");
+        w=new CombatWorld(map());f=new CombatWorld.Foe(5,140,196);w.foes.add(f);w.attack(100,206,1,false);for(int n=0;n<10;n++)w.update(1f/75,100,206);check(f.hp==40&&w.kills==0,"large skeleton survives one melee strike");
         w=new CombatWorld(map());w.abilityLevels[0]=1;w.cycleSpell();check(w.selectedSpell==0,"tier needs channel level two");
         w.abilityLevels[0]=2;w.cycleSpell();check(w.selectedSpell==4,"tornado unlocks at level two");
         w.energy[0]=4;check(!w.attack(100,206,1,true),"tornado needs five energy");
