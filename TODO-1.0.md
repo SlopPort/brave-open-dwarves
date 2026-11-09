@@ -62,7 +62,7 @@ Niezależne strumienie: dźwięk (`S`), UI (`U`), analiza przedmiotów (`W`). Fi
 
 ## Bugi i ryzyka
 
-- [ ] B-01 **Blokada:** ustalić, czy wysokość 75 px blokuje mapy 4, 5, 8, 9, 21, 24, 26, 35, 1004, 1005
+- [ ] B-01 **Blokada (częściowo):** mapa 35 to fałszywy alarm, mapy 4 i 1005 odpadły w raporcie; nierozstrzygnięte 5, 8, 9, 21, 24, 26, 1004
 - [ ] B-02 Tornado może nie znikać po trafieniu w oryginale
 - [ ] B-03 Trzymany skok na windzie może nie mieć blokady z `0x40a8fa`
 

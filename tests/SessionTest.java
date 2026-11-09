@@ -106,6 +106,20 @@ public final class SessionTest {
             }
             check(pushed > 20, "hit pushes against facing: " + pushed);
 
+            GameSession pit = new GameSession(archive, save, HOST);
+            pit.load(pit.levels.indexOf("Data/Levels/Level0035.dat"));
+            boolean crossed = false;
+            for (int i = 0; i < 400 && !crossed; i++) {
+                pit.combat.foes.clear();
+                pit.left = true;
+                float cx = pit.x + 16;
+                boolean edge = pit.ground && ((cx < 36 * 64 + 16 && cx > 35 * 64 + 32) || (cx < 33 * 64 + 16 && cx > 32 * 64 + 32));
+                if (edge) pit.jump = pit.jumpHeld = true; else if (pit.ground) pit.jumpHeld = false;
+                pit.step();
+                crossed = pit.x + 16 < 31 * 64 + 32 && pit.ground;
+            }
+            check(crossed && pit.combat.health == 20, "75 px hero crosses the map 35 pit");
+
             GameSession clock = new GameSession(archive, save, HOST);
             clock.load(0);
             clock.tick(.05f);

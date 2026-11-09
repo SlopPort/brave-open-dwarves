@@ -38,6 +38,8 @@ public final class ReachReport {
             int c = p[0], r = p[1];
             for (int d = -1; d <= 1; d += 2) {
                 if (body(c + d, r)) { int t = land(c + d, r); if (t >= 0) add(seen, q, c + d, t); }
+                // Two-row corridor: 53 px of headroom still carries the hero over one empty column.
+                if (!Boolean.getBoolean("nogap") && r + 1 < l.height && body(c + d, r) && body(c + d * 2, r) && support(c + d * 2, r)) add(seen, q, c + d * 2, r);
                 // Rise 120 px: one row up at most, about 90 px sideways while rising, more while falling.
                 for (int up = 1; up <= UP && body(c, r - up); up++)
                     for (int s = 1; s <= 3 && body(c + d * s, r - up); s++) { int t = land(c + d * s, r - up); if (t >= 0) add(seen, q, c + d * s, t); }

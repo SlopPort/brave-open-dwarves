@@ -322,3 +322,8 @@ Raport tests/ReachReport.java jest przybliżony: nie modeluje wind, drzwi ani ws
 Zawartość map bez obsługi w ItemRules (id=liczba): 9=2, 10=17, 11=12, 20=32, 34=40, 51=31, 52=1, 53=5, 54=1, 70=1, 71=1, 79=3, 88=2, 162=1, 182=4. Typy przeciwników na mapach: 2, 3, 4, 5, 6 oraz bossowie 8..12; wszystkie mają model w CombatWorld.
 
 Reakcja bohatera na trafienie (0x40b490 i 0x40b5b0): stan +0x24=5, licznik +0x28=20 kroków, kierunek zachowany, zdrowie maleje o obrażenia pocisku. Przy osłonie +0x3c obrażenia trafiają w energię +0x12 z dolnym limitem 1 (0x40b4c7), bez zmiany zdrowia. Pocisk typu 26 (pajęczyna): +0x48=100 i przypięcie do postaci. Stan 5 obsługuje 0x40b620: co krok licznik -1, przy 0 stan 3 i +0x36=150 kroków ochrony; ruch 5 px na krok przeciwnie do kierunku patrzenia, z sondą 0x415ae0 lub 0x415980, bez ruchu pionowego. Rysowania bohatera (F-01) nie ma pod wskaźnikiem 0x40b490.
+
+## B-01: wysokość bohatera a osiągalność map (stan częściowy)
+
+PORT: symulacja `GameSession` przechodzi przepaść na mapie 35 bohaterem 70×75 w dwuwierszowym korytarzu (test w `SessionTest`). Zgłoszona blokada tej mapy była fałszywym alarmem modelu komórkowego, który wymagał całego wolnego wiersza nad głową.
+WNIOSEK: reguła `ReachReport` o przeskoku jednej pustej kolumny podnosi wynik z 18/55 do 21/55 (odpadają mapy 4, 35, 1005). Raport nadal jest przybliżony: nie symuluje drzwi, kluczy ani wind. Mapy 5, 8, 9, 21, 24, 26 i 1004 pozostają nierozstrzygnięte.
