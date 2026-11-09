@@ -138,7 +138,7 @@ Zależy od F-02.
 - [x] C-22 Zasięg ciosu z typu 4
 - [x] C-23 Ataki wojownika 0, 2, 3 (bez wyboru w sterowaniu, to C-26)
 - [x] C-24 Ataki wojownika 4–7
-- [ ] C-25 Ataki wojownika 8–11
+- [x] C-25 Ataki wojownika 8–11
 - [ ] C-26 Wybór ataków wojownika w sterowaniu
 - [ ] C-27 Pociski w locie w zapisie
 - [ ] C-28 Timer ataku w zapisie

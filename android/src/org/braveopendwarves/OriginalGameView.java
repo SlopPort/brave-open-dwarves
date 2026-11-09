@@ -21,7 +21,7 @@ public final class OriginalGameView extends View {
     AnmAnimations bossWormAnimations;
     Bitmap bossMino;
     AnmAnimations bossMinoAnimations;
-    SpriteFrames.Frame[] stars;SpriteFrames.Frame zelmanRight,zelmanLeft,rockFinger;SpriteFrames.Frame[] flameAxeLeft=new SpriteFrames.Frame[4],flameAxeRight=new SpriteFrames.Frame[4];SpriteFrames.Frame shard;SpriteFrames.Frame[] rocks,tornado,skullRight,skullLeft,fireMissiles,fireballRight,fireballLeft,lightning,earthRight,earthLeft;
+    SpriteFrames.Frame[] stars;SpriteFrames.Frame[] flames=new SpriteFrames.Frame[3],bigBolts=new SpriteFrames.Frame[3],vRocks=new SpriteFrames.Frame[10];SpriteFrames.Frame zelmanRight,zelmanLeft,rockFinger;SpriteFrames.Frame[] flameAxeLeft=new SpriteFrames.Frame[4],flameAxeRight=new SpriteFrames.Frame[4];SpriteFrames.Frame shard;SpriteFrames.Frame[] rocks,tornado,skullRight,skullLeft,fireMissiles,fireballRight,fireballLeft,lightning,earthRight,earthLeft;
     Bitmap lich;AnmAnimations lichAnimations;SpriteFrames.Frame icicle;
     Bitmap fireElemental;AnmAnimations fireElementalAnimations;
     SpriteFrames.Frame webFrame;Bitmap bossSpider;AnmAnimations bossSpiderAnimations;
@@ -47,7 +47,7 @@ public final class OriginalGameView extends View {
         skullRight=new SpriteFrames.Frame[]{frames.get("skull_r1"),frames.get("skull_r2")};skullLeft=new SpriteFrames.Frame[]{frames.get("skull_l1"),frames.get("skull_l2")};
         earthRight=new SpriteFrames.Frame[]{frames.get("bte_right"),frames.get("bte_r2")};earthLeft=new SpriteFrames.Frame[]{frames.get("bte_left"),frames.get("bte_l2")};
         fireballRight=new SpriteFrames.Frame[]{frames.get("fbr_1"),frames.get("fbr_2"),frames.get("fbr_3")};fireballLeft=new SpriteFrames.Frame[]{frames.get("fbl_1"),frames.get("fbl_2"),frames.get("fbl_3")};lightning=new SpriteFrames.Frame[]{frames.get("lightning6_1"),frames.get("lightning6_2"),frames.get("lightning6_3")};
-        fireMissiles=new SpriteFrames.Frame[]{frames.get("mis_8"),frames.get("mis_9"),frames.get("mis_6"),frames.get("mis_3"),frames.get("mis_2"),frames.get("mis_1"),frames.get("mis_4"),frames.get("mis_7")};rocks=new SpriteFrames.Frame[]{frames.get("rock_4"),frames.get("rock_3"),frames.get("rock_2"),frames.get("rock_1")};shard=frames.get("l_rock");rockFinger=frames.get("rock_finger");for(int n=0;n<4;n++){flameAxeLeft[n]=frames.get("flameaxe"+(n+1)+"_l");flameAxeRight[n]=frames.get("flameaxe"+(n+1)+"_r");}zelmanRight=frames.get("zelman_r");zelmanLeft=frames.get("zelman_l");stars=new SpriteFrames.Frame[]{frames.get("star_1"),frames.get("star_2"),frames.get("star_3"),frames.get("star_4")};
+        fireMissiles=new SpriteFrames.Frame[]{frames.get("mis_8"),frames.get("mis_9"),frames.get("mis_6"),frames.get("mis_3"),frames.get("mis_2"),frames.get("mis_1"),frames.get("mis_4"),frames.get("mis_7")};rocks=new SpriteFrames.Frame[]{frames.get("rock_4"),frames.get("rock_3"),frames.get("rock_2"),frames.get("rock_1")};shard=frames.get("l_rock");for(int n=0;n<3;n++){flames[n]=frames.get("fla_"+(n+1)+"r");bigBolts[n]=frames.get("big_bolt"+(n+1));}for(int n=0;n<10;n++)vRocks[n]=frames.get("v_rock"+(10-n));rockFinger=frames.get("rock_finger");for(int n=0;n<4;n++){flameAxeLeft[n]=frames.get("flameaxe"+(n+1)+"_l");flameAxeRight[n]=frames.get("flameaxe"+(n+1)+"_r");}zelmanRight=frames.get("zelman_r");zelmanLeft=frames.get("zelman_l");stars=new SpriteFrames.Frame[]{frames.get("star_1"),frames.get("star_2"),frames.get("star_3"),frames.get("star_4")};
         enemyBoltRight=frames.get("crawler_right");enemyBoltLeft=frames.get("crawler_left");
         bossBoltRight=frames.get("zelman_r");bossBoltLeft=frames.get("zelman_l");
         boltRight=frames.get("bt_right");boltLeft=frames.get("bt_left");load(0);if(session.level==null)throw new IOException(session.error);
@@ -132,6 +132,9 @@ public final class OriginalGameView extends View {
             if(bolt.kind==4)continue;
             if(bolt.kind==24)f=bolt.speed>0?zelmanRight:zelmanLeft;
             if(bolt.kind==18)f=rockFinger;
+            if(bolt.kind==19)f=vRocks[bolt.frame];
+            if(bolt.kind==22)f=flames[((int)(bolt.age*OriginalClock.HZ)/4)%3];
+            if(bolt.kind==23)f=bigBolts[((int)(bolt.age*OriginalClock.HZ)/4)%3];
             if(bolt.kind==20)f=(bolt.speed>0?flameAxeRight:flameAxeLeft)[Math.min(3,(int)(bolt.age*OriginalClock.HZ)/5)];
             if(bolt.kind==21||bolt.kind==17)f=stars[((int)(bolt.age*OriginalClock.HZ)/4)&3];
             if(bolt.kind==12||bolt.kind==16)f=shard;
