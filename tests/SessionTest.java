@@ -93,6 +93,7 @@ public final class SessionTest {
                 p.combat.foes.clear();
                 for (int i = 0; i < 400 && !p.ground; i++) p.step();
                 if (!p.ground) continue;
+                if (p.lifts.lifts.isEmpty()) check(p.feetY() % 64 == 63 && p.centerX() == p.x + 16, "feet rest on the last row above the floor");
                 float startX = p.x, startY = p.y;
                 p.facing = 1;
                 p.left = p.right = false;

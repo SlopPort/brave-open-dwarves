@@ -55,6 +55,11 @@ public final class GameSession {
         if (levels.isEmpty()) throw new IOException("Archiwum nie zawiera poziomow");
     }
 
+    /** EXE actor +0x10: horizontal centre. */
+    public float centerX() { return x + 16; }
+    /** EXE actor +0x14: feet, the last pixel row above the floor tile. */
+    public float feetY() { return y + 49; }
+
     public int totalScore() { return bankedScore + ItemRules.score(level); }
 
     public void resetInput() { left = right = up = down = jump = jumpHeld = fire = false; }
@@ -217,7 +222,7 @@ public final class GameSession {
         for (OriginalLevel.Enemy enemy : level.enemies) if (enemy.type >= 8 && enemy.type <= 12) bossPresent = true;
         for (CombatWorld.Foe foe : combat.foes) if (foe.hp > 0) bossAlive = true;
         if (bossPresent && !bossAlive && door.progress < 0) { door.unlock(); host.doorSound(); }
-        if (door.update(dt, keys, x + 16, y + 49, ground)) advance();
+        if (door.update(dt, keys, centerX(), feetY(), ground)) advance();
         else if (door.started) host.doorSound();
     }
 
@@ -236,7 +241,7 @@ public final class GameSession {
 
     /** Side probe from 0x415980/0x415ae0: feet, middle and head at 3/8 of the width from the center. */
     private boolean sideFree(float dx) {
-        int column = (int) Math.floor((x + 16 + dx + Math.signum(dx) * (HERO_WIDTH * 3 / 8)) / 64), feet = (int) y + 49;
+        int column = (int) Math.floor((centerX() + dx + Math.signum(dx) * (HERO_WIDTH * 3 / 8)) / 64), feet = (int) feetY();
         return free(column, Math.floorDiv(feet, 64)) && free(column, Math.floorDiv(feet - HERO_HEIGHT / 2, 64)) && free(column, Math.floorDiv(feet - HERO_HEIGHT, 64));
     }
 
@@ -274,7 +279,7 @@ public final class GameSession {
         if (!wizard && rise > 0 && vx != 0) vx = Math.signum(vx) * (water ? 3 : 4) * OriginalClock.HZ;
         float nx = x + vx * dt;
         if (vx != 0 && !sideFree(vx * dt)) nx = x;
-        if (rise > 0 && !free((int) Math.floor((x + 16) / 64), Math.floorDiv((int) (y + 49) - HERO_HEIGHT, 64))) rise = 0;
+        if (rise > 0 && !free((int) Math.floor(centerX() / 64), Math.floorDiv((int) feetY() - HERO_HEIGHT, 64))) rise = 0;
         x = Math.max(0, Math.min(level.width * 64 - 32, nx));
         if (climb) vy = ((down ? CLIMB_SPEED : 0) - (up ? CLIMB_SPEED : 0)) * OriginalClock.HZ;
         else if (rise > 0) { vy = -vertical; rise -= vertical * dt; }
@@ -283,7 +288,7 @@ public final class GameSession {
         ground = false;
         if (vy >= 0) {
             int r = (int) ((ny + 50) / 64), reach = HERO_WIDTH / 8;
-            int leftColumn = (int) Math.floor((x + 16 - reach) / 64), rightColumn = (int) Math.floor((x + 16 + reach) / 64);
+            int leftColumn = (int) Math.floor((centerX() - reach) / 64), rightColumn = (int) Math.floor((centerX() + reach) / 64);
             if (floor(leftColumn, r, climb) || floor(rightColumn, r, climb)) { ny = r * 64 - 50; vy = 0; ground = true; }
         }
         else { int r = (int) Math.floor(ny / 64); for (int c = (int) (x + 2) / 64; c <= (int) (x + 29) / 64; c++) if (solid(c, r, climb)) { ny = (r + 1) * 64; vy = 0; rise = 0; break; } }

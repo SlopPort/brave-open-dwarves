@@ -82,7 +82,7 @@ Wymaga B-01 przed dalszą fizyką.
 ## 0.35: fizyka [PC]
 
 - [x] F-01 Odczytać użycie `0x10`, `0x14` przy rysowaniu i ustalić przesunięcie względem portu (EXE, `0x420a10`)
-- [ ] F-02 Przejście współrzędnych na środek x i stopy y w `GameSession`
+- [ ] F-02 Przejście współrzędnych na środek x i stopy y w `GameSession` (częściowo: przeliczenia `centerX`, `feetY`; pola i zapis jeszcze w starym układzie)
 - [ ] F-03 Dostosować `CombatWorld`, drzwi i przedmioty do współrzędnych F-02
 - [ ] F-04 Migracja pozycji w zapisie po F-02
 - [ ] F-05 Ponowny odczyt `0x415980`, `0x415ae0`, `0x416060` z pełną sondą boczną
