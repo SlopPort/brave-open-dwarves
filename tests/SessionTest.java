@@ -166,6 +166,19 @@ public final class SessionTest {
             }
             check(riding != null && riding.vy >= 0, "lift blocks jumping with the option off");
 
+            GameSession second = new GameSession(archive, save, HOST);
+            second.load(second.levels.indexOf("Data/Levels/Level0035.dat"));
+            second.wizard = false;
+            second.combat.foes.clear();
+            second.x = 29 * 64 + 11;
+            second.y = 654;
+            second.step();
+            second.combat.foes.clear();
+            float startFeet = second.feetY();
+            second.up = true;
+            for (int i = 0; i < 3; i++) { second.step(); second.combat.foes.clear(); }
+            check(second.climbing && startFeet - second.feetY() == 6, "second hero uses the same ladder state");
+
             GameSession air = new GameSession(archive, save, HOST);
             air.load(air.levels.indexOf("Data/Levels/Level0035.dat"));
             air.combat.foes.clear();

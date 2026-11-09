@@ -94,8 +94,8 @@ Wymaga B-01 przed dalszą fizyką.
 - [x] F-11 Drabina: ruch boczny i zejście `0x40ad36`, `0x415e20` (EXE)
 - [x] F-12 Znaczenie bitu `0x10` w `+0x4c` i `0x4b0c80` (EXE)
 - [x] F-13 Blokada powtarzania skoku (B-03) (EXE)
-- [ ] F-14 Drugi bohater: drabina `0x40ca00`
-- [ ] F-15 Drugi bohater: spadanie `0x40cbfb..0x40cc67`
+- [x] F-14 Drugi bohater: drabina `0x40ca00` (EXE: bez różnic)
+- [x] F-15 Drugi bohater: spadanie `0x40cbfb..0x40cc67` (EXE: bez różnic, właściwa funkcja `0x40cca0`)
 - [ ] F-16 Winda: podparcie `0x415e90`
 - [ ] F-17 Winda: przenoszenie i wejście na kabinę
 - [ ] F-18 Winda: zgniatanie i kolizje kabiny

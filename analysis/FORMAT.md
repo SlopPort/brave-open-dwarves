@@ -353,3 +353,7 @@ EXE `0x40ab6d`, kolejność przycisków: góra, dół, prawo, lewo; brak grawita
 
 EXE: bit 0x10 pola +0x4c ustawia podparcie windą (`0x415ff1`), kasuje `0x415e7b`. `0x4b0c80` to opcja `Jump in lift` z `Gnomes.ini` (`0x417436`, wartość domyślna 0): na windzie skok działa tylko przy opcji różnej od zera (`0x40a8fa`). `0x40a8d9`: drabina przy stopy-64 wyłącza skok.
 PORT: opcja jest stała i wyłączona.
+
+## F-14, F-15: drugi bohater na drabinie i w locie
+
+EXE: `0x40ca00` ma te same stałe, sondy i kolejność co `0x40ab6d`. Spadanie `0x40cca0` jest identyczne z `0x40adf0` poza wywołaniem ataku (`0x40d680` zamiast `0x40af10`). Adresy `0x40cbfb..0x40cc67` z dawnego opisu F-15 to boczne zejście z drabiny, nie spadanie. Kod portu jest wspólny dla obu bohaterów, różnica dotyczy tylko wznoszenia (`0x40c95e`).
