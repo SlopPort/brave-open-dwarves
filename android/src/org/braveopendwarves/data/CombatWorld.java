@@ -30,6 +30,10 @@ public final class CombatWorld {
     private static final int[] SPELL_DELAY={8,8,8,1,8,10,8,10,8,8,8,2};
     /** EXE 0x40af10: 16 ticks of shot pose, then counter must exceed the delay. */
     public static int castTicks(int spell){return 16+SPELL_DELAY[spell]+1;}
+    /** EXE table 0x49e4c8 per warrior attack: cost, channel (id%4 implied), delay +8, flag +0xa. */
+    public static final int[][] WARRIOR_TABLE={{2,8,1},{2,8,1},{2,8,1},{2,10,0},{5,8,1},{5,8,1},{5,8,1},{5,10,0},{9,8,1},{9,8,1},{9,8,1},{9,10,1}};
+    /** EXE 0x40d8ff..0x40db66: projectile type, y offset from feet, wind-up ticks +0x38; type -1 acts at once. */
+    public static final int[][] WARRIOR_ATTACK={{24,-25,19},{4,-32,10},{21,-30,20},{12,0,20},{24,-25,19},{20,-35,19},{17,-30,20},{18,-3,19},{-1,-25,19},{22,-18,19},{23,0,19},{19,0,19}};
     /** EXE direction tables 0x49e388 and 0x49e3a8, multiplied by the shot speed. */
     public static final float[] DIR_X={0,1,1.4f,1,0,-1,-1.4f,-1},DIR_Y={-1.4f,-1,0,1,1.4f,1,0,-1.4f};
     /** Sizes of mis_8,9,6,3,2,1,4,7 (frame cache 0x4a614c, indexed by direction). */
