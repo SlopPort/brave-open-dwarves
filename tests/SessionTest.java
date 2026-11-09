@@ -121,6 +121,15 @@ public final class SessionTest {
             }
             check(crossed && pit.combat.health == 20, "75 px hero crosses the map 35 pit");
 
+            GameSession low = new GameSession(archive, save, HOST);
+            low.load(low.levels.indexOf("Data/Levels/Level0035.dat"));
+            for (int i = 0; i < 100 && !low.ground; i++) low.step();
+            low.combat.foes.clear();
+            low.jump = low.jumpHeld = true;
+            float highest = low.feetY();
+            for (int i = 0; i < 25; i++) { low.combat.foes.clear(); low.step(); low.jumpHeld = true; highest = Math.min(highest, low.feetY()); }
+            check(highest > 703 - GameSession.JUMP_HEIGHT && (int) highest - GameSession.HERO_HEIGHT - 4 < 576, "ceiling stops the jump in a two-tile corridor: " + highest);
+
             GameSession clock = new GameSession(archive, save, HOST);
             clock.load(0);
             clock.tick(.05f);

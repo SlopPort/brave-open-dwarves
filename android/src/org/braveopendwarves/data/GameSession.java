@@ -235,8 +235,7 @@ public final class GameSession {
     }
 
     private boolean free(int column, int row) {
-        if (row < 0) return true;
-        return column >= 0 && column < level.width && row < level.height && level.cell(column, row)[0] == 0;
+        return column >= 0 && row >= 0 && column < level.width && row < level.height && level.cell(column, row)[0] == 0;
     }
 
     /** Side probe from 0x415980/0x415ae0: feet, middle and head at 3/8 of the width from the center. */
@@ -291,7 +290,7 @@ public final class GameSession {
             int leftColumn = (int) Math.floor((centerX() - reach) / 64), rightColumn = (int) Math.floor((centerX() + reach) / 64);
             if (floor(leftColumn, r, climb) || floor(rightColumn, r, climb)) { ny = r * 64 - 50; vy = 0; ground = true; }
         }
-        else { int r = (int) Math.floor(ny / 64); for (int c = (int) (x + 2) / 64; c <= (int) (x + 29) / 64; c++) if (solid(c, r, climb)) { ny = (r + 1) * 64; vy = 0; rise = 0; break; } }
+        else if (climb) { int r = (int) Math.floor(ny / 64); for (int c = (int) (x + 2) / 64; c <= (int) (x + 29) / 64; c++) if (solid(c, r, climb)) { ny = (r + 1) * 64; vy = 0; rise = 0; break; } }
         if (vy >= 0) for (LiftWorld.Lift lift : lifts.lifts) {
             float floor = lift.floor();
             if (x + 29 > lift.x - lift.halfWidth() && x + 2 < lift.x + lift.halfWidth() && y + 50 <= floor + 3 && ny + 50 >= floor && floor - 50 <= ny) { ny = floor - 50; vy = 0; ground = true; }

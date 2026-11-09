@@ -85,8 +85,8 @@ Wymaga B-01 przed dalszą fizyką.
 - [ ] F-02 Przejście współrzędnych na środek x i stopy y w `GameSession` (częściowo: przeliczenia `centerX`, `feetY`; pola i zapis jeszcze w starym układzie)
 - [ ] F-03 Dostosować `CombatWorld`, drzwi i przedmioty do współrzędnych F-02
 - [ ] F-04 Migracja pozycji w zapisie po F-02
-- [ ] F-05 Ponowny odczyt `0x415980`, `0x415ae0`, `0x416060` z pełną sondą boczną
-- [ ] F-06 Ponowny odczyt sufitu `0x415c40`, test korytarza dwukafelkowego
+- [x] F-05 Ponowny odczyt `0x415980`, `0x415ae0`, `0x416060` z pełną sondą boczną (EXE; kolizja z kabiną w F-18)
+- [x] F-06 Ponowny odczyt sufitu `0x415c40`, test korytarza dwukafelkowego (EXE)
 - [ ] F-07 Rozstrzygnąć B-01 i uruchomić `ReachReport`
 - [ ] F-08 Drabina: chwytanie w górę `0x40a7f1`
 - [ ] F-09 Drabina: chwytanie w dół `0x40a956`

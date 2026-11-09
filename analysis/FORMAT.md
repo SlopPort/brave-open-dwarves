@@ -333,3 +333,9 @@ WNIOSEK: reguła `ReachReport` o przeskoku jednej pustej kolumny podnosi wynik z
 EXE `0x4209f0..0x420b13`: rozmiar klatki pobierany z `edx=1` (`0x414fa0`/`0x414ff0`, dla bohatera 80×80; `edx=0` daje kolizyjne 70×75). Lewa krawędź = `+0x10 - kamera_x(0x4b045c) - szer/2`, dół = `+0x14 - kamera_y(0x4b0458) - 5`, góra = dół - wys. Prostokąt źródłowy z wrappera `0x415040`, kopiowanie `Blt` z przycięciem `0x420810`.
 EXE: rekord tabeli metod aktora ma 0x18 bajtów i zaczyna się od `0x49eab8` (`(typ-1)*0x18`), kolejność: prostokąt klatki, aktualizacja, szerokość, wysokość, reakcja na trafienie, kolejna metoda. `0x40f160` i `0x40efe0` należą więc do typu 2, nie 1.
 WNIOSEK: stojąc na podłożu `+0x14` = ostatni wiersz nad kafelkiem, co odpowiada `y+49` w porcie. Rysowanie portu: `x-24`, `y-36` (wcześniej `y-28`).
+
+## F-05, F-06: sondy boczne i sufit
+
+EXE `0x415c40`: sufit to jeden punkt (środek, stopy - wysokość), komórka musi istnieć i mieć typ 0. EXE `0x411d90` zwraca NULL poza mapą, także dla wiersza < 0, więc sonda boczna i sufit blokują wtedy ruch.
+EXE `0x415980`: trzy punkty na stopach, głowie i w połowie wysokości, przy środek + dx + 3/8 szerokości; wymaga też zera z `0x416060`, czyli braku kolizji z kabinami wind (typ 2 w `0x4a9e10`). Tej części port jeszcze nie ma (F-18).
+PORT: usunięto starą kontrolę sufitu `x+2..x+29` poza drabiną; drabiny obejmie F-10.
