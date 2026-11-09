@@ -396,3 +396,7 @@ Rekordy 0x18 bajtów, indeks = typ 1–27: +0 obrażenia, +4 budżet drogi, +8 f
 ## C-03: zasięg i wygasanie (EXE)
 
 `0x40330a..0x403380`: co tick po ruchu budżet +2 maleje o prędkość skalarną +0x1a, a gdy ta jest 0, o 1. Gdy budżet < 0, `0x405a00` woła callback z tabeli (+0x14) i zeruje typ. Liczba ticków życia to droga/prędkość + 1; typ 4 ma 17 ticków. Pocisk z obrażeniami < 0 znika w `0x4032c5` bez callbacku. Czas życia w porcie ma margines 0,25 ticka na błąd sumowania float (decyzja portu, nie EXE). Callbacki typów 6, 11, 16, 19, 22 nie są jeszcze podłączone (m.in. C-13).
+
+## C-04: przechwytywanie pocisków (EXE)
+
+`0x403257` wywołuje `0x4054d0` przed ruchem, tylko dla pocisków z bitem 1 pola +0x46 równym 0. Bit ustawia `0x416790` na podstawie właściciela (typ inny niż 0, 1, 7); port traktuje to jako pocisk wroga (WNIOSEK). Kolizja: |x(int) - x2| < w/2 + w2/2 i to samo dla y, z dzieleniem całkowitym. Wrogi pocisk zawsze traci obrażenia przyjaznego; przyjazny traci je tylko bez flagi tabeli +0x10 (bit 2). Wrogi przy obrażeniach < 0 wygasa przez `0x405a00`, a przyjazny przy < 0 kończy pętlę i znika na początku swojego ticka. Efekt `0x413d90` przy zniszczeniu nie jest jeszcze w porcie.

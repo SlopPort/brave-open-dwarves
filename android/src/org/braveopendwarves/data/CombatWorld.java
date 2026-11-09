@@ -23,6 +23,9 @@ public final class CombatWorld {
     public static final int[][] BOLT_TABLE={{0,0,0},{10,256,8},{5,512,4},{4,512,10},{35,16,0},{13,384,8},{7,448,10},{2,32,4},{12,384,8},{5,512,4},{1,1920,6},{3,960,5},{10,320,5},{1,3200,5},{15,640,7},{2,64,2},{5,960,5},{1,384,8},{1,256,8},{1,6400,5},{1,512,8},{10,512,5},{1,256,1},{3,128,4},{5,512,8},{5,512,10},{1,1280,10},{3,512,4}};
     /** EXE 0x40330a..0x403380: each tick budget -= speed (1 if speed is 0); the shot expires once budget < 0. */
     public static int lifeTicks(int kind){int speed=Math.max(1,BOLT_TABLE[kind][2]);return BOLT_TABLE[kind][1]/speed+1;}
+    /** Table field +0x10: the shot keeps its damage when it intercepts (EXE 0x405609). */
+    public static boolean piercing(int kind){return kind>=0&&kind<32&&(PIERCING>>kind&1)!=0;}
+    private static final int PIERCING=1<<7|1<<10|1<<11|1<<13|1<<15|1<<17|1<<18|1<<19|1<<20|1<<22|1<<23|1<<26;
     public static final class Bolt {
         public float x,y,life=1.5f;
         public float verticalSpeed,age;
@@ -193,17 +196,21 @@ public final class CombatWorld {
                 int dir=heroX>=f.x?1:-1;bolts.add(new Bolt(f.x+16+dir*18,f.y+height/2,dir*OriginalClock.speed(10),true,3));f.attackCooldown=1.6f;
             }
         }
+        // EXE 0x403257 / 0x4054d0: runs before movement, friendly shots against hostile ones.
+        for(Bolt a:bolts){
+            if(a.hostile||a.life<=0)continue;
+            for(Bolt b:bolts){
+                if(!b.hostile||b.life<=0)continue;
+                if(Math.abs((int)a.x-b.x)<a.width()/2+b.width()/2&&Math.abs((int)a.y-b.y)<a.height()/2+b.height()/2){
+                    int enemy=b.damage;b.damage-=a.damage;if(!piercing(a.kind))a.damage-=enemy;
+                    if(b.damage<0)b.life=0;
+                    if(a.damage<0){a.life=0;break;}
+                }
+            }
+        }
         for(Bolt b:bolts){
             b.life-=dt;b.age+=dt;if(b.kind==26&&b.damage!=0)b.verticalSpeed+=.5f*OriginalClock.HZ*OriginalClock.HZ*dt;float previous=b.x,previousY=b.y;b.x+=b.speed*dt;b.y+=b.verticalSpeed*dt;
             if(!clear(previous,previousY,b.x,b.y))b.life=0;
-        }
-        for(int i=0;i<bolts.size();i++)for(int j=i+1;j<bolts.size();j++){
-            Bolt a=bolts.get(i),b=bolts.get(j);
-            if(a.life<=0||b.life<=0||a.hostile==b.hostile)continue;
-            if(Math.abs(a.x-b.x)<(a.width()+b.width())/2f&&Math.abs(a.y-b.y)<(a.height()+b.height())/2f){
-                int first=a.damage,second=b.damage;a.damage-=second;b.damage-=first;
-                if(a.damage<0)a.life=0;if(b.damage<0)b.life=0;
-            }
         }
         for(int i=bolts.size()-1;i>=0;i--){
             Bolt b=bolts.get(i);
