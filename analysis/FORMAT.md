@@ -467,3 +467,10 @@ Niepodłączone: rysowanie wzrostu rock_finger (klatka jest zawsze pełna), drż
 
 Atak 8 (`0x40da79`): bez osłony ustawia +0x3c=500 i +0x36=0, z osłoną od razu typ 1 w środku, y -25. Atak 9: typ 22, dane 12, bez prędkości (`0x402ce3`). Aktualizacja `0x40387e`: fla_1r..3r 32x29, klatka (wiek/4)%3; komórka na (y+14-1) typu 1 lub z flagą 0x80 kończy pocisk; komórka na (y+14+1) typu 0 bez flagi 0x20 oznacza spadanie o 4; inaczej przy danych != 0 i budżecie < 250 kopia dane-1, pełny budżet, wiek 0, przesunięta o +30 lub -31. Atak 10 (`0x40dadc`): x = środek ekranu albo x celu z `0x4175a0` (najbliższy wróg w promieniu 768 do stóp), y = góra ekranu; przesunięcie względem bohatera liczone przy rzucie. Typ 23 (`0x4035f8`, dane 5): big_bolt1..3, szerokości 23, 35, 29, wysokość 122; przy budżecie <= 120 kopia dane-1 o 122 niżej, z zachowanym wiekiem, oraz iskra typu 8 w kierunku 3 lub 5 (po 50%), jak w typie 17. Typ 19 (`0x403ce1`, atak 11): v_rock10..1 wg budżet*9/6400, 27x25; x = środek bohatera ±64, a = wiek*7, r = a%40, v = r gdy a/40 nieparzyste, inaczej 40-r, y = stopy-(40-v).
 Uproszczenia portu: `0x4175a0` wymaga jeszcze flagi +0x4c bit 2 i warunku `0x417210`, którego nie odczytano; port bierze każdego żywego wroga w promieniu. Typ 19 używa kierunku z chwili ataku, EXE bieżącego zwrotu bohatera. Dzieci kopiują się bez aktualizacji w tym samym ticku. Wysokość 40 wzięto z `0x40a330`, jak przy typie 13.
+
+
+## C-26: wybór ataku wojownika (EXE)
+
+`0x40d680` przekazuje do ataku `0x40d760` słowo `0x4a89f8+0x18`. To to samo pole, które ustawia wybór czaru `0x417690`, więc wojownik i mag dzielą jeden numer i te same warunki odblokowania. Sam atak nie sprawdza odblokowania, tylko koszt, więc w porcie wojownik używa `selectedSpell`, wybieranego tym samym przyciskiem. Odrzucenie ataków 3, 7 poza stanem 0 dalej nie jest przeniesione, a przerwa po ataku wojownika to nadal 10 ticków.
+
+Atak jest też odrzucany, gdy zamach +0x38 trwa (`0x40d782`); port przenosi to w `attack`.

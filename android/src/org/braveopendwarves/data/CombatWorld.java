@@ -193,8 +193,6 @@ public final class CombatWorld {
     public void replenishEnergy(int itemType){for(int i=0;i<4;i++)energy[i]=Math.min(100,energy[i]+ItemRules.energyGain(itemType,i));}
     /** EXE actor +0x38: seconds until the pending type 4 blow appears. */
     public float meleeWindup;
-    /** Warrior attack id from WARRIOR_ATTACK; 1 is the free basic blow. */
-    public int selectedWarrior=1;
     private int pendingAttack=1,pendingDirection=1;
     private float pendingSkyX,pendingSkyY;
     public float immunity,cooldown,swing,webbed;
@@ -249,8 +247,8 @@ public final class CombatWorld {
     }
     public boolean attack(float x,float y,int direction,boolean wizard){
         int cost=selectedSpell>=0&&selectedSpell<SPELL_COST.length?SPELL_COST[selectedSpell]:0;
-        int attackId=selectedWarrior>=0&&selectedWarrior<=11?selectedWarrior:1,warriorCost=attackId==1?0:WARRIOR_TABLE[attackId][0];
-        if(cooldown>0||health<=0||webbed>0||(wizard&&(!spellUnlocked(selectedSpell)||energy[selectedSpell%4]<cost))||(!wizard&&energy[attackId%4]<warriorCost))return false;
+        int attackId=selectedSpell>=0&&selectedSpell<=11?selectedSpell:1,warriorCost=attackId==1?0:WARRIOR_TABLE[attackId][0];
+        if(cooldown>0||health<=0||webbed>0||(wizard&&(!spellUnlocked(selectedSpell)||energy[selectedSpell%4]<cost))||(!wizard&&(meleeWindup>0||energy[attackId%4]<warriorCost)))return false;
         if(!wizard)energy[attackId%4]-=warriorCost;
         if(wizard)energy[selectedSpell%4]-=cost;
         cooldown=wizard?OriginalClock.seconds(castTicks(selectedSpell)):OriginalClock.seconds(10);
