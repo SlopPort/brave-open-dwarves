@@ -37,7 +37,8 @@ public final class CombatTest {
         w=new CombatWorld(edge);f=new CombatWorld.Foe(4,90,151);w.foes.add(f);
         for(int i=0;i<600;i++)w.update(1f/120,0,0);check(f.x+92<=194&&f.y<=151.1f,"patrol avoids missing floor");
         w=new CombatWorld(map());f=new CombatWorld.Foe(3,200,100);w.foes.add(f);
-        for(int i=0;i<120;i++)w.update(1f/120,0,0);check(Math.abs(f.y-100)<.01f,"bat does not fall");
+        w.update(1f/75,900,160);check(f.asleep&&f.y==129&&f.x==200,"bat hangs in its cell while the hero is far");w.immunity=100;w.update(1f/75,100,160);check(!f.asleep&&f.y==161,"bat drops 32 px and wakes near a level hero");float batX=f.x;w.update(1f/75,100,160);check(Math.abs(Math.abs(f.x-batX)-4)<.01f&&Math.abs(f.y-163)<.01f,"bat flies four across and two down");for(int n=0;n<19;n++)w.update(1f/75,100,160);check(f.climbing,"bat climbs after 20 ticks");
+        f.hp=1;w.bolts.add(new CombatWorld.Bolt(f.center(),f.y+27,0,false,1));w.update(1f/75,100,160);check(f.hp<=0&&w.kills==1,"bat can be killed");for(int n=0;n<1125;n++)w.update(1f/75,100,160);check(f.hp==10&&f.x==200&&f.hiddenTime>0&&f.asleep&&w.kills==0,"bat returns after 1125 ticks");
         w=new CombatWorld(map());f=new CombatWorld.Foe(2,200,231);w.foes.add(f);
         for(int i=0;i<120;i++)w.update(1f/120,0,0);check(Math.abs(f.y+25-256)<.1f,"worm rests on floor using short body");
         w=new CombatWorld(map());f=new CombatWorld.Foe(6,400,224);w.foes.add(f);

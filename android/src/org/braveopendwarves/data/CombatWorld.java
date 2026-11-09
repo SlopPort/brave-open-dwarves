@@ -13,13 +13,16 @@ public final class CombatWorld {
         public boolean teleportPending;
         /** EXE states 4 and 6 of type 2: seconds until it returns, and hidden time after returning. */
         public float respawnTime,hiddenTime,spawnX,spawnY;
+        /** EXE type 3: state 7 hanging, flag +0x4c bit 3 climbing, and the 20 tick flap counter. */
+        public boolean asleep,hung,climbing;
+        public float flapClock;
         public int direction=1,hp=2;
         public final int type;
         public int height(){return type==12?105:type==11?80:type==8?122:type==10?118:type==9?40:type==2?25:type==3?54:type==4?105:type==5?90:type==6?32:50;}
         public int width(){return type==12?92:type==11?80:type==8?186:type==10?90:type==9?160:type==2?64:type==3?44:type==4?92:type==5?96:type==6?64:32;}
         public float center(){return x+width()/2f;}
         public int maxHealth(){return VitalStats.health(type);}
-        public Foe(int type,float x,float y){this.type=type;this.x=x;this.y=y;spawnX=x;spawnY=y;hp=maxHealth();attackCooldown=(type==11||type==12)?fireDelay():.8f;if(type==11||type==12)teleportCooldown=OriginalClock.seconds(100+random.nextInt(200));}
+        public Foe(int type,float x,float y){this.type=type;this.x=x;this.y=y;spawnX=x;spawnY=y;hp=maxHealth();asleep=type==3;attackCooldown=(type==11||type==12)?fireDelay():.8f;if(type==11||type==12)teleportCooldown=OriginalClock.seconds(100+random.nextInt(200));}
     }
     /** EXE table 0x49e0e8, index = projectile type: damage, range budget, speed per tick. */
     public static final int[][] BOLT_TABLE={{0,0,0},{10,256,8},{5,512,4},{4,512,10},{35,16,0},{13,384,8},{7,448,10},{2,32,4},{12,384,8},{5,512,4},{1,1920,6},{3,960,5},{10,320,5},{1,3200,5},{15,640,7},{2,64,2},{5,960,5},{1,384,8},{1,256,8},{1,6400,5},{1,512,8},{10,512,5},{1,256,1},{3,128,4},{5,512,8},{5,512,10},{1,1280,10},{3,512,4}};
@@ -172,6 +175,23 @@ public final class CombatWorld {
         if(open&&footing(ground+8,feet+1)&&footing(ground-8,feet+1))f.x+=f.direction*OriginalClock.speed(1)*dt;
         else f.direction=-f.direction;
     }
+    /** EXE 0x4073f0 and state 7 of 0x406ec0: hangs at the top of its cell until the hero is near and level with it. */
+    private void hangBat(Foe f,float heroX,float heroY){
+        if(!f.hung){f.hung=true;int feet=Math.floorDiv((int)f.y+f.height()-1,64)*64+f.height();f.y=feet-f.height()+1;}
+        int feet=(int)f.y+f.height()-1,low=feet-64,high=feet+1,top=(int)heroY,mid=top+24,bottom=top+49;
+        boolean level=(top>=low&&top<high)||(mid>=low&&mid<high)||(bottom>=low&&bottom<high);
+        if(!level||Math.abs(f.center()-heroX-16)>=256)return;
+        f.asleep=false;f.direction=randomBelow(2)==0?1:-1;f.y+=32;f.flapClock=OriginalClock.seconds(20);f.climbing=false;
+    }
+    /** EXE state 0 of 0x406ec0: 2 px up or down, swapping every 20 ticks, and 4 px sideways until a wall 64 px ahead. */
+    private void flyBat(Foe f,float dt){
+        f.flapClock-=dt;if(f.flapClock<=.0001f){f.flapClock=OriginalClock.seconds(20);f.climbing=!f.climbing;}
+        f.y+=(f.climbing?-1:1)*OriginalClock.speed(2)*dt;
+        int cx=(int)f.center(),feet=(int)f.y+f.height()-1,ahead=cx+f.direction*80;
+        boolean open=true;
+        for(int row:new int[]{feet,feet-54,feet-27}){int[] cell=level.cell(Math.floorDiv(ahead,64),Math.floorDiv(row,64));if(cell==null||cell[0]!=0)open=false;}
+        if(open)f.x+=f.direction*OriginalClock.speed(4)*dt;else f.direction=-f.direction;
+    }
     private boolean footing(int x,int y){int[] cell=level.cell(Math.floorDiv(x,64),Math.floorDiv(y,64));return cell==null||cell[0]==1||(cell[5]&0x20)!=0;}
     /** EXE 0x405700: ground probe at both frame edges; returns true and snaps on solid ground. */
     private boolean boulderGrounded(Bolt b){
@@ -287,7 +307,7 @@ public final class CombatWorld {
         f.hp-=damage;
         // Only the lich shortens its teleport delay when hit (0x40846f).
         if(f.type==12)f.teleportCooldown=Math.min(f.teleportCooldown,OriginalClock.seconds(5));
-        if(f.hp<=0){kills++;if(f.type==2)f.respawnTime=OriginalClock.seconds(750);}
+        if(f.hp<=0){kills++;if(f.type==2)f.respawnTime=OriginalClock.seconds(750);if(f.type==3)f.respawnTime=OriginalClock.seconds(1125);}
     }
     public boolean attack(float x,float y,int direction,boolean wizard){
         int cost=selectedSpell>=0&&selectedSpell<SPELL_COST.length?SPELL_COST[selectedSpell]:0;
@@ -319,11 +339,12 @@ public final class CombatWorld {
         if(shield){shieldClock+=dt;while(shield&&shieldClock>=12f/OriginalClock.HZ){shieldClock-=12f/OriginalClock.HZ;if(--energy[1]<=0){energy[1]=0;shield=false;}}}
         webbed=Math.max(0,webbed-dt);immunity=Math.max(0,immunity-dt);cooldown=Math.max(0,cooldown-dt);swing=Math.max(0,swing-dt);
         // EXE 0x40eff7: a dead type 2 returns to its spawn cell after 750 ticks, hidden for 100 more.
-        for(Foe f:foes)if(f.type==2&&f.hp<=0&&f.respawnTime>0){f.respawnTime-=dt;if(f.respawnTime<=.0001f){f.respawnTime=0;f.x=f.spawnX;f.y=f.spawnY;f.hp=f.maxHealth();f.direction=randomBelow(2)==0?1:-1;f.hiddenTime=OriginalClock.seconds(100);kills--;}}
+        for(Foe f:foes)if((f.type==2||f.type==3)&&f.hp<=0&&f.respawnTime>0){f.respawnTime-=dt;if(f.respawnTime<=.0001f){f.respawnTime=0;f.x=f.spawnX;f.y=f.spawnY;f.hp=f.maxHealth();f.direction=randomBelow(2)==0?1:-1;f.hiddenTime=OriginalClock.seconds(f.type==3?99:100);f.asleep=f.type==3;f.hung=false;kills--;}}
         // EXE 0x40dbc0: the blow appears when the wind-up reaches zero, at the hero's position then.
         if(meleeWindup>0){meleeWindup-=dt;if(meleeWindup<=.0001f){meleeWindup=0;releaseBlow(heroX,heroY);}}
         for(Foe f:foes)if(f.hp>0){
             if(f.type==2){if(f.hiddenTime>0){f.hiddenTime=Math.max(0,f.hiddenTime-dt);continue;}crawlWorm(f,dt);}
+            if(f.type==3){if(f.hiddenTime>0){f.hiddenTime=Math.max(0,f.hiddenTime-dt);continue;}if(f.asleep){hangBat(f,heroX,heroY);continue;}flyBat(f,dt);}
             if((f.type==11||f.type==12)&&f.teleportPending){teleport(f);continue;}
             f.turnCooldown=Math.max(0,f.turnCooldown-dt);
             int height=f.height();int front=(int)Math.floor((f.x+(f.direction>0?f.width()+2:-2))/64),feet=(int)Math.floor((f.y+height+1)/64);
@@ -334,8 +355,8 @@ public final class CombatWorld {
             }
             boolean wall=level.solid(front,(int)((f.y+height/2)/64));
             boolean ledge=f.type!=3&&grounded&&!level.solid(front,feet);
-            if(f.type!=2&&(wall||ledge)&&f.turnCooldown<=0&&f.attackTime<=0){f.direction=-f.direction;f.turnCooldown=.15f;}
-            else if(f.type!=2&&!wall&&!ledge&&f.attackTime<=0)f.x+=f.direction*(f.type==8?OriginalClock.speed(4):f.type==9||f.type==10||f.type==11||f.type==12?OriginalClock.speed(3):55)*dt;
+            if(f.type!=2&&f.type!=3&&(wall||ledge)&&f.turnCooldown<=0&&f.attackTime<=0){f.direction=-f.direction;f.turnCooldown=.15f;}
+            else if(f.type!=2&&f.type!=3&&!wall&&!ledge&&f.attackTime<=0)f.x+=f.direction*(f.type==8?OriginalClock.speed(4):f.type==9||f.type==10||f.type==11||f.type==12?OriginalClock.speed(3):55)*dt;
             if(f.type!=3&&f.type!=2){
                 f.vy+=1000*dt;float ny=f.y+f.vy*dt;
                 int row=(int)((ny+height)/64);
