@@ -13,7 +13,12 @@ public final class LiftWorld {
         Lift(OriginalLevel.Marker m){type=m.type;column=m.x;row=m.y;x=column*64+32;y=type==1?(row+1)*64-1:(row+3)*64;previousX=x;previousY=y;}
         public float floor(){return y+(type==1?32:0);}
         public int halfWidth(){return type==1?48:32;}
-        public boolean supports(float left,float feet){return left+29>x-halfWidth()&&left+2<x+halfWidth()&&Math.abs(feet-floor())<4;}
+        /** 0x415f75: either point at centre +/- width/4 inside the cabin. */
+        public boolean overlaps(float center){int reach=GameSession.HERO_WIDTH/4;float a=center-reach,b=center+reach;return (a>=x-halfWidth()&&a<x+halfWidth())||(b>=x-halfWidth()&&b<x+halfWidth());}
+        /** 0x415fdc: feet within 4 px of the deck. */
+        public boolean supports(float center,float feet){return overlaps(center)&&Math.abs(floor()-feet)<4;}
+        /** 0x415fb2: a vertical cabin stops a rising head. */
+        public boolean blocksRise(float center,float feet){float d=feet-floor();return type==2&&overlaps(center)&&d>=10&&d<80;}
     }
     public LiftWorld(OriginalLevel map){level=map;for(OriginalLevel.Marker m:map.markers)if(m.type==1||m.type==2)lifts.add(new Lift(m));}
     public void update(float dt){

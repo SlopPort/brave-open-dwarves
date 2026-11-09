@@ -198,7 +198,7 @@ public final class GameSession {
         time += dt;
         if (combat.health <= 0) { resetInput(); return; }
         LiftWorld.Lift passenger = null;
-        if (vy >= 0) for (LiftWorld.Lift lift : lifts.lifts) if (lift.supports(x, y + 50)) { passenger = lift; break; }
+        if (vy >= 0) for (LiftWorld.Lift lift : lifts.lifts) if (lift.supports(centerX(), feetY())) { passenger = lift; break; }
         onLift = passenger != null;
         lifts.update(dt);
         if (passenger != null) {
@@ -314,6 +314,7 @@ public final class GameSession {
         float nx = x + vx * dt;
         if (vx != 0 && !sideFree(vx * dt)) nx = x;
         if (rise > 0 && !free((int) Math.floor(centerX() / 64), Math.floorDiv((int) feetY() - HERO_HEIGHT, 64))) rise = 0;
+        if (rise > 0) for (LiftWorld.Lift lift : lifts.lifts) if (lift.blocksRise(centerX(), feetY())) rise = 0;
         x = Math.max(0, Math.min(level.width * 64 - 32, nx));
         if (rise > 0) { vy = -vertical; rise -= vertical * dt; }
         else vy = vertical;
@@ -326,7 +327,7 @@ public final class GameSession {
         }
         if (vy >= 0) for (LiftWorld.Lift lift : lifts.lifts) {
             float floor = lift.floor();
-            if (x + 29 > lift.x - lift.halfWidth() && x + 2 < lift.x + lift.halfWidth() && y + 50 <= floor + 3 && ny + 50 >= floor && floor - 50 <= ny) { ny = floor - 50; vy = 0; ground = true; }
+            if (lift.supports(centerX(), ny + 49)) { ny = floor - 50; vy = 0; ground = true; }
         }
         y = Math.max(0, Math.min(level.height * 64 - 50, ny));
     }

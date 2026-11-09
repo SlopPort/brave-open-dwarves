@@ -357,3 +357,7 @@ PORT: opcja jest stała i wyłączona.
 ## F-14, F-15: drugi bohater na drabinie i w locie
 
 EXE: `0x40ca00` ma te same stałe, sondy i kolejność co `0x40ab6d`. Spadanie `0x40cca0` jest identyczne z `0x40adf0` poza wywołaniem ataku (`0x40d680` zamiast `0x40af10`). Adresy `0x40cbfb..0x40cc67` z dawnego opisu F-15 to boczne zejście z drabiny, nie spadanie. Kod portu jest wspólny dla obu bohaterów, różnica dotyczy tylko wznoszenia (`0x40c95e`).
+
+## F-16: podparcie windą
+
+EXE `0x415e60`: punkty środek ± szerokość/4 względem kabiny [x-hw, x+hw), hw 48 dla typu 1 i 32 dla typu 2; pokład typu 1 to y+32. Bez argumentu: |pokład - stopy| < 4 ustawia bit 0x10, stopy = pokład-1, a dla typu 1 przenosi x o przesunięcie kabiny i ustawia stan 0. Z argumentem 1: kabina typu 2 zatrzymuje wznoszenie przy 10 <= stopy-pokład < 80.
