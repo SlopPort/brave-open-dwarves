@@ -219,7 +219,7 @@ public final class CombatWorld {
                 if(immunity<=0&&health>0&&b.damage>0){health=Math.max(0,health-b.damage);immunity=OriginalClock.seconds(170);}b.life=0;
             }
             if(!b.hostile&&b.life>0)for(Foe f:foes)if(f.hp>0&&Math.abs(f.center()-b.x)<f.width()/2+7&&Math.abs(f.y+f.height()/2-b.y)<f.height()/2+8){
-                hitFoe(f,b.damage,b.kind);b.life=0;break;
+                hitFoe(f,b.damage,b.kind);if(!piercing(b.kind))b.life=0;break;
             }
             if(b.life<=0)bolts.remove(i);
         }

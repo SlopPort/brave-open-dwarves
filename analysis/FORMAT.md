@@ -400,3 +400,7 @@ Rekordy 0x18 bajtów, indeks = typ 1–27: +0 obrażenia, +4 budżet drogi, +8 f
 ## C-04: przechwytywanie pocisków (EXE)
 
 `0x403257` wywołuje `0x4054d0` przed ruchem, tylko dla pocisków z bitem 1 pola +0x46 równym 0. Bit ustawia `0x416790` na podstawie właściciela (typ inny niż 0, 1, 7); port traktuje to jako pocisk wroga (WNIOSEK). Kolizja: |x(int) - x2| < w/2 + w2/2 i to samo dla y, z dzieleniem całkowitym. Wrogi pocisk zawsze traci obrażenia przyjaznego; przyjazny traci je tylko bez flagi tabeli +0x10 (bit 2). Wrogi przy obrażeniach < 0 wygasa przez `0x405a00`, a przyjazny przy < 0 kończy pętlę i znika na początku swojego ticka. Efekt `0x413d90` przy zniszczeniu nie jest jeszcze w porcie.
+
+## C-05, B-02: przebijanie (EXE)
+
+`0x416830`: pocisk gracza przegląda 60 aktorów i kończy po pierwszym trafionym. Bez flagi tabeli +0x10 znika (`0x416a67`, `0x405a00`), z flagą zostaje i może trafić znowu w następnym ticku; tornado (typ 10) więc nie znika po trafieniu. Pocisk wroga z flagą też nie znika (`0x4052fe`), ale port tworzy z takich tylko pajęczynę 26 i na razie zostawia jej dotychczasowe znikanie: reakcja bohatera na nią nie jest odczytana (nierozstrzygnięte). `0x405197..0x4051d3`: pocisk wroga pomija bohatera w stanach 4, 5 oraz przy niezerowych +0x36/+0x48 i wtedy leci dalej; port nadal usuwa go przy nietykalności.

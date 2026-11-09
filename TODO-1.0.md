@@ -63,7 +63,7 @@ Niezależne strumienie: dźwięk (`S`), UI (`U`), analiza przedmiotów (`W`). Fi
 ## Bugi i ryzyka
 
 - [ ] B-01 **Blokada (częściowo):** mapa 35 to fałszywy alarm, mapy 4 i 1005 odpadły w raporcie; nierozstrzygnięte 5, 8, 9, 1004
-- [ ] B-02 Tornado może nie znikać po trafieniu w oryginale
+- [x] B-02 Tornado może nie znikać po trafieniu w oryginale
 - [x] B-03 Trzymany skok na windzie może nie mieć blokady z `0x40a8fa` (EXE: blokada opcją `Jump in lift`)
 
 ## 0.34: walidacja [RĘCZNIE]
@@ -118,7 +118,7 @@ Zależy od F-02.
 - [x] C-02 Test tabeli typów 1–27
 - [x] C-03 Wspólne pole `0x18`, odejmowanie zasięgu i wygasanie `0x405a00`
 - [x] C-04 Odczyt kolizji pocisków `0x4054d0`
-- [ ] C-05 Przebijanie celów i B-02
+- [x] C-05 Przebijanie celów i B-02
 - [ ] C-06 Odczyt licznika przerwy: `0x32`, `0x4a6250`, `0x40af10`
 - [ ] C-07 Przeliczenie przerw 25/25/19/6 względem tabeli
 - [ ] C-08 Czar 5: odczyt tabel `0x49e388`, `0x49e3a8`
