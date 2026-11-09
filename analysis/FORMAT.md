@@ -508,3 +508,9 @@ Port: pociski typu 4 traktuje jako wrogie, co wynika z właściciela, ale bit +0
 
 Uwaga: opisy zadań były błędne. `0x40e810` to typ 4; typ 5 to `0x40def0`. Metody aktualizacji `0x40def0` i trafienia `0x40e6f0` nie wołają `0x402a30` ani nie tworzą aktorów (`0x413d90` to cząstki), więc typ 5 nie rzuca i nie rodzi szkieletów tym kodem. Stan 0: 2 px na tick przy sondach (2, +-32); blokada: stan 11 na 75 ticków. Po kroku, gdy zegar > +0x32, bohater na poziomie i odległość w [64, 256): stan 10, licznik 192. Stan 10: licznik -4 na tick; <= 0: +0x32 = zegar + 35, stan 0; inaczej 4 px, a przy blokadzie zmiana kierunku i licznik 0. Stan 11: licznik do 0, stan 0 i zmiana kierunku. Śmierć: stan 4 na 1125 ticków, potem pełne HP w miejscu, losowy kierunek, stan 6 na 39 ticków.
 Port: dźwięki, cząstki i klatki stanów pominięte; liczniki bez zapisu (A-17).
+
+
+## A-12, A-13: typ 6 (EXE)
+
+Aktualizacja `0x409cc0` (nie `0x409730`). Stan 0: 1 px na tick przy sondach (1, +-32), blokada zmienia kierunek. Po kroku, gdy zegar > +0x32, bohater na poziomie i odległość w [64, 256): stan 9 na 79 ticków. Stan 9: przy liczniku 1 pocisk typu 3 (x +-16, y -8), przy 0 +0x32 = zegar + 50 + [-20, 20). Śmierć `0x40a260`: stan 4 na 600 ticków, potem `0x415460` (powrót na start, pełne HP), losowy kierunek, stan 6 na 100 ticków. Brak grawitacji.
+Port: dźwięk `0x4a6764` i cząstki pominięte, pocisk wrogi jak przy typie 4, liczniki bez zapisu (A-17).
