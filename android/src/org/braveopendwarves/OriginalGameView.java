@@ -86,7 +86,7 @@ public final class OriginalGameView extends View {
         }
         drawLifts(c,false);
         for(OriginalLevel.Item item:level.items)if(!item.taken&&item.type>=1&&item.type<=100)tile(c,items,item.type-1,32,item.x-16,item.y-16);
-        for(CombatWorld.Foe enemy:combat.foes)if(enemy.hp>0||enemy.type==8||enemy.type==9||enemy.type==10||enemy.type==11||enemy.type==12){
+        for(CombatWorld.Foe enemy:combat.foes)if(enemy.hp>0||enemy.type==5||enemy.type==8||enemy.type==9||enemy.type==10||enemy.type==11||enemy.type==12){
             if(enemy.type==8||enemy.type==9||enemy.type==10||enemy.type==11||enemy.type==12){
                 String sequence=(enemy.hp<=0?"Dead":enemy.attackTime>0?(enemy.type==10?"Kick":"Attack"):(enemy.type==10&&enemy.vy>1?"Fall":"Walk"))+(enemy.direction>0?"Right":"Left");
                 if(enemy.type==10&&enemy.hp<=0)sequence="Dead";
@@ -99,26 +99,26 @@ public final class OriginalGameView extends View {
                 if(enemy.hp>0){fill(c,enemy.x,enemy.y-12,enemy.width(),5,0xff421f28);fill(c,enemy.x,enemy.y-12,enemy.width()*enemy.hp/enemy.maxHealth(),5,0xffd65c51);}continue;
             }
             if(enemy.type==5){
-                int column=2+(int)(time*7)%4,row=0;if(enemy.direction<0){column=(int)(time*7)%4;row=1;}
-                paint.setColor(Color.WHITE);c.drawBitmap(minoskel,new Rect(column*96,row*90,column*96+96,row*90+90),new RectF(enemy.x-32,enemy.y-30,enemy.x+64,enemy.y+60),paint);continue;
+                int[] frame=enemy.bruteFrame();int column=frame[0],row=frame[1];
+                paint.setColor(Color.WHITE);c.drawBitmap(minoskel,new Rect(column*96,row*90,column*96+96,row*90+90),new RectF(enemy.x,enemy.y,enemy.x+96,enemy.y+90),paint);continue;
             }
             if(enemy.type==6){
                 int column=(int)(time*8)%4+(enemy.direction<0?6:0);paint.setColor(Color.WHITE);
-                c.drawBitmap(crawler,new Rect(column*64,0,column*64+64,32),new RectF(enemy.x-16,enemy.y-8,enemy.x+48,enemy.y+24),paint);continue;
+                c.drawBitmap(crawler,new Rect(column*64,0,column*64+64,32),new RectF(enemy.x,enemy.y,enemy.x+64,enemy.y+32),paint);continue;
             }
             if(enemy.type==2){
                 int column=(int)(time*8)%4+(enemy.direction<0?6:0);paint.setColor(Color.WHITE);
-                c.drawBitmap(worm,new Rect(column*64,0,column*64+64,25),new RectF(enemy.x-16,enemy.y-5,enemy.x+48,enemy.y+20),paint);continue;
+                c.drawBitmap(worm,new Rect(column*64,0,column*64+64,25),new RectF(enemy.x,enemy.y,enemy.x+64,enemy.y+25),paint);continue;
             }
             if(enemy.type==3){
                 int column=(int)(time*9)%6;paint.setColor(Color.WHITE);
-                c.save();if(enemy.direction<0){c.translate((enemy.x+16)*2,0);c.scale(-1,1);}
-                c.drawBitmap(bat,new Rect(column*44,0,column*44+44,54),new RectF(enemy.x-6,enemy.y-11,enemy.x+38,enemy.y+43),paint);c.restore();continue;
+                c.save();if(enemy.direction<0){c.translate((enemy.x+22)*2,0);c.scale(-1,1);}
+                c.drawBitmap(bat,new Rect(column*44,0,column*44+44,54),new RectF(enemy.x,enemy.y,enemy.x+44,enemy.y+54),paint);c.restore();continue;
             }
             // This sheet has 90x105 cells, unlike the hero's 80x80 sheet.
             int column=(int)(time*7)%6,row=enemy.direction>0?0:1;
             paint.setColor(Color.WHITE);
-            c.drawBitmap(skeleton,new Rect(column*90,row*105,column*90+90,row*105+105),new RectF(enemy.x-29,enemy.y-55,enemy.x+61,enemy.y+50),paint);
+            c.drawBitmap(skeleton,new Rect(column*90,row*105,column*90+90,row*105+105),new RectF(enemy.center()-45,enemy.y,enemy.center()+45,enemy.y+105),paint);
         }
         for(CombatWorld.Bolt bolt:combat.bolts){
             SpriteFrames.Frame f=bolt.hostile?(bolt.speed>0?enemyBoltRight:enemyBoltLeft):(bolt.speed>0?boltRight:boltLeft);paint.setColor(Color.WHITE);

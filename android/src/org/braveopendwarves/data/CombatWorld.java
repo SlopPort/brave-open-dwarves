@@ -18,6 +18,18 @@ public final class CombatWorld {
         public float flapClock;
         /** EXE state 11 of type 5: seconds left of the pause before it turns round. */
         public float pauseTime;
+        /** Drives the 6 tick walk cycle of type 5; EXE counter +0x2c. */
+        public float animClock;
+        private static final int[] RISE_FRAMES={0,1,0,1,0,1,2,3,3};
+        /** EXE 0x40e440: column and row of the 96x90 type 5 cell for the current state. */
+        public int[] bruteFrame(){
+            if(hp<=0)return new int[]{0,3};
+            if(hiddenTime>0){int left=(int)Math.ceil(hiddenTime*OriginalClock.HZ-.001f);return new int[]{RISE_FRAMES[Math.max(0,Math.min(8,8-left*8/40))],3};}
+            boolean right=direction>0;
+            if(pauseTime>0){int left=(int)Math.ceil(pauseTime*OriginalClock.HZ-.001f),t=((left>>5)&1)==0?3:2;return new int[]{right?3-t:t,2};}
+            if(attackTime>0)return new int[]{right?0:5,right?0:1};
+            int t=(int)(animClock*OriginalClock.HZ/6+.001f)%4;return new int[]{right?5-t:t,right?0:1};
+        }
         public int direction=1,hp=2;
         public final int type;
         public int height(){return type==12?105:type==11?80:type==8?122:type==10?118:type==9?40:type==2?25:type==3?54:type==4?105:type==5?90:type==6?32:50;}
@@ -221,7 +233,7 @@ public final class CombatWorld {
         for(int i=0;i<5;i++){Bolt b=new Bolt((int)f.center(),(int)f.y+f.height()-1-32,across[i]*OriginalClock.speed(2),true,2);b.verticalSpeed=up[i]*OriginalClock.speed(2);foeShards.add(b);}
     }
     /** EXE 0x40def0: 2 px walk, a 48 tick charge at 4 px towards a hero 64..255 px ahead, and a 75 tick pause at walls and ledges. */
-    private void chargeBrute(Foe f,float dt,float heroX,float heroY){
+    private void chargeBrute(Foe f,float dt,float heroX,float heroY){f.animClock+=dt;
         if(f.pauseTime>0){f.pauseTime-=dt;if(f.pauseTime<=.0001f){f.pauseTime=0;f.direction=-f.direction;}return;}
         if(f.attackTime>0){
             f.attackTime-=dt;

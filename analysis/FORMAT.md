@@ -531,3 +531,9 @@ Oba wywołania `0x416ac0` podają `edx=0` przed metodą wysokości, więc bohate
 
 Metody trafienia typów 2 (`0x40f320`), 3 (`0x407370`), 4 (`0x40ee10`), 5 (`0x40e6f0`) i 6 (`0x40a260`) odejmują obrażenia od +0x20 i nic więcej, dopóki HP > 0: bez odrzutu, ogłuszenia i zmiany kierunku. Przy HP <= 0 ustawiają stan 4 z licznikiem odrodzenia (750, 1125, 1125, 1125, 600), cząstki `0x413d90`, a typ 4 dodatkowo pięć pocisków. Zwracają 1, co w `0x416ac0` dolicza punkty `0x49ec0c` do `0x4a89fc`.
 Port: cząstki pominięte; punktów za pokonanie nadal nie dolicza (`GameSession.totalScore` liczy tylko przedmioty).
+
+
+## A-16: klatki typu 5 (EXE)
+
+`0x40e440`, komórka 96x90. Stan 4: kolumna 0, wiersz 3. Stan 0: t = `0x49e5c0[+0x30]` = {0,1,2,3}, klatka co 6 ticków; prawo: kolumna 5-t, wiersz 0, lewo: kolumna t, wiersz 1. Stan 10: t = 5 z `0x49e5b8`: prawo kolumna 0 wiersz 0, lewo kolumna 5 wiersz 1. Stan 11: +0x30 = bit 5 licznika, t = {3,2} z `0x49e5b0`; prawo kolumna 3-t, lewo t, wiersz 2. Stan 6: kolumna `0x49e590[8 - licznik*8/40]` = {0,1,0,1,0,1,2,3,3}, wiersz 3.
+Port rysował typy 2-6 ze starymi przesunięciami sprzed A-02; teraz komórka leży dokładnie na prostokącie aktora (EXE rysuje przy środku x i stopach). Pozostałe typy mają nadal przybliżone cykle: A-16a..d. Rysowania nie sprawdzono na ekranie.
