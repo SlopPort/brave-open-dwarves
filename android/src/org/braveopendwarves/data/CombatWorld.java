@@ -26,6 +26,10 @@ public final class CombatWorld {
     /** Table field +0x10: the shot keeps its damage when it intercepts (EXE 0x405609). */
     public static boolean piercing(int kind){return kind>=0&&kind<32&&(PIERCING>>kind&1)!=0;}
     private static final int PIERCING=1<<7|1<<10|1<<11|1<<13|1<<15|1<<17|1<<18|1<<19|1<<20|1<<22|1<<23|1<<26;
+    /** EXE table 0x49e400 field +8, per spell. */
+    private static final int[] SPELL_DELAY={8,8,8,1,8,10,8,10,8,8,8,2};
+    /** EXE 0x40af10: 16 ticks of shot pose, then counter must exceed the delay. */
+    public static int castTicks(int spell){return 16+SPELL_DELAY[spell]+1;}
     public static final class Bolt {
         public float x,y,life=1.5f;
         public float verticalSpeed,age;
@@ -118,7 +122,7 @@ public final class CombatWorld {
         int cost=selectedSpell>=0&&selectedSpell<SPELL_COST.length?SPELL_COST[selectedSpell]:0;
         if(cooldown>0||health<=0||webbed>0||(wizard&&(!spellUnlocked(selectedSpell)||energy[selectedSpell%4]<cost)))return false;
         if(wizard)energy[selectedSpell%4]-=cost;
-        cooldown=wizard?OriginalClock.seconds(selectedSpell==3?6:selectedSpell==2?19:25):OriginalClock.seconds(10);
+        cooldown=wizard?OriginalClock.seconds(castTicks(selectedSpell)):OriginalClock.seconds(10);
         if(wizard&&selectedSpell==8){for(int i=0;i<7;i++){Bolt b=new Bolt(viewportX+10+random.nextInt(Math.max(1,(int)viewportWidth-20)),viewportY,0,false,14);b.damage=15;b.verticalSpeed=OriginalClock.speed(7+random.nextInt(4));bolts.add(b);}return true;}
         if(wizard&&selectedSpell==4){float origin=x+16+direction*35,shotY=y+24;if(clear(x+16,y+24,origin,shotY)){Bolt b=new Bolt(origin,shotY,direction*OriginalClock.speed(6),false,10);bolts.add(b);}return true;}
         if(wizard){float origin=x+16+direction*24,shotY=selectedSpell==3?y+30-random.nextInt(20):y+22;if(clear(x+16,y+22,origin,shotY))bolts.add(new Bolt(origin,shotY,direction*OriginalClock.speed(selectedSpell==3?10:8),false,selectedSpell==0?1:selectedSpell==1?5:selectedSpell==2?8:6));}
