@@ -21,6 +21,7 @@ public final class EnvironmentWorld {
         water=cell!=null&&(cell[5]&0x80)!=0;
         if(cell!=null&&(cell[5]&0x400)!=0){combat.health=0;return;}
         if(!water){clock=0;counter=0;interval=128;return;}
+        combat.shield=false; // EXE 0x40b85a: water ends the first hero shield.
         clock+=dt*OriginalClock.HZ;
         while(clock>=1&&combat.health>0){clock-=1;counter++;
             if(counter>=interval){counter=0;interval=Math.max(0,interval-8);combat.health--;remainder=0;}

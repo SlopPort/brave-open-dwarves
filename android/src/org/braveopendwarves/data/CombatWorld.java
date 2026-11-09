@@ -70,13 +70,16 @@ public final class CombatWorld {
     public final ArrayList<Foe> foes=new ArrayList<Foe>();
     public final ArrayList<Bolt> bolts=new ArrayList<Bolt>();
     public int health=20,kills;
+    /** Hero field +0x3c: non-zero while the spell 9 shield is up. */
+    public boolean shield;
+    private float shieldClock;
     public final int[] energy={25,0,0,0};
     public final int[] abilityLevels={1,0,0,0};
     public int selectedSpell;
     public void collectPowerOrb(int type){int channel=ItemRules.powerOrbChannel(type);if(channel>=0)abilityLevels[channel]=(abilityLevels[channel]+1)&255;}
     /** Spell id is channel+tier*4; costs from 0x49e400. */
     public static final int SPELL_COUNT=12;
-    public static boolean spellImplemented(int id){return id>=0&&id<8||id==8;}
+    public static boolean spellImplemented(int id){return id>=0&&id<10;}
     private static final int[] SPELL_COST={1,2,2,1,5,3,5,5,7,3,7,7};
     /** Unlock rule from 0x417768: channel level must reach tier+1. */
     public boolean spellUnlocked(int id){return spellImplemented(id)&&abilityLevels[id%4]>=id/4+1;}
@@ -151,6 +154,7 @@ public final class CombatWorld {
         if(wizard&&selectedSpell==5){spellFiveFlip=!spellFiveFlip;int[] rays=spellFiveFlip?new int[]{0,3,5}:new int[]{1,4,7};for(int ray:rays){Bolt b=new Bolt(x+16,y+24,DIR_X[ray]*OriginalClock.speed(4),false,9);b.variant=ray;b.verticalSpeed=DIR_Y[ray]*OriginalClock.speed(4);bolts.add(b);}return true;}
         if(wizard&&selectedSpell==6){Bolt b=new Bolt(x+16+direction*35,y+24,direction*OriginalClock.speed(4),false,7);b.generation=7;bolts.add(b);return true;}
         if(wizard&&selectedSpell==7){Bolt b=new Bolt(x+16+direction*35,y+14,direction*OriginalClock.speed(5),false,11);b.variant=direction;bolts.add(b);return true;}
+        if(wizard&&selectedSpell==9){if(!shield){shield=true;immunity=0;}else{int ray=direction>0?2:6;Bolt b=new Bolt(x+16,y+24,DIR_X[ray]*OriginalClock.speed(4),false,9);b.variant=ray;b.verticalSpeed=DIR_Y[ray]*OriginalClock.speed(4);bolts.add(b);}return true;}
         if(wizard&&selectedSpell==4){float origin=x+16+direction*35,shotY=y+24;if(clear(x+16,y+24,origin,shotY)){Bolt b=new Bolt(origin,shotY,direction*OriginalClock.speed(6),false,10);bolts.add(b);}return true;}
         if(wizard){float origin=x+16+direction*24,shotY=selectedSpell==3?y+30-random.nextInt(20):y+22;if(clear(x+16,y+22,origin,shotY))bolts.add(new Bolt(origin,shotY,direction*OriginalClock.speed(selectedSpell==3?10:8),false,selectedSpell==0?1:selectedSpell==1?5:selectedSpell==2?8:6));}
         else{
@@ -161,6 +165,8 @@ public final class CombatWorld {
     }
     public void update(float dt,float heroX,float heroY){
         if(health<=0)return;
+        // EXE 0x40a4a0: every 12th tick the shield drains one point of channel 1, and ends at zero.
+        if(shield){shieldClock+=dt;while(shield&&shieldClock>=12f/OriginalClock.HZ){shieldClock-=12f/OriginalClock.HZ;if(--energy[1]<=0){energy[1]=0;shield=false;}}}
         webbed=Math.max(0,webbed-dt);immunity=Math.max(0,immunity-dt);cooldown=Math.max(0,cooldown-dt);swing=Math.max(0,swing-dt);
         for(Foe f:foes)if(f.hp>0){
             if((f.type==11||f.type==12)&&f.teleportPending){teleport(f);continue;}
@@ -252,8 +258,9 @@ public final class CombatWorld {
         for(int i=bolts.size()-1;i>=0;i--){
             Bolt b=bolts.get(i);
             if(b.hostile&&b.life>0&&Math.abs(b.x-heroX-16)<22&&Math.abs(b.y-heroY-25)<28){
-                if(immunity<=0&&health>0&&b.kind==26){webbed=OriginalClock.seconds(100);b.damage=0;}
-                if(immunity<=0&&health>0&&b.damage>0){health=Math.max(0,health-b.damage);immunity=OriginalClock.seconds(170);}b.life=0;
+                if(!shield&&immunity<=0&&health>0&&b.kind==26){webbed=OriginalClock.seconds(100);b.damage=0;}
+                if(shield&&immunity<=0&&health>0)energy[1]=Math.max(1,energy[1]-b.damage);
+                else if(immunity<=0&&health>0&&b.damage>0){health=Math.max(0,health-b.damage);immunity=OriginalClock.seconds(170);}b.life=0;
             }
             if(!b.hostile&&b.life>0)for(Foe f:foes)if(f.hp>0&&Math.abs(f.center()-b.x)<f.width()/2+7&&Math.abs(f.y+f.height()/2-b.y)<f.height()/2+8){
                 hitFoe(f,b.damage,b.kind);if(!piercing(b.kind))b.life=0;break;

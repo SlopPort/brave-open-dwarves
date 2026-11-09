@@ -103,7 +103,7 @@ Wymaga B-01 przed dalszą fizyką.
 - [x] F-20 Odpychanie: odczyt pól po trafieniu (EXE, `0x40b490`, `0x40b620`)
 - [x] F-21 Odpychanie: implementacja i blokada sterowania (EXE, `0x40b620`)
 - [x] F-22 Woda: plusk `0x40b7bb` jako zdarzenie (EXE; licznik zdarzeń, bez dźwięku)
-- [ ] F-23 Woda: utrata osłony `0x40b84f` (nierozstrzygnięte: czeka na czar osłony `+0x3c`)
+- [x] F-23 Woda: utrata osłony `0x40b84f` (nierozstrzygnięte: czeka na czar osłony `+0x3c`)
 - [ ] F-24 Stany aktora 0–4 w `GameSession` zamiast `climbing` i `rise`
 - [x] F-25 Stan skoku w zapisie (zapis v13)
 - [x] F-26 `ReachReport`: windy jako połączenia (41/55, model przybliżony)
@@ -127,8 +127,8 @@ Zależy od F-02.
 - [x] C-11 Czar 6: efekt trafienia
 - [x] C-12 Czar 7: konstruktor i ruch głazu
 - [x] C-13 Czar 7: wybuch `0x405a70`
-- [ ] C-14 Czar 9: pole `+0x3c`, licznik i HUD osłony
-- [ ] C-15 Czar 9: flaga `0x400` w podłożu i drugi tryb
+- [x] C-14 Czar 9: pole `+0x3c`, licznik i HUD osłony
+- [x] C-15 Czar 9: flaga `0x400` w podłożu i drugi tryb
 - [ ] C-16 Czar 10: orbita typu 13
 - [ ] C-17 Czar 10: naprowadzanie i dźwięk
 - [ ] C-18 Czar 11: dobór miejsc `0x40be17`

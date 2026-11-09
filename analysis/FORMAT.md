@@ -423,3 +423,9 @@ Rzut `0x40bc50`: typ 7 z przesunięciem połowy szerokości bohatera (35) w kier
 ## C-12, C-13: czar 7, głaz typu 11 (EXE)
 
 Rzut `0x40bc7f`: ±35 od środka, stopy-35, prędkość ±5 (`0x402fa1`). Aktualizacja `0x404ae1`: sonda `0x405700` przy obu krawędziach klatki 57x59 (poza mapą = grunt, typ 1 lub flaga 0x20 = grunt ze snapem). Toczy się na ziemi; w powietrzu vx=0 i spada z prędkością 5; po lądowaniu wraca do ±5 według zapisanego kierunku. `0x405830`: komórka o 5 kroków przed nim musi istnieć i mieć typ 0, inaczej wybuch. Wybuch `0x405a70` (także przy wyczerpaniu budżetu): 5 pocisków typu 12 w x i y przesuniętych o to samo losowe -8..7, vx 3*(-5..4), vy -3*(2..5). Typ 12 (`0x404853`): klatka l_rock, vy+1 co drugi tick; ani typ 11, ani 12 nie używają wspólnego testu ściany portu. Dźwięk 0x4a6740, kurz i efekt `0x413d90` nie są jeszcze w porcie.
+
+
+## C-14, C-15, F-23: czar 9 (EXE)
+
+`0x40bd37`: gdy +0x3c == 0, ustawia je na 500 i zeruje +0x36; wartość 500 działa tylko jako flaga, bo nic jej nie odlicza. Gdy osłona już jest, ten sam czar strzela typem 9 w kierunku zwrotu (+0xc). `0x40a420..0x40a4d2`: przy osłonie cząstki, a co 12. tick globalny kanał 1 maleje o 1 i przy <= 0 osłona znika. Port liczy te 12 ticków od własnego zegara, więc faza jest przybliżona. Trafienie `0x40b4b7`: obrażenia pocisku idą w kanał 1 (minimum 1), bez utraty zdrowia i bez stanu trafienia; dotyczy to też pajęczyny. Woda: `0x40b85a` zdejmuje osłonę graczowi typu 1. C-15: flaga podłoża 0x400 (`0x40b8e0`) zabija bez względu na osłonę, co port już robił. HUD: nie znaleziono odczytu +0x3c w rysowaniu, jedyną oznaką są cząstki, których port jeszcze nie ma. Nierozstrzygnięte: czy cios wręcz wroga (port: 5 obrażeń) przechodzi przez tę obsługę; port na razie nie osłania przed nim. Osłona nie jest zapisywana w stanie gry.
+Port ogranicza kanał do 0 przy wygasaniu osłony; EXE mógłby tu zejść na -1 (decyzja portu, złapana przez fuzz).

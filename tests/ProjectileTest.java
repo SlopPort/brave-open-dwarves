@@ -25,6 +25,11 @@ public final class ProjectileTest {
         for(int n=0;n<60&&rock.speed==0;n++)w.update(1f/75,0,0);check(rock.y==227&&rock.speed==375&&rock.verticalSpeed==0,"boulder lands then rolls on");
         for(int n=0;n<200&&rock.life>0&&w.bolts.contains(rock);n++)w.update(1f/75,0,0);check(!w.bolts.contains(rock)&&w.bolts.size()==5,"boulder explodes at map edge into five shards");
         CombatWorld.Bolt piece=w.bolts.get(0);float rise=piece.verticalSpeed;check(piece.kind==12&&piece.damage==10&&rise<=-450&&rise>=-1125&&piece.speed>=-1125&&piece.speed<1125,"shard ranges from EXE");w.update(1f/75,0,0);w.update(1f/75,0,0);check(piece.verticalSpeed==rise+75,"shard gravity one per two ticks");
+        w=new CombatWorld(CombatTest.map());w.abilityLevels[1]=3;w.energy[1]=10;w.selectedSpell=9;w.immunity=50;w.cooldown=0;w.attack(100,160,1,true);check(w.shield&&w.immunity==0&&w.energy[1]==7&&w.bolts.isEmpty(),"spell 9 raises shield and clears immunity");
+        w.bolts.add(new CombatWorld.Bolt(116,185,0,true,25));w.update(0,100,160);check(w.health==20&&w.energy[1]==2&&w.immunity==0&&w.bolts.isEmpty(),"shield spends channel 1 instead of health");
+        w.bolts.add(new CombatWorld.Bolt(116,185,0,true,14));w.update(0,100,160);check(w.health==20&&w.energy[1]==1,"shield hit never drops channel below one");
+        w.cooldown=0;w.energy[1]=6;w.attack(100,160,-1,true);check(w.energy[1]==3&&w.bolts.size()==1&&w.bolts.get(0).kind==9&&w.bolts.get(0).variant==6&&w.bolts.get(0).speed==-420,"second cast fires along facing");w.bolts.clear();
+        for(int n=0;n<36;n++)w.update(1f/75,0,0);check(!w.shield&&w.energy[1]==0,"shield drains one point each 12 ticks and ends at zero");
         check(CombatWorld.piercing(10)&&!CombatWorld.piercing(1)&&!CombatWorld.piercing(25),"piercing flags from table");
         int[][] exe={{10,256,8},{5,512,4},{4,512,10},{35,16,0},{13,384,8},{7,448,10},{2,32,4},{12,384,8},{5,512,4},{1,1920,6},{3,960,5},{10,320,5},{1,3200,5},{15,640,7},{2,64,2},{5,960,5},{1,384,8},{1,256,8},{1,6400,5},{1,512,8},{10,512,5},{1,256,1},{3,128,4},{5,512,8},{5,512,10},{1,1280,10},{3,512,4}};
         check(CombatWorld.BOLT_TABLE.length==28,"projectile table has types 0-27");
