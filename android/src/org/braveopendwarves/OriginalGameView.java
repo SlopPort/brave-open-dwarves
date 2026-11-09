@@ -124,7 +124,7 @@ public final class OriginalGameView extends View {
             SpriteFrames.Frame f=bolt.hostile?(bolt.speed>0?enemyBoltRight:enemyBoltLeft):(bolt.speed>0?boltRight:boltLeft);paint.setColor(Color.WHITE);
             if(bolt.kind==6)f=(bolt.speed>0?earthRight:earthLeft)[((int)(bolt.age*OriginalClock.HZ)/4)&1];
             if(bolt.kind==5)f=(bolt.speed>0?fireballRight:fireballLeft)[((int)(bolt.age*OriginalClock.HZ)/4)%3];
-            if(bolt.kind==8)f=lightning[((int)(bolt.age*OriginalClock.HZ)/4)%3];
+            if(bolt.kind==8||bolt.kind==7)f=lightning[((int)(bolt.age*OriginalClock.HZ)/4)%3];
             if(bolt.kind==10)f=tornado[((int)(bolt.age*OriginalClock.HZ)/4)%4];
             if(bolt.kind==14)f=icicle;
             if(bolt.kind==9)f=fireMissiles[bolt.variant];

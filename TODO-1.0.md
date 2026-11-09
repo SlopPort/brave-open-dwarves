@@ -123,8 +123,8 @@ ZaleĹĽy od F-02.
 - [x] C-07 Przeliczenie przerw 25/25/19/6 wzglÄ™dem tabeli
 - [x] C-08 Czar 5: odczyt tabel `0x49e388`, `0x49e3a8`
 - [x] C-09 Czar 5: klatki `mis_*` i trzy strzaĹ‚y
-- [ ] C-10 Czar 6: lot typu 7, klatki
-- [ ] C-11 Czar 6: efekt trafienia
+- [x] C-10 Czar 6: lot typu 7, klatki
+- [x] C-11 Czar 6: efekt trafienia
 - [ ] C-12 Czar 7: konstruktor i ruch gĹ‚azu
 - [ ] C-13 Czar 7: wybuch `0x405a70`
 - [ ] C-14 Czar 9: pole `+0x3c`, licznik i HUD osĹ‚ony

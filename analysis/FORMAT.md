@@ -413,3 +413,8 @@ Rekordy 0x18 bajtów, indeks = typ 1–27: +0 obrażenia, +4 budżet drogi, +8 f
 ## C-08, C-09: czar 5 (EXE)
 
 Blok `0x40bbbb`: globalna przełączka `0x4a6254` wybiera kierunki {0,3,5} lub {1,4,7}, niezależnie od zwrotu bohatera; każdy pocisk typu 9 startuje ze środka x i stopy-25. Prędkość to 4 razy tabele `0x49e388`/`0x49e3a8` (`0x4030c1`): x 0,1,1.4,1,0,-1,-1.4,-1; y -1.4,-1,0,1,1.4,1,0,-1.4. Klatki z pamięci `0x4a614c` po kierunku: mis_8,9,6,3,2,1,4,7. Przełączki port nie zapisuje w stanie gry.
+
+
+## C-10, C-11: czar 6, typ 7 (EXE)
+
+Rzut `0x40bc50`: typ 7 z przesunięciem połowy szerokości bohatera (35) w kierunku zwrotu, stopy-25, prędkość ±4 (`0x403067`), pole +0x1e = 7. Aktualizacja `0x404d8d`: klatki jak typ 8 (`0x4a61e0` + kierunek, wiek/4 modulo 3). Gdy +0x1e != 0 i budżet == 28, pocisk kopiuje się do wolnego miejsca: kopia ma +0x1e o 1 mniejsze i pełny budżet, a oryginał zeruje +0x1e. Przesunięcie kopii przy szerokości klatki 62: w prawo +54, w lewo -58 (`0x404e33..0x404ee5`, obliczone z rozkazów). C-11: typ 7 ma flagę przebijania i nie ma callbacku, więc trafienie nie ma osobnego efektu poza wspólną obsługą. Kolejność: EXE wstawia kopię do pierwszego wolnego slotu i może ją przetworzyć w tym samym ticku; port dodaje ją po pętli, więc kopia zaczyna ruch ticku następnym (przybliżenie). Bit właściciela kopia ma wyzerowany.

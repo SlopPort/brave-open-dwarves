@@ -16,6 +16,10 @@ public final class ProjectileTest {
         int[] first={0,3,5};for(int i=0;i<3;i++){CombatWorld.Bolt b=w.bolts.get(i);check(b.kind==9&&b.damage==5&&b.variant==first[i]&&b.x==116&&b.y==184&&b.speed==CombatWorld.DIR_X[first[i]]*300&&b.verticalSpeed==CombatWorld.DIR_Y[first[i]]*300,"spell 5 first pattern");}
         check(w.bolts.get(1).width()==25&&w.bolts.get(1).height()==23,"spell 5 frame size");
         w.bolts.clear();w.cooldown=0;check(w.attack(100,160,-1,true)&&w.bolts.get(0).variant==1&&w.bolts.get(1).variant==4&&w.bolts.get(2).variant==7&&w.bolts.get(0).speed==300,"spell 5 alternates and ignores facing");
+        w=new CombatWorld(CombatTest.map());w.abilityLevels[2]=2;w.energy[2]=5;w.selectedSpell=6;check(w.attack(100,160,1,true)&&w.energy[2]==0&&w.bolts.size()==1&&w.bolts.get(0).kind==7&&w.bolts.get(0).damage==2&&w.bolts.get(0).x==151&&w.bolts.get(0).generation==7,"spell 6 starts a type 7 chain");
+        CombatWorld.Bolt head=w.bolts.get(0);w.update(1f/75,0,0);check(w.bolts.size()==2&&head.generation==0&&w.bolts.get(1).generation==6&&Math.abs(w.bolts.get(1).x-(head.x+54))<.01f&&w.bolts.get(1).speed==head.speed,"type 7 copies itself one frame ahead");
+        w.update(1f/75,0,0);check(w.bolts.size()==3&&w.bolts.get(2).generation==5,"each copy spawns the next link");
+        w=new CombatWorld(CombatTest.map());CombatWorld.Bolt left=new CombatWorld.Bolt(300,210,-300,false,7);left.generation=1;w.bolts.add(left);w.update(1f/75,0,0);check(Math.abs(w.bolts.get(1).x-(left.x-58))<.01f,"left copy offset");
         check(CombatWorld.piercing(10)&&!CombatWorld.piercing(1)&&!CombatWorld.piercing(25),"piercing flags from table");
         int[][] exe={{10,256,8},{5,512,4},{4,512,10},{35,16,0},{13,384,8},{7,448,10},{2,32,4},{12,384,8},{5,512,4},{1,1920,6},{3,960,5},{10,320,5},{1,3200,5},{15,640,7},{2,64,2},{5,960,5},{1,384,8},{1,256,8},{1,6400,5},{1,512,8},{10,512,5},{1,256,1},{3,128,4},{5,512,8},{5,512,10},{1,1280,10},{3,512,4}};
         check(CombatWorld.BOLT_TABLE.length==28,"projectile table has types 0-27");
