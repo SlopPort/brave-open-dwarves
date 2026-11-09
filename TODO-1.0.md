@@ -129,8 +129,8 @@ Zależy od F-02.
 - [x] C-13 Czar 7: wybuch `0x405a70`
 - [x] C-14 Czar 9: pole `+0x3c`, licznik i HUD osłony
 - [x] C-15 Czar 9: flaga `0x400` w podłożu i drugi tryb
-- [ ] C-16 Czar 10: orbita typu 13
-- [ ] C-17 Czar 10: naprowadzanie i dźwięk
+- [x] C-16 Czar 10: orbita typu 13
+- [ ] C-17 Czar 10: naprowadzanie i dźwięk (częściowo: `0x404401` nie ma naprowadzania; dźwięk czeka na podłączenie efektów)
 - [ ] C-18 Czar 11: dobór miejsc `0x40be17`
 - [ ] C-19 Czar 11: licznik `0x4b0444` i obrażenia
 - [ ] C-20 Odczyt tabeli wojownika `0x49e4c8`

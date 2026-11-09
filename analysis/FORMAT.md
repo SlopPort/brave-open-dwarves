@@ -429,3 +429,8 @@ Rzut `0x40bc7f`: ±35 od środka, stopy-35, prędkość ±5 (`0x402fa1`). Aktual
 
 `0x40bd37`: gdy +0x3c == 0, ustawia je na 500 i zeruje +0x36; wartość 500 działa tylko jako flaga, bo nic jej nie odlicza. Gdy osłona już jest, ten sam czar strzela typem 9 w kierunku zwrotu (+0xc). `0x40a420..0x40a4d2`: przy osłonie cząstki, a co 12. tick globalny kanał 1 maleje o 1 i przy <= 0 osłona znika. Port liczy te 12 ticków od własnego zegara, więc faza jest przybliżona. Trafienie `0x40b4b7`: obrażenia pocisku idą w kanał 1 (minimum 1), bez utraty zdrowia i bez stanu trafienia; dotyczy to też pajęczyny. Woda: `0x40b85a` zdejmuje osłonę graczowi typu 1. C-15: flaga podłoża 0x400 (`0x40b8e0`) zabija bez względu na osłonę, co port już robił. HUD: nie znaleziono odczytu +0x3c w rysowaniu, jedyną oznaką są cząstki, których port jeszcze nie ma. Nierozstrzygnięte: czy cios wręcz wroga (port: 5 obrażeń) przechodzi przez tę obsługę; port na razie nie osłania przed nim. Osłona nie jest zapisywana w stanie gry.
 Port ogranicza kanał do 0 przy wygasaniu osłony; EXE mógłby tu zejść na -1 (decyzja portu, złapana przez fuzz).
+
+
+## C-16, C-17: czar 10, typ 13 (EXE)
+
+`0x40bd87`: 5 pocisków z kątem 360*i/5 w +0x22. Aktualizacja `0x404401`: klatka star_1..4 = (kąt/8)&3 przed dodaniem, kąt += 3, x = środek bohatera + r*cos, y = stopy - 40 + r*sin (40 = połowa wysokości z `0x40a330` przy argumencie 1; 4060b0 to cos, 406100 to sin, co widać po fcos w 0x448794). Promień +0x1e: przy budżecie < 256 rośnie o 5 i kąt cofa się o 2, przy budżecie > 3136 równa się 3200 - budżet, inaczej 64. Typ 13 nie ma testu ściany ani naprowadzania. Dźwięk po rzucie (`0x4447d0`) nie jest podłączony.
