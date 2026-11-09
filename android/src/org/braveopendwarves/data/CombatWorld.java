@@ -13,8 +13,8 @@ public final class CombatWorld {
         public boolean teleportPending;
         public int direction=1,hp=2;
         public final int type;
-        public int height(){return type==12?105:type==11?80:type==8?122:type==10?118:type==9?40:type==2?20:type==3?32:type==5?60:type==6?24:50;}
-        public int width(){return type==12?92:type==11?80:type==8?186:type==10?90:type==9?160:32;}
+        public int height(){return type==12?105:type==11?80:type==8?122:type==10?118:type==9?40:type==2?25:type==3?54:type==4?105:type==5?90:type==6?32:50;}
+        public int width(){return type==12?92:type==11?80:type==8?186:type==10?90:type==9?160:type==2?64:type==3?44:type==4?92:type==5?96:type==6?64:32;}
         public float center(){return x+width()/2f;}
         public int maxHealth(){return VitalStats.health(type);}
         public Foe(int type,float x,float y){this.type=type;this.x=x;this.y=y;hp=maxHealth();attackCooldown=(type==11||type==12)?fireDelay():.8f;if(type==11||type==12)teleportCooldown=OriginalClock.seconds(100+random.nextInt(200));}

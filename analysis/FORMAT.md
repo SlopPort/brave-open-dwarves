@@ -479,3 +479,9 @@ Atak jest też odrzucany, gdy zamach +0x38 trwa (`0x40d782`); port przenosi to w
 ## C-27, C-28: pociski i liczniki ataku w zapisie (port)
 
 To format portu, nie EXE: zapis v14 dopisuje flagę i 10 floatów liczników (przerwa, zamach, oczekujący atak, kierunek, osłona, jej zegar, przełączka czaru 5, cel ataku 10), potem licznik pocisków (najwyżej 2000) i po 16 floatów na pocisk. Starsze wersje wczytują się bez pocisków i bez liczników. `validate` odrzuca nieskończoności, zły typ i indeksy klatek poza tabelami. Oczekujący atak bez pocisku (8) przy trwającym zamachu jest odrzucany.
+
+
+## A-01, A-02: tabela metod i rozmiary przeciwników (EXE)
+
+Rekord `0x49eab8+(typ-1)*0x18`: prostokąt, aktualizacja, szerokość, wysokość, trafienie, ostatnia metoda. Typ 2: 40f160, 40efe0, 40ef80, 40efb0, 40f320, 40f3a0. Typ 3: 407170, 406ec0, 406e60, 406e90, 407370, 4073f0. Typ 4: 40ebe0, 40e810, 40e7b0, 40e7e0, 40ee10, 40ef60. Typ 5: 40e440, 40def0, 40de90, 40dec0, 40e6f0, 40e790. Typ 6: 40a020, 409cc0, 409c60, 409c90, 40a260, 40a2e0. Pętla po 60 slotach aktora co 0x54 od `0x4a8a60`; `0x416790` pomija typy 0, 1 i 7 (bohaterowie). Punkty za pokonanie: tabela `0x49ec0c` wg typu: 2:75, 3:50, 4:150, 5:200, 6:100, 8:10000, 9:10000, 10:20000, 11:20000, 12:100000; port ich jeszcze nie dolicza.
+Metody rozmiaru zwracają stałe: typ 2 64x25, typ 3 44x54, typ 4 92x105, typ 5 96x90, typ 6 64x32. Pozycja aktora to środek x i stopy y, port trzyma lewy górny róg, więc odejmuje szerokość/2 i wysokość przy tworzeniu.

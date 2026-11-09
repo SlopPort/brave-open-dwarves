@@ -8,37 +8,38 @@ public final class CombatTest {
         return new OriginalLevel(b);
     }
     public static void main(String[] args)throws Exception{
-        CombatWorld w=new CombatWorld(map());CombatWorld.Foe f=new CombatWorld.Foe(4,140,206);w.foes.add(f);f.hp=8;
+        CombatWorld w=new CombatWorld(map());CombatWorld.Foe f=new CombatWorld.Foe(4,140,151);w.foes.add(f);f.hp=8;
         w.selectedSpell=1;check(w.attack(100,206,1,false),"melee accepted");for(int n=0;n<9;n++)w.update(1f/75,100,206);check(f.hp==8&&w.bolts.isEmpty(),"melee waits for ten tick wind-up");w.update(1f/75,100,206);check(f.hp<=0&&w.kills==1&&w.bolts.isEmpty(),"melee kill consumes the blow");
         w.cooldown=1;w.selectedSpell=1;check(!w.attack(100,206,1,false),"cooldown enforced");
-        w=new CombatWorld(map());f=new CombatWorld.Foe(4,140,206);w.foes.add(f);
+        w=new CombatWorld(map());f=new CombatWorld.Foe(4,140,151);w.foes.add(f);
         w.selectedSpell=1;w.attack(100,206,-1,false);for(int n=0;n<10;n++)w.update(1f/75,100,206);check(f.hp==15,"type 4 blow is centred on the hero and also hits behind");
-        w=new CombatWorld(map());f=new CombatWorld.Foe(4,220,206);w.foes.add(f);
+        w=new CombatWorld(map());f=new CombatWorld.Foe(4,220,151);w.foes.add(f);
         for(int i=0;i<240;i++){w.attack(100,206,1,true);w.update(1f/120,100,206);}
         check(f.hp<=0&&w.kills==1,"projectiles hit and kill once");
-        w=new CombatWorld(map());f=new CombatWorld.Foe(4,100,206);w.foes.add(f);
+        w=new CombatWorld(map());f=new CombatWorld.Foe(4,100,151);w.foes.add(f);
         w.update(.01f,100,206);check(w.health==15,"contact damage");check(Math.abs(w.immunity-170f/75)<.001f,"hurt phase plus original protection duration");
         for(int i=0;i<50;i++)w.update(.01f,f.x,f.y);check(w.health==15,"immunity window");
         w.health=1;w.immunity=0;w.update(.01f,f.x,f.y);check(w.health==0,"death");
         check(!w.attack(100,206,1,true),"dead hero cannot attack");
-        w=new CombatWorld(map());f=new CombatWorld.Foe(4,475,206);w.foes.add(f);
+        w=new CombatWorld(map());f=new CombatWorld.Foe(4,400,151);w.foes.add(f);
         for(int i=0;i<600;i++)w.update(1f/120,0,0);check(f.x>=0&&f.x<480,"patrol stays within wall boundaries");
         w.health=19;w.heal();w.heal();check(w.health==20,"health cap");
         OriginalLevel blocked=map();blocked.cell(2,3)[0]=1;
-        w=new CombatWorld(blocked);f=new CombatWorld.Foe(4,180,206);w.foes.add(f);
+        w=new CombatWorld(blocked);f=new CombatWorld.Foe(4,180,151);w.foes.add(f);
         f.x=140;w.selectedSpell=1;w.attack(100,206,1,false);for(int n=0;n<10;n++)w.update(1f/75,100,206);check(f.hp==15,"type 4 blow has no wall test");
         w=new CombatWorld(blocked);w.attack(100,206,1,true);check(w.bolts.isEmpty(),"muzzle cannot spawn inside wall");
         w=new CombatWorld(blocked);w.attack(50,206,1,true);w.update(.5f,50,206);check(w.bolts.isEmpty(),"projectile cannot tunnel through wall");
+        int[][] exeSize={{2,64,25},{3,44,54},{4,92,105},{5,96,90},{6,64,32}};for(int[] e:exeSize){CombatWorld.Foe sized=new CombatWorld.Foe(e[0],0,0);check(sized.width()==e[1]&&sized.height()==e[2],"EXE size of type "+e[0]);}
         OriginalLevel edge=map();edge.cell(3,4)[0]=0;
-        w=new CombatWorld(edge);f=new CombatWorld.Foe(4,160,206);w.foes.add(f);
-        for(int i=0;i<600;i++)w.update(1f/120,0,0);check(f.x+32<=192&&f.y<=206.1f,"patrol avoids missing floor");
+        w=new CombatWorld(edge);f=new CombatWorld.Foe(4,90,151);w.foes.add(f);
+        for(int i=0;i<600;i++)w.update(1f/120,0,0);check(f.x+92<=194&&f.y<=151.1f,"patrol avoids missing floor");
         w=new CombatWorld(map());f=new CombatWorld.Foe(3,200,100);w.foes.add(f);
         for(int i=0;i<120;i++)w.update(1f/120,0,0);check(Math.abs(f.y-100)<.01f,"bat does not fall");
         w=new CombatWorld(map());f=new CombatWorld.Foe(2,200,200);w.foes.add(f);
-        for(int i=0;i<120;i++)w.update(1f/120,0,0);check(Math.abs(f.y+20-256)<.1f,"worm rests on floor using short body");
-        w=new CombatWorld(map());f=new CombatWorld.Foe(6,400,232);w.foes.add(f);
+        for(int i=0;i<120;i++)w.update(1f/120,0,0);check(Math.abs(f.y+25-256)<.1f,"worm rests on floor using short body");
+        w=new CombatWorld(map());f=new CombatWorld.Foe(6,400,224);w.foes.add(f);
         for(int i=0;i<360;i++)w.update(1f/120,100,206);check(w.health<20,"crawler projectile damages hero");check(f.hp==15,"hostile bolt does not damage shooter");
-        w=new CombatWorld(map());f=new CombatWorld.Foe(5,140,196);w.foes.add(f);w.selectedSpell=1;w.attack(100,206,1,false);for(int n=0;n<10;n++)w.update(1f/75,100,206);check(f.hp==40&&w.kills==0,"large skeleton survives one melee strike");
+        w=new CombatWorld(map());f=new CombatWorld.Foe(5,140,166);w.foes.add(f);w.selectedSpell=1;w.attack(100,206,1,false);for(int n=0;n<10;n++)w.update(1f/75,100,206);check(f.hp==40&&w.kills==0,"large skeleton survives one melee strike");
         w=new CombatWorld(map());w.abilityLevels[0]=1;w.cycleSpell();check(w.selectedSpell==0,"tier needs channel level two");
         w.abilityLevels[0]=2;w.cycleSpell();check(w.selectedSpell==4,"tornado unlocks at level two");
         w.energy[0]=4;check(!w.attack(100,206,1,true),"tornado needs five energy");
