@@ -85,12 +85,13 @@ public final class ReachReport {
                 l = new OriginalLevel(archive.read(e.name));
                 boolean[][] seen = flood();
                 boolean exit = near(seen, l.exitX, l.exitY, 2);
-                int keys = 0, found = 0;
-                for (OriginalLevel.Item i : l.items) if (i.type >= 41 && i.type <= 43) { keys++; if (near(seen, i.x / 64 - 1, i.y / 64 - 1, 3)) found++; }
+                int keys = 0, found = 0, present = 0, reached = 0;
+                for (OriginalLevel.Item i : l.items) if (i.type >= 41 && i.type <= 43) { keys++; present |= 1 << (i.type - 41); if (near(seen, i.x / 64 - 1, i.y / 64 - 1, 3)) { found++; reached |= 1 << (i.type - 41); } }
                 int cells = 0;
                 for (boolean[] col : seen) for (boolean b : col) if (b) cells++;
                 total++;
-                if (exit && found == keys) ok++;
+                // The exit door is the only key gate and needs one key of each colour (ExitDoor, keys == 7); order does not matter.
+                if (exit && reached == present) ok++;
                 else System.out.println(e.name.replace("Data/Levels/", "") + " exit=" + exit + " keys=" + found + "/" + keys + " cells=" + cells + " lifts=" + new LiftWorld(l).lifts.size());
             }
         }

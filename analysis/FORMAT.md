@@ -384,3 +384,7 @@ PORT: wersja 13 zapisu dodaje `climbing`, `ground`, `rise` i `hitStun`. Starsze 
 ## F-26: windy w raporcie osiągalności
 
 PORT: `ReachReport` symuluje tor każdej kabiny logiką `LiftWorld` i łączy odwiedzone komórki pokładu; wejście liczy się w odległości do 2 kolumn i 1 wiersza. Wynik: 41/55 (bez wind 21/55; `-Dnolifts=true`). Model nadal jest przybliżony: warunek wejścia jest hojny, a klucze i drzwi nie są rozpatrywane w kolejności (F-27). Z pierwotnej listy B-01 raport nadal nie potwierdza map 5, 8, 9 i 1004.
+
+## F-27: klucze w raporcie osiągalności
+
+PORT: mapy mają tylko komórki typu 0 i 1, a jedyną blokadą kluczami są drzwi wyjścia (`keys == 7`), więc kolejność zbierania nie wpływa na osiągalność. Raport wymaga jednego klucza każdego koloru obecnego na mapie zamiast wszystkich przedmiotów-kluczy. Wynik: 42/55 (dochodzi mapa 7). Pozostałe 13 map jest nierozstrzygniętych przez model przybliżony.
