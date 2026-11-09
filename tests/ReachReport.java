@@ -27,15 +27,37 @@ public final class ReachReport {
         seen[c][r] = true;
         q.add(new int[]{c, r});
     }
+    /** Cells a rider's feet pass on each lift, from simulating the real rail logic. */
+    static java.util.ArrayList<java.util.LinkedHashSet<Long>> rides() {
+        java.util.ArrayList<java.util.LinkedHashSet<Long>> all = new java.util.ArrayList<java.util.LinkedHashSet<Long>>();
+        LiftWorld w = new LiftWorld(l);
+        for (LiftWorld.Lift lift : w.lifts) { java.util.LinkedHashSet<Long> cells = new java.util.LinkedHashSet<Long>(); all.add(cells); }
+        for (int t = 0; t < 40000; t++) {
+            for (LiftWorld.Lift lift : w.lifts) lift.wait = 0;
+            w.update(.01f);
+            for (int i = 0; i < w.lifts.size(); i++) { LiftWorld.Lift lift = w.lifts.get(i); all.get(i).add(((long) ((int) lift.x / 64) << 32) | (int) Math.floor((lift.floor() - 1) / 64)); }
+        }
+        return all;
+    }
     static boolean[][] flood() {
         boolean[][] seen = new boolean[l.width][l.height];
         ArrayDeque<int[]> q = new ArrayDeque<int[]>();
         int start = l.spawnY;
         while (start < l.height - 1 && !support(l.spawnX, start)) start++;
         add(seen, q, l.spawnX, start);
+        java.util.ArrayList<java.util.LinkedHashSet<Long>> rides = Boolean.getBoolean("nolifts") ? new java.util.ArrayList<java.util.LinkedHashSet<Long>>() : rides();
+        boolean[] ridden = new boolean[rides.size()];
         while (!q.isEmpty()) {
             int[] p = q.poll();
             int c = p[0], r = p[1];
+            for (int i = 0; i < ridden.length; i++) {
+                if (ridden[i]) continue;
+                boolean board = false;
+                for (long cell : rides.get(i)) if (Math.abs((int) (cell >> 32) - c) <= 2 && Math.abs((int) cell - r) <= 1) { board = true; break; }
+                if (!board) continue;
+                ridden[i] = true;
+                for (long cell : rides.get(i)) add(seen, q, (int) (cell >> 32), (int) cell);
+            }
             for (int d = -1; d <= 1; d += 2) {
                 if (body(c + d, r)) { int t = land(c + d, r); if (t >= 0) add(seen, q, c + d, t); }
                 // Two-row corridor: 53 px of headroom still carries the hero over one empty column.

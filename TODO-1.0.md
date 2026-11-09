@@ -62,7 +62,7 @@ Niezależne strumienie: dźwięk (`S`), UI (`U`), analiza przedmiotów (`W`). Fi
 
 ## Bugi i ryzyka
 
-- [ ] B-01 **Blokada (częściowo):** mapa 35 to fałszywy alarm, mapy 4 i 1005 odpadły w raporcie; nierozstrzygnięte 5, 8, 9, 21, 24, 26, 1004
+- [ ] B-01 **Blokada (częściowo):** mapa 35 to fałszywy alarm, mapy 4 i 1005 odpadły w raporcie; nierozstrzygnięte 5, 8, 9, 1004
 - [ ] B-02 Tornado może nie znikać po trafieniu w oryginale
 - [x] B-03 Trzymany skok na windzie może nie mieć blokady z `0x40a8fa` (EXE: blokada opcją `Jump in lift`)
 
@@ -106,7 +106,7 @@ Wymaga B-01 przed dalszą fizyką.
 - [ ] F-23 Woda: utrata osłony `0x40b84f` (nierozstrzygnięte: czeka na czar osłony `+0x3c`)
 - [ ] F-24 Stany aktora 0–4 w `GameSession` zamiast `climbing` i `rise`
 - [x] F-25 Stan skoku w zapisie (zapis v13)
-- [ ] F-26 `ReachReport`: windy jako połączenia
+- [x] F-26 `ReachReport`: windy jako połączenia (41/55, model przybliżony)
 - [ ] F-27 `ReachReport`: drzwi i klucze w kolejności
 - [ ] F-28 Bramka Huawei auto, wydanie 0.35
 

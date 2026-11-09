@@ -380,3 +380,7 @@ EXE: +0x3c to licznik czaru osłony, ustawiany na 500 w `0x40bd43` i `0x40da85`,
 ## F-25: stan ruchu w zapisie
 
 PORT: wersja 13 zapisu dodaje `climbing`, `ground`, `rise` i `hitStun`. Starsze zapisy przywracają wspinaczkę z komórki, jak wcześniej.
+
+## F-26: windy w raporcie osiągalności
+
+PORT: `ReachReport` symuluje tor każdej kabiny logiką `LiftWorld` i łączy odwiedzone komórki pokładu; wejście liczy się w odległości do 2 kolumn i 1 wiersza. Wynik: 41/55 (bez wind 21/55; `-Dnolifts=true`). Model nadal jest przybliżony: warunek wejścia jest hojny, a klucze i drzwi nie są rozpatrywane w kolejności (F-27). Z pierwotnej listy B-01 raport nadal nie potwierdza map 5, 8, 9 i 1004.
