@@ -466,6 +466,7 @@ public final class CombatWorld {
                 f.teleportCooldown=Math.max(0,f.teleportCooldown-dt);
                 if(f.teleportCooldown==0){f.teleportPending=true;continue;}
             }
+            float patrolStartX=f.x;
             boolean wall=level.solid(front,(int)((f.y+height/2)/64));
             boolean ledge=f.type!=3&&grounded&&!level.solid(front,feet);
             if(f.type!=2&&f.type!=3&&f.type!=4&&f.type!=5&&f.type!=6&&(wall||ledge)&&(f.turnCooldown<=0||f.type==9)&&f.attackTime<=0){f.direction=-f.direction;f.turnCooldown=.15f;}
@@ -477,8 +478,11 @@ public final class CombatWorld {
                 f.y=ny;
             }
             if(immunity<=0&&Math.abs(f.center()-heroX-16)<f.width()/2+17&&Math.abs(f.y+height-1-height/2-heroY-12)<height/2+18){health=Math.max(0,health-5);immunity=OriginalClock.seconds(170);}
-            // Minotaur global timer 0x4a624c is stepped by patrol helper 0x408e70, never by state 9.
-            if(f.type!=10||f.attackTime<=0)f.attackCooldown-=dt;
+            // EXE 0x40898b..0x40899d / 0x408a1a..0x408a2c: helper only follows a grounded step.
+            boolean minoStepped=f.type==10&&grounded&&f.x!=patrolStartX&&f.attackTime<=0;
+            boolean minoAttackReady=minoStepped&&f.attackCooldown>0&&f.attackCooldown<=dt+.000001f;
+            if(f.type!=10)f.attackCooldown-=dt;
+            else if(minoStepped)f.attackCooldown=Math.max(0,f.attackCooldown-dt);
             if(f.type==8){
                 if(f.attackTime>0){float before=f.attackTime;f.attackTime=Math.max(0,f.attackTime-dt);if(before>OriginalClock.seconds(1)&&f.attackTime<=OriginalClock.seconds(1))bolts.add(new Bolt(f.center()+f.direction*93,f.y+height-15,f.direction*OriginalClock.speed(10),true,26));if(f.attackTime==0)f.attackCooldown=OriginalClock.seconds(10);}
                 else{float distance=(heroX+16-f.center())*f.direction;if(webbed<=0&&f.attackCooldown<=0&&distance>=32&&distance<384&&Math.abs(heroY+25-f.y-height/2)<90&&clear(f.center(),f.y+height/2,heroX+16,heroY+25))f.attackTime=OriginalClock.seconds(29);}
@@ -494,7 +498,7 @@ public final class CombatWorld {
                         double angle=Math.toRadians(12+45*ray);Bolt shot=new Bolt(f.center()+f.direction*45,f.y+height-15,(float)Math.cos(angle)*OriginalClock.speed(4),true,27);shot.verticalSpeed=(float)Math.sin(angle)*OriginalClock.speed(4);bolts.add(shot);
                     }
                     // 0x408af3 updates local +0x32, not the global attack timer.
-                }else if(f.attackCooldown<=0){f.direction=heroX+16>=f.center()?1:-1;f.attackTime=OriginalClock.seconds(79);f.attackCooldown=fireDelay();}
+                }else if(minoAttackReady){f.direction=heroX+16>=f.center()?1:-1;f.attackTime=OriginalClock.seconds(79);f.attackCooldown=fireDelay();}
             }
             if(f.type==11){
                 if(f.attackTime>0){

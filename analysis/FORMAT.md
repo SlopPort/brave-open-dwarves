@@ -582,3 +582,8 @@ EXE `0x408a85..0x408aae`: w każdym kroku stanu 9 pobierany jest bohater (`0x415
 
 ### B-12: planowanie następnego ataku minotaura (2026-11-11)
 EXE `0x408e8e..0x408ece`: pomocnik patrolu odejmuje globalny `0x4a624c`; przy wyzerowaniu ustawia stan9/licznik79 i od razu losuje następne100..499 kroków. Stan9 nie wywołuje tego pomocnika. Koniec animacji `0x408af3..0x408b0a` ustawia inne pole, lokalne+0x32, nie globalny licznik. Usunięto błędne ponowne losowanie globalnego czasu na końcu castu; losowanie następuje przy wejściu, czas jest zamrożony w trakcie. Zapis v15 już przechowuje attackCooldown, format bez zmian. Nadal PORT/częściowo: licznik reprezentowany per Foe (oryginał globalny), odliczanie przy zablokowanym ruchu nie jest jeszcze wierne. Lokalnego+0x32 nie odtwarzamy jako osobnego pola; jego dalsze użycie wymaga analizy. Nie uznawać B-12 za ukończone.
+
+
+### B-12: timer ataku tylko po kroku patrolu (2026-11-11)
+EXE `0x40896c..0x40899d` i `0x4089fb..0x408a2c`: najpierw podparcie, potem wolna sonda boczna, przesunięcie o3px i dopiero pomocnik `0x408e70`. Przy ścianie zawraca bez pomocnika; bez podparcia przechodzi w stan3 bez pomocnika. `0x408e8e..0x408ea4` nie zmienia licznika równego0; wyzwolenie wymaga dodatniego licznika, który właśnie wygasł. Port wiąże odliczanie/wyzwolenie z udanym krokiem przy podparciu. Nadal korzysta z uproszczonych sond i stanów ruchu, więc nie jest to pełne odtworzenie patrolu.
+Regresja testu: wcześniejsze BossTest wymuszało start przez attackCooldown=0; EXE jawnie omija wtedy pomocnik. Fixture salwy ma teraz dodatnie .001s, wygasające w kroku .001s. Dodano osobny test bezczynnego zera, ściany, powietrza i dwóch kolejnych kroków do wyzwolenia.

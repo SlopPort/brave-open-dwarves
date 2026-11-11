@@ -79,3 +79,6 @@ Minotaur śledzi stronę bohatera w każdym kroku stanu 9, także przy przejści
 
 ## B-12 — planowanie przerwy ataku
 Następna przerwa minotaura jest losowana przy rozpoczęciu ataku i zamrożona podczas animacji; jej koniec nie losuje czasu ponownie. PC PASS880000, Huawei110/110 (w tym zapis licznika), ReachReport42/55. APK0.37-b12-timer zachowany i zainstalowany. [Raport](analysis/TESTS-B12-TIMER-2026-11-11.md). Wspólny charakter licznika i odliczanie przy blokadzie patrolu pozostają otwarte, podobnie jak sondy i spadanie.
+
+## B-12 — licznik po udanym kroku
+Zatrzymano odliczanie i wyzwalanie ataku przy ścianie lub w powietrzu; zero pozostaje nieaktywne. PC PASS880000, Huawei111/111, ReachReport42/55. APK0.37-b12-patrol-timer zachowany i zainstalowany. [Raport](analysis/TESTS-B12-PATROL-TIMER-2026-11-11.md). Nadal uproszczone sondy i reprezentacja globalnego licznika per Foe.
