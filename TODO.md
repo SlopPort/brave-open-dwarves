@@ -45,7 +45,7 @@ Zasada: mechaniki bierzemy z instrukcji EXE z podanym adresem VA. Czego nie da s
 
 - [ ] Zastąpić uproszczone patrole AI podstawowych typów logiką z EXE
 - [ ] Robak: pozostałe stany walki
-- [ ] Minotaur: przywoływanie w stanie 12 (0x408c27, 0x408ef0), oryginalna grawitacja i czasy
+- [ ] Minotaur: dokładny ruch i grawitacja; stan 12 jest teleportacją, nie przywoływaniem. Teleportacja i zakresy timerów dodane 2026-11-11 (B-11).
 - [ ] Pająk: pozostałe fazy
 - [ ] Ognisty boss: stan specjalny, dokładny ruch
 - [ ] Licz: fazy śmierci/odrodzenia, dokładny warunek ostatniego wyjścia

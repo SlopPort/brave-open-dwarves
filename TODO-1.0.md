@@ -177,8 +177,8 @@ Zależy od F-02.
 ## 0.38: bossowie [PC, RĘCZNIE]
 
 - [ ] B-10 Robak: pełna maszyna stanów (częściowo: czasy, zwrot i poziom z EXE; sondy zależą od rozmiaru klatki ANM; 2026-11-11 dodano mapowy licznik śmierci i powrót na start, zapis oraz Huawei 101/101 — raport `analysis/TESTS-B10-2026-11-11.md`)
-- [ ] B-11 Minotaur: stan 12 i przywoływanie `0x408c27`
-- [ ] B-12 Minotaur: `0x408ef0`, ruch i czasy
+- [x] B-11 Minotaur: stan 12 — teleportacja, nie przywoływanie. `0x408c27`/`0x408ef0`; testy PC i Huawei104/104, raport `analysis/TESTS-B11-2026-11-11.md`. Efekty wizualne pozostają U-14.
+- [ ] B-12 Minotaur: dokładny ruch i czasy (częściowo: `0x408ef0` to już odtworzona teleportacja; początkowe/ponawiane zakresy timerów poprawiono; grawitacja i sondy zależne od klatek nadal otwarte)
 - [ ] B-13 Pająk: fazy po pajęczynie
 - [ ] B-14 Pająk: śmierć `DeadSpider`
 - [ ] B-15 Ognisty boss: stan specjalny `0x407e60`

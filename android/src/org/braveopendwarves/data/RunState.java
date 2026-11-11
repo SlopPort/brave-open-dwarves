@@ -149,7 +149,7 @@ public final class RunState {
             for(int i=0;i<foeMotion.length;i++){
                 float[] m=foeMotion[i];if(m==null||m.length!=6)throw new IOException("Nieprawidlowy stan ruchu przeciwnika");
                 for(float v:m)if(Float.isNaN(v)||Float.isInfinite(v))throw new IOException("Nieprawidlowy licznik przeciwnika");
-                if(Math.abs(m[0])>100000||m[1]<0||m[1]>.151f||m[2]<0||m[2]>OriginalClock.seconds(500)+.001f||m[3]<0||m[3]>OriginalClock.seconds(79)+.001f||m[4]<0||m[4]>OriginalClock.seconds(1300)+.001f||(m[5]!=0&&m[5]!=1)||(combat.foes.get(i).type!=11&&combat.foes.get(i).type!=12&&(m[4]!=0||m[5]!=0)))throw new IOException("Nieprawidlowy stan ruchu przeciwnika");
+                if(Math.abs(m[0])>100000||m[1]<0||m[1]>.151f||m[2]<0||m[2]>OriginalClock.seconds(500)+.001f||m[3]<0||m[3]>OriginalClock.seconds(79)+.001f||m[4]<0||m[4]>OriginalClock.seconds(1300)+.001f||(m[5]!=0&&m[5]!=1)||(combat.foes.get(i).type!=10&&combat.foes.get(i).type!=11&&combat.foes.get(i).type!=12&&(m[4]!=0||m[5]!=0)))throw new IOException("Nieprawidlowy stan ruchu przeciwnika");
             }
         }
         if(foeAi!=null){

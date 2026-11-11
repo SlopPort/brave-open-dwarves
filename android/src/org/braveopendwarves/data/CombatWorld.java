@@ -62,7 +62,7 @@ public final class CombatWorld {
         public int width(){return type==12?92:type==11?80:type==8?186:type==10?90:type==9?160:type==2?64:type==3?44:type==4?92:type==5?96:type==6?64:32;}
         public float center(){return x+width()/2f;}
         public int maxHealth(){return VitalStats.health(type);}
-        public Foe(int type,float x,float y){this.type=type;this.x=x;this.y=y;spawnX=x;spawnY=y;hp=maxHealth();asleep=type==3;attackCooldown=(type==11||type==12)?fireDelay():type==4||type==5||type==6||type==9?0:.8f;if(type==11||type==12)teleportCooldown=OriginalClock.seconds(100+random.nextInt(200));}
+        public Foe(int type,float x,float y){this.type=type;this.x=x;this.y=y;spawnX=x;spawnY=y;hp=maxHealth();asleep=type==3;attackCooldown=(type==10||type==11||type==12)?fireDelay():type==4||type==5||type==6||type==9?0:.8f;if(type==10||type==11||type==12)teleportCooldown=OriginalClock.seconds(100+random.nextInt(200));}
     }
     /** EXE table 0x49e0e8, index = projectile type: damage, range budget, speed per tick. */
     public static final int[][] BOLT_TABLE={{0,0,0},{10,256,8},{5,512,4},{4,512,10},{35,16,0},{13,384,8},{7,448,10},{2,32,4},{12,384,8},{5,512,4},{1,1920,6},{3,960,5},{10,320,5},{1,3200,5},{15,640,7},{2,64,2},{5,960,5},{1,384,8},{1,256,8},{1,6400,5},{1,512,8},{10,512,5},{1,256,1},{3,128,4},{5,512,8},{5,512,10},{1,1280,10},{3,512,4}};
@@ -381,7 +381,7 @@ public final class CombatWorld {
     public CombatWorld(OriginalLevel level,int levelNumber){
         this.levelNumber=levelNumber;
         this.level=level;
-        for(OriginalLevel.Enemy e:level.enemies)if(e.type>=2&&e.type<=6||e.type==8||e.type==9||e.type==10||e.type==11||e.type==12){Foe f=new Foe(e.type,e.x,e.y);f.x-=f.width()/2;f.y-=f.height();f.spawnX=f.x;f.spawnY=f.y;f.direction=e.flags==6?-1:1;if(e.type==10)f.attackCooldown=3;foes.add(f);}
+        for(OriginalLevel.Enemy e:level.enemies)if(e.type>=2&&e.type<=6||e.type==8||e.type==9||e.type==10||e.type==11||e.type==12){Foe f=new Foe(e.type,e.x,e.y);f.x-=f.width()/2;f.y-=f.height();f.spawnX=f.x;f.spawnY=f.y;f.direction=e.flags==6?-1:1;foes.add(f);}
     }
     private void teleport(Foe f){
         // Rejection sampling in 0x407c80 is uniform over these eligible cells.
@@ -458,11 +458,11 @@ public final class CombatWorld {
             if(f.type==4){if(f.hiddenTime>0){f.hiddenTime=Math.max(0,f.hiddenTime-dt);continue;}walkTroll(f,dt,heroX,heroY);}
             if(f.type==5){if(f.hiddenTime>0){f.hiddenTime=Math.max(0,f.hiddenTime-dt);continue;}chargeBrute(f,dt,heroX,heroY);}
             if(f.type==6){if(f.hiddenTime>0){f.hiddenTime=Math.max(0,f.hiddenTime-dt);continue;}walkShooter(f,dt,heroX,heroY);}
-            if((f.type==11||f.type==12)&&f.teleportPending){teleport(f);continue;}
+            if((f.type==10||f.type==11||f.type==12)&&f.teleportPending){teleport(f);continue;}
             f.turnCooldown=Math.max(0,f.turnCooldown-dt);
             int height=f.height();int front=(int)Math.floor((f.x+(f.direction>0?f.width()+2:-2))/64),feet=(int)Math.floor((f.y+height+1)/64);
             boolean grounded=level.solid((int)(f.center()/64),feet);
-            if((f.type==11||f.type==12)&&f.attackTime<=0&&grounded){
+            if((f.type==10||f.type==11||f.type==12)&&f.attackTime<=0&&grounded){
                 f.teleportCooldown=Math.max(0,f.teleportCooldown-dt);
                 if(f.teleportCooldown==0){f.teleportPending=true;continue;}
             }
@@ -491,7 +491,7 @@ public final class CombatWorld {
                     if(before>OriginalClock.seconds(60)&&f.attackTime<=OriginalClock.seconds(60))for(int ray=0;ray<8;ray++){
                         double angle=Math.toRadians(12+45*ray);Bolt shot=new Bolt(f.center()+f.direction*45,f.y+height-15,(float)Math.cos(angle)*OriginalClock.speed(4),true,27);shot.verticalSpeed=(float)Math.sin(angle)*OriginalClock.speed(4);bolts.add(shot);
                     }
-                    if(f.attackTime==0)f.attackCooldown=3;
+                    if(f.attackTime==0)f.attackCooldown=fireDelay();
                 }else if(f.attackCooldown<=0){f.direction=heroX+16>=f.center()?1:-1;f.attackTime=OriginalClock.seconds(79);}
             }
             if(f.type==11){

@@ -64,3 +64,6 @@ Sprawdzone: **2026-11-11**. Podstawa: bieżący kod i historia Git, nie tylko od
 
 ## Dalszy postęp 2026-11-11 — B-10
 Po powyższym audycie dodano śmierć/odrodzenie robaka zależne od numeru mapy i zapis długiego licznika. Pełny PC PASS (880000 kroków), Huawei101/101. Testowy APK0.37-b10 zachowuje manifest0.37.0, nie zastępuje ukończonego wydania0.38. Dowody i ograniczenia: [raport B-10](analysis/TESTS-B10-2026-11-11.md). Wcześniejsze informacje o braku ponowienia Huawei opisują stan sprzed tej poprawki.
+
+## Dalszy postęp 2026-11-11 — B-11
+Odtworzono teleportację minotaura w stanie12 i zakresy jego timerów. Oryginał w tych funkcjach nie przywołuje przeciwników; poprawiono błędny opis TODO. PC PASS880000 kroków, Huawei104/104. [Raport B-11](analysis/TESTS-B11-2026-11-11.md); testowy APK0.37-b11. B-12 i pozostałe fazy bossów nadal częściowe.
