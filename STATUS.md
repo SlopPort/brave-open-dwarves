@@ -8,7 +8,7 @@ Sprawdzone: **2026-11-11**. Podstawa: bieżący kod i historia Git, nie tylko od
 - Bieżący zakres: częściowe B-12 — sondy ANM, spadanie, czas ataku i decyzje przy krawędzi. Historia kodu i szczegółowe raporty poniżej.
 - W repozytorium są nowsze prace niż wersja 0.32 opisana w starszym TODO i w historii rozmowy.
 - Bieżący plan: [TODO-1.0.md](TODO-1.0.md). [TODO.md](TODO.md) zachowano jako starszą listę.
-- Najnowszy zapisany wynik: APK **0.37-b12-ledge** (manifest0.37.0), PC **PASS /880000 kroków**, Huawei **117/117 PASS**, ReachReport **42/55**. [Raport patrolu](analysis/TESTS-B12-LEDGE-2026-11-11.md).
+- Najnowszy zapisany wynik: APK **0.37-b12-shared** (manifest0.37.0), PC **PASS /880000 kroków**, Huawei **117/117 PASS**, ReachReport **42/55**. [Raport wspólnych zegarów](analysis/TESTS-B12-SHARED-2026-11-11.md).
 - Ten przegląd dokumentacji sprawdza istniejące raporty i historię kodu; nie oznacza ponownego uruchomienia testów ani nowego wydania.
 
 ## Wykonane i objęte testami komputerowymi
@@ -91,3 +91,6 @@ Minotaur używa wymiarów bieżącej klatki ANM do sond ścian/podłoża i miejs
 
 ## B-12 — decyzje przy krawędzi
 Minotaur wykonuje krok przed losowaniem zwrotu przy braku podłoża±32; ściana zawraca natychmiast, bez prototypowego cooldown. PC PASS880000, Huawei117/117, ReachReport42/55. APK0.37-b12-ledge zachowany i zainstalowany. [Raport](analysis/TESTS-B12-LEDGE-2026-11-11.md).
+
+## B-12 — wspólne zegary
+Minotaury współdzielą dwa zegary w obrębie mapy, także gdy pierwsza instancja zginie. Zachowany zapis v15; sprawdzono plik i normalizację starszych wartości per aktor. PC PASS880000 oraz dodatkowy BossTest plików PASS, Huawei117/117, ReachReport42/55. APK0.37-b12-shared zachowany i zainstalowany. [Raport](analysis/TESTS-B12-SHARED-2026-11-11.md).

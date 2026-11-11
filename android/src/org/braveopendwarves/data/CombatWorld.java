@@ -387,7 +387,13 @@ public final class CombatWorld {
         this.levelNumber=levelNumber;
         this.level=level;
         for(OriginalLevel.Enemy e:level.enemies)if(e.type>=2&&e.type<=6||e.type==8||e.type==9||e.type==10||e.type==11||e.type==12){Foe f=new Foe(e.type,e.x,e.y);f.x-=f.width()/2;f.y-=f.height();f.spawnX=f.x;f.spawnY=f.y;f.direction=e.flags==6?-1:1;foes.add(f);}
+        Foe last=null;for(Foe f:foes)if(f.type==10)last=f;
+        if(last!=null){Foe owner=minotaurClocks();owner.attackCooldown=last.attackCooldown;owner.teleportCooldown=last.teleportCooldown;mirrorMinotaurClocks();}
     }
+    /** EXE 0x4a624c / 0x49e3e0 are shared by all minotaurs. The first actor stores the
+     * canonical pair in checkpoint v15; the other actor fields are compatibility mirrors. */
+    private Foe minotaurClocks(){for(Foe f:foes)if(f.type==10)return f;return null;}
+    private void mirrorMinotaurClocks(){Foe owner=minotaurClocks();if(owner!=null)for(Foe f:foes)if(f.type==10&&f!=owner){f.attackCooldown=owner.attackCooldown;f.teleportCooldown=owner.teleportCooldown;}}
     private void teleport(Foe f){
         // Rejection sampling in 0x407c80 is uniform over these eligible cells.
         // Reservoir selection also terminates on custom maps with no valid floor.
@@ -398,6 +404,7 @@ public final class CombatWorld {
         f.teleportPending=false;f.teleportCooldown=OriginalClock.seconds(100+random.nextInt(1200));
         // State12 sets five, then calls the cast helper once before returning to patrol.
         f.attackCooldown=OriginalClock.seconds(4);
+        if(f.type==10){Foe owner=minotaurClocks();owner.attackCooldown=f.attackCooldown;owner.teleportCooldown=f.teleportCooldown;mirrorMinotaurClocks();}
     }
     private void fireMissiles(Foe f){
         // Original indices 0,1,2 remain world directions when facing left.
@@ -463,6 +470,8 @@ public final class CombatWorld {
         for(Foe f:foes)if((f.type==2||f.type==3||f.type==4||f.type==5||f.type==6||f.type==9||f.type==10)&&f.hp<=0&&f.respawnTime>0){f.respawnTime-=dt;if(f.respawnTime<=.0001f){f.respawnTime=0;if(f.type!=4&&f.type!=5){f.x=f.spawnX;f.y=f.spawnY;}f.hp=f.maxHealth();f.direction=randomBelow(2)==0?1:-1;f.hiddenTime=OriginalClock.seconds(f.type==5?39:f.type==4?40:f.type==3?99:100);f.asleep=f.type==3;f.hung=false;if(f.type==10)f.vy=0;kills--;}}
         // EXE 0x40dbc0: the blow appears when the wind-up reaches zero, at the hero's position then.
         if(meleeWindup>0){meleeWindup-=dt;if(meleeWindup<=.0001f){meleeWindup=0;releaseBlow(heroX,heroY);}}
+        Foe minoClocks=minotaurClocks();
+        mirrorMinotaurClocks();
         for(Foe f:foes)if(f.hp>0){
             if((f.type==9||f.type==10)&&f.hiddenTime>0){f.hiddenTime=Math.max(0,f.hiddenTime-dt);continue;}
             if(f.type==2){if(f.hiddenTime>0){f.hiddenTime=Math.max(0,f.hiddenTime-dt);continue;}crawlWorm(f,dt);}
@@ -477,8 +486,11 @@ public final class CombatWorld {
             boolean minoFalling=f.type==10&&f.vy>0;
             boolean grounded=f.type==10?minoFooting(f):level.solid((int)(f.center()/64),feet);
             if((f.type==10||f.type==11||f.type==12)&&f.attackTime<=0&&grounded&&!minoFalling){
-                f.teleportCooldown=Math.max(0,f.teleportCooldown-dt);
-                if(f.teleportCooldown==0){f.teleportPending=true;continue;}
+                if(f.type==10){
+                    boolean expires=minoClocks.teleportCooldown>0&&minoClocks.teleportCooldown<=dt+.000001f;
+                    minoClocks.teleportCooldown=Math.max(0,minoClocks.teleportCooldown-dt);mirrorMinotaurClocks();
+                    if(expires){f.teleportPending=true;continue;}
+                }else{f.teleportCooldown=Math.max(0,f.teleportCooldown-dt);if(f.teleportCooldown==0){f.teleportPending=true;continue;}}
             }
             boolean minoPatrol=f.type==10&&grounded&&!minoFalling&&f.attackTime<=0;
             int minoPatrolDirection=f.direction,minoProbeWidth=f.type==10?f.bodyWidth():0;
@@ -502,9 +514,9 @@ public final class CombatWorld {
             if(immunity<=0&&Math.abs(f.center()-heroX-16)<f.width()/2+17&&Math.abs(f.y+height-1-height/2-heroY-12)<height/2+18){health=Math.max(0,health-5);immunity=OriginalClock.seconds(170);}
             // EXE 0x40898b..0x40899d / 0x408a1a..0x408a2c: helper only follows a grounded step.
             boolean minoStepped=f.type==10&&grounded&&f.x!=patrolStartX&&f.attackTime<=0;
-            boolean minoAttackReady=minoStepped&&f.attackCooldown>0&&f.attackCooldown<=dt+.000001f;
+            boolean minoAttackReady=minoStepped&&minoClocks.attackCooldown>0&&minoClocks.attackCooldown<=dt+.000001f;
             if(f.type!=10)f.attackCooldown-=dt;
-            else if(minoStepped)f.attackCooldown=Math.max(0,f.attackCooldown-dt);
+            else if(minoStepped){minoClocks.attackCooldown=Math.max(0,minoClocks.attackCooldown-dt);mirrorMinotaurClocks();}
             if(f.type==8){
                 if(f.attackTime>0){float before=f.attackTime;f.attackTime=Math.max(0,f.attackTime-dt);if(before>OriginalClock.seconds(1)&&f.attackTime<=OriginalClock.seconds(1))bolts.add(new Bolt(f.center()+f.direction*93,f.y+height-15,f.direction*OriginalClock.speed(10),true,26));if(f.attackTime==0)f.attackCooldown=OriginalClock.seconds(10);}
                 else{float distance=(heroX+16-f.center())*f.direction;if(webbed<=0&&f.attackCooldown<=0&&distance>=32&&distance<384&&Math.abs(heroY+25-f.y-height/2)<90&&clear(f.center(),f.y+height/2,heroX+16,heroY+25))f.attackTime=OriginalClock.seconds(29);}
@@ -520,7 +532,7 @@ public final class CombatWorld {
                         double angle=Math.toRadians(12+45*ray);Bolt shot=new Bolt(f.center()+f.direction*(f.bodyWidth()/2),f.y+height-15,(float)Math.cos(angle)*OriginalClock.speed(4),true,27);shot.verticalSpeed=(float)Math.sin(angle)*OriginalClock.speed(4);bolts.add(shot);
                     }
                     // 0x408af3 updates local +0x32, not the global attack timer.
-                }else if(minoAttackReady){f.direction=heroX+16>=f.center()?1:-1;f.attackTime=OriginalClock.seconds(79);f.attackCooldown=fireDelay();}
+                }else if(minoAttackReady){f.direction=heroX+16>=f.center()?1:-1;f.attackTime=OriginalClock.seconds(79);minoClocks.attackCooldown=fireDelay();mirrorMinotaurClocks();}
             }
             // EXE 0x4089ae..0x4089d8 / 0x408a3d..0x408a67: after the step (or wall turn),
             // missing ground 32px ahead only turns with random(999)<10, towards the branch's opposite side.
