@@ -8,7 +8,7 @@ Sprawdzone: **2026-11-11**. Podstawa: bieżący kod i historia Git, nie tylko od
 - Bieżący zakres: częściowe B-12 — sondy ANM, spadanie, czas ataku i decyzje przy krawędzi. Historia kodu i szczegółowe raporty poniżej.
 - W repozytorium są nowsze prace niż wersja 0.32 opisana w starszym TODO i w historii rozmowy.
 - Bieżący plan: [TODO-1.0.md](TODO-1.0.md). [TODO.md](TODO.md) zachowano jako starszą listę.
-- Najnowszy zapisany wynik: APK **0.37-b13-spider-web-rules** (manifest0.37.0), PC **PASS /880000 kroków**, Huawei **154/154 PASS**, ReachReport **42/55**. [Raport warunków pajęczyny](analysis/TESTS-B13-SPIDER-WEB-RULES-2026-11-11.md).
+- Najnowszy zapisany wynik: APK **0.37-b13-spider-patrol** (manifest0.37.0), PC **PASS /880000 kroków**, Huawei **157/157 PASS**, ReachReport **42/55**. [Raport patrolu pająka](analysis/TESTS-B13-SPIDER-PATROL-2026-11-11.md).
 - Ten przegląd dokumentacji sprawdza istniejące raporty i historię kodu; nie oznacza ponownego uruchomienia testów ani nowego wydania.
 
 ## Wykonane i objęte testami komputerowymi
@@ -127,3 +127,6 @@ Dodano długi stały licznik śmierci, przerwanie strzału, powrót w miejscu z 
 
 ## B-13 — warunki kolejnej pajęczyny
 Atak pająka wymaga udanego kroku, niezwiązanego bohatera, oryginalnych sond wysokości i przekroczenia przerwy; usunięto dodatkowy LOS. PC PASS880000 plus BossTest granic PASS, Huawei154/154, ReachReport42/55. APK0.37-b13-spider-web-rules zachowany i zainstalowany. [Raport](analysis/TESTS-B13-SPIDER-WEB-RULES-2026-11-11.md). Dokładny ruch/ANM nadal otwarty.
+
+## B-13 — patrol pająka
+Wydzielono krok4px, sondy boku3/8W i podłoża±32, natychmiastowe zwroty i brak grawitacji. PC PASS880000 plus BossTest po nazwie helpera PASS, Huawei157/157, ReachReport42/55. APK0.37-b13-spider-patrol zachowany i zainstalowany. [Raport](analysis/TESTS-B13-SPIDER-PATROL-2026-11-11.md). Dynamiczne W/H ANM i fazy animacji nadal otwarte.

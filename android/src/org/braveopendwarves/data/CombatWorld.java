@@ -477,10 +477,10 @@ public final class CombatWorld {
     /** Bind user-owned animation data without changing the fixed coordinate anchor or checkpoint layout. */
     public void setMinotaurAnimations(AnmAnimations animations){for(Foe f:foes)if(f.type==10)f.minotaurAnimations=animations;}
     /** EXE 0x415980/0x415ae0: side points at feet, head and half-height, followed by cabin obstruction0x416060. */
-    private boolean minoWall(Foe f){int cx=(int)f.center()+f.direction*(3+f.bodyWidth()*3/8),feet=(int)f.y+f.height()-1,h=f.bodyHeight();for(int y:new int[]{feet,feet-h,feet-h/2}){int[] cell=level.cell(Math.floorDiv(cx,64),Math.floorDiv(y,64));if(cell==null||cell[0]!=0)return true;}if(lifts!=null)for(LiftWorld.Lift lift:lifts.lifts)if(lift.blocksSide(f.center(),feet,f.direction,f.contactWidth(),f.contactHeight()))return true;return false;}
+    private boolean bossWall(Foe f,int step){int cx=(int)f.center()+f.direction*(step+f.bodyWidth()*3/8),feet=(int)f.y+f.height()-1,h=f.bodyHeight();for(int y:new int[]{feet,feet-h,feet-h/2}){int[] cell=level.cell(Math.floorDiv(cx,64),Math.floorDiv(y,64));if(cell==null||cell[0]!=0)return true;}if(lifts!=null)for(LiftWorld.Lift lift:lifts.lifts)if(lift.blocksSide(f.center(),feet,f.direction,f.contactWidth(),f.contactHeight()))return true;return false;}
     /** EXE 0x415ce0: paired floor probes using the current ANM frame width. */
-    private boolean minoFooting(Foe f){return minoFooting(f,0,f.bodyWidth());}
-    private boolean minoFooting(Foe f,int offset,int width){int cx=(int)f.center()+offset,y=(int)f.y+f.height(),spread=width/8;return footing(cx-spread,y)&&footing(cx+spread,y);}
+    private boolean bossFooting(Foe f){return bossFooting(f,0,f.bodyWidth());}
+    private boolean bossFooting(Foe f,int offset,int width){int cx=(int)f.center()+offset,y=(int)f.y+f.height(),spread=width/8;return footing(cx-spread,y)&&footing(cx+spread,y);}
     private boolean projectileHits(Foe f,Bolt b){
         // EXE 0x4168cd..0x41693a: width(arg0), height(arg0), feet anchor and full shot half-extents.
         if(f.type==10){int w=f.contactWidth()/2,h=f.contactHeight()/2;return Math.abs(f.center()-(int)b.x)<w+b.width()/2&&Math.abs(f.y+f.height()-1-h-(int)b.y)<h+b.height()/2;}
@@ -535,24 +535,26 @@ public final class CombatWorld {
             f.turnCooldown=Math.max(0,f.turnCooldown-dt);
             int height=f.height();int front=(int)Math.floor((f.x+(f.direction>0?f.width()+2:-2))/64),feet=(int)Math.floor((f.y+height+1)/64);
             boolean minoFalling=f.type==10&&f.vy>0;
-            boolean grounded=f.type==10?minoFooting(f):level.solid((int)(f.center()/64),feet);
+            boolean grounded=f.type==10?bossFooting(f):level.solid((int)(f.center()/64),feet);
             if((f.type==11||f.type==12)&&f.attackTime<=0&&grounded){
                 f.teleportCooldown=Math.max(0,f.teleportCooldown-dt);if(f.teleportCooldown==0){f.teleportPending=true;continue;}
             }
             boolean minoPatrol=f.type==10&&grounded&&!minoFalling&&f.attackTime<=0;
             int minoPatrolDirection=f.direction,minoProbeWidth=f.type==10?f.bodyWidth():0;
             float patrolStartX=f.x;
-            boolean wall=f.type==10?minoWall(f):level.solid(front,(int)((f.y+height/2)/64));
-            boolean ledge=f.type!=3&&grounded&&!level.solid(front,feet);
+            boolean wall=f.type==10?bossWall(f,3):f.type==8?bossWall(f,4):level.solid(front,(int)((f.y+height/2)/64));
+            boolean ledge=f.type==8?!bossFooting(f,f.direction*32,f.bodyWidth()):f.type!=3&&grounded&&!level.solid(front,feet);
+            // EXE409244..40927a /40930f..409345:4px only after side and paired +/-32 floor probes.
+            if(f.type==8){f.vy=0;if(f.attackTime<=0){if(wall||ledge)f.direction=-f.direction;else f.x+=f.direction*OriginalClock.speed(4)*dt;}}
             if(minoPatrol){if(wall)f.direction=-f.direction;else f.x+=f.direction*OriginalClock.speed(3)*dt;}
-            if(f.type!=10&&f.type!=2&&f.type!=3&&f.type!=4&&f.type!=5&&f.type!=6&&(wall||ledge)&&(f.turnCooldown<=0||f.type==9)&&f.attackTime<=0){f.direction=-f.direction;f.turnCooldown=.15f;}
-            else if(f.type!=10&&f.type!=2&&f.type!=3&&f.type!=4&&f.type!=5&&f.type!=6&&!wall&&!ledge&&f.attackTime<=0)f.x+=f.direction*(f.type==8?OriginalClock.speed(4):f.type==9||f.type==10||f.type==11||f.type==12?OriginalClock.speed(3):55)*dt;
+            if(f.type!=8&&f.type!=10&&f.type!=2&&f.type!=3&&f.type!=4&&f.type!=5&&f.type!=6&&(wall||ledge)&&(f.turnCooldown<=0||f.type==9)&&f.attackTime<=0){f.direction=-f.direction;f.turnCooldown=.15f;}
+            else if(f.type!=8&&f.type!=10&&f.type!=2&&f.type!=3&&f.type!=4&&f.type!=5&&f.type!=6&&!wall&&!ledge&&f.attackTime<=0)f.x+=f.direction*(f.type==8?OriginalClock.speed(4):f.type==9||f.type==10||f.type==11||f.type==12?OriginalClock.speed(3):55)*dt;
             if(f.type==10&&f.attackTime<=0){
                 // EXE state3: enter without moving, then four pixels down per tick; no lateral drift.
-                if(minoFalling){f.y+=OriginalClock.speed(4)*dt;if(minoFooting(f)){int row=Math.floorDiv((int)(f.y+height),64);f.y=row*64-height;f.vy=0;}}
+                if(minoFalling){f.y+=OriginalClock.speed(4)*dt;if(bossFooting(f)){int row=Math.floorDiv((int)(f.y+height),64);f.y=row*64-height;f.vy=0;}}
                 else f.vy=grounded?0:OriginalClock.speed(4);
             }
-            if(f.type!=10&&f.type!=3&&f.type!=2&&f.type!=4&&f.type!=5&&f.type!=6){
+            if(f.type!=8&&f.type!=10&&f.type!=3&&f.type!=2&&f.type!=4&&f.type!=5&&f.type!=6){
                 f.vy+=1000*dt;float ny=f.y+f.vy*dt;
                 int row=(int)((ny+height)/64);
                 if(f.vy>=0&&(level.solid((int)((f.x+3)/64),row)||level.solid((int)((f.x+f.width()-3)/64),row))){ny=row*64-height;f.vy=0;}
@@ -582,7 +584,7 @@ public final class CombatWorld {
             }
             // EXE 0x4089ae..0x4089d8 / 0x408a3d..0x408a67: after the step (or wall turn),
             // missing ground 32px ahead only turns with random(999)<10, towards the branch's opposite side.
-            if(minoPatrol&&!minoFooting(f,minoPatrolDirection*32,minoProbeWidth)&&randomBelow(999)<10)f.direction=-minoPatrolDirection;
+            if(minoPatrol&&!bossFooting(f,minoPatrolDirection*32,minoProbeWidth)&&randomBelow(999)<10)f.direction=-minoPatrolDirection;
             if(f.type==11){
                 if(f.attackTime>0){
                     f.direction=heroX+16>=f.center()?1:-1;
