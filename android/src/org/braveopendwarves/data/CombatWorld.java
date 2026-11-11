@@ -57,8 +57,17 @@ public final class CombatWorld {
             int t=(int)(animClock*OriginalClock.HZ/6+.001f)%4;return new int[]{right?5-t:t,right?0:1};
         }
         private AnmAnimations minotaurAnimations;
-        public String minotaurSequence(){return hp<=0||hiddenTime>0?"Dead":(attackTime>0?"Kick":vy>0?"Fall":"Walk")+(direction>0?"Right":"Left");}
-        public AnmAnimations.Frame minotaurFrame(){return minotaurAnimations==null?null:minotaurAnimations.sampleNative(minotaurSequence(),attackTime>0?(OriginalClock.seconds(79)-attackTime)*OriginalClock.HZ:animClock*OriginalClock.HZ);}
+        /** Selected ANM, independent of a state transition later in the same tick;0 is legacy/unselected. */
+        public int minotaurAnimation;
+        private static final String[] MINO_ANIM={"","WalkRight","WalkLeft","KickRight","KickLeft","FallRight","FallLeft","Dead"};
+        private int wantedMinotaurAnimation(){return hp<=0||hiddenTime>0?7:attackTime>0?(direction>0?3:4):vy>0?(direction>0?5:6):(direction>0?1:2);}
+        public String minotaurSequence(){return MINO_ANIM[minotaurAnimation==0?wantedMinotaurAnimation():minotaurAnimation];}
+        private void advanceMinotaurAnimation(float dt,int desired){
+            if(minotaurAnimation==0){minotaurAnimation=desired;if(desired==3||desired==4)animClock=Math.max(0,OriginalClock.seconds(79)-attackTime);}
+            else if(minotaurAnimation!=desired){minotaurAnimation=desired;animClock=0;}
+            else animClock+=dt;
+        }
+        public AnmAnimations.Frame minotaurFrame(){float clock=minotaurAnimation==0&&attackTime>0?OriginalClock.seconds(79)-attackTime:animClock;return minotaurAnimations==null?null:minotaurAnimations.sampleNative(minotaurSequence(),clock*OriginalClock.HZ);}
         public int bodyWidth(){AnmAnimations.Frame frame=type==10?minotaurFrame():null;return frame==null?width():frame.width;}
         public int bodyHeight(){AnmAnimations.Frame frame=type==10?minotaurFrame():null;return frame==null?height():frame.height;}
         /** EXE contact calls width(arg0): minotaur returns106; height always uses the ANM frame. */
@@ -482,6 +491,7 @@ public final class CombatWorld {
         // EXE 0x40a4a0: every 12th tick the shield drains one point of channel 1, and ends at zero.
         if(shield){shieldClock+=dt;while(shield&&shieldClock>=12f/OriginalClock.HZ){shieldClock-=12f/OriginalClock.HZ;if(--energy[1]<=0){energy[1]=0;shield=false;}}}
         webbed=Math.max(0,webbed-dt);immunity=Math.max(0,immunity-dt);cooldown=Math.max(0,cooldown-dt);swing=Math.max(0,swing-dt);
+        for(Foe f:foes)if(f.type==10&&f.hp<=0)f.advanceMinotaurAnimation(dt,7);
         // EXE 0x40eff7: a dead type 2 returns to its spawn cell after 750 ticks, hidden for 100 more.
         for(Foe f:foes)if((f.type==2||f.type==3||f.type==4||f.type==5||f.type==6||f.type==9||f.type==10)&&f.hp<=0&&f.respawnTime>0){f.respawnTime-=dt;if(f.respawnTime<=.0001f){f.respawnTime=0;if(f.type!=4&&f.type!=5){f.x=f.spawnX;f.y=f.spawnY;}f.hp=f.maxHealth();f.direction=randomBelow(2)==0?1:-1;f.hiddenTime=OriginalClock.seconds(f.type==5?39:f.type==4?40:f.type==3?99:100);f.asleep=f.type==3;f.hung=false;if(f.type==10)f.vy=0;kills--;}}
         // EXE 0x40dbc0: the blow appears when the wind-up reaches zero, at the hero's position then.
@@ -496,7 +506,7 @@ public final class CombatWorld {
             if(f.type==5){if(f.hiddenTime>0){f.hiddenTime=Math.max(0,f.hiddenTime-dt);continue;}chargeBrute(f,dt,heroX,heroY);}
             if(f.type==6){if(f.hiddenTime>0){f.hiddenTime=Math.max(0,f.hiddenTime-dt);continue;}walkShooter(f,dt,heroX,heroY);}
             if((f.type==10||f.type==11||f.type==12)&&f.teleportPending){teleport(f);continue;}
-            String minoBefore=f.type==10?f.minotaurSequence():null;
+            if(f.type==10){if(f.attackTime>0)f.direction=heroX+16>f.center()?1:-1;f.advanceMinotaurAnimation(dt,f.wantedMinotaurAnimation());}
             f.turnCooldown=Math.max(0,f.turnCooldown-dt);
             int height=f.height();int front=(int)Math.floor((f.x+(f.direction>0?f.width()+2:-2))/64),feet=(int)Math.floor((f.y+height+1)/64);
             boolean minoFalling=f.type==10&&f.vy>0;
@@ -552,7 +562,7 @@ public final class CombatWorld {
                         double angle=Math.toRadians(12+45*ray);Bolt shot=new Bolt(f.center()+f.direction*(f.bodyWidth()/2),f.y+height-15,(float)Math.cos(angle)*OriginalClock.speed(4),true,27);shot.verticalSpeed=(float)Math.sin(angle)*OriginalClock.speed(4);bolts.add(shot);
                     }
                     // 0x408af3 updates local +0x32, not the global attack timer.
-                }else if(minoAttackReady){f.direction=heroX+16>=f.center()?1:-1;f.attackTime=OriginalClock.seconds(79);minoClocks.attackCooldown=fireDelay();mirrorMinotaurClocks();}
+                }else if(minoAttackReady){f.attackTime=OriginalClock.seconds(79);minoClocks.attackCooldown=fireDelay();mirrorMinotaurClocks();}
             }
             // EXE 0x4089ae..0x4089d8 / 0x408a3d..0x408a67: after the step (or wall turn),
             // missing ground 32px ahead only turns with random(999)<10, towards the branch's opposite side.
@@ -581,7 +591,6 @@ public final class CombatWorld {
                     if(f.attackTime==0)f.attackCooldown=fireDelay();
                 }else if(f.attackCooldown<=0)f.attackTime=OriginalClock.seconds(79);
             }
-            if(f.type==10){if(!minoBefore.equals(f.minotaurSequence()))f.animClock=0;else f.animClock+=dt;}
         }
         // EXE 0x403257 / 0x4054d0: runs before movement, friendly shots against hostile ones.
         for(Bolt a:bolts){
