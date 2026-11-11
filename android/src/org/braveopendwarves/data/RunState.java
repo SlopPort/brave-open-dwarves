@@ -44,7 +44,7 @@ public final class RunState {
     public void captureFoes(CombatWorld world){
         int n=world.foes.size();foeX=new float[n];foeY=new float[n];foeHp=new int[n];foeDirection=new int[n];foeAnimation=new int[n];foeContact=new int[n];foeMotion=new float[n][6];foeAi=new float[n][FOE_AI_FIELDS];
         for(int i=0;i<n;i++){
-            CombatWorld.Foe f=world.foes.get(i);foeX[i]=f.x;foeY[i]=f.y;foeHp[i]=Math.max(0,f.hp);foeDirection[i]=f.direction;foeAnimation[i]=f.minotaurAnimation;foeContact[i]=f.contactActive?1:0;
+            CombatWorld.Foe f=world.foes.get(i);foeX[i]=f.x;foeY[i]=f.y;foeHp[i]=f.hp;foeDirection[i]=f.direction;foeAnimation[i]=f.minotaurAnimation;foeContact[i]=f.contactActive?1:0;
             foeMotion[i]=new float[]{f.vy,f.turnCooldown,Math.max(0,f.attackCooldown),f.attackTime,f.teleportCooldown,f.teleportPending?1:0};foeAi[i]=new float[]{f.respawnTime,f.hiddenTime,f.asleep?1:0,f.hung?1:0,f.climbing?1:0,f.flapClock,f.pauseTime,f.animClock};
         }
     }
@@ -76,7 +76,7 @@ public final class RunState {
     public void write(File target)throws IOException{
         File temp=new File(target.getParentFile(),target.getName()+".tmp");
         try(DataOutputStream out=new DataOutputStream(new BufferedOutputStream(new FileOutputStream(temp)))){
-            out.writeInt(0x424f4431);out.writeInt(21);out.writeUTF(levelName);out.writeUTF(digest);
+            out.writeInt(0x424f4431);out.writeInt(22);out.writeUTF(levelName);out.writeUTF(digest);
             out.writeFloat(x);out.writeFloat(y);out.writeInt(health);out.writeInt(keys);out.writeInt(treasure);out.writeInt(kills);out.writeInt(facing);out.writeBoolean(wizard);
             out.writeInt(taken.length);for(boolean t:taken)out.writeBoolean(t);
             out.writeInt(foeX.length);for(int i=0;i<foeX.length;i++){out.writeFloat(foeX[i]);out.writeFloat(foeY[i]);out.writeInt(foeHp[i]);out.writeInt(foeDirection[i]);}
@@ -111,7 +111,7 @@ public final class RunState {
         if(source.length()>1000000)throw new IOException("Punkt kontrolny jest za duzy");
         try(DataInputStream in=new DataInputStream(new BufferedInputStream(new FileInputStream(source)))){
             if(in.readInt()!=0x424f4431)throw new IOException("Nieobslugiwany zapis");
-            int version=in.readInt();if(version<1||version>21)throw new IOException("Nieobslugiwany zapis");
+            int version=in.readInt();if(version<1||version>22)throw new IOException("Nieobslugiwany zapis");
             RunState s=new RunState();s.legacyHealth=version<6;s.levelName=in.readUTF();s.digest=in.readUTF();s.x=in.readFloat();s.y=in.readFloat();s.health=in.readInt();s.keys=in.readInt();s.treasure=in.readInt();s.kills=in.readInt();s.facing=in.readInt();s.wizard=in.readBoolean();
             int n=in.readInt();if(n<0||n>20000)throw new IOException("Bledny licznik przedmiotow");s.taken=new boolean[n];for(int i=0;i<n;i++)s.taken[i]=in.readBoolean();
             n=in.readInt();if(n<0||n>20000)throw new IOException("Bledny licznik przeciwnikow");s.foeX=new float[n];s.foeY=new float[n];s.foeHp=new int[n];s.foeDirection=new int[n];
@@ -141,7 +141,7 @@ public final class RunState {
         if(legacyHealth){
             if(health<1||health>5||Float.isNaN(environment[3])||Float.isInfinite(environment[3])||environment[3]<0||environment[3]>3||environment[3]!=(int)environment[3])throw new IOException("Nieprawidlowe stare zdrowie");
             health=health*4-(int)environment[3];environment[3]=0;
-            if(foeHp.length==combat.foes.size())for(int i=0;i<foeHp.length;i++){int type=combat.foes.get(i).type;if(foeHp[i]<0||foeHp[i]>VitalStats.legacyHealth(type))throw new IOException("Nieprawidlowe stare zdrowie przeciwnika");foeHp[i]=(int)Math.ceil(foeHp[i]*(double)VitalStats.health(type)/VitalStats.legacyHealth(type));}
+            if(foeHp.length==combat.foes.size())for(int i=0;i<foeHp.length;i++){int type=combat.foes.get(i).type;if(foeHp[i]<-65535||foeHp[i]>VitalStats.legacyHealth(type))throw new IOException("Nieprawidlowe stare zdrowie przeciwnika");foeHp[i]=(int)Math.ceil(foeHp[i]*(double)VitalStats.health(type)/VitalStats.legacyHealth(type));}
             legacyHealth=false;
         }
         if(Float.isNaN(rise)||Float.isInfinite(rise)||rise<0||rise>GameSession.JUMP_HEIGHT||hitStun<0||hitStun>GameSession.HIT_STEPS)throw new IOException("Nieprawidlowy stan ruchu");
@@ -182,6 +182,6 @@ public final class RunState {
                 for(int k=0;k<FOE_AI_FIELDS;k++)if(!(a[k]>=0&&a[k]<=most[k]+.001f)||(k>=2&&k<=4&&a[k]!=0&&a[k]!=1))throw new IOException("Nieprawidlowy stan AI przeciwnika");
             }
         }
-        for(int i=0;i<foeX.length;i++)if(!coordinate(foeX[i],foeY[i],level)||foeHp[i]<0||foeHp[i]>combat.foes.get(i).maxHealth()||(foeDirection[i]!=1&&foeDirection[i]!=-1))throw new IOException("Nieprawidlowy stan przeciwnika");
+        for(int i=0;i<foeX.length;i++)if(!coordinate(foeX[i],foeY[i],level)||foeHp[i]<-65535||foeHp[i]>combat.foes.get(i).maxHealth()||(foeDirection[i]!=1&&foeDirection[i]!=-1))throw new IOException("Nieprawidlowy stan przeciwnika");
     }
 }

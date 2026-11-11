@@ -1,6 +1,6 @@
 # Brave Open Dwarves: droga do 1.0
 
-Stan sprawdzony 2026-11-11: manifest/build **0.37**; prace B-12/B-13/B-14 nadal częściowe. Najnowszy APK **0.37-b17-lich-return**, zapis **v21**: PC **PASS /880000 kroków na55 mapach**, Huawei **204/204 PASS**, ReachReport **42/55**. Raporty w STATUS.md; nie oznacza to ukończenia0.38 ani ręcznego przejścia kampanii.
+Stan sprawdzony 2026-11-11: manifest/build **0.37**; prace B-12/B-13/B-14 nadal częściowe. Najnowszy APK **0.37-b18-final-exit**, zapis **v22**: PC **PASS /880000 kroków na55 mapach**, Huawei **207/207 PASS**, ReachReport **42/55**. Raporty w STATUS.md; nie oznacza to ukończenia0.38 ani ręcznego przejścia kampanii.
 
 Korekta podparcia B-12/B-13/B-16: wystarcza jeden punkt; szerokość tryb0 minotaura/ognistego106. Wcześniejsze opisy wymagania obu punktów są nieaktualne. Raport `analysis/TESTS-BOSS-FOOTING-2026-11-11.md`.
 
@@ -189,7 +189,7 @@ Zależy od F-02.
 - [ ] B-15 Ognisty boss: stan specjalny — aktualizacja `0x407570`, relokacja `0x407c80` (teleport częściowo istnieje; dawny adres `0x407e60` należy do licza, potwierdzono tabelą dispatch `0x49eba8/0x49ebc0`; analiza w FORMAT.md). Stan4 nie ma w tej funkcji odliczania powrotu; nie kopiować cyklu minotaura/pająka. Poprawiono pierwszeństwo zegara przed podłożem i nieaktywność0 (PC PASS880000, Huawei172/172, raport `analysis/TESTS-B15-SPECIAL-ORDER-2026-11-11.md`); dodano zegar ataku po udanym kroku i losowanie przy wejściu (PC PASS880000, Huawei175/175, `analysis/TESTS-B15-ATTACK-CLOCK-2026-11-11.md`); wspólne zegary dodano bez zmiany formatuv20 (PC PASS880000 i BossTest pliku PASS, Huawei178/178, `analysis/TESTS-B15-SHARED-CLOCKS-2026-11-11.md`); pełne fazy/ruch/ANM nadal otwarte.
 - [ ] B-16 Ognisty boss: ruch — częściowo stałe spadanie4px, wejście/lądowanie bez patrolu, brak dryfu i grawitacji podczas castu; zapisv20 (PC PASS880000, Huawei181/181, `analysis/TESTS-B16-FIRE-FALL-2026-11-11.md`). Dodano natychmiastowe ściany, losowe zwroty po kroku i poprawną szerokość boku/kontaktu106 (PC PASS880000 i BossTest klatki90 PASS, Huawei186/186, `analysis/TESTS-B16-FIRE-PATROL-2026-11-11.md`). Dodano wybraną natywną ANM, Dead2x2, zapisv21/migrację20 i kontrolowane obrazy renderera (PC PASS880000, Huawei192/192, `analysis/TESTS-B16-FIRE-ANM-2026-11-11.md`). Dodano dokładne trafienia W106/H z ANM i pełne połówki pocisku (PC PASS880000, Huawei197/197, `analysis/TESTS-B16-FIRE-PROJECTILE-2026-11-11.md`). Efekty/audio, pełny audyt stanów i ręczne porównanie nadal otwarte
 - [ ] B-17 Licz: fazy śmierci i odrodzenia — częściowo mapowy licznik750000/750, precyzja, powrót/spawn/800HP, pełne100 nieaktywnych kroków, granice kontaktu, zapisv21 i Dead w fazie powrotu (PC PASS880000, Huawei204/204 i obraz kontrolowany, `analysis/TESTS-B17-LICH-RETURN-2026-11-11.md`). Dokładna ANM/efekty/audio i ręczne porównanie nadal otwarte
-- [ ] B-18 Licz: warunek ostatniego wyjścia
+- [x] B-18 Licz: warunek ostatniego wyjścia — EXE416fc0/417e50/4167d0: mapa%10==0 i suma podpisanych HP bossów<=0, nietoperze pomijane; zapisv22 zachowuje ujemne HP (PC PASS880000, Huawei207/207, `analysis/TESTS-B18-FINAL-EXIT-2026-11-11.md`). Ręczny finał i pełne zakończenie należą do osobnych otwartych zadań
 - [ ] B-19 Testy skryptowe wygranej z każdym bossem
 - [ ] B-20 [RĘCZNIE] Walka z każdym z 5 bossów
 - [ ] B-21 Wydanie 0.38

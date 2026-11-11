@@ -410,6 +410,8 @@ public final class CombatWorld {
         }
         return true;
     }
+    /** EXE417e50 sums signed HP of boss types8..12, ignoring ordinary enemies. */
+    public int bossHealth(){int total=0;for(Foe f:foes)if(f.type>=8&&f.type<=12)total+=f.hp;return total;}
     public final int levelNumber;
     public CombatWorld(OriginalLevel level){this(level,1);}
     public CombatWorld(OriginalLevel level,int levelNumber){

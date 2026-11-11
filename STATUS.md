@@ -4,11 +4,11 @@ Sprawdzone: **2026-11-11**. Podstawa: bieżący kod i historia Git, nie tylko od
 
 ## Bieżący punkt
 
-- Manifest i `build.ps1`: **0.37**; zapis portu: **v21**.
+- Manifest i `build.ps1`: **0.37**; zapis portu: **v22**.
 - Bieżący zakres: częściowe B-12/B-13/B-14 (minotaur i pająk), punkty W-23 oraz kontakt C-31–C-33. Historia kodu i szczegółowe raporty poniżej.
 - W repozytorium są nowsze prace niż wersja 0.32 opisana w starszym TODO i w historii rozmowy.
 - Bieżący plan: [TODO-1.0.md](TODO-1.0.md). [TODO.md](TODO.md) zachowano jako starszą listę.
-- Najnowszy zapisany wynik: APK **0.37-b17-lich-return** (manifest0.37.0), PC **PASS /880000 kroków**, Huawei **204/204 PASS**, ReachReport **42/55**. [Raport licza](analysis/TESTS-B17-LICH-RETURN-2026-11-11.md).
+- Najnowszy zapisany wynik: APK **0.37-b18-final-exit** (manifest0.37.0), PC **PASS /880000 kroków**, Huawei **207/207 PASS**, ReachReport **42/55**. [Raport wyjścia](analysis/TESTS-B18-FINAL-EXIT-2026-11-11.md).
 - Ten przegląd dokumentacji sprawdza istniejące raporty i historię kodu; nie oznacza ponownego uruchomienia testów ani nowego wydania.
 
 ## Wykonane i objęte testami komputerowymi
@@ -181,3 +181,6 @@ Ognisty używa W106/H bieżącej ANM, środka od stóp i pełnych połówek poci
 
 ## B-17 — śmierć i odrodzenie licza
 Dodano mapowy licznik śmierci z resztą precyzji i zapisemv21, powrót na start/800HP oraz pełne100 nieaktywnych kroków z prawidłową granicą kontaktu. Widok zachowuje Dead podczas nieaktywności. PC PASS880000, Huawei204/204 i ocena kontrolowanego obrazu, ReachReport42/55. APK0.37-b17-lich-return zachowany i zainstalowany. [Raport](analysis/TESTS-B17-LICH-RETURN-2026-11-11.md). B-17 częściowe; B-18/reguła ostatniego wyjścia nadal niepotwierdzone.
+
+## B-18 — oryginalny warunek wyjścia
+Na mapach podzielnych przez10 drzwi otwiera suma podpisanych HP bossów<=0; zwykłe nietoperze nie są liczone. Poprawiono warunek sesji i zapisv22 (ujemne HP), testy pliku/fixture21 oraz granice. PC PASS880000, Huawei207/207, ReachReport42/55. APK0.37-b18-final-exit zachowany i zainstalowany. [Raport](analysis/TESTS-B18-FINAL-EXIT-2026-11-11.md). B-18 wykonane w zakresie warunku; ręczne przejście finału i pełne zakończenie nadal otwarte.

@@ -53,6 +53,11 @@ public final class SessionTest {
                 check(archive.read(MusicRules.track(number, level.theme)).length > 0, "music exists for " + name);
             }
 
+            GameSession finalDoor=new GameSession(archive,save,HOST);finalDoor.load(49);finalDoor.combat.immunity=2;int survivingBats=0;for(CombatWorld.Foe finalFoe:finalDoor.combat.foes){if(finalFoe.type==12)finalFoe.hp=0;else if(finalFoe.hp>0)survivingBats++;}finalDoor.step();check(survivingBats==8&&finalDoor.door.progress>=0,"map50 exit opens after lich despite eight living bats");
+            finalDoor.load(49);finalDoor.combat.immunity=2;for(CombatWorld.Foe finalFoe:finalDoor.combat.foes)if(finalFoe.type!=12)finalFoe.hp=0;finalDoor.step();check(finalDoor.door.progress<0,"living lich keeps final exit closed after all bats die");
+            finalDoor.load(0);finalDoor.combat.foes.clear();finalDoor.combat.foes.add(new CombatWorld.Foe(12,240,151));finalDoor.combat.foes.get(0).hp=0;finalDoor.step();check(finalDoor.door.progress<0,"nonboss map number does not auto-unlock with dead synthetic boss");
+            finalDoor.load(9);finalDoor.combat.foes.clear();finalDoor.step();check(finalDoor.door.progress>=0,"map multiple of10 with zero boss sum auto-unlocks");
+
             int fullJumps = 0, walks = 0, releases = 0;
             for (int map = 0; map < maps; map++) {
                 GameSession p = new GameSession(archive, save, HOST);

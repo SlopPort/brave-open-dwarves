@@ -246,10 +246,8 @@ public final class GameSession {
         environment.update(dt, x, y, combat);
         if (combat.health <= 0) { resetInput(); return; }
         collectItems();
-        boolean bossPresent = false, bossAlive = false;
-        for (OriginalLevel.Enemy enemy : level.enemies) if (enemy.type >= 8 && enemy.type <= 12) bossPresent = true;
-        for (CombatWorld.Foe foe : combat.foes) if (foe.hp > 0) bossAlive = true;
-        if (bossPresent && !bossAlive && door.progress < 0) { door.unlock(); host.doorSound(); }
+        // EXE416fe1..41700e checks the map number, not a periodic ten-tick clock.
+        if (combat.levelNumber % 10 == 0 && combat.bossHealth() <= 0 && door.progress < 0) { door.unlock(); host.doorSound(); }
         if (door.update(dt, keys, centerX(), feetY(), ground)) advance();
         else if (door.started) host.doorSound();
     }

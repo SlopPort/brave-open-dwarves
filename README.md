@@ -159,7 +159,7 @@ Checkpoint now preserves enemy vertical movement, turn delay, prepared attacks a
 
 ## Wersja 0.26 — poprzedni punkt przerwania pracy
 
-Dodano licza z poziomu50: oryginalne animacje i800 punktow zdrowia, trzy losowane ataki (osiem czaszek, trzy pociski kierunkowe lub cztery sople znad ekranu), teleportacje oraz zapis stanu. Po pokonaniu przeciwnikow na arenie otwiera sie ostatnie wyjscie (dokladny warunek oryginalu nadal wymaga analizy). APK wymaga osobno dostarczonych oryginalnych plikow gry.
+Dodano licza z poziomu50: oryginalne animacje i800 punktow zdrowia, trzy losowane ataki (osiem czaszek, trzy pociski kierunkowe lub cztery sople znad ekranu), teleportacje oraz zapis stanu. Po pokonaniu przeciwnikow na arenie otwiera sie ostatnie wyjscie (aktualizacja B-18: potwierdzono mape podzielna przez10 i sume HP bossow<=0; zwykle nietoperze nie blokuja wyjscia, szczegoly w STATUS.md). APK wymaga osobno dostarczonych oryginalnych plikow gry.
 
 Port pozostaje nieukonczony. Dokladna fizyka i fazy bossow, czesc broni/przedmiotow, efekty i pelna zgodnosc kampanii wymagaja dalszej pracy. Starszy zapis poziomu50 sprzed dodania licza wymaga ponownego rozpoczecia tej mapy. Przerwa po0.26 zostala zakonczona na prosbe uzytkownika; rozwoj wznowiono.
 
