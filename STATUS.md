@@ -8,7 +8,7 @@ Sprawdzone: **2026-11-11**. Podstawa: bieżący kod i historia Git, nie tylko od
 - Bieżący zakres: częściowe B-12/B-13/B-14 (minotaur i pająk), punkty W-23 oraz kontakt C-31–C-33. Historia kodu i szczegółowe raporty poniżej.
 - W repozytorium są nowsze prace niż wersja 0.32 opisana w starszym TODO i w historii rozmowy.
 - Bieżący plan: [TODO-1.0.md](TODO-1.0.md). [TODO.md](TODO.md) zachowano jako starszą listę.
-- Najnowszy zapisany wynik: APK **0.37-b15-shared-clocks** (manifest0.37.0), PC **PASS /880000 kroków**, Huawei **178/178 PASS**, ReachReport **42/55**. [Raport B-15](analysis/TESTS-B15-SHARED-CLOCKS-2026-11-11.md).
+- Najnowszy zapisany wynik: APK **0.37-b16-fire-fall** (manifest0.37.0), PC **PASS /880000 kroków**, Huawei **181/181 PASS**, ReachReport **42/55**. [Raport B-16](analysis/TESTS-B16-FIRE-FALL-2026-11-11.md).
 - Ten przegląd dokumentacji sprawdza istniejące raporty i historię kodu; nie oznacza ponownego uruchomienia testów ani nowego wydania.
 
 ## Wykonane i objęte testami komputerowymi
@@ -163,3 +163,6 @@ Zegar odlicza się po udanym podpartym kroku; zero nie wyzwala ataku. Przerwa lo
 
 ## B-15 — współdzielone zegary
 Wszystkie instancje typu11 używają jednej pary zegarów, oddzielnej od minotaurów; martwy pierwszy aktor nie zatrzymuje pozostałych. Zapisv20 zachowany, normalizacja starszych wartości i próba pliku sprawdzone. PC PASS880000 plus BossTest pliku PASS, Huawei178/178, ReachReport42/55. APK0.37-b15-shared-clocks zachowany i zainstalowany. [Raport](analysis/TESTS-B15-SHARED-CLOCKS-2026-11-11.md). Ruch/ANM, efekty i porównanie ręczne nadal otwarte.
+
+## B-16 — stałe spadanie ognistego bossa
+Usunięto przyspieszaną grawitację i poziomy dryf; wejście/lądowanie rozdzielone od patrolu, zegary stoją w powietrzu. PC PASS880000, także odtworzenie spadania po capture/restore; Huawei181/181, ReachReport42/55. APK0.37-b16-fire-fall zachowany i zainstalowany; zapisv20. [Raport](analysis/TESTS-B16-FIRE-FALL-2026-11-11.md). ANM/wymiary i dokładny patrol nadal otwarte.

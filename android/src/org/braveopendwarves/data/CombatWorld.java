@@ -557,7 +557,8 @@ public final class CombatWorld {
             f.turnCooldown=Math.max(0,f.turnCooldown-dt);
             int height=f.height();int front=(int)Math.floor((f.x+(f.direction>0?f.width()+2:-2))/64),feet=(int)Math.floor((f.y+height+1)/64);
             boolean minoFalling=f.type==10&&f.vy>0;
-            boolean grounded=f.type==10?bossFooting(f):level.solid((int)(f.center()/64),feet);
+            boolean fireFalling=f.type==11&&f.vy>0;
+            boolean grounded=(f.type==10||f.type==11)?bossFooting(f):level.solid((int)(f.center()/64),feet);
             if(f.type==12&&f.attackTime<=0&&grounded){
                 f.teleportCooldown=Math.max(0,f.teleportCooldown-dt);if(f.teleportCooldown==0){f.teleportPending=true;continue;}
             }
@@ -569,14 +570,20 @@ public final class CombatWorld {
             // EXE409244..40927a /40930f..409345:4px only after side and paired +/-32 floor probes.
             if(f.type==8){f.vy=0;if(f.attackTime<=0){if(wall||ledge)f.direction=-f.direction;else f.x+=f.direction*OriginalClock.speed(4)*dt;}}
             if(minoPatrol){if(wall)f.direction=-f.direction;else f.x+=f.direction*OriginalClock.speed(3)*dt;}
-            if(f.type!=8&&f.type!=10&&f.type!=2&&f.type!=3&&f.type!=4&&f.type!=5&&f.type!=6&&(wall||ledge)&&(f.turnCooldown<=0||f.type==9)&&f.attackTime<=0){f.direction=-f.direction;f.turnCooldown=.15f;}
-            else if(f.type!=8&&f.type!=10&&f.type!=2&&f.type!=3&&f.type!=4&&f.type!=5&&f.type!=6&&!wall&&!ledge&&f.attackTime<=0)f.x+=f.direction*(f.type==8?OriginalClock.speed(4):f.type==9||f.type==10||f.type==11||f.type==12?OriginalClock.speed(3):55)*dt;
+            if(f.type==11&&grounded&&!fireFalling&&f.attackTime<=0){if(wall||ledge){if(f.turnCooldown<=0){f.direction=-f.direction;f.turnCooldown=.15f;}}else f.x+=f.direction*OriginalClock.speed(3)*dt;}
+            if(f.type!=8&&f.type!=10&&f.type!=11&&f.type!=2&&f.type!=3&&f.type!=4&&f.type!=5&&f.type!=6&&(wall||ledge)&&(f.turnCooldown<=0||f.type==9)&&f.attackTime<=0){f.direction=-f.direction;f.turnCooldown=.15f;}
+            else if(f.type!=8&&f.type!=10&&f.type!=11&&f.type!=2&&f.type!=3&&f.type!=4&&f.type!=5&&f.type!=6&&!wall&&!ledge&&f.attackTime<=0)f.x+=f.direction*(f.type==8?OriginalClock.speed(4):f.type==9||f.type==10||f.type==11||f.type==12?OriginalClock.speed(3):55)*dt;
             if(f.type==10&&f.attackTime<=0){
                 // EXE state3: enter without moving, then four pixels down per tick; no lateral drift.
                 if(minoFalling){f.y+=OriginalClock.speed(4)*dt;if(bossFooting(f)){int row=Math.floorDiv((int)(f.y+height),64);f.y=row*64-height;f.vy=0;}}
                 else f.vy=grounded?0:OriginalClock.speed(4);
             }
-            if(f.type!=8&&f.type!=10&&f.type!=3&&f.type!=2&&f.type!=4&&f.type!=5&&f.type!=6){
+            // EXE407733/4077c2 enter state3 without moving;40795a..407984 falls4px then snaps.
+            if(f.type==11&&f.attackTime<=0){
+                if(fireFalling){f.y+=OriginalClock.speed(4)*dt;if(bossFooting(f)){int row=Math.floorDiv((int)(f.y+height),64);f.y=row*64-height;f.vy=0;}}
+                else f.vy=grounded?0:OriginalClock.speed(4);
+            }
+            if(f.type!=8&&f.type!=10&&f.type!=11&&f.type!=3&&f.type!=2&&f.type!=4&&f.type!=5&&f.type!=6){
                 f.vy+=1000*dt;float ny=f.y+f.vy*dt;
                 int row=(int)((ny+height)/64);
                 if(f.vy>=0&&(level.solid((int)((f.x+3)/64),row)||level.solid((int)((f.x+f.width()-3)/64),row))){ny=row*64-height;f.vy=0;}
@@ -586,7 +593,7 @@ public final class CombatWorld {
             boolean minoStepped=f.type==10&&grounded&&f.x!=patrolStartX&&f.attackTime<=0;
             boolean minoAttackReady=minoStepped&&minoClocks.attackCooldown>0&&minoClocks.attackCooldown<=dt+.000001f;
             // EXE4076f6/407785 call407c00 only after a successful grounded patrol step.
-            boolean fireStepped=f.type==11&&grounded&&f.vy==0&&f.x!=patrolStartX&&f.attackTime<=0;
+            boolean fireStepped=f.type==11&&grounded&&!fireFalling&&f.vy==0&&f.x!=patrolStartX&&f.attackTime<=0;
             boolean fireAttackReady=fireStepped&&fireClocks.attackCooldown>0&&fireClocks.attackCooldown<=dt+.000001f;
             if(f.type!=10&&f.type!=11)f.attackCooldown-=dt;
             if(fireStepped){fireClocks.attackCooldown=Math.max(0,fireClocks.attackCooldown-dt);mirrorFireClocks();}

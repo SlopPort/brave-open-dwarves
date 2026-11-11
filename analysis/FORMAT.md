@@ -724,3 +724,6 @@ EXE `0x4076e4..0x4076f6` i `0x407773..0x407785` przesuwa aktora3px i dopiero wyw
 
 ### B-15 — globalne zegary typu11
 Inicjalizacja `0x407bcf` zapisuje49e3d8, `0x407be3` zapisuje4a6244. Stan0 `0x40767d..0x40768f` i helper `0x407c1e..0x407c59` używają tych samych globali; teleport `0x4079e4..0x4079e9` resetuje je. Port współdzieli parę między typami11, oddzielnie od minotaurów. Kanoniczny pierwszy aktor (również martwy), lustra pozostałych i ostatnia inicjalizacja zachowują formatv20. Starsze rozbieżne pary normalizują się przy aktualizacji. PC PASS880000 + BossTest pliku PASS, Huawei178/178; TESTS-B15-SHARED-CLOCKS-2026-11-11.md.
+
+### B-16 — spadanie ognistego bossa
+EXE `0x407733`/`0x4077c2` wchodzi w stan3 bez przesunięcia. `0x40795a..0x407966` dodaje4 do stóp, `0x407969..0x407984` sonduje podłoże i po sukcesie wybiera stan0 oraz415e20. Brak ruchu poziomego i odliczania ataku/special w tej gałęzi. Port: stałe4px/krok, wejście bez ruchu, brak dryfu, wznowienie patrolu po lądowaniu; zachowany zapisv20 przez dodatnievy jako znacznik stanu. Pełne wymiary ANM/sondy nadal częściowe. PC PASS880000, Huawei181/181; TESTS-B16-FIRE-FALL-2026-11-11.md.
