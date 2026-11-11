@@ -30,6 +30,8 @@ public final class RunState {
     public int[] foeHp,foeDirection;
     /** Version18: selected minotaur ANM; version19 extends the same byte to spider ANM. */
     public int[] foeAnimation;
+    /** Version20: persistent actor contact flag, including the last inactive-state boundary. */
+    public int[] foeContact;
     public float[][] foeMotion;
     /** Version 15: respawn, hidden, asleep, hung, climbing, flap, pause and animation clock of each foe. */
     public float[][] foeAi;
@@ -40,9 +42,9 @@ public final class RunState {
     public void captureCombat(CombatWorld world){combatTimers=world.saveTimers();bolts=world.saveBolts();contactClock=world.contactClock;defeatScore=world.defeatScore;}
     public void restoreCombat(CombatWorld world){if(combatTimers!=null)world.loadTimers(combatTimers);world.loadBolts(bolts);world.contactClock=contactClock;world.defeatScore=defeatScore;}
     public void captureFoes(CombatWorld world){
-        int n=world.foes.size();foeX=new float[n];foeY=new float[n];foeHp=new int[n];foeDirection=new int[n];foeAnimation=new int[n];foeMotion=new float[n][6];foeAi=new float[n][FOE_AI_FIELDS];
+        int n=world.foes.size();foeX=new float[n];foeY=new float[n];foeHp=new int[n];foeDirection=new int[n];foeAnimation=new int[n];foeContact=new int[n];foeMotion=new float[n][6];foeAi=new float[n][FOE_AI_FIELDS];
         for(int i=0;i<n;i++){
-            CombatWorld.Foe f=world.foes.get(i);foeX[i]=f.x;foeY[i]=f.y;foeHp[i]=Math.max(0,f.hp);foeDirection[i]=f.direction;foeAnimation[i]=f.minotaurAnimation;
+            CombatWorld.Foe f=world.foes.get(i);foeX[i]=f.x;foeY[i]=f.y;foeHp[i]=Math.max(0,f.hp);foeDirection[i]=f.direction;foeAnimation[i]=f.minotaurAnimation;foeContact[i]=f.contactActive?1:0;
             foeMotion[i]=new float[]{f.vy,f.turnCooldown,Math.max(0,f.attackCooldown),f.attackTime,f.teleportCooldown,f.teleportPending?1:0};foeAi[i]=new float[]{f.respawnTime,f.hiddenTime,f.asleep?1:0,f.hung?1:0,f.climbing?1:0,f.flapClock,f.pauseTime,f.animClock};
         }
     }
@@ -51,6 +53,7 @@ public final class RunState {
             CombatWorld.Foe f=world.foes.get(i);f.x=foeX[i];f.y=foeY[i];f.hp=foeHp[i];f.direction=foeDirection[i];f.minotaurAnimation=foeAnimation==null?0:foeAnimation[i];
             if(foeMotion!=null){float[] m=foeMotion[i];f.vy=m[0];f.turnCooldown=m[1];f.attackCooldown=m[2];f.attackTime=m[3];f.teleportCooldown=m[4];f.teleportPending=m[5]==1;}
             if(foeAi!=null){float[] a=foeAi[i];f.respawnTime=a[0];f.hiddenTime=a[1];f.asleep=a[2]==1;f.hung=a[3]==1;f.climbing=a[4]==1;f.flapClock=a[5];f.pauseTime=a[6];f.animClock=a[7];}
+            f.contactActive=foeContact==null?f.hp>0&&f.hiddenTime<=0:foeContact[i]==1;
         }
     }
     public void captureLifts(LiftWorld world){
@@ -73,7 +76,7 @@ public final class RunState {
     public void write(File target)throws IOException{
         File temp=new File(target.getParentFile(),target.getName()+".tmp");
         try(DataOutputStream out=new DataOutputStream(new BufferedOutputStream(new FileOutputStream(temp)))){
-            out.writeInt(0x424f4431);out.writeInt(19);out.writeUTF(levelName);out.writeUTF(digest);
+            out.writeInt(0x424f4431);out.writeInt(20);out.writeUTF(levelName);out.writeUTF(digest);
             out.writeFloat(x);out.writeFloat(y);out.writeInt(health);out.writeInt(keys);out.writeInt(treasure);out.writeInt(kills);out.writeInt(facing);out.writeBoolean(wizard);
             out.writeInt(taken.length);for(boolean t:taken)out.writeBoolean(t);
             out.writeInt(foeX.length);for(int i=0;i<foeX.length;i++){out.writeFloat(foeX[i]);out.writeFloat(foeY[i]);out.writeInt(foeHp[i]);out.writeInt(foeDirection[i]);}
@@ -89,6 +92,7 @@ public final class RunState {
             for(int i=0;i<foeX.length;i++)for(float v:foeAi==null?new float[FOE_AI_FIELDS]:foeAi[i])out.writeFloat(v);
             out.writeFloat(contactClock);out.writeInt(defeatScore);
             for(int i=0;i<foeX.length;i++)out.writeByte(foeAnimation==null?0:foeAnimation[i]);
+            for(int i=0;i<foeX.length;i++)out.writeByte(foeContact==null?1:foeContact[i]);
         }
         File backup=new File(target.getPath()+".bak");
         if(target.exists()){
@@ -107,7 +111,7 @@ public final class RunState {
         if(source.length()>1000000)throw new IOException("Punkt kontrolny jest za duzy");
         try(DataInputStream in=new DataInputStream(new BufferedInputStream(new FileInputStream(source)))){
             if(in.readInt()!=0x424f4431)throw new IOException("Nieobslugiwany zapis");
-            int version=in.readInt();if(version<1||version>19)throw new IOException("Nieobslugiwany zapis");
+            int version=in.readInt();if(version<1||version>20)throw new IOException("Nieobslugiwany zapis");
             RunState s=new RunState();s.legacyHealth=version<6;s.levelName=in.readUTF();s.digest=in.readUTF();s.x=in.readFloat();s.y=in.readFloat();s.health=in.readInt();s.keys=in.readInt();s.treasure=in.readInt();s.kills=in.readInt();s.facing=in.readInt();s.wizard=in.readBoolean();
             int n=in.readInt();if(n<0||n>20000)throw new IOException("Bledny licznik przedmiotow");s.taken=new boolean[n];for(int i=0;i<n;i++)s.taken[i]=in.readBoolean();
             n=in.readInt();if(n<0||n>20000)throw new IOException("Bledny licznik przeciwnikow");s.foeX=new float[n];s.foeY=new float[n];s.foeHp=new int[n];s.foeDirection=new int[n];
@@ -128,6 +132,7 @@ public final class RunState {
             if(version>=16)s.contactClock=in.readFloat();
             if(version>=17)s.defeatScore=in.readInt();
             if(version>=18){s.foeAnimation=new int[s.foeX.length];for(int i=0;i<s.foeAnimation.length;i++)s.foeAnimation[i]=in.readUnsignedByte();}
+            if(version>=20){s.foeContact=new int[s.foeX.length];for(int i=0;i<s.foeContact.length;i++)s.foeContact[i]=in.readUnsignedByte();}
             if(in.read()!=-1)throw new IOException("Nadmiarowe dane zapisu");return s;
         }
     }
@@ -157,6 +162,7 @@ public final class RunState {
         if(Float.isNaN(doorProgress)||Float.isInfinite(doorProgress)||doorProgress < -1||doorProgress>149)throw new IOException("Nieprawidlowy stan drzwi");
         if(!expectedName.equals(levelName)||!expectedDigest.equals(digest))throw new IOException("Zapis pochodzi z innej mapy lub wersji danych");
         if(!coordinate(x,y,level)||y<0||health<1||health>20||keys<0||keys>7||treasure<0||treasure>level.items.length||kills<0||kills>combat.foes.size()||(facing!=1&&facing!=-1)||taken.length!=level.items.length||foeX.length!=combat.foes.size())throw new IOException("Nieprawidlowy stan zapisu");
+        if(foeContact!=null){if(foeContact.length!=foeX.length)throw new IOException("Nieprawidlowy licznik flag kontaktu");for(int flag:foeContact)if(flag!=0&&flag!=1)throw new IOException("Nieprawidlowa flaga kontaktu");}
         if(foeAnimation!=null){if(foeAnimation.length!=foeX.length)throw new IOException("Nieprawidlowy licznik animacji");for(int i=0;i<foeAnimation.length;i++)if(foeAnimation[i]<0||foeAnimation[i]>7||(combat.foes.get(i).type!=10&&combat.foes.get(i).type!=8&&foeAnimation[i]!=0)||(combat.foes.get(i).type==8&&(foeAnimation[i]==5||foeAnimation[i]==6)))throw new IOException("Nieprawidlowa animacja przeciwnika");}
         if(foeMotion!=null){
             if(foeMotion.length!=foeX.length)throw new IOException("Nieprawidlowy licznik stanow przeciwnikow");

@@ -4,11 +4,11 @@ Sprawdzone: **2026-11-11**. Podstawa: bieżący kod i historia Git, nie tylko od
 
 ## Bieżący punkt
 
-- Manifest i `build.ps1`: **0.37**; zapis portu: **v19**.
+- Manifest i `build.ps1`: **0.37**; zapis portu: **v20**.
 - Bieżący zakres: częściowe B-12 — sondy ANM, spadanie, czas ataku i decyzje przy krawędzi. Historia kodu i szczegółowe raporty poniżej.
 - W repozytorium są nowsze prace niż wersja 0.32 opisana w starszym TODO i w historii rozmowy.
 - Bieżący plan: [TODO-1.0.md](TODO-1.0.md). [TODO.md](TODO.md) zachowano jako starszą listę.
-- Najnowszy zapisany wynik: APK **0.37-b13-spider-attack-pose** (manifest0.37.0), PC **PASS /880000 kroków**, Huawei **165/165 PASS**, ReachReport **42/55**. [Raport korekty pozy](analysis/TESTS-B13-SPIDER-ATTACK-POSE-2026-11-11.md).
+- Najnowszy zapisany wynik: APK **0.37-foe-contact-flag** (manifest0.37.0), PC **PASS /880000 kroków**, Huawei **169/169 PASS**, ReachReport **42/55**. [Raport flagi kontaktu](analysis/TESTS-FOE-CONTACT-FLAG-2026-11-11.md).
 - Ten przegląd dokumentacji sprawdza istniejące raporty i historię kodu; nie oznacza ponownego uruchomienia testów ani nowego wydania.
 
 ## Wykonane i objęte testami komputerowymi
@@ -136,3 +136,6 @@ Sondy, kontakt, trafienia i rysowanie pająka używają bieżących wymiarów AN
 
 ## B-13 — korekta pozy po ocenie renderera
 Kontrolowane klatki Huawei ujawniły błędny wybór Shot zamiast Attack. Potwierdzono literały EXE i poprawiono sekwencję, geometrię oraz testy. Obraz AttackRight sprawdzono ponownie: kierunek poprawny, stopy/przezroczystość/HUD widoczne. PC PASS880000 plus BossTest lewej pozy PASS, Huawei165/165, ReachReport42/55. APK0.37-b13-spider-attack-pose zachowany i zainstalowany. [Raport](analysis/TESTS-B13-SPIDER-ATTACK-POSE-2026-11-11.md). To kontrolowane renderowanie, nie ręczna walka.
+
+## C-33 — flaga aktywnego kontaktu
+Oddzielono contactActive od licznika nieaktywności, tak aby jego zero nie uruchamiało obrażeń przed aktualizacją aktora. Zapis v20 zachowuje flagę; migracja19 i walidacja sprawdzone. PC PASS880000 plus RunStateTest pliku PASS, Huawei169/169, ReachReport42/55; APK0.37-foe-contact-flag zachowany i zainstalowany. [Raport](analysis/TESTS-FOE-CONTACT-FLAG-2026-11-11.md).
