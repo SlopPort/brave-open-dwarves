@@ -415,11 +415,16 @@ public final class CombatWorld {
         for(OriginalLevel.Enemy e:level.enemies)if(e.type>=2&&e.type<=6||e.type==8||e.type==9||e.type==10||e.type==11||e.type==12){Foe f=new Foe(e.type,e.x,e.y);f.x-=f.width()/2;f.y-=f.height();f.spawnX=f.x;f.spawnY=f.y;f.direction=e.flags==6?-1:1;foes.add(f);}
         Foe last=null;for(Foe f:foes)if(f.type==10)last=f;
         if(last!=null){Foe owner=minotaurClocks();owner.attackCooldown=last.attackCooldown;owner.teleportCooldown=last.teleportCooldown;mirrorMinotaurClocks();}
+        last=null;for(Foe f:foes)if(f.type==11)last=f;
+        if(last!=null){Foe owner=fireClocks();owner.attackCooldown=last.attackCooldown;owner.teleportCooldown=last.teleportCooldown;mirrorFireClocks();}
     }
     /** EXE 0x4a624c / 0x49e3e0 are shared by all minotaurs. The first actor stores the
      * canonical pair in checkpoint v15; the other actor fields are compatibility mirrors. */
     private Foe minotaurClocks(){for(Foe f:foes)if(f.type==10)return f;return null;}
     private void mirrorMinotaurClocks(){Foe owner=minotaurClocks();if(owner!=null)for(Foe f:foes)if(f.type==10&&f!=owner){f.attackCooldown=owner.attackCooldown;f.teleportCooldown=owner.teleportCooldown;}}
+    // EXE4a6244/49e3d8: independent global pair for all fire elementals, including a dead owner.
+    private Foe fireClocks(){for(Foe f:foes)if(f.type==11)return f;return null;}
+    private void mirrorFireClocks(){Foe owner=fireClocks();if(owner!=null)for(Foe f:foes)if(f.type==11&&f!=owner){f.attackCooldown=owner.attackCooldown;f.teleportCooldown=owner.teleportCooldown;}}
     private void teleport(Foe f){
         // Rejection sampling in 0x407c80 is uniform over these eligible cells.
         // Reservoir selection also terminates on custom maps with no valid floor.
@@ -431,6 +436,7 @@ public final class CombatWorld {
         // State12 sets five, then calls the cast helper once before returning to patrol.
         f.attackCooldown=OriginalClock.seconds(4);
         if(f.type==10){Foe owner=minotaurClocks();owner.attackCooldown=f.attackCooldown;owner.teleportCooldown=f.teleportCooldown;mirrorMinotaurClocks();}
+        if(f.type==11){Foe owner=fireClocks();owner.attackCooldown=f.attackCooldown;owner.teleportCooldown=f.teleportCooldown;mirrorFireClocks();}
     }
     private void fireMissiles(Foe f){
         // Original indices 0,1,2 remain world directions when facing left.
@@ -523,6 +529,7 @@ public final class CombatWorld {
         if(meleeWindup>0){meleeWindup-=dt;if(meleeWindup<=.0001f){meleeWindup=0;releaseBlow(heroX,heroY);}}
         Foe minoClocks=minotaurClocks();
         mirrorMinotaurClocks();
+        Foe fireClocks=fireClocks();mirrorFireClocks();
         for(Foe f:foes)if(f.hp>0){
             f.contactActive=f.hiddenTime<=0;
             if(f.type==8&&f.hiddenTime>0){if(!f.returnedThisStep)f.hiddenTime=Math.max(0,f.hiddenTime-dt);continue;}
@@ -541,8 +548,8 @@ public final class CombatWorld {
             }
             // EXE40767d..4076a1: state0 clock runs before floor probes; zero is inactive.
             if(f.type==11&&f.attackTime<=0&&f.vy<=0){
-                boolean expires=f.teleportCooldown>0&&f.teleportCooldown<=dt+.000001f;
-                f.teleportCooldown=Math.max(0,f.teleportCooldown-dt);
+                boolean expires=fireClocks.teleportCooldown>0&&fireClocks.teleportCooldown<=dt+.000001f;
+                fireClocks.teleportCooldown=Math.max(0,fireClocks.teleportCooldown-dt);mirrorFireClocks();
                 if(expires){f.teleportPending=true;continue;}
             }
             if(f.type==8)f.advanceBossAnimation(dt,f.wantedSpiderAnimation());
@@ -580,9 +587,9 @@ public final class CombatWorld {
             boolean minoAttackReady=minoStepped&&minoClocks.attackCooldown>0&&minoClocks.attackCooldown<=dt+.000001f;
             // EXE4076f6/407785 call407c00 only after a successful grounded patrol step.
             boolean fireStepped=f.type==11&&grounded&&f.vy==0&&f.x!=patrolStartX&&f.attackTime<=0;
-            boolean fireAttackReady=fireStepped&&f.attackCooldown>0&&f.attackCooldown<=dt+.000001f;
+            boolean fireAttackReady=fireStepped&&fireClocks.attackCooldown>0&&fireClocks.attackCooldown<=dt+.000001f;
             if(f.type!=10&&f.type!=11)f.attackCooldown-=dt;
-            if(fireStepped)f.attackCooldown=Math.max(0,f.attackCooldown-dt);
+            if(fireStepped){fireClocks.attackCooldown=Math.max(0,fireClocks.attackCooldown-dt);mirrorFireClocks();}
             else if(minoStepped){minoClocks.attackCooldown=Math.max(0,minoClocks.attackCooldown-dt);mirrorMinotaurClocks();}
             if(f.type==8){
                 if(f.attackTime>0){float before=f.attackTime;f.attackTime=Math.max(0,f.attackTime-dt);if(before>OriginalClock.seconds(1)&&f.attackTime<=OriginalClock.seconds(1))bolts.add(new Bolt(f.center()+f.direction*(f.bodyWidth()/2),f.y+height-15,f.direction*OriginalClock.speed(10),true,26));if(f.attackTime==0)f.attackCooldown=OriginalClock.seconds(10);}
@@ -609,7 +616,7 @@ public final class CombatWorld {
                     f.direction=heroX+16>=f.center()?1:-1;
                     float before=f.attackTime;f.attackTime=Math.max(0,f.attackTime-dt);
                     if(before>OriginalClock.seconds(60)&&f.attackTime<=OriginalClock.seconds(60))fireMissiles(f);
-                }else if(fireAttackReady){f.attackTime=OriginalClock.seconds(79);f.attackCooldown=fireDelay();}
+                }else if(fireAttackReady){f.attackTime=OriginalClock.seconds(79);fireClocks.attackCooldown=fireDelay();mirrorFireClocks();}
             }
             if(f.type==12){
                 if(f.attackTime>0){

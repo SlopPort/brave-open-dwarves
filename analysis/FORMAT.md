@@ -721,3 +721,6 @@ To analiza, bez nowej zmiany silnika/APK i bez nowych testów urządzenia. Nie z
 
 ### B-15 — zegar ataku po udanym kroku
 EXE `0x4076e4..0x4076f6` i `0x407773..0x407785` przesuwa aktora3px i dopiero wywołuje `0x407c00`. Helper `0x407c1e..0x407c65` omija0, zmniejsza dodatni globalny zegar4a6244, przy wygaśnięciu ustawia stan9/licznik79 i natychmiast losuje100..499. Port poprawiono: odliczanie po udanym podpartym kroku, zamrożenie w ataku, brak ponownego losowania na końcu. Geometria/ruch i współdzielenie zegarów nadal niepełne. PC PASS880000, dodatkowy BossTest PASS, Huawei175/175; raport TESTS-B15-ATTACK-CLOCK-2026-11-11.md.
+
+### B-15 — globalne zegary typu11
+Inicjalizacja `0x407bcf` zapisuje49e3d8, `0x407be3` zapisuje4a6244. Stan0 `0x40767d..0x40768f` i helper `0x407c1e..0x407c59` używają tych samych globali; teleport `0x4079e4..0x4079e9` resetuje je. Port współdzieli parę między typami11, oddzielnie od minotaurów. Kanoniczny pierwszy aktor (również martwy), lustra pozostałych i ostatnia inicjalizacja zachowują formatv20. Starsze rozbieżne pary normalizują się przy aktualizacji. PC PASS880000 + BossTest pliku PASS, Huawei178/178; TESTS-B15-SHARED-CLOCKS-2026-11-11.md.
