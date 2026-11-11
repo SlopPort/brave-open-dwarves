@@ -1,5 +1,7 @@
 # B-13/B-14: klatki ANM pająka
 
+> Korekta: późniejsza ocena renderera i literałów EXE wykazała, że stan9 używa AttackRight/Left, nie ShotRight/Left. Ten raport opisuje wcześniejszy zakres; aktualne wymiary/testy: [korekta pozy](TESTS-B13-SPIDER-ATTACK-POSE-2026-11-11.md).
+
 EXE `0x408fc0`/`0x409040` zwraca bieżące W/H niezależnie od argumentu. Oryginalne ANM użytkownika podłączono do sond, kontaktu, trafień, pozycji pajęczyny i rysowania. Wybrana sekwencja pozostaje niezależna od zmiany stanu w dalszej części kroku.
 
 - PC: pełny test-all PASS, 880000 kroków/55 map. Testy wysokości chodu122/126, kontaktu zależnego od klatki, strzału174x121, granicy trafienia118/119, wybranej Walk->Shot i śmierci184x88. [Wynik](b13-spider-anm-desktop.txt).

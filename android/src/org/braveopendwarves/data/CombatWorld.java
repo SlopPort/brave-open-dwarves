@@ -70,7 +70,7 @@ public final class CombatWorld {
             else animClock+=dt;
         }
         public AnmAnimations.Frame minotaurFrame(){float clock=minotaurAnimation==0&&attackTime>0?OriginalClock.seconds(79)-attackTime:animClock;return minotaurAnimations==null?null:minotaurAnimations.sampleNative(minotaurSequence(),clock*OriginalClock.HZ);}
-        private static final String[] SPIDER_ANIM={"","WalkRight","WalkLeft","ShotRight","ShotLeft","","","DeadSpider"};
+        private static final String[] SPIDER_ANIM={"","WalkRight","WalkLeft","AttackRight","AttackLeft","","","DeadSpider"};
         private int wantedSpiderAnimation(){return hp<=0||hiddenTime>0?7:attackTime>0?(direction>0?3:4):(direction>0?1:2);}
         public String spiderSequence(){return SPIDER_ANIM[minotaurAnimation==0?wantedSpiderAnimation():minotaurAnimation];}
         public AnmAnimations.Frame spiderFrame(){float clock=minotaurAnimation==0&&attackTime>0?OriginalClock.seconds(29)-attackTime:animClock;return spiderAnimations==null?null:spiderAnimations.sampleNative(spiderSequence(),clock*OriginalClock.HZ);}

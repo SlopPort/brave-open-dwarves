@@ -91,7 +91,7 @@ public final class OriginalGameView extends View {
                 String sequence=(enemy.hp<=0?"Dead":enemy.attackTime>0?(enemy.type==10?"Kick":"Attack"):(enemy.type==10&&enemy.vy>1?"Fall":"Walk"))+(enemy.direction>0?"Right":"Left");
                 if(enemy.type==9&&enemy.hiddenTime>0)sequence="Dead"+(enemy.direction>0?"Right":"Left");
                 if(enemy.type==10&&(enemy.hp<=0||enemy.hiddenTime>0))sequence="Dead";
-                if(enemy.type==8)sequence=enemy.hp<=0||enemy.hiddenTime>0?"DeadSpider":(enemy.attackTime>0?"Shot":"Walk")+(enemy.direction>0?"Right":"Left");
+                if(enemy.type==8)sequence=enemy.hp<=0||enemy.hiddenTime>0?"DeadSpider":(enemy.attackTime>0?"Attack":"Walk")+(enemy.direction>0?"Right":"Left");
                 if(enemy.type==11)sequence=enemy.hp<=0?"Dead":(enemy.attackTime>0?"Cast":enemy.vy>1?"Fall":"Walk")+(enemy.direction>0?"Right":"Left");
                 if(enemy.type==12)sequence=enemy.hp<=0?"Dead":(enemy.attackTime>0?"Cast":"Walk")+(enemy.direction>0?"Right":"Left");
                 AnmAnimations animations=enemy.type==12?lichAnimations:enemy.type==11?fireElementalAnimations:enemy.type==8?bossSpiderAnimations:enemy.type==10?bossMinoAnimations:bossWormAnimations;Bitmap sheet=enemy.type==12?lich:enemy.type==11?fireElemental:enemy.type==8?bossSpider:enemy.type==10?bossMino:bossWorm;
