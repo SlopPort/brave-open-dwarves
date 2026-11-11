@@ -347,6 +347,8 @@ public final class CombatWorld {
     /** Hero field +0x3c: non-zero while the spell 9 shield is up. */
     public boolean shield;
     private float shieldClock;
+    /** Modulo-four simulation ticks for original contact shield parity/sound cadence. */
+    public float contactClock;
     public final int[] energy={25,0,0,0};
     public final int[] abilityLevels={1,0,0,0};
     public int selectedSpell;
@@ -472,6 +474,7 @@ public final class CombatWorld {
     public void update(float dt,float heroX,float heroY){update(dt,heroX,heroY,true);}
     public void update(float dt,float heroX,float heroY,boolean wizard){
         if(health<=0)return;
+        contactClock=(contactClock+dt*OriginalClock.HZ)%4;
         // EXE 0x40a4a0: every 12th tick the shield drains one point of channel 1, and ends at zero.
         if(shield){shieldClock+=dt;while(shield&&shieldClock>=12f/OriginalClock.HZ){shieldClock-=12f/OriginalClock.HZ;if(--energy[1]<=0){energy[1]=0;shield=false;}}}
         webbed=Math.max(0,webbed-dt);immunity=Math.max(0,immunity-dt);cooldown=Math.max(0,cooldown-dt);swing=Math.max(0,swing-dt);
@@ -521,7 +524,10 @@ public final class CombatWorld {
                 f.y=ny;
             }
             int contactW=f.contactWidth(),contactH=f.contactHeight();
-            if(immunity<=0&&Math.abs(f.center()-heroX-16)<contactW/2+(wizard?17:20)&&Math.abs(f.y+height-1-contactH/2-heroY-12)<contactH/2+18){health=Math.max(0,health-5);immunity=OriginalClock.seconds(170);}
+            if(immunity<=0&&Math.abs(f.center()-heroX-16)<contactW/2+(wizard?17:20)&&Math.abs(f.y+height-1-contactH/2-heroY-12)<contactH/2+18){
+                if(shield){int damage=f.type>=8&&f.type<=12?((int)(contactClock+.00001f)&1):5;hitFoe(f,damage,wizard?5:1);if(f.hp<=0)continue;}
+                else{health=Math.max(0,health-5);immunity=OriginalClock.seconds(170);}
+            }
             // EXE 0x40898b..0x40899d / 0x408a1a..0x408a2c: helper only follows a grounded step.
             boolean minoStepped=f.type==10&&grounded&&f.x!=patrolStartX&&f.attackTime<=0;
             boolean minoAttackReady=minoStepped&&minoClocks.attackCooldown>0&&minoClocks.attackCooldown<=dt+.000001f;
