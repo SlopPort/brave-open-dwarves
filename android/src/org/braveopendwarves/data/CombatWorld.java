@@ -506,17 +506,19 @@ public final class CombatWorld {
             if(f.type==5){if(f.hiddenTime>0){f.hiddenTime=Math.max(0,f.hiddenTime-dt);continue;}chargeBrute(f,dt,heroX,heroY);}
             if(f.type==6){if(f.hiddenTime>0){f.hiddenTime=Math.max(0,f.hiddenTime-dt);continue;}walkShooter(f,dt,heroX,heroY);}
             if((f.type==10||f.type==11||f.type==12)&&f.teleportPending){teleport(f);continue;}
+            // EXE0x408924..0x408948: state0 special clock precedes Walk selection and floor probes.
+            if(f.type==10&&f.attackTime<=0&&f.vy<=0){
+                boolean expires=minoClocks.teleportCooldown>0&&minoClocks.teleportCooldown<=dt+.000001f;
+                minoClocks.teleportCooldown=Math.max(0,minoClocks.teleportCooldown-dt);mirrorMinotaurClocks();
+                if(expires){f.teleportPending=true;continue;}
+            }
             if(f.type==10){if(f.attackTime>0)f.direction=heroX+16>f.center()?1:-1;f.advanceMinotaurAnimation(dt,f.wantedMinotaurAnimation());}
             f.turnCooldown=Math.max(0,f.turnCooldown-dt);
             int height=f.height();int front=(int)Math.floor((f.x+(f.direction>0?f.width()+2:-2))/64),feet=(int)Math.floor((f.y+height+1)/64);
             boolean minoFalling=f.type==10&&f.vy>0;
             boolean grounded=f.type==10?minoFooting(f):level.solid((int)(f.center()/64),feet);
-            if((f.type==10||f.type==11||f.type==12)&&f.attackTime<=0&&grounded&&!minoFalling){
-                if(f.type==10){
-                    boolean expires=minoClocks.teleportCooldown>0&&minoClocks.teleportCooldown<=dt+.000001f;
-                    minoClocks.teleportCooldown=Math.max(0,minoClocks.teleportCooldown-dt);mirrorMinotaurClocks();
-                    if(expires){f.teleportPending=true;continue;}
-                }else{f.teleportCooldown=Math.max(0,f.teleportCooldown-dt);if(f.teleportCooldown==0){f.teleportPending=true;continue;}}
+            if((f.type==11||f.type==12)&&f.attackTime<=0&&grounded){
+                f.teleportCooldown=Math.max(0,f.teleportCooldown-dt);if(f.teleportCooldown==0){f.teleportPending=true;continue;}
             }
             boolean minoPatrol=f.type==10&&grounded&&!minoFalling&&f.attackTime<=0;
             int minoPatrolDirection=f.direction,minoProbeWidth=f.type==10?f.bodyWidth():0;
