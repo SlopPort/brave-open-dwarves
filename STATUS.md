@@ -8,7 +8,7 @@ Sprawdzone: **2026-11-11**. Podstawa: bieżący kod i historia Git, nie tylko od
 - Bieżący zakres: częściowe B-12/B-13/B-14 (minotaur i pająk), punkty W-23 oraz kontakt C-31–C-33. Historia kodu i szczegółowe raporty poniżej.
 - W repozytorium są nowsze prace niż wersja 0.32 opisana w starszym TODO i w historii rozmowy.
 - Bieżący plan: [TODO-1.0.md](TODO-1.0.md). [TODO.md](TODO.md) zachowano jako starszą listę.
-- Najnowszy zapisany wynik: APK **0.37-b15-special-order** (manifest0.37.0), PC **PASS /880000 kroków**, Huawei **172/172 PASS**, ReachReport **42/55**. [Raport B-15](analysis/TESTS-B15-SPECIAL-ORDER-2026-11-11.md).
+- Najnowszy zapisany wynik: APK **0.37-b15-attack-clock** (manifest0.37.0), PC **PASS /880000 kroków**, Huawei **175/175 PASS**, ReachReport **42/55**. [Raport B-15](analysis/TESTS-B15-ATTACK-CLOCK-2026-11-11.md).
 - Ten przegląd dokumentacji sprawdza istniejące raporty i historię kodu; nie oznacza ponownego uruchomienia testów ani nowego wydania.
 
 ## Wykonane i objęte testami komputerowymi
@@ -157,3 +157,6 @@ Tabela dispatch potwierdza, że dawny adres B-15 `0x407e60` dotyczy licza. Popra
 
 ## B-15 — specjalny zegar przed podłożem
 Poprawiono pierwszeństwo teleportacji ognistego bossa nad wejściem w spadanie i nieaktywność zegara0. PC PASS880000, Huawei172/172 wraz z checkpointem, ReachReport42/55. APK0.37-b15-special-order zachowany i zainstalowany; zapis v20. [Raport](analysis/TESTS-B15-SPECIAL-ORDER-2026-11-11.md). B-15/B-16 nadal częściowe; to nie ukończona wersja0.38.
+
+## B-15 — planowanie i odliczanie ataku
+Zegar odlicza się po udanym podpartym kroku; zero nie wyzwala ataku. Przerwa losowana na wejściu pozostaje zamrożona podczas rzucania i nie jest zmieniana na końcu. PC PASS880000 i dodatkowy BossTest PASS, Huawei175/175 (także checkpoint), ReachReport42/55. APK0.37-b15-attack-clock zachowany i zainstalowany, zapisv20. [Raport](analysis/TESTS-B15-ATTACK-CLOCK-2026-11-11.md). Ruch/ANM i globalne zegary wielu instancji nadal niepełne.

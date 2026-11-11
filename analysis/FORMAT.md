@@ -718,3 +718,6 @@ To analiza, bez nowej zmiany silnika/APK i bez nowych testów urządzenia. Nie z
 
 ### B-15 — zegar stanu0 przed podłożem
 `0x40767d..0x4076a1` pomija zerowy zegar, zmniejsza dodatni i tylko przy wygaśnięciu wybiera stan12, pomijając dalszy ruch. Port poprawiono analogicznie do B-12: przed sprawdzeniem podparcia, bez ataku i bez aktywnego spadania. Nie zmienia to nadal przybliżonego ruchu ognistego bossa. PC PASS880000; Huawei172/172; raport TESTS-B15-SPECIAL-ORDER-2026-11-11.md.
+
+### B-15 — zegar ataku po udanym kroku
+EXE `0x4076e4..0x4076f6` i `0x407773..0x407785` przesuwa aktora3px i dopiero wywołuje `0x407c00`. Helper `0x407c1e..0x407c65` omija0, zmniejsza dodatni globalny zegar4a6244, przy wygaśnięciu ustawia stan9/licznik79 i natychmiast losuje100..499. Port poprawiono: odliczanie po udanym podpartym kroku, zamrożenie w ataku, brak ponownego losowania na końcu. Geometria/ruch i współdzielenie zegarów nadal niepełne. PC PASS880000, dodatkowy BossTest PASS, Huawei175/175; raport TESTS-B15-ATTACK-CLOCK-2026-11-11.md.

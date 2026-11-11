@@ -578,7 +578,11 @@ public final class CombatWorld {
             // EXE 0x40898b..0x40899d / 0x408a1a..0x408a2c: helper only follows a grounded step.
             boolean minoStepped=f.type==10&&grounded&&f.x!=patrolStartX&&f.attackTime<=0;
             boolean minoAttackReady=minoStepped&&minoClocks.attackCooldown>0&&minoClocks.attackCooldown<=dt+.000001f;
-            if(f.type!=10)f.attackCooldown-=dt;
+            // EXE4076f6/407785 call407c00 only after a successful grounded patrol step.
+            boolean fireStepped=f.type==11&&grounded&&f.vy==0&&f.x!=patrolStartX&&f.attackTime<=0;
+            boolean fireAttackReady=fireStepped&&f.attackCooldown>0&&f.attackCooldown<=dt+.000001f;
+            if(f.type!=10&&f.type!=11)f.attackCooldown-=dt;
+            if(fireStepped)f.attackCooldown=Math.max(0,f.attackCooldown-dt);
             else if(minoStepped){minoClocks.attackCooldown=Math.max(0,minoClocks.attackCooldown-dt);mirrorMinotaurClocks();}
             if(f.type==8){
                 if(f.attackTime>0){float before=f.attackTime;f.attackTime=Math.max(0,f.attackTime-dt);if(before>OriginalClock.seconds(1)&&f.attackTime<=OriginalClock.seconds(1))bolts.add(new Bolt(f.center()+f.direction*(f.bodyWidth()/2),f.y+height-15,f.direction*OriginalClock.speed(10),true,26));if(f.attackTime==0)f.attackCooldown=OriginalClock.seconds(10);}
@@ -605,8 +609,7 @@ public final class CombatWorld {
                     f.direction=heroX+16>=f.center()?1:-1;
                     float before=f.attackTime;f.attackTime=Math.max(0,f.attackTime-dt);
                     if(before>OriginalClock.seconds(60)&&f.attackTime<=OriginalClock.seconds(60))fireMissiles(f);
-                    if(f.attackTime==0)f.attackCooldown=fireDelay();
-                }else if(f.attackCooldown<=0)f.attackTime=OriginalClock.seconds(79);
+                }else if(fireAttackReady){f.attackTime=OriginalClock.seconds(79);f.attackCooldown=fireDelay();}
             }
             if(f.type==12){
                 if(f.attackTime>0){
