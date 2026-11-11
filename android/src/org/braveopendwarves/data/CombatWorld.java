@@ -477,7 +477,8 @@ public final class CombatWorld {
                 f.y=ny;
             }
             if(immunity<=0&&Math.abs(f.center()-heroX-16)<f.width()/2+17&&Math.abs(f.y+height-1-height/2-heroY-12)<height/2+18){health=Math.max(0,health-5);immunity=OriginalClock.seconds(170);}
-            f.attackCooldown-=dt;
+            // Minotaur global timer 0x4a624c is stepped by patrol helper 0x408e70, never by state 9.
+            if(f.type!=10||f.attackTime<=0)f.attackCooldown-=dt;
             if(f.type==8){
                 if(f.attackTime>0){float before=f.attackTime;f.attackTime=Math.max(0,f.attackTime-dt);if(before>OriginalClock.seconds(1)&&f.attackTime<=OriginalClock.seconds(1))bolts.add(new Bolt(f.center()+f.direction*93,f.y+height-15,f.direction*OriginalClock.speed(10),true,26));if(f.attackTime==0)f.attackCooldown=OriginalClock.seconds(10);}
                 else{float distance=(heroX+16-f.center())*f.direction;if(webbed<=0&&f.attackCooldown<=0&&distance>=32&&distance<384&&Math.abs(heroY+25-f.y-height/2)<90&&clear(f.center(),f.y+height/2,heroX+16,heroY+25))f.attackTime=OriginalClock.seconds(29);}
@@ -492,8 +493,8 @@ public final class CombatWorld {
                     if(before>OriginalClock.seconds(60)&&f.attackTime<=OriginalClock.seconds(60))for(int ray=0;ray<8;ray++){
                         double angle=Math.toRadians(12+45*ray);Bolt shot=new Bolt(f.center()+f.direction*45,f.y+height-15,(float)Math.cos(angle)*OriginalClock.speed(4),true,27);shot.verticalSpeed=(float)Math.sin(angle)*OriginalClock.speed(4);bolts.add(shot);
                     }
-                    if(f.attackTime==0)f.attackCooldown=fireDelay();
-                }else if(f.attackCooldown<=0){f.direction=heroX+16>=f.center()?1:-1;f.attackTime=OriginalClock.seconds(79);}
+                    // 0x408af3 updates local +0x32, not the global attack timer.
+                }else if(f.attackCooldown<=0){f.direction=heroX+16>=f.center()?1:-1;f.attackTime=OriginalClock.seconds(79);f.attackCooldown=fireDelay();}
             }
             if(f.type==11){
                 if(f.attackTime>0){

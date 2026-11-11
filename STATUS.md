@@ -76,3 +76,6 @@ Dodano cykl śmierci/powrotu minotaura oraz zapis długiego licznika. Śmierć r
 
 ## B-12 — kierunek podczas przygotowania ataku
 Minotaur śledzi stronę bohatera w każdym kroku stanu 9, także przy przejściu za jego plecy. Nowe asercje PC oraz pełny PC PASS880000; Huawei107/107 na APK0.37-b12-facing. Szczegóły: [raport kierunku](analysis/TESTS-B12-FACING-2026-11-11.md). Globalny timer ataku wymaga osobnej korekty; B-12 nadal nieukończone.
+
+## B-12 — planowanie przerwy ataku
+Następna przerwa minotaura jest losowana przy rozpoczęciu ataku i zamrożona podczas animacji; jej koniec nie losuje czasu ponownie. PC PASS880000, Huawei110/110 (w tym zapis licznika), ReachReport42/55. APK0.37-b12-timer zachowany i zainstalowany. [Raport](analysis/TESTS-B12-TIMER-2026-11-11.md). Wspólny charakter licznika i odliczanie przy blokadzie patrolu pozostają otwarte, podobnie jak sondy i spadanie.
