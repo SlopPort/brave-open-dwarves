@@ -5,10 +5,10 @@ Sprawdzone: **2026-11-11**. Podstawa: bieżący kod i historia Git, nie tylko od
 ## Bieżący punkt
 
 - Manifest i `build.ps1`: **0.37**; zapis portu: **v15**.
-- Bieżący kod: `55724f8` — częściowe B-12, po poprawkach B-10 (`ec3d1e8`) i B-11 (`87adc0b`).
+- Bieżący zakres: częściowe B-12 — sondy ANM, spadanie, czas ataku i decyzje przy krawędzi. Historia kodu i szczegółowe raporty poniżej.
 - W repozytorium są nowsze prace niż wersja 0.32 opisana w starszym TODO i w historii rozmowy.
 - Bieżący plan: [TODO-1.0.md](TODO-1.0.md). [TODO.md](TODO.md) zachowano jako starszą listę.
-- Najnowszy zapisany wynik: testowy APK **0.37-b12** (manifest 0.37.0), PC **PASS / 880 000 kroków**, Huawei **107/107 PASS**, ReachReport **42/55**. Dowody: [raport B-12](analysis/TESTS-B12-2026-11-11.md).
+- Najnowszy zapisany wynik: APK **0.37-b12-ledge** (manifest0.37.0), PC **PASS /880000 kroków**, Huawei **117/117 PASS**, ReachReport **42/55**. [Raport patrolu](analysis/TESTS-B12-LEDGE-2026-11-11.md).
 - Ten przegląd dokumentacji sprawdza istniejące raporty i historię kodu; nie oznacza ponownego uruchomienia testów ani nowego wydania.
 
 ## Wykonane i objęte testami komputerowymi
@@ -88,3 +88,6 @@ Minotaur wchodzi w stan spadania bez przemieszczenia, potem opada4px/krok bez pr
 
 ## B-12 — sondy z ANM
 Minotaur używa wymiarów bieżącej klatki ANM do sond ścian/podłoża i miejsca salwy. Rysowanie korzysta z tego samego zapisywanego zegara. PC PASS880000, Huawei117/117, ReachReport42/55. APK0.37-b12-anm zachowany i zainstalowany. [Raport](analysis/TESTS-B12-ANM-2026-11-11.md). Pozostają krawędzie, kabiny wind, globalny licznik, dynamiczne prostokąty obrażeń i porównanie faz animacji.
+
+## B-12 — decyzje przy krawędzi
+Minotaur wykonuje krok przed losowaniem zwrotu przy braku podłoża±32; ściana zawraca natychmiast, bez prototypowego cooldown. PC PASS880000, Huawei117/117, ReachReport42/55. APK0.37-b12-ledge zachowany i zainstalowany. [Raport](analysis/TESTS-B12-LEDGE-2026-11-11.md).

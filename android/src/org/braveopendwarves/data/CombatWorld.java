@@ -452,7 +452,8 @@ public final class CombatWorld {
     /** EXE 0x415980/0x415ae0: side points at feet, head and half-height. Lift obstruction remains separate. */
     private boolean minoWall(Foe f){int cx=(int)f.center()+f.direction*(3+f.bodyWidth()*3/8),feet=(int)f.y+f.height()-1,h=f.bodyHeight();for(int y:new int[]{feet,feet-h,feet-h/2}){int[] cell=level.cell(Math.floorDiv(cx,64),Math.floorDiv(y,64));if(cell==null||cell[0]!=0)return true;}return false;}
     /** EXE 0x415ce0: paired floor probes using the current ANM frame width. */
-    private boolean minoFooting(Foe f){int cx=(int)f.center(),y=(int)f.y+f.height(),spread=f.bodyWidth()/8;return footing(cx-spread,y)&&footing(cx+spread,y);}
+    private boolean minoFooting(Foe f){return minoFooting(f,0,f.bodyWidth());}
+    private boolean minoFooting(Foe f,int offset,int width){int cx=(int)f.center()+offset,y=(int)f.y+f.height(),spread=width/8;return footing(cx-spread,y)&&footing(cx+spread,y);}
     public void update(float dt,float heroX,float heroY){
         if(health<=0)return;
         // EXE 0x40a4a0: every 12th tick the shield drains one point of channel 1, and ends at zero.
@@ -479,11 +480,14 @@ public final class CombatWorld {
                 f.teleportCooldown=Math.max(0,f.teleportCooldown-dt);
                 if(f.teleportCooldown==0){f.teleportPending=true;continue;}
             }
+            boolean minoPatrol=f.type==10&&grounded&&!minoFalling&&f.attackTime<=0;
+            int minoPatrolDirection=f.direction,minoProbeWidth=f.type==10?f.bodyWidth():0;
             float patrolStartX=f.x;
             boolean wall=f.type==10?minoWall(f):level.solid(front,(int)((f.y+height/2)/64));
             boolean ledge=f.type!=3&&grounded&&!level.solid(front,feet);
-            if(f.type!=2&&f.type!=3&&f.type!=4&&f.type!=5&&f.type!=6&&(f.type!=10||grounded&&!minoFalling)&&(wall||ledge)&&(f.turnCooldown<=0||f.type==9)&&f.attackTime<=0){f.direction=-f.direction;f.turnCooldown=.15f;}
-            else if(f.type!=2&&f.type!=3&&f.type!=4&&f.type!=5&&f.type!=6&&(f.type!=10||grounded&&!minoFalling)&&!wall&&!ledge&&f.attackTime<=0)f.x+=f.direction*(f.type==8?OriginalClock.speed(4):f.type==9||f.type==10||f.type==11||f.type==12?OriginalClock.speed(3):55)*dt;
+            if(minoPatrol){if(wall)f.direction=-f.direction;else f.x+=f.direction*OriginalClock.speed(3)*dt;}
+            if(f.type!=10&&f.type!=2&&f.type!=3&&f.type!=4&&f.type!=5&&f.type!=6&&(wall||ledge)&&(f.turnCooldown<=0||f.type==9)&&f.attackTime<=0){f.direction=-f.direction;f.turnCooldown=.15f;}
+            else if(f.type!=10&&f.type!=2&&f.type!=3&&f.type!=4&&f.type!=5&&f.type!=6&&!wall&&!ledge&&f.attackTime<=0)f.x+=f.direction*(f.type==8?OriginalClock.speed(4):f.type==9||f.type==10||f.type==11||f.type==12?OriginalClock.speed(3):55)*dt;
             if(f.type==10&&f.attackTime<=0){
                 // EXE state3: enter without moving, then four pixels down per tick; no lateral drift.
                 if(minoFalling){f.y+=OriginalClock.speed(4)*dt;if(minoFooting(f)){int row=Math.floorDiv((int)(f.y+height),64);f.y=row*64-height;f.vy=0;}}
@@ -518,6 +522,9 @@ public final class CombatWorld {
                     // 0x408af3 updates local +0x32, not the global attack timer.
                 }else if(minoAttackReady){f.direction=heroX+16>=f.center()?1:-1;f.attackTime=OriginalClock.seconds(79);f.attackCooldown=fireDelay();}
             }
+            // EXE 0x4089ae..0x4089d8 / 0x408a3d..0x408a67: after the step (or wall turn),
+            // missing ground 32px ahead only turns with random(999)<10, towards the branch's opposite side.
+            if(minoPatrol&&!minoFooting(f,minoPatrolDirection*32,minoProbeWidth)&&randomBelow(999)<10)f.direction=-minoPatrolDirection;
             if(f.type==11){
                 if(f.attackTime>0){
                     f.direction=heroX+16>=f.center()?1:-1;
