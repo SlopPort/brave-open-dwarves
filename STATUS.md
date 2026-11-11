@@ -8,7 +8,7 @@ Sprawdzone: **2026-11-11**. Podstawa: bieżący kod i historia Git, nie tylko od
 - Bieżący zakres: częściowe B-12 — sondy ANM, spadanie, czas ataku i decyzje przy krawędzi. Historia kodu i szczegółowe raporty poniżej.
 - W repozytorium są nowsze prace niż wersja 0.32 opisana w starszym TODO i w historii rozmowy.
 - Bieżący plan: [TODO-1.0.md](TODO-1.0.md). [TODO.md](TODO.md) zachowano jako starszą listę.
-- Najnowszy zapisany wynik: APK **0.37-b12-contact** (manifest0.37.0), PC **PASS /880000 kroków**, Huawei **121/121 PASS**, ReachReport **42/55**. [Raport kontaktu](analysis/TESTS-B12-CONTACT-2026-11-11.md).
+- Najnowszy zapisany wynik: APK **0.37-b12-projectile** (manifest0.37.0), PC **PASS /880000 kroków**, Huawei **124/124 PASS**, ReachReport **42/55**. [Raport trafień](analysis/TESTS-B12-PROJECTILE-2026-11-11.md).
 - Ten przegląd dokumentacji sprawdza istniejące raporty i historię kodu; nie oznacza ponownego uruchomienia testów ani nowego wydania.
 
 ## Wykonane i objęte testami komputerowymi
@@ -97,3 +97,6 @@ Minotaury współdzielą dwa zegary w obrębie mapy, także gdy pierwsza instanc
 
 ## B-12 / A-14a — kontakt minotaura i margines wojownika
 Kontakt minotaura używa W106 i wysokości bieżącej klatki, niezależnie od wymiarów sond. GameSession przekazuje postać do kontaktu: margines wojownika20, maga17. PC PASS880000, Huawei121/121, ReachReport42/55; APK0.37-b12-contact zachowany i zainstalowany. [Raport](analysis/TESTS-B12-CONTACT-2026-11-11.md). Trafienia pocisków i reakcja osłony nadal otwarte.
+
+## B-12 — trafienia pociskami
+Minotaur ma obszar trafienia W106/H z ANM i pełne połowy rozmiarów pocisku. Faza powrotu jest podatna, śmierć nie pochłania strzału. PC PASS880000, Huawei124/124, ReachReport42/55. APK0.37-b12-projectile zachowany i zainstalowany. [Raport](analysis/TESTS-B12-PROJECTILE-2026-11-11.md). Pozostałe typy wymagają osobnej weryfikacji geometrii.

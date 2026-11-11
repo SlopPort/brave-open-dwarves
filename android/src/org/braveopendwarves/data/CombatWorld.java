@@ -464,6 +464,11 @@ public final class CombatWorld {
     /** EXE 0x415ce0: paired floor probes using the current ANM frame width. */
     private boolean minoFooting(Foe f){return minoFooting(f,0,f.bodyWidth());}
     private boolean minoFooting(Foe f,int offset,int width){int cx=(int)f.center()+offset,y=(int)f.y+f.height(),spread=width/8;return footing(cx-spread,y)&&footing(cx+spread,y);}
+    private boolean projectileHits(Foe f,Bolt b){
+        // EXE 0x4168cd..0x41693a: width(arg0), height(arg0), feet anchor and full shot half-extents.
+        if(f.type==10){int w=f.contactWidth()/2,h=f.contactHeight()/2;return Math.abs(f.center()-(int)b.x)<w+b.width()/2&&Math.abs(f.y+f.height()-1-h-(int)b.y)<h+b.height()/2;}
+        return Math.abs(f.center()-b.x)<f.width()/2+(exactHit(b.kind)?b.width()/2:7)&&Math.abs(f.y+f.height()/2-b.y)<f.height()/2+(exactHit(b.kind)?b.height()/2:8);
+    }
     public void update(float dt,float heroX,float heroY){update(dt,heroX,heroY,true);}
     public void update(float dt,float heroX,float heroY,boolean wizard){
         if(health<=0)return;
@@ -606,7 +611,7 @@ public final class CombatWorld {
                 if(shield&&immunity<=0&&health>0)energy[1]=Math.max(1,energy[1]-b.damage);
                 else if(immunity<=0&&health>0&&b.damage>0){health=Math.max(0,health-b.damage);immunity=OriginalClock.seconds(170);}b.life=0;
             }
-            if(!b.hostile&&b.life>0)for(Foe f:foes)if(f.hp>0&&Math.abs(f.center()-b.x)<f.width()/2+(exactHit(b.kind)?b.width()/2:7)&&Math.abs(f.y+f.height()/2-b.y)<f.height()/2+(exactHit(b.kind)?b.height()/2:8)){
+            if(!b.hostile&&b.life>0)for(Foe f:foes)if(f.hp>0&&projectileHits(f,b)){
                 hitFoe(f,b.damage,b.kind);if(!piercing(b.kind)&&!b.pierce)b.life=0;break;
             }
             if(b.life<=0){bolts.remove(i);if(b.kind==11)shatter(b);}
