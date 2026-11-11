@@ -416,7 +416,7 @@ public final class CombatWorld {
         f.hp-=damage;
         // Only the lich shortens its teleport delay when hit (0x40846f).
         if(f.type==12)f.teleportCooldown=Math.min(f.teleportCooldown,OriginalClock.seconds(5));
-        if(f.hp<=0){kills++;if(f.type==2)f.respawnTime=OriginalClock.seconds(750);if(f.type==3||f.type==4||f.type==5)f.respawnTime=OriginalClock.seconds(1125);if(f.type==6)f.respawnTime=OriginalClock.seconds(600);if(f.type==9)f.respawnTime=OriginalClock.seconds(levelNumber%10==0?750000:750);if(f.type==4)burstTroll(f);}
+        if(f.hp<=0){kills++;if(f.type==2)f.respawnTime=OriginalClock.seconds(750);if(f.type==3||f.type==4||f.type==5)f.respawnTime=OriginalClock.seconds(1125);if(f.type==6)f.respawnTime=OriginalClock.seconds(600);if(f.type==9||f.type==10){f.respawnTime=OriginalClock.seconds(levelNumber%10==0?750000:750);f.attackTime=0;f.teleportPending=false;}if(f.type==4)burstTroll(f);}
     }
     public boolean attack(float x,float y,int direction,boolean wizard){
         int cost=selectedSpell>=0&&selectedSpell<SPELL_COST.length?SPELL_COST[selectedSpell]:0;
@@ -448,11 +448,11 @@ public final class CombatWorld {
         if(shield){shieldClock+=dt;while(shield&&shieldClock>=12f/OriginalClock.HZ){shieldClock-=12f/OriginalClock.HZ;if(--energy[1]<=0){energy[1]=0;shield=false;}}}
         webbed=Math.max(0,webbed-dt);immunity=Math.max(0,immunity-dt);cooldown=Math.max(0,cooldown-dt);swing=Math.max(0,swing-dt);
         // EXE 0x40eff7: a dead type 2 returns to its spawn cell after 750 ticks, hidden for 100 more.
-        for(Foe f:foes)if((f.type==2||f.type==3||f.type==4||f.type==5||f.type==6||f.type==9)&&f.hp<=0&&f.respawnTime>0){f.respawnTime-=dt;if(f.respawnTime<=.0001f){f.respawnTime=0;if(f.type!=4&&f.type!=5){f.x=f.spawnX;f.y=f.spawnY;}f.hp=f.maxHealth();f.direction=randomBelow(2)==0?1:-1;f.hiddenTime=OriginalClock.seconds(f.type==5?39:f.type==4?40:f.type==3?99:100);f.asleep=f.type==3;f.hung=false;kills--;}}
+        for(Foe f:foes)if((f.type==2||f.type==3||f.type==4||f.type==5||f.type==6||f.type==9||f.type==10)&&f.hp<=0&&f.respawnTime>0){f.respawnTime-=dt;if(f.respawnTime<=.0001f){f.respawnTime=0;if(f.type!=4&&f.type!=5){f.x=f.spawnX;f.y=f.spawnY;}f.hp=f.maxHealth();f.direction=randomBelow(2)==0?1:-1;f.hiddenTime=OriginalClock.seconds(f.type==5?39:f.type==4?40:f.type==3?99:100);f.asleep=f.type==3;f.hung=false;kills--;}}
         // EXE 0x40dbc0: the blow appears when the wind-up reaches zero, at the hero's position then.
         if(meleeWindup>0){meleeWindup-=dt;if(meleeWindup<=.0001f){meleeWindup=0;releaseBlow(heroX,heroY);}}
         for(Foe f:foes)if(f.hp>0){
-            if(f.type==9&&f.hiddenTime>0){f.hiddenTime=Math.max(0,f.hiddenTime-dt);continue;}
+            if((f.type==9||f.type==10)&&f.hiddenTime>0){f.hiddenTime=Math.max(0,f.hiddenTime-dt);continue;}
             if(f.type==2){if(f.hiddenTime>0){f.hiddenTime=Math.max(0,f.hiddenTime-dt);continue;}crawlWorm(f,dt);}
             if(f.type==3){if(f.hiddenTime>0){f.hiddenTime=Math.max(0,f.hiddenTime-dt);continue;}if(f.asleep){hangBat(f,heroX,heroY);continue;}flyBat(f,dt);}
             if(f.type==4){if(f.hiddenTime>0){f.hiddenTime=Math.max(0,f.hiddenTime-dt);continue;}walkTroll(f,dt,heroX,heroY);}

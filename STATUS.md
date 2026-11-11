@@ -67,3 +67,6 @@ Po powyższym audycie dodano śmierć/odrodzenie robaka zależne od numeru mapy 
 
 ## Dalszy postęp 2026-11-11 — B-11
 Odtworzono teleportację minotaura w stanie12 i zakresy jego timerów. Oryginał w tych funkcjach nie przywołuje przeciwników; poprawiono błędny opis TODO. PC PASS880000 kroków, Huawei104/104. [Raport B-11](analysis/TESTS-B11-2026-11-11.md); testowy APK0.37-b11. B-12 i pozostałe fazy bossów nadal częściowe.
+
+## Dalszy postęp 2026-11-11 — część B-12
+Dodano cykl śmierci/powrotu minotaura oraz zapis długiego licznika. Śmierć robaka/minotaura przerywa przygotowany atak. PC PASS880000 kroków; ReachReport42/55 bez zmiany; Huawei107/107. [Raport B-12](analysis/TESTS-B12-2026-11-11.md), testowy APK0.37-b12. Dokładny ruch i sondy minotaura pozostają nieukończone.
