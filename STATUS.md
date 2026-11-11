@@ -5,10 +5,10 @@ Sprawdzone: **2026-11-11**. Podstawa: bieżący kod i historia Git, nie tylko od
 ## Bieżący punkt
 
 - Manifest i `build.ps1`: **0.37**; zapis portu: **v20**.
-- Bieżący zakres: częściowe B-12 — sondy ANM, spadanie, czas ataku i decyzje przy krawędzi. Historia kodu i szczegółowe raporty poniżej.
+- Bieżący zakres: częściowe B-12/B-13/B-14 (minotaur i pająk), punkty W-23 oraz kontakt C-31–C-33. Historia kodu i szczegółowe raporty poniżej.
 - W repozytorium są nowsze prace niż wersja 0.32 opisana w starszym TODO i w historii rozmowy.
 - Bieżący plan: [TODO-1.0.md](TODO-1.0.md). [TODO.md](TODO.md) zachowano jako starszą listę.
-- Najnowszy zapisany wynik: APK **0.37-foe-contact-flag** (manifest0.37.0), PC **PASS /880000 kroków**, Huawei **169/169 PASS**, ReachReport **42/55**. [Raport flagi kontaktu](analysis/TESTS-FOE-CONTACT-FLAG-2026-11-11.md).
+- Najnowszy zapisany wynik: APK **0.37-b15-special-order** (manifest0.37.0), PC **PASS /880000 kroków**, Huawei **172/172 PASS**, ReachReport **42/55**. [Raport B-15](analysis/TESTS-B15-SPECIAL-ORDER-2026-11-11.md).
 - Ten przegląd dokumentacji sprawdza istniejące raporty i historię kodu; nie oznacza ponownego uruchomienia testów ani nowego wydania.
 
 ## Wykonane i objęte testami komputerowymi
@@ -59,7 +59,7 @@ Poniżej zachowano wyniki pierwszego audytu na `ffa4eb4`; nowsze wyniki B-10/B-1
 ## Najbliższe otwarte prace
 
 - Rozstrzygnąć B-01 i dokończyć F-02/F-03/F-04/F-24; nie zakrywać ograniczeń fizyki nowymi odhaczeniami.
-- Dokończyć B-10 i B-12 oraz zadania B-13–B-21. B-11 wykonano w opisanym zakresie; najnowsza bramka Huawei po B-12: 107/107. Kolejne zmiany wymagają własnej weryfikacji.
+- Dokończyć B-10, B-12–B-21; części B-13/B-14 są już zaimplementowane i opisane poniżej. B-11 wykonano w opisanym zakresie. Najnowsza bramka Huawei po C-33: 169/169; wcześniejsze liczby opisują historyczne etapy.
 - Przedmioty bez obsługi według aktualnego fuzz: **9, 10, 11, 20, 34, 51, 52, 53, 54, 70, 71, 79, 88, 162, 182**.
 - Punkty za przeciwników dodano w W-23; otwarte pozostają mapy bonusowe, końcowe ekrany i hasła; pełne audio, muzyka, oryginalny HUD/menu i efekty.
 - Przegląd migracji zapisu/awarii, wydajność i temperatura na urządzeniu, ręczna walidacja dotyku/animacji oraz 30 minut stabilnej gry.
@@ -139,3 +139,21 @@ Kontrolowane klatki Huawei ujawniły błędny wybór Shot zamiast Attack. Potwie
 
 ## C-33 — flaga aktywnego kontaktu
 Oddzielono contactActive od licznika nieaktywności, tak aby jego zero nie uruchamiało obrażeń przed aktualizacją aktora. Zapis v20 zachowuje flagę; migracja19 i walidacja sprawdzone. PC PASS880000 plus RunStateTest pliku PASS, Huawei169/169, ReachReport42/55; APK0.37-foe-contact-flag zachowany i zainstalowany. [Raport](analysis/TESTS-FOE-CONTACT-FLAG-2026-11-11.md).
+
+## Przegląd TODO i dowodów — 2026-11-11, HEAD 258b3b2
+
+Sprawdzono bieżący plan, ostatnie commity i zachowane logi. Nie uruchamiano ponownie gry ani testów; poniższe wyniki pochodzą z istniejących raportów. Brak nowszych zmian kodu w katalogu roboczym w chwili przeglądu.
+
+- **Zrobione i przetestowane:** C-31 (kontakt osłony), C-32 (kontakt przed ruchem), C-33 (osobna flaga kontaktu i zapis v20), W-23 (punkty za przeciwników); B-11 (teleportacja minotaura).
+- **Zrobione częściowo i przetestowane w opisanym zakresie:** ruch/sondy/zegary/ANM minotaura B-12; patrol, warunki pajęczyny i poprawna animacja Attack pająka B-13; śmierć, długi licznik i powrót pająka B-14. Pozostawiono nieodhaczone pełne zadania, bo efekty, zgodność wszystkich faz i ręczne porównanie nie są zamknięte.
+- **Zweryfikowane logi:** pełny PC PASS, 880 000 kroków na 55 mapach; dodatkowy RunStateTest PASS; Huawei 169 wpisów PASS, brak FAIL/Exception; ReachReport 42/55. Źródła: [raport C-33](analysis/TESTS-FOE-CONTACT-FLAG-2026-11-11.md).
+- **Zweryfikowany plik APK:** SHA256 zgodny z raportem: `7AA0879F9769E3FE23DF003A077558693775268DFA0EF9F85E86E0FCB7228133`. To testowy `0.37-foe-contact-flag`, nie ukończone wydanie 0.38.
+- **Nadal otwarte:** 13 map niepotwierdzonych przez model, pełna migracja współrzędnych/fizyki, pozostałe fazy bossów (w tym ognisty boss i licz), 15 typów przedmiotów, bonusy, muzyka/audio, oryginalny interfejs oraz ręczne przejście kampanii i test 30 minut na telefonie.
+
+W tym przeglądzie uaktualniono przestarzały skrót w historycznym TODO, opis bieżącego zakresu i listę najbliższych prac. Analiza ognistego bossa nie ma jeszcze nowej implementacji ani wyniku testów do odhaczenia.
+
+## B-15 — zweryfikowane przypisanie EXE
+Tabela dispatch potwierdza, że dawny adres B-15 `0x407e60` dotyczy licza. Poprawiono TODO na aktualizację ognistego `0x407570` i relokację `0x407c80`. Odczyt handlera śmierci i gałęzi stanu4 nie wykazuje odliczania powrotu jak u pająka/minotaura; nie dodano takiego zachowania. Adresy i ograniczenia zapisano w [FORMAT.md](analysis/FORMAT.md). To nowa analiza, bez zmiany silnika, nowego APK lub ponowienia testów. B-15/B-16 nadal otwarte.
+
+## B-15 — specjalny zegar przed podłożem
+Poprawiono pierwszeństwo teleportacji ognistego bossa nad wejściem w spadanie i nieaktywność zegara0. PC PASS880000, Huawei172/172 wraz z checkpointem, ReachReport42/55. APK0.37-b15-special-order zachowany i zainstalowany; zapis v20. [Raport](analysis/TESTS-B15-SPECIAL-ORDER-2026-11-11.md). B-15/B-16 nadal częściowe; to nie ukończona wersja0.38.

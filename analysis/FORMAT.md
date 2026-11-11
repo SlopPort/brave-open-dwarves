@@ -705,3 +705,16 @@ DeviceTestRunner zapisuje trzy kontrolowane renderowania przez rzeczywisty game.
 416ac0 sprawdza bit2 w+0x4c, a nie tylko stan/licznik. Pająk40918a..4091bb i minotaur4088d2..408903 kasują flagę w stanie6 przed odliczeniem; przy0 ustawiają stan0, ale nie bit kontaktu. Kolejne aktywne wywołanie ustawia go (pająk409216..409222, minotaur408915..408921). Bohater sprawdza kontakt przed tą aktualizacją, zatem zero licznika nie oznacza jeszcze aktywnego kontaktu. Analogiczne kasowanie w stanie6 nietoperza406ffc..407008, przejście przez407026 do inicjalizacji stanu7 i późniejsza aktualizacja aktywna. Pozostałe typy korzystają z tej samej opisanej wcześniej reguły stanów4/6.
 Foe.contactActive jest oddzielne od hiddenTime: śmierć i powrót kasują, aktualizacja nieaktywna pozostawia false także przy zejściu licznika do0, dopiero aktywna aktualizacja ustawia true. BeginHeroStep wymaga flagi, HP>0 i nieaktywnego licznika0. Projektyle nadal nie używają tej flagi, zgodnie z odrębnym filtrem416830 (stan6 może być trafiany). Początkowa flaga nowego aktora pozostaje true jak w dotychczasowym porcie; nie deklarujemy pełnej zgodności pierwszego slotu/spawnu.
 RunState v20 dopisuje bajt0/1 na aktora. Capture/restore zachowują flagę niezależnie od timerów; walidacja odrzuca2. Starsze1..19 odtwarzają ją jako HP>0 i hiddenTime<=0; dokładnej granicy nie da się odzyskać z niezanotowanego bitu. Dostosowano fixture formatów1..19 do nowego ogona. Pełny test-all PASS, po dodaniu asercji pliku ponowiono cały RunStateTest.
+
+## B-15 — korekta przypisania funkcji i śmierć ognistego bossa (2026-11-11)
+
+EXE: tabela dispatch `0x49eab8`, rekord 24 bajty, indeks type-1. Rekord typu11 pod `0x49eba8`: `407a40,407570,407460,4074f0,407a80,407ba0`. Rekord typu12 pod `0x49ebc0`: `408400,407e60,407d50,407de0,408440,408560`. Dawny adres B-15 `0x407e60` jest aktualizacją licza, nie ognistego bossa. Aktualizacja ognistego: `0x407570`, relokacja: `0x407c80`; teleport już częściowo istnieje w porcie.
+
+Handler ognistego `0x407a80..0x407b85`: odrzuca typy9/22/5/20, podwaja obrażenia24; po HP<=0 ustawia stan4 i kasuje bit2 aktywnego kontaktu. Wywołuje trzy efekty `0x413d90` w pozycjach (centerX-32,feetY), (centerX+32,feetY), (centerX,feetY-64). Nie wpisuje licznika powrotu w tej funkcji.
+
+Aktualizacja `0x407602..0x40761d`: stan4 wybiera sekwencję pod `0x48e7c0` i przechodzi bezpośrednio do końcówki `0x407a05`; brak odliczania i powrotu jak u minotaura/pająka. Wniosek ograniczony do tej funkcji: nie należy dodawać ognistemu bossowi ich cyklu odrodzenia. Wspólne aktualizacje i efekty wymagają dalszej analizy. Stan6 `0x407622..0x40765c` kasuje bit kontaktu, zmniejsza licznik i przy zerze przechodzi do stanu0; kontakt dopiero w kolejnej aktywnej aktualizacji.
+
+To analiza, bez nowej zmiany silnika/APK i bez nowych testów urządzenia. Nie zamyka B-15/B-16 ani wizualnej zgodności śmierci.
+
+### B-15 — zegar stanu0 przed podłożem
+`0x40767d..0x4076a1` pomija zerowy zegar, zmniejsza dodatni i tylko przy wygaśnięciu wybiera stan12, pomijając dalszy ruch. Port poprawiono analogicznie do B-12: przed sprawdzeniem podparcia, bez ataku i bez aktywnego spadania. Nie zmienia to nadal przybliżonego ruchu ognistego bossa. PC PASS880000; Huawei172/172; raport TESTS-B15-SPECIAL-ORDER-2026-11-11.md.

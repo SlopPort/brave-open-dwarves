@@ -539,13 +539,19 @@ public final class CombatWorld {
                 minoClocks.teleportCooldown=Math.max(0,minoClocks.teleportCooldown-dt);mirrorMinotaurClocks();
                 if(expires){f.teleportPending=true;continue;}
             }
+            // EXE40767d..4076a1: state0 clock runs before floor probes; zero is inactive.
+            if(f.type==11&&f.attackTime<=0&&f.vy<=0){
+                boolean expires=f.teleportCooldown>0&&f.teleportCooldown<=dt+.000001f;
+                f.teleportCooldown=Math.max(0,f.teleportCooldown-dt);
+                if(expires){f.teleportPending=true;continue;}
+            }
             if(f.type==8)f.advanceBossAnimation(dt,f.wantedSpiderAnimation());
             if(f.type==10){if(f.attackTime>0)f.direction=heroX+16>f.center()?1:-1;f.advanceBossAnimation(dt,f.wantedMinotaurAnimation());}
             f.turnCooldown=Math.max(0,f.turnCooldown-dt);
             int height=f.height();int front=(int)Math.floor((f.x+(f.direction>0?f.width()+2:-2))/64),feet=(int)Math.floor((f.y+height+1)/64);
             boolean minoFalling=f.type==10&&f.vy>0;
             boolean grounded=f.type==10?bossFooting(f):level.solid((int)(f.center()/64),feet);
-            if((f.type==11||f.type==12)&&f.attackTime<=0&&grounded){
+            if(f.type==12&&f.attackTime<=0&&grounded){
                 f.teleportCooldown=Math.max(0,f.teleportCooldown-dt);if(f.teleportCooldown==0){f.teleportPending=true;continue;}
             }
             boolean minoPatrol=f.type==10&&grounded&&!minoFalling&&f.attackTime<=0;
