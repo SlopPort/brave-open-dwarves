@@ -74,7 +74,7 @@ public final class GameSession {
             host.prepareLevel(next);
             level = next;
             levelDigest = RunState.digest(bytes);
-            combat = new CombatWorld(next);
+            combat = new CombatWorld(next, Integer.parseInt(levels.get(index).replaceAll("[^0-9]", "")));
             lifts = new LiftWorld(next);
             selected = index;
             bankedScore = 0;

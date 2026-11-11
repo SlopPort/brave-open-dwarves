@@ -47,6 +47,17 @@ public final class BossTest {
         }
         w=new CombatWorld(CombatTest.map());boss=new CombatWorld.Foe(12,240,151);boss.teleportCooldown=10;w.foes.add(boss);w.immunity=100;w.bolts.add(new CombatWorld.Bolt(286,200,0,false,1));w.update(0,0,0);check(boss.hp==790&&Math.abs(boss.teleportCooldown-5f/75)<.0001f,"lich damage primes five-tick teleport");
         boss.teleportCooldown=2f/75;w.bolts.add(new CombatWorld.Bolt(286,200,0,false,1));w.update(0,0,0);check(Math.abs(boss.teleportCooldown-2f/75)<.0001f,"further hits do not postpone an earlier teleport");
+        for(int mapNumber:new int[]{1,10}){
+            w=new CombatWorld(CombatTest.map(),mapNumber);boss=new CombatWorld.Foe(9,240,216);w.foes.add(boss);w.immunity=100;boss.hp=1;w.bolts.add(new CombatWorld.Bolt(320,236,0,false,1));w.update(0,0,0);
+            check(boss.hp<=0&&boss.respawnTime==OriginalClock.seconds(mapNumber==10?750000:750),"worm death delay depends on actual map number");
+            boss.x=100;boss.y=100;boss.respawnTime=1f/75;w.update(1f/75,0,0);check(boss.hp==500&&boss.x==boss.spawnX&&boss.y==boss.spawnY&&boss.hiddenTime>0&&w.kills==0,"worm returns to spawn with full health and hidden phase");
+            float restingX=boss.x;w.update(.1f,boss.x,boss.y);check(boss.x==restingX&&w.health==20,"returning worm does not move or deal contact during state6");
+        }
+        try(GogArchive archive=new GogArchive(new java.io.File("Gnomes.dat"))){
+            OriginalLevel map=new OriginalLevel(archive.read("Data/Levels/Level0010.dat"));w=new CombatWorld(map,10);boss=w.foes.get(0);boss.hp=0;boss.respawnTime=OriginalClock.seconds(750000);w.kills=1;
+            RunState saved=new RunState();saved.levelName="Data/Levels/Level0010.dat";saved.digest=RunState.digest(archive.read(saved.levelName));saved.x=map.spawnX*64;saved.y=map.spawnY*64;saved.health=20;saved.facing=1;saved.taken=new boolean[map.items.length];saved.captureFoes(w);saved.captureLifts(new LiftWorld(map));
+            saved.validate(saved.levelName,saved.digest,map,w);java.io.File file=java.io.File.createTempFile("worm-state", ".bod",new java.io.File("build"));try{saved.write(file);RunState read=RunState.read(file);read.validate(saved.levelName,saved.digest,map,w);read.restoreFoes(w);check(w.foes.get(0).respawnTime==10000,"boss long death delay survives checkpoint");read.foeAi[0][0]=10001;boolean rejected=false;try{read.validate(saved.levelName,saved.digest,map,w);}catch(java.io.IOException expected){rejected=true;}check(rejected,"boss death delay bounds validated");}finally{file.delete();}
+        }
         System.out.println("Boss tests passed");
     }
 }

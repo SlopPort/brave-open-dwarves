@@ -1,0 +1,66 @@
+# Brave Open Dwarves — stan prac i testów
+
+Sprawdzone: **2026-11-11**. Podstawa: bieżący kod i historia Git, nie tylko odhaczenia w TODO.
+
+## Bieżący punkt
+
+- Manifest i `build.ps1`: **0.37**; zapis portu: **v15**.
+- HEAD przed tą aktualizacją dokumentacji: `ffa4eb4` — częściowa poprawka bossa robaka B-10, po wydaniu 0.37 (`550f242`).
+- W repozytorium są nowsze prace niż wersja 0.32 opisana w starszym TODO i w historii rozmowy.
+- Bieżący plan: [TODO-1.0.md](TODO-1.0.md). [TODO.md](TODO.md) zachowano jako starszą listę.
+- Nie zbudowano nowego APK ani nie uruchomiono nowych testów telefonu podczas tej aktualizacji dokumentacji. Istniejący APK 0.37 nie jest dowodem przetestowania późniejszego B-10.
+
+## Wykonane i objęte testami komputerowymi
+
+| Obszar | Wykonany zakres | Istotne granice |
+|---|---|---|
+| Dane oryginału | Czytanie archiwum, PCX, 55 map, ANM i FRM; walidacja uszkodzonych danych | Obsługa danych nie dowodzi pełnej zgodności rozgrywki |
+| Architektura | `GameSession` bez Androida, stały krok 75 Hz, powtarzalne wejścia i ziarno RNG, `test-all.ps1` | Część testów logiki nadal pozostaje w runnerze urządzenia |
+| Ruch | Stałe prędkości, skok i spadanie według odczytów EXE; drabiny, sondy ścian/sufitu, blokada skoku, windy i losowy start, odpychanie i blokada sterowania | Migracja całej reprezentacji na środek x/stopy y oraz jawne stany aktora są niedokończone |
+| Świat | Zbieranie obsługiwanych przedmiotów, punkty skarbów, leczenie, klucze, drzwi i animacja otwarcia, śmiertelne pola, tonięcie, przejścia i zakończenie po mapie 50 | Nie wszystkie przedmioty i flagi mają zachowanie; przejścia do map bonusowych nieodtworzone |
+| Energia i umiejętności | Cztery zasoby, limity, regeneracja, kule mocy 55–58, poziomy umiejętności, wybór i reset rozdziału | Wspólny wybór postaci/ekwipunek nadal wymaga dopracowania |
+| Walka bohaterów | Kod czarów maga o indeksach 0–11 i ataków wojownika 0–11, tabela pocisków 1–27, koszty, zasięg, przechwytywanie, przebijanie, osłona, głaz/odłamki, orbity i spadające pociski | Dźwięki, część efektów, drżenie ekranu i pełne animacje nie są ukończone. Implementacja nie oznacza ręcznej walidacji wszystkich ataków |
+| AI 2–6 | Stany ruchu i ataku, ukrycia/odrodzenia, kontakt, reakcje na trafienie i klatki stanów z odczytów EXE | Typ 5 nie rzuca ani nie rodzi szkieletów w odczytanych metodach — wcześniejsze nazwy zadań były błędne. Wygląd animacji wymaga oceny na ekranie |
+| Bossowie | Obecne wszystkie pięć postaci; dotychczasowe ataki, pajęczyna, teleportacje i odporności; B-10 poprawia część czasu/zwrotu robaka | Pełne maszyny stanów, przywoływanie minotaura, fazy śmierci/odrodzenia i dokładny warunek ostatniego wyjścia pozostają otwarte |
+| Zapis | Pozycje, przedmioty, energia/umiejętności, kampania, windy, drzwi, środowisko, ruch i odrzut, pociski w locie, timery walki i stany AI; plik tymczasowy/rename/backup | Pełny przegląd migracji i awarii nadal wymagany; starszy zapis może nie mieć nowych liczników AI |
+| Audio | Inwentaryzacja próbek i mapowanie utworów w `MusicRules`, kontrola nagłówków WAV/IT | Nie ma kompletnego odtwarzacza muzyki ani podłączenia wszystkich dźwięków |
+
+## Testy ponowione 2026-11-11
+
+1. **Pełny `test-all.ps1`: PASS** na HEAD `ffa4eb4`.
+   - Archiwum: 244 wpisy, 114 obrazów PCX, 55 map; 19 odrzuconych nieprawidłowych przypadków.
+   - Przeszły zestawy: walka, zapis, animacje, windy, drzwi, przedmioty, środowisko, klatki bohatera, bossowie, pociski i sesja.
+   - Sesja: powtarzalność na 55 mapach, zegar 75 Hz, wejścia, zapis i koniec kampanii.
+   - Fuzz: **880 000 kroków na 55 mapach**, nagłówki mediów i punkty kontrolne; przechodzi sprawdzenie wymaganych typów pocisków.
+   - Pełny wynik: [analysis/status-2026-11-11-desktop.txt](analysis/status-2026-11-11-desktop.txt).
+2. **ReachReport: 42/55** w przybliżonym modelu osiągalności.
+   - Model nie potwierdził: 5, 6, 8, 9, 25, 27, 29, 33, 38, 43, 45, 1002, 1004.
+   - Nie jest to automatyczny dowód błędu map ani dowód grywalności pozostałych. Model nie zastępuje pełnej symulacji walki i ręcznego przejścia.
+   - Pełny wynik: [analysis/status-2026-11-11-reach.txt](analysis/status-2026-11-11-reach.txt).
+3. **Huawei — dowód historyczny: 98/98** dla bramki 0.37 przy `550f242`.
+   - [analysis/huawei-037-device-tests.txt](analysis/huawei-037-device-tests.txt), bez wpisu FAIL.
+   - Po tej bramce doszła zmiana B-10 w `ffa4eb4`; dzisiaj potwierdzono ją na PC, bez ponowienia testów urządzenia.
+   - Zielona bramka nie ocenia wszystkich nowych czarów/AI wizualnie ani całej kampanii. Część nowych mechanik ma tylko testy PC.
+
+## Co nowego lub nieaktualnego w TODO
+
+- Nowszy plan obejmuje wydania 0.33–1.0; refaktor, dużą część fizyki, walkę 0.36 i AI 0.37 już wykonano.
+- Stare wpisy o nieustalonej progresji umiejętności, braku zapisu pocisków i braku odpychania były nieaktualne — skorygowano je.
+- Stwierdzenie, że czary 5/6/7/9/10/11 nadal są blokowane, było nieaktualne — obecny kod je implementuje.
+- F-23 miało jednocześnie `[x]` i opis „nierozstrzygnięte”. Kod już wyłącza osłonę w wodzie (`73aaf71`, `EnvironmentWorld`), więc poprawiono opis wykonania. Brakuje osobnej asercji tej reguły w `EnvironmentTest` i potwierdzenia wariantu drugiego bohatera.
+- A-10/A-11 mają teraz opis zgodny z analizą: szarża typu 5 oraz brak potwierdzonego rzucania/rodzenia szkieletów.
+- B-01 uzupełniono o dzisiejszą pełną listę 13 map niepotwierdzonych przez ReachReport.
+- `tools/package_sources.py` nadal ma domyślną wersję **0.33**, podczas gdy manifest/build wskazują **0.37**. Synchronizacja i ponowna kontrola paczki pozostają do wykonania.
+- README dostał odnośnik do aktualnego stanu; jego stara historia nie została potraktowana jako opis obecnej wersji.
+
+## Najbliższe otwarte prace
+
+- Rozstrzygnąć B-01 i dokończyć F-02/F-03/F-04/F-24; nie zakrywać ograniczeń fizyki nowymi odhaczeniami.
+- Dokończyć B-10 i kolejne zadania bossów B-11–B-21; ponowić bramkę Huawei po zmianach od `550f242`.
+- Przedmioty bez obsługi według aktualnego fuzz: **9, 10, 11, 20, 34, 51, 52, 53, 54, 70, 71, 79, 88, 162, 182**.
+- Punkty za przeciwników, mapy bonusowe, końcowe ekrany i hasła; pełne audio, muzyka, oryginalny HUD/menu i efekty.
+- Przegląd migracji zapisu/awarii, wydajność i temperatura na urządzeniu, ręczna walidacja dotyku/animacji oraz 30 minut stabilnej gry.
+- Ręczne przejście kampanii 1–50 i porównanie z oryginałem nadal nie są wykonane. **Projekt nie jest ukończonym portem 1.0.**
+
+## Dalszy postęp 2026-11-11 — B-10
+Po powyższym audycie dodano śmierć/odrodzenie robaka zależne od numeru mapy i zapis długiego licznika. Pełny PC PASS (880000 kroków), Huawei101/101. Testowy APK0.37-b10 zachowuje manifest0.37.0, nie zastępuje ukończonego wydania0.38. Dowody i ograniczenia: [raport B-10](analysis/TESTS-B10-2026-11-11.md). Wcześniejsze informacje o braku ponowienia Huawei opisują stan sprzed tej poprawki.

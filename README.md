@@ -1,5 +1,8 @@
 # Brave Open Dwarves — Android 0.32
 
+> Stan zweryfikowany 2026-11-11: kod **0.37**, dalsza częściowa poprawka bossa robaka w HEAD. Zobacz [STATUS.md](STATUS.md) — wykonane prace, aktualne testy i braki — oraz [TODO-1.0.md](TODO-1.0.md). Opisy wersji poniżej są historyczne i nie określają aktualnego zakresu funkcji.
+
+
 > **SLOP PORT.** Kod powstał w całości z pomocą AI (Claude Code) jako eksperymentalny port silnika. Jest niekompletny, niezgodny z oryginałem w wielu miejscach i nie został przegrany od początku do końca. Nie jest projektem oficjalnym ani powiązanym z twórcami Brave Dwarves. Repozytorium nie zawiera oryginalnych zasobów gry; potrzebny jest własny `Gnomes.dat`.
 
 Poniższe instrukcje `0.6` są historyczne; bieżący stan opisują sekcje aktualizacji na końcu pliku.

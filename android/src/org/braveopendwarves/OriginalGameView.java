@@ -89,6 +89,7 @@ public final class OriginalGameView extends View {
         for(CombatWorld.Foe enemy:combat.foes)if(enemy.hp>0||enemy.type==4||enemy.type==5||enemy.type==8||enemy.type==9||enemy.type==10||enemy.type==11||enemy.type==12){
             if(enemy.type==8||enemy.type==9||enemy.type==10||enemy.type==11||enemy.type==12){
                 String sequence=(enemy.hp<=0?"Dead":enemy.attackTime>0?(enemy.type==10?"Kick":"Attack"):(enemy.type==10&&enemy.vy>1?"Fall":"Walk"))+(enemy.direction>0?"Right":"Left");
+                if(enemy.type==9&&enemy.hiddenTime>0)sequence="Dead"+(enemy.direction>0?"Right":"Left");
                 if(enemy.type==10&&enemy.hp<=0)sequence="Dead";
                 if(enemy.type==8)sequence=enemy.hp<=0?"DeadSpider":(enemy.attackTime>0?"Shot":"Walk")+(enemy.direction>0?"Right":"Left");
                 if(enemy.type==11)sequence=enemy.hp<=0?"Dead":(enemy.attackTime>0?"Cast":enemy.vy>1?"Fall":"Walk")+(enemy.direction>0?"Right":"Left");

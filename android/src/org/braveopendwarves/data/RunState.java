@@ -155,7 +155,9 @@ public final class RunState {
         if(foeAi!=null){
             if(foeAi.length!=foeX.length)throw new IOException("Nieprawidlowy licznik AI przeciwnikow");
             float[] most={OriginalClock.seconds(1125),OriginalClock.seconds(100),1,1,1,OriginalClock.seconds(20),OriginalClock.seconds(75),1e7f};
-            for(float[] a:foeAi){
+            for(int aiIndex=0;aiIndex<foeAi.length;aiIndex++){
+                float[] a=foeAi[aiIndex];
+                most[0]=OriginalClock.seconds(combat.foes.get(aiIndex).type==9?(combat.levelNumber%10==0?750000:750):1125);
                 if(a==null||a.length!=FOE_AI_FIELDS)throw new IOException("Nieprawidlowy stan AI przeciwnika");
                 for(int k=0;k<FOE_AI_FIELDS;k++)if(!(a[k]>=0&&a[k]<=most[k]+.001f)||(k>=2&&k<=4&&a[k]!=0&&a[k]!=1))throw new IOException("Nieprawidlowy stan AI przeciwnika");
             }

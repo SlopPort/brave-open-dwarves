@@ -1,6 +1,9 @@
 # Brave Open Dwarves: droga do 1.0
 
-Stan: 0.33, commit `009a1f6`, wypchnięty jako SlopPort. Testy desktopowe i fuzz (880 000 kroków) przechodzą, Huawei 98/98.
+Stan sprawdzony 2026-11-11: manifest i build wskazują **0.37**. HEAD przed aktualizacją dokumentacji: `ffa4eb4` (B-10, częściowo). Dzisiejsze `test-all.ps1`: PASS, w tym 880 000 kroków fuzz na 55 mapach. Dzisiejszy ReachReport: 42/55. Historyczna bramka Huawei dla `550f242`: 98/98; zmiana B-10 po tej bramce nie ma jeszcze potwierdzenia na urządzeniu.
+
+Podsumowanie i dowody: [STATUS.md](STATUS.md). Starszy [TODO.md](TODO.md) jest listą historyczną, a ten plik jest bieżącym planem. Odhaczenie oznacza implementację w podanym zakresie, nie pełną zgodność oryginału ani ręczne sprawdzenie.
+
 Identyfikatory zadań (np. `F-03`) służą do commitów i raportów.
 
 ## Definicja 1.0
@@ -37,7 +40,7 @@ Każde zadanie kończy się jednym z oznaczeń:
 - **WNIOSEK:** wyprowadzone z układu kodu, opisane jako wniosek
 - **PORT:** własne przybliżenie, koniecznie na liście różnic w README
 
-Nie wolno oznaczać zgadywania jako EXE. Mechanikę bez dowodu blokuj w grze, jak czary 5, 6, 7, 9, 10, 11, albo oznacz jako PORT.
+Nie wolno oznaczać zgadywania jako EXE. Mechanikę bez dowodu blokuj w grze albo oznacz jako PORT. Przykład blokowanych czarów 5, 6, 7, 9, 10, 11 jest nieaktualny: bieżący kod implementuje indeksy 0–11; szczegółowe ograniczenia pozostają poniżej.
 
 ### Bramki
 
@@ -62,7 +65,7 @@ Niezależne strumienie: dźwięk (`S`), UI (`U`), analiza przedmiotów (`W`). Fi
 
 ## Bugi i ryzyka
 
-- [ ] B-01 **Blokada (częściowo):** mapa 35 to fałszywy alarm, mapy 4 i 1005 odpadły w raporcie; nierozstrzygnięte 5, 8, 9, 1004
+- [ ] B-01 **Blokada (częściowo):** raport z 2026-11-11 daje 42/55; nie potwierdza map 5, 6, 8, 9, 25, 27, 29, 33, 38, 43, 45, 1002, 1004. To przybliżony model osiągalności, nie dowód błędu tych map. Mapy 4, 35 i 1005 nie są obecnie zgłaszane.
 - [x] B-02 Tornado może nie znikać po trafieniu w oryginale
 - [x] B-03 Trzymany skok na windzie może nie mieć blokady z `0x40a8fa` (EXE: blokada opcją `Jump in lift`)
 
@@ -103,7 +106,7 @@ Wymaga B-01 przed dalszą fizyką.
 - [x] F-20 Odpychanie: odczyt pól po trafieniu (EXE, `0x40b490`, `0x40b620`)
 - [x] F-21 Odpychanie: implementacja i blokada sterowania (EXE, `0x40b620`)
 - [x] F-22 Woda: plusk `0x40b7bb` jako zdarzenie (EXE; licznik zdarzeń, bez dźwięku)
-- [x] F-23 Woda: utrata osłony `0x40b84f` (nierozstrzygnięte: czeka na czar osłony `+0x3c`)
+- [x] F-23 Woda: utrata osłony — implementacja `combat.shield=false` w `EnvironmentWorld`, commit `73aaf71`, komentarz EXE `0x40b85a`. Brak osobnej asercji tej reakcji w `EnvironmentTest`; zgodność dla drugiego bohatera wymaga sprawdzenia.
 - [ ] F-24 Stany aktora 0–4 w `GameSession` zamiast `climbing` i `rise`
 - [x] F-25 Stan skoku w zapisie (zapis v13)
 - [x] F-26 `ReachReport`: windy jako połączenia (41/55, model przybliżony)
@@ -156,8 +159,8 @@ Zależy od F-02.
 - [x] A-07 Typ 4: ruch
 - [x] A-08 Typ 4: atak
 - [x] A-09 Typ 5: ruch `0x40e810`
-- [x] A-10 Typ 5: rzuty `skel_throw`
-- [x] A-11 Rodzenie szkieletów `0x40def0`
+- [x] A-10 Typ 5: zweryfikowano brak rzutów w odczytanej metodzie; zaimplementowano szarżę (korekta pierwotnego opisu, `3e2adce`)
+- [x] A-11 Zweryfikowano, że `0x40def0` aktualizuje typ 5 i nie tworzy szkieletów; `0x413d90` to cząstki (`3e2adce`)
 - [x] A-12 Typ 6: ruch `0x409730` lub `0x409cc0`
 - [x] A-13 Typ 6: strzał
 - [x] A-14 Obrażenia kontaktowe według typów
@@ -173,7 +176,7 @@ Zależy od F-02.
 
 ## 0.38: bossowie [PC, RĘCZNIE]
 
-- [ ] B-10 Robak: pełna maszyna stanów (częściowo: czasy, zwrot i poziom z EXE; sondy zależą od rozmiaru klatki ANM, odrodzenie od nieodczytanego `0x4b046c`)
+- [ ] B-10 Robak: pełna maszyna stanów (częściowo: czasy, zwrot i poziom z EXE; sondy zależą od rozmiaru klatki ANM; 2026-11-11 dodano mapowy licznik śmierci i powrót na start, zapis oraz Huawei 101/101 — raport `analysis/TESTS-B10-2026-11-11.md`)
 - [ ] B-11 Minotaur: stan 12 i przywoływanie `0x408c27`
 - [ ] B-12 Minotaur: `0x408ef0`, ruch i czasy
 - [ ] B-13 Pająk: fazy po pajęczynie
@@ -265,7 +268,7 @@ Zależy od F-02.
 - [x] R-01 Fuzz 55 map z losowym wejściem
 - [x] R-02 Nagłówki WAV i IT
 - [ ] R-03 Migracje zapisów od wersji 1
-- [ ] R-04 Zapis atomowy: przegląd `.tmp` i `.bak`
+- [ ] R-04 Zapis atomowy: pełny przegląd awarii `.tmp` i `.bak` — podstawowy zapis przez plik tymczasowy, rename i kopię już istnieje; nie jest to brak implementacji
 - [ ] R-05 Uszkodzony import, brak miejsca
 - [ ] R-06 Usuwanie zaimportowanych danych
 - [ ] R-07 Czytelny ekran błędu zamiast awarii

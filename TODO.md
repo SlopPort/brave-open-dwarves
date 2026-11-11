@@ -1,4 +1,7 @@
-# Brave Open Dwarves — TODO bez telefonu
+# Brave Open Dwarves — historyczne TODO bez telefonu
+
+> Aktualizacja 2026-11-11: lista powstała przy 0.32 i nie jest bieżącym planem. Aktualny kod ma 0.37. Aktualny plan: [TODO-1.0.md](TODO-1.0.md); wykonane prace i dowody testów: [STATUS.md](STATUS.md). Pozostawione niżej nieodhaczone punkty mogą być częściowo wykonane — stan oceniaj według nowszego planu i raportu.
+
 
 Stan wyjściowy: wersja 0.32. Testy desktopowe (`.\test-readers.ps1`) przechodzą, 98 asercji na Huawei przeszło przy 0.32.
 Każdy punkt robimy i weryfikujemy na komputerze: analiza `Gnomes.exe` przez REA, implementacja w klasach `data/`, test w `tests/`.
@@ -27,15 +30,15 @@ Zasada: mechaniki bierzemy z instrukcji EXE z podanym adresem VA. Czego nie da s
 - [ ] Kolizja gracza z kafelkami według oryginalnych hitboxów
 - [ ] Drabiny i windy: logika wnętrza kabiny (0x415e90 i dalej)
 - [ ] Fizyka wody poza licznikiem oddechu; flaga osłony w wodzie (0x40b84f)
-- [ ] Odpychanie po trafieniu
+- [x] Odpychanie po trafieniu i blokada sterowania (F-20/F-21; testy PC)
 
 ## 3. Walka i postacie
 
 - [ ] Wyższe poziomy czarów (tabela 0x49e400 ma 12 rekordów, działają 4 podstawowe)
 - [ ] Czary/umiejętności wojownika
-- [ ] Ustalić, jak normalna progresja nadaje poziomy umiejętności (obecnie nierozstrzygnięte)
+- [x] Ustalono: kule mocy 55–58 zwiększają poziomy odpowiednich umiejętności; zaimplementowane od 0.31, rozszerzone później (patrz FORMAT.md)
 - [ ] Ładowanie maksymalnego zasięgu pocisków i energetyczne osłony
-- [ ] Zapis pocisków w locie i timera ataku bohatera w checkpoincie
+- [x] Zapis pocisków w locie i timera ataku bohatera w checkpoincie (C-27/C-28, `a132a91`, format v14 i nowszy)
 - [ ] Przedmiot 34: oryginalne informacje o haśle/checkpoincie
 
 ## 4. AI przeciwników i bossowie
@@ -76,7 +79,7 @@ Zasada: mechaniki bierzemy z instrukcji EXE z podanym adresem VA. Czego nie da s
 
 - [ ] Testy odporności zapisu: migracja wszystkich wersji, uszkodzony plik
 - [ ] Test obciążeniowy pętli logiki: alokacje na klatkę istotne dla P9 Lite
-- [ ] Zapis atomowy (plik tymczasowy + rename)
+- [x] Podstawowy zapis atomowy: plik tymczasowy + rename + kopia `.bak`; pełne scenariusze awarii nadal w R-04
 - [ ] Prawa: sprawdzić `LICENSE` i brak zasobów oryginału w paczce źródeł
 
 ## Do sprawdzenia na Huawei (po podłączeniu adb)
