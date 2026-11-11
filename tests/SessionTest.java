@@ -265,8 +265,13 @@ public final class SessionTest {
             GameSession next = new GameSession(archive, save, HOST);
             next.load(0);
             next.bankedScore = 7;
+            next.combat.defeatScore = 75;
+            check(next.totalScore()==82,"campaign score includes current map defeat rewards");
+            next.save();next.combat.defeatScore=0;next.restore();
+            check(next.error==null&&next.combat.defeatScore==75&&next.totalScore()==82,"session checkpoint preserves defeat score without double banking");
             int number = Integer.parseInt(next.levels.get(0).replaceAll("[^0-9]", ""));
             next.advance();
+            check(next.error!=null||(next.bankedScore==82&&next.combat.defeatScore==0&&next.totalScore()==82),"map advance banks defeat rewards exactly once");
             check(next.error != null || Integer.parseInt(next.levels.get(next.selected).replaceAll("[^0-9]", "")) == number + 1, "advance selects next numbered map");
         } finally {
             save.delete();

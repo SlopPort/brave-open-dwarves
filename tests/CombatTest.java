@@ -7,7 +7,15 @@ public final class CombatTest {
         for(int x=0;x<8;x++)put(b,2048+(4*8+x)*24,1);
         return new OriginalLevel(b);
     }
+    static void defeatRewards()throws Exception{
+        int[] types={2,3,4,5,6,8,9,10,11,12},points={75,50,150,200,100,10000,10000,20000,20000,100000};
+        for(int i=0;i<types.length;i++){
+            int type=types[i];check(VitalStats.reward(type)==points[i],"original defeat reward table");CombatWorld w=new CombatWorld(map());CombatWorld.Foe f=new CombatWorld.Foe(type,240,138);w.foes.add(f);f.hp=1;f.asleep=false;w.shield=true;w.energy[1]=25;w.contactClock=1;w.update(0,f.center()-16,f.y+f.height()-1-f.contactHeight()/2-12,false);check(w.defeatScore==points[i]&&f.hp<=0,"shield kill awards original points once");w.update(0,0,0);check(w.defeatScore==points[i],"dead foe cannot award points twice");
+            if(f.respawnTime>0){f.respawnTime=1f/75;w.immunity=100;w.update(1f/75,0,0);check(f.hp>0&&w.defeatScore==points[i]&&w.kills==0,"respawn keeps earned points while clearing current kill count");f.hp=1;w.shield=false;w.bolts.add(new CombatWorld.Bolt(f.center(),f.y+f.height()/2,0,false,1));w.update(0,0,0);check(w.defeatScore==2*points[i],"defeating returned foe awards points again through projectile handler");}
+        }
+    }
     public static void main(String[] args)throws Exception{
+        defeatRewards();
         CombatWorld w=new CombatWorld(map());CombatWorld.Foe f=new CombatWorld.Foe(4,140,151);w.foes.add(f);f.hp=8;
         w.selectedSpell=1;check(w.attack(100,206,1,false),"melee accepted");for(int n=0;n<9;n++)w.update(1f/75,100,206);check(f.hp==8&&w.bolts.isEmpty(),"melee waits for ten tick wind-up");w.update(1f/75,100,206);check(f.hp<=0&&w.kills==1&&w.bolts.isEmpty(),"melee kill consumes the blow");
         w.cooldown=1;w.selectedSpell=1;check(!w.attack(100,206,1,false),"cooldown enforced");

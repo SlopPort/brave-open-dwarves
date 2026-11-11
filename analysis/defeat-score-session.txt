@@ -1,0 +1,1 @@
+PASS session: 55 maps repeatable, 75 Hz clock, input, checkpoint, campaign end

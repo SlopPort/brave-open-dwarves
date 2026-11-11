@@ -64,7 +64,7 @@ public final class GameSession {
     /** EXE actor +0x14: feet, the last pixel row above the floor tile. */
     public float feetY() { return y + 49; }
 
-    public int totalScore() { return bankedScore + ItemRules.score(level); }
+    public int totalScore() { return Math.min(100000000,bankedScore + ItemRules.score(level) + combat.defeatScore); }
 
     public void resetInput() { left = right = up = down = jump = jumpHeld = fire = false; }
 

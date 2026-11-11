@@ -4,11 +4,11 @@ Sprawdzone: **2026-11-11**. Podstawa: bieżący kod i historia Git, nie tylko od
 
 ## Bieżący punkt
 
-- Manifest i `build.ps1`: **0.37**; zapis portu: **v16**.
+- Manifest i `build.ps1`: **0.37**; zapis portu: **v17**.
 - Bieżący zakres: częściowe B-12 — sondy ANM, spadanie, czas ataku i decyzje przy krawędzi. Historia kodu i szczegółowe raporty poniżej.
 - W repozytorium są nowsze prace niż wersja 0.32 opisana w starszym TODO i w historii rozmowy.
 - Bieżący plan: [TODO-1.0.md](TODO-1.0.md). [TODO.md](TODO.md) zachowano jako starszą listę.
-- Najnowszy zapisany wynik: APK **0.37-shield-contact** (manifest0.37.0), PC **PASS /880000 kroków**, Huawei **128/128 PASS**, ReachReport **42/55**. [Raport osłony](analysis/TESTS-SHIELD-CONTACT-2026-11-11.md).
+- Najnowszy zapisany wynik: APK **0.37-defeat-score** (manifest0.37.0), PC **PASS /880000 kroków**, Huawei **132/132 PASS**, ReachReport **42/55**. [Raport punktów](analysis/TESTS-DEFEAT-SCORE-2026-11-11.md).
 - Ten przegląd dokumentacji sprawdza istniejące raporty i historię kodu; nie oznacza ponownego uruchomienia testów ani nowego wydania.
 
 ## Wykonane i objęte testami komputerowymi
@@ -61,7 +61,7 @@ Poniżej zachowano wyniki pierwszego audytu na `ffa4eb4`; nowsze wyniki B-10/B-1
 - Rozstrzygnąć B-01 i dokończyć F-02/F-03/F-04/F-24; nie zakrywać ograniczeń fizyki nowymi odhaczeniami.
 - Dokończyć B-10 i B-12 oraz zadania B-13–B-21. B-11 wykonano w opisanym zakresie; najnowsza bramka Huawei po B-12: 107/107. Kolejne zmiany wymagają własnej weryfikacji.
 - Przedmioty bez obsługi według aktualnego fuzz: **9, 10, 11, 20, 34, 51, 52, 53, 54, 70, 71, 79, 88, 162, 182**.
-- Punkty za przeciwników, mapy bonusowe, końcowe ekrany i hasła; pełne audio, muzyka, oryginalny HUD/menu i efekty.
+- Punkty za przeciwników dodano w W-23; otwarte pozostają mapy bonusowe, końcowe ekrany i hasła; pełne audio, muzyka, oryginalny HUD/menu i efekty.
 - Przegląd migracji zapisu/awarii, wydajność i temperatura na urządzeniu, ręczna walidacja dotyku/animacji oraz 30 minut stabilnej gry.
 - Ręczne przejście kampanii 1–50 i porównanie z oryginałem nadal nie są wykonane. **Projekt nie jest ukończonym portem 1.0.**
 
@@ -103,3 +103,6 @@ Minotaur ma obszar trafienia W106/H z ANM i pełne połowy rozmiarów pocisku. F
 
 ## C-31 — kontakt osłony
 Osłona chroni zdrowie i zadaje5 zwykłym przeciwnikom, a bossom0/1 według parzystości kroku, z odpornościami maga/wojownika. Faza w nowym zapisie v16; migracje v15/v14 i starsze sprawdzone. PC PASS880000 plus RunStateTest migracji PASS, Huawei128/128, ReachReport42/55. APK0.37-shield-contact zachowany i zainstalowany. [Raport](analysis/TESTS-SHIELD-CONTACT-2026-11-11.md). Dźwięk, punkty i absolutna faza pomiędzy mapami nadal otwarte.
+
+## W-23 — punkty za pokonanie
+Dodano całą tabelę nagród i osobny wynik bieżącej mapy, nieodejmowany po odrodzeniu. Wynik w HUD/końcu kampanii i bankowanie korzystają z GameSession.totalScore. Zapis v17, migracja starszych daje0 nagród historycznych. PC PASS880000 plus dodatkowe migracje/sesja PASS, Huawei132/132, ReachReport42/55. APK0.37-defeat-score zachowany i zainstalowany. [Raport](analysis/TESTS-DEFEAT-SCORE-2026-11-11.md). Efekty/numerki nagród pozostają otwarte.

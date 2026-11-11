@@ -1,6 +1,6 @@
 # Brave Open Dwarves: droga do 1.0
 
-Stan sprawdzony 2026-11-11: manifest/build **0.37**; prace B-12 nadal częściowe. Najnowszy APK **0.37-shield-contact**, zapis **v16**: PC **PASS /880000 kroków na55 mapach**, Huawei **128/128 PASS**, ReachReport **42/55**. Raporty w STATUS.md; nie oznacza to ukończenia0.38 ani ręcznego przejścia kampanii.
+Stan sprawdzony 2026-11-11: manifest/build **0.37**; prace B-12 nadal częściowe. Najnowszy APK **0.37-defeat-score**, zapis **v17**: PC **PASS /880000 kroków na55 mapach**, Huawei **132/132 PASS**, ReachReport **42/55**. Raporty w STATUS.md; nie oznacza to ukończenia0.38 ani ręcznego przejścia kampanii.
 
 Podsumowanie i dowody: [STATUS.md](STATUS.md). Starszy [TODO.md](TODO.md) jest listą historyczną, a ten plik jest bieżącym planem. Odhaczenie oznacza implementację w podanym zakresie, nie pełną zgodność oryginału ani ręczne sprawdzenie.
 
@@ -214,6 +214,7 @@ Zależy od F-02.
 - [ ] W-20 Tryb deweloperski dla przełączania map i MAPY
 - [ ] W-21 Bot przejścia map bez wrogów, raport blokad
 - [ ] W-22 Wydanie 0.39
+- [x] W-23 Punkty za pokonanie według tabeli EXE, pociski/osłona, zachowanie po odrodzeniu, bankowanie mapy i zapis v17 (PC PASS880000, Huawei132/132, `analysis/TESTS-DEFEAT-SCORE-2026-11-11.md`). Efekty/numerki nagród otwarte.
 
 ## 0.40: dźwięk [PC, RĘCZNIE]
 
