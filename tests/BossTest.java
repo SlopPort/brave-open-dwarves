@@ -81,6 +81,14 @@ public final class BossTest {
         boss.y=134;w.update(1f/75,400,206);check(boss.y==138&&boss.vy==0,"minotaur landing snaps feet to tile edge and leaves fall state");
         boss.hp=0;boss.vy=300;boss.respawnTime=1f/75;w.kills=1;w.update(1f/75,400,206);check(boss.vy==0&&boss.hiddenTime>0,"minotaur respawn clears previous falling state");boss.hiddenTime=0;
         boss.y=0;boss.vy=0;boss.attackTime=.5f;w.update(1f/75,400,206);check(boss.y==0,"minotaur attack state does not apply gravity");
+        try(GogArchive archive=new GogArchive(new java.io.File("Gnomes.dat"))){
+            PcxImage image=PcxImage.decode(archive.read("Data/Creatures/boss_mino.pcx"),true);AnmAnimations minoAnm=new AnmAnimations(archive.read("Data/Creatures/boss_mino.anm"),image.width,image.height);
+            OriginalLevel frameMap=CombatTest.map();frameMap.cell(5,1)[0]=1;w=new CombatWorld(frameMap);boss=new CombatWorld.Foe(10,240,138);w.foes.add(boss);w.setMinotaurAnimations(minoAnm);w.immunity=100;boss.teleportCooldown=10;boss.attackCooldown=2;
+            check(boss.bodyWidth()==106&&boss.bodyHeight()==129,"minotaur probes use first original walk frame dimensions");position=boss.x;w.update(1f/75,400,206);check(boss.x==position,"tall minotaur frame detects head obstacle missed by fixed bounds");
+            boss.direction=1;boss.turnCooldown=0;boss.animClock=9f/75;check(boss.bodyWidth()==90&&boss.bodyHeight()==117,"minotaur probe dimensions advance with ANM walk clock");w.update(1f/75,400,206);check(boss.x>position,"shorter next frame clears the same overhead obstacle");
+            boss.animClock=18f/75;RunState frameSave=new RunState();frameSave.captureFoes(w);boss.animClock=0;frameSave.restoreFoes(w);check(boss.minotaurFrame().name.equals("right_go3"),"checkpoint restores minotaur frame clock used by probes and rendering");
+            boss.attackTime=61f/75;boss.direction=1;float shotOrigin=boss.center()+57;w.bolts.clear();w.update(1f/75,400,206);check(w.bolts.size()==8&&Math.abs(w.bolts.get(0).x-shotOrigin-(float)Math.cos(Math.toRadians(12))*4)<.01,"minotaur volley offset uses half current kick frame width114");
+        }
         for(int mapNumber:new int[]{1,20}){
             w=new CombatWorld(CombatTest.map(),mapNumber);boss=new CombatWorld.Foe(10,200,138);w.foes.add(boss);w.immunity=100;boss.hp=1;boss.attackTime=.5f;w.bolts.add(new CombatWorld.Bolt(245,197,0,false,1));w.update(0,0,0);check(boss.hp<=0&&boss.attackTime==0&&boss.respawnTime==OriginalClock.seconds(mapNumber==20?750000:750),"minotaur death delay uses map-specific original duration");
             boss.x=100;boss.y=90;boss.respawnTime=1f/75;w.update(1f/75,0,0);check(boss.hp==1000&&boss.x==boss.spawnX&&boss.y==boss.spawnY&&boss.hiddenTime>0&&w.kills==0,"minotaur returns to original position with full health");float resting=boss.x;w.update(.1f,boss.x,boss.y);check(boss.x==resting&&w.health==20,"minotaur return phase blocks movement and contact");

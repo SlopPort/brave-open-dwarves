@@ -96,6 +96,7 @@ public final class OriginalGameView extends View {
                 if(enemy.type==12)sequence=enemy.hp<=0?"Dead":(enemy.attackTime>0?"Cast":"Walk")+(enemy.direction>0?"Right":"Left");
                 AnmAnimations animations=enemy.type==12?lichAnimations:enemy.type==11?fireElementalAnimations:enemy.type==8?bossSpiderAnimations:enemy.type==10?bossMinoAnimations:bossWormAnimations;Bitmap sheet=enemy.type==12?lich:enemy.type==11?fireElemental:enemy.type==8?bossSpider:enemy.type==10?bossMino:bossWorm;
                 AnmAnimations.Frame f=animations.sample(sequence,enemy.attackTime>0?(OriginalClock.seconds(enemy.type==8?29:79)-enemy.attackTime)*OriginalClock.HZ:time*OriginalClock.HZ);
+                if(enemy.type==10)f=enemy.minotaurFrame();
                 if(f!=null){paint.setColor(Color.WHITE);c.drawBitmap(sheet,new Rect(f.x,f.y,f.x+f.width,f.y+f.height),new RectF(enemy.center()-f.width/2f,enemy.y+enemy.height()-f.height,enemy.center()+f.width/2f,enemy.y+enemy.height()),paint);}
                 if(enemy.hp>0){fill(c,enemy.x,enemy.y-12,enemy.width(),5,0xff421f28);fill(c,enemy.x,enemy.y-12,enemy.width()*enemy.hp/enemy.maxHealth(),5,0xffd65c51);}continue;
             }

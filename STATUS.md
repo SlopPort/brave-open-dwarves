@@ -85,3 +85,6 @@ Zatrzymano odliczanie i wyzwalanie ataku przy ścianie lub w powietrzu; zero poz
 
 ## B-12 — stałe spadanie
 Minotaur wchodzi w stan spadania bez przemieszczenia, potem opada4px/krok bez przyspieszenia i ruchu bocznego. Lądowanie wyrównuje stopy; odrodzenie zeruje stan. PC PASS880000, Huawei114/114, ReachReport42/55. APK0.37-b12-fall zachowany i zainstalowany. [Raport](analysis/TESTS-B12-FALL-2026-11-11.md). Sondy ANM/patrol i globalny licznik nadal częściowe.
+
+## B-12 — sondy z ANM
+Minotaur używa wymiarów bieżącej klatki ANM do sond ścian/podłoża i miejsca salwy. Rysowanie korzysta z tego samego zapisywanego zegara. PC PASS880000, Huawei117/117, ReachReport42/55. APK0.37-b12-anm zachowany i zainstalowany. [Raport](analysis/TESTS-B12-ANM-2026-11-11.md). Pozostają krawędzie, kabiny wind, globalny licznik, dynamiczne prostokąty obrażeń i porównanie faz animacji.

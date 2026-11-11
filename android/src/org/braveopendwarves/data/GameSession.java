@@ -32,6 +32,7 @@ public final class GameSession {
     public boolean jumpHeld;
 
     private final GogArchive archive;
+    private AnmAnimations minotaurAnimations;
     private final File saveFile;
     private final Host host;
     private float accumulator;
@@ -75,6 +76,10 @@ public final class GameSession {
             level = next;
             levelDigest = RunState.digest(bytes);
             combat = new CombatWorld(next, Integer.parseInt(levels.get(index).replaceAll("[^0-9]", "")));
+            for(CombatWorld.Foe foe:combat.foes)if(foe.type==10){
+                if(minotaurAnimations==null){PcxImage image=PcxImage.decode(archive.read("Data/Creatures/boss_mino.pcx"),true);minotaurAnimations=new AnmAnimations(archive.read("Data/Creatures/boss_mino.anm"),image.width,image.height);}
+                combat.setMinotaurAnimations(minotaurAnimations);break;
+            }
             lifts = new LiftWorld(next);
             selected = index;
             bankedScore = 0;
