@@ -574,3 +574,7 @@ Still partial: dynamic ANM frame-sized body probes, exact falling and particles,
 
 ## B-12 minotaur death/return (EXE, partial), 2026-11-11
 408d76..408d97 chooses750000 ticks when mapNumber modulo10==0, otherwise750, same as worm.40885a..4088ae decrements death counter, calls415460 to restore spawn/health, randomizes direction and enters state6 for100 ticks.4088c9..408903 has no motion/contact and retains Dead animation. Port extends existing lifecycle to type10, expands type-specific checkpoint15 counter validation and renders Dead during hidden phase. Entering state4 replaces state9/state12, so attackTime and pending special state are cleared for bosses9/10 when killed. No new save layout. Partial B-12: original fall/patrol and variable ANM collision geometry remain open; visual death particles not implemented.
+
+
+### B-12: kierunek minotaura podczas ataku (2026-11-11)
+EXE `0x408a85..0x408aae`: w każdym kroku stanu 9 pobierany jest bohater (`0x4151b0`), porównywane środki x i ustawiany kierunek. Przy x bohatera <= x bossa kierunek 6 (lewo), inaczej 2 (prawo). Nie jest to jednorazowy wybór przy wejściu do stanu. `0x408b49..0x408b62` używa tego kierunku do strony utworzenia salwy. Port poprawiono; BossTest sprawdza zmianę strony podczas jednego castu, równe środki i położenie salwy. Nadal otwarte: dokładne sondy ANM/spadanie oraz rozdzielenie globalnego timera ataku `0x4a624c` od lokalnego `+0x32` (ten drugi jest ustawiany przy końcu animacji na zegar+50+[-20,20), `0x408af3..0x408b0a`). Nie utożsamiać tych dwóch timerów.

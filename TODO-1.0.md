@@ -1,6 +1,6 @@
 # Brave Open Dwarves: droga do 1.0
 
-Stan sprawdzony 2026-11-11: manifest i build wskazują **0.37**. HEAD przed aktualizacją dokumentacji: `ffa4eb4` (B-10, częściowo). Dzisiejsze `test-all.ps1`: PASS, w tym 880 000 kroków fuzz na 55 mapach. Dzisiejszy ReachReport: 42/55. Historyczna bramka Huawei dla `550f242`: 98/98; zmiana B-10 po tej bramce nie ma jeszcze potwierdzenia na urządzeniu.
+Stan sprawdzony 2026-11-11: manifest i build wskazują **0.37**. Bieżący kod: `55724f8` (B-12, częściowo). Najnowsze zapisane testy dla B-12: `test-all.ps1` **PASS**, w tym **880 000 kroków fuzz na 55 mapach**; ReachReport **42/55**; Huawei **107/107 PASS**. Testowy APK **0.37-b12** nie oznacza ukończenia 0.38. Ten przegląd dokumentacji opiera się na istniejących raportach, bez ponownego uruchamiania testów.
 
 Podsumowanie i dowody: [STATUS.md](STATUS.md). Starszy [TODO.md](TODO.md) jest listą historyczną, a ten plik jest bieżącym planem. Odhaczenie oznacza implementację w podanym zakresie, nie pełną zgodność oryginału ani ręczne sprawdzenie.
 
@@ -178,7 +178,7 @@ Zależy od F-02.
 
 - [ ] B-10 Robak: pełna maszyna stanów (częściowo: czasy, zwrot i poziom z EXE; sondy zależą od rozmiaru klatki ANM; 2026-11-11 dodano mapowy licznik śmierci i powrót na start, zapis oraz Huawei 101/101 — raport `analysis/TESTS-B10-2026-11-11.md`)
 - [x] B-11 Minotaur: stan 12 — teleportacja, nie przywoływanie. `0x408c27`/`0x408ef0`; testy PC i Huawei104/104, raport `analysis/TESTS-B11-2026-11-11.md`. Efekty wizualne pozostają U-14.
-- [ ] B-12 Minotaur: dokładny ruch i czasy (częściowo: `0x408ef0` to już odtworzona teleportacja; początkowe/ponawiane zakresy timerów poprawiono; dodano fazę śmierci/powrotu z zapisem i Huawei107/107; grawitacja i sondy zależne od klatek nadal otwarte — `analysis/TESTS-B12-2026-11-11.md`)
+- [ ] B-12 Minotaur: dokładny ruch i czasy (częściowo: `0x408ef0` to już odtworzona teleportacja; początkowe/ponawiane zakresy timerów poprawiono; dodano fazę śmierci/powrotu z zapisem i Huawei107/107; dodano śledzenie kierunku podczas castu (PC PASS880000, Huawei107/107, raport `analysis/TESTS-B12-FACING-2026-11-11.md`); grawitacja, sondy zależne od klatek i globalny timer ataku nadal otwarte — `analysis/TESTS-B12-2026-11-11.md`)
 - [ ] B-13 Pająk: fazy po pajęczynie
 - [ ] B-14 Pająk: śmierć `DeadSpider`
 - [ ] B-15 Ognisty boss: stan specjalny `0x407e60`

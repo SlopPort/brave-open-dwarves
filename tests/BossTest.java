@@ -8,6 +8,12 @@ public final class BossTest {
         check(!w.bolts.isEmpty()&&w.bolts.get(0).hostile,"boss fires during attack");
         check(w.bolts.get(0).kind==25&&Math.abs(w.bolts.get(0).speed)==750&&w.bolts.get(0).life<52f/75,"boss projectile type speed and range budget");
         boss.hp=1;w.cooldown=0;float meleeX=boss.x-50,meleeY=boss.y;w.selectedSpell=1;check(w.attack(meleeX,meleeY,1,false),"boss melee accepted");for(int n=0;n<10;n++)w.update(1f/75,meleeX,meleeY);check(boss.hp<=0&&w.kills==1,"boss can be defeated by melee");
+        CombatWorld tracking=new CombatWorld(CombatTest.map());CombatWorld.Foe mino=new CombatWorld.Foe(10,240,138);tracking.foes.add(mino);tracking.immunity=100;mino.attackTime=OriginalClock.seconds(79);mino.direction=1;
+        tracking.update(1f/75,50,206);check(mino.direction==-1,"minotaur tracks hero crossing behind during windup");
+        tracking.update(1f/75,400,206);check(mino.direction==1,"minotaur can face back during the same cast");
+        tracking.update(1f/75,mino.center()-16,206);check(mino.direction==-1,"minotaur faces left at equal hero center as original setle");
+        tracking.bolts.clear();mino.attackTime=OriginalClock.seconds(61);tracking.update(1f/75,400,206);
+        check(tracking.bolts.size()==8&&tracking.bolts.get(0).x>mino.center(),"minotaur volley originates on newly faced side");
         ExitDoor door=new ExitDoor(CombatTest.map());door.unlock();check(door.progress==0,"boss unlock begins door animation");
         try(GogArchive archive=new GogArchive(new java.io.File("Gnomes.dat"))){OriginalLevel level=new OriginalLevel(archive.read("Data/Levels/Level0010.dat"));w=new CombatWorld(level);check(w.foes.size()==1&&w.foes.get(0).type==9,"original map 10 includes boss");}
         w=new CombatWorld(CombatTest.map());boss=new CombatWorld.Foe(10,240,138);boss.attackCooldown=0;w.foes.add(boss);w.immunity=100;

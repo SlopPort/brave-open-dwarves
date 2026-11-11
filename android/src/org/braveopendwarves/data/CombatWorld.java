@@ -487,7 +487,8 @@ public final class CombatWorld {
                 else{float distance=(heroX+16-f.center())*f.direction;int bossFeet=(int)f.y+height-1,heroBottom=(int)heroY+49;boolean level9=(heroBottom>=bossFeet-64&&heroBottom<=bossFeet)||(heroBottom-37>=bossFeet-64&&heroBottom-37<=bossFeet)||(heroBottom-75>=bossFeet-64&&heroBottom-75<=bossFeet);if(f.attackCooldown<=0&&distance>=128&&distance<384&&level9)f.attackTime=OriginalClock.seconds(79);}
             }
             if(f.type==10){
-                if(f.attackTime>0){float before=f.attackTime;f.attackTime=Math.max(0,f.attackTime-dt);
+                // EXE 0x408a85..0x408aae: face the current hero on every state-9 tick.
+                if(f.attackTime>0){f.direction=heroX+16>f.center()?1:-1;float before=f.attackTime;f.attackTime=Math.max(0,f.attackTime-dt);
                     if(before>OriginalClock.seconds(60)&&f.attackTime<=OriginalClock.seconds(60))for(int ray=0;ray<8;ray++){
                         double angle=Math.toRadians(12+45*ray);Bolt shot=new Bolt(f.center()+f.direction*45,f.y+height-15,(float)Math.cos(angle)*OriginalClock.speed(4),true,27);shot.verticalSpeed=(float)Math.sin(angle)*OriginalClock.speed(4);bolts.add(shot);
                     }

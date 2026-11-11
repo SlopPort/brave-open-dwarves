@@ -1,6 +1,6 @@
 # Brave Open Dwarves — historyczne TODO bez telefonu
 
-> Aktualizacja 2026-11-11: lista powstała przy 0.32 i nie jest bieżącym planem. Aktualny kod ma 0.37. Aktualny plan: [TODO-1.0.md](TODO-1.0.md); wykonane prace i dowody testów: [STATUS.md](STATUS.md). Pozostawione niżej nieodhaczone punkty mogą być częściowo wykonane — stan oceniaj według nowszego planu i raportu.
+> Aktualizacja 2026-11-11: lista powstała przy 0.32 i nie jest bieżącym planem. Aktualny kod ma 0.37; po B-12 (`55724f8`) zapisano PC PASS (880 000 kroków), Huawei 107/107 i ReachReport 42/55. Aktualny plan: [TODO-1.0.md](TODO-1.0.md); wykonane prace i dowody testów: [STATUS.md](STATUS.md). Pozostawione niżej nieodhaczone punkty mogą być częściowo wykonane — stan oceniaj według nowszego planu i raportu.
 
 
 Stan wyjściowy: wersja 0.32. Testy desktopowe (`.\test-readers.ps1`) przechodzą, 98 asercji na Huawei przeszło przy 0.32.

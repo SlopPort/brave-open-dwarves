@@ -5,10 +5,11 @@ Sprawdzone: **2026-11-11**. Podstawa: bieżący kod i historia Git, nie tylko od
 ## Bieżący punkt
 
 - Manifest i `build.ps1`: **0.37**; zapis portu: **v15**.
-- HEAD przed tą aktualizacją dokumentacji: `ffa4eb4` — częściowa poprawka bossa robaka B-10, po wydaniu 0.37 (`550f242`).
+- Bieżący kod: `55724f8` — częściowe B-12, po poprawkach B-10 (`ec3d1e8`) i B-11 (`87adc0b`).
 - W repozytorium są nowsze prace niż wersja 0.32 opisana w starszym TODO i w historii rozmowy.
 - Bieżący plan: [TODO-1.0.md](TODO-1.0.md). [TODO.md](TODO.md) zachowano jako starszą listę.
-- Nie zbudowano nowego APK ani nie uruchomiono nowych testów telefonu podczas tej aktualizacji dokumentacji. Istniejący APK 0.37 nie jest dowodem przetestowania późniejszego B-10.
+- Najnowszy zapisany wynik: testowy APK **0.37-b12** (manifest 0.37.0), PC **PASS / 880 000 kroków**, Huawei **107/107 PASS**, ReachReport **42/55**. Dowody: [raport B-12](analysis/TESTS-B12-2026-11-11.md).
+- Ten przegląd dokumentacji sprawdza istniejące raporty i historię kodu; nie oznacza ponownego uruchomienia testów ani nowego wydania.
 
 ## Wykonane i objęte testami komputerowymi
 
@@ -21,11 +22,13 @@ Sprawdzone: **2026-11-11**. Podstawa: bieżący kod i historia Git, nie tylko od
 | Energia i umiejętności | Cztery zasoby, limity, regeneracja, kule mocy 55–58, poziomy umiejętności, wybór i reset rozdziału | Wspólny wybór postaci/ekwipunek nadal wymaga dopracowania |
 | Walka bohaterów | Kod czarów maga o indeksach 0–11 i ataków wojownika 0–11, tabela pocisków 1–27, koszty, zasięg, przechwytywanie, przebijanie, osłona, głaz/odłamki, orbity i spadające pociski | Dźwięki, część efektów, drżenie ekranu i pełne animacje nie są ukończone. Implementacja nie oznacza ręcznej walidacji wszystkich ataków |
 | AI 2–6 | Stany ruchu i ataku, ukrycia/odrodzenia, kontakt, reakcje na trafienie i klatki stanów z odczytów EXE | Typ 5 nie rzuca ani nie rodzi szkieletów w odczytanych metodach — wcześniejsze nazwy zadań były błędne. Wygląd animacji wymaga oceny na ekranie |
-| Bossowie | Obecne wszystkie pięć postaci; dotychczasowe ataki, pajęczyna, teleportacje i odporności; B-10 poprawia część czasu/zwrotu robaka | Pełne maszyny stanów, przywoływanie minotaura, fazy śmierci/odrodzenia i dokładny warunek ostatniego wyjścia pozostają otwarte |
+| Bossowie | Obecne wszystkie pięć postaci; dotychczasowe ataki, pajęczyna, teleportacje i odporności; B-10 poprawia część czasu/zwrotu robaka | Dodano teleportację minotaura oraz śmierć/powrót robaka i minotaura; dokładne sondy/ruch, pozostałe fazy bossów i warunek ostatniego wyjścia pozostają otwarte |
 | Zapis | Pozycje, przedmioty, energia/umiejętności, kampania, windy, drzwi, środowisko, ruch i odrzut, pociski w locie, timery walki i stany AI; plik tymczasowy/rename/backup | Pełny przegląd migracji i awarii nadal wymagany; starszy zapis może nie mieć nowych liczników AI |
 | Audio | Inwentaryzacja próbek i mapowanie utworów w `MusicRules`, kontrola nagłówków WAV/IT | Nie ma kompletnego odtwarzacza muzyki ani podłączenia wszystkich dźwięków |
 
 ## Testy ponowione 2026-11-11
+
+Poniżej zachowano wyniki pierwszego audytu na `ffa4eb4`; nowsze wyniki B-10/B-11/B-12 są opisane na końcu i w bieżącym punkcie powyżej.
 
 1. **Pełny `test-all.ps1`: PASS** na HEAD `ffa4eb4`.
    - Archiwum: 244 wpisy, 114 obrazów PCX, 55 map; 19 odrzuconych nieprawidłowych przypadków.
@@ -56,7 +59,7 @@ Sprawdzone: **2026-11-11**. Podstawa: bieżący kod i historia Git, nie tylko od
 ## Najbliższe otwarte prace
 
 - Rozstrzygnąć B-01 i dokończyć F-02/F-03/F-04/F-24; nie zakrywać ograniczeń fizyki nowymi odhaczeniami.
-- Dokończyć B-10 i kolejne zadania bossów B-11–B-21; ponowić bramkę Huawei po zmianach od `550f242`.
+- Dokończyć B-10 i B-12 oraz zadania B-13–B-21. B-11 wykonano w opisanym zakresie; najnowsza bramka Huawei po B-12: 107/107. Kolejne zmiany wymagają własnej weryfikacji.
 - Przedmioty bez obsługi według aktualnego fuzz: **9, 10, 11, 20, 34, 51, 52, 53, 54, 70, 71, 79, 88, 162, 182**.
 - Punkty za przeciwników, mapy bonusowe, końcowe ekrany i hasła; pełne audio, muzyka, oryginalny HUD/menu i efekty.
 - Przegląd migracji zapisu/awarii, wydajność i temperatura na urządzeniu, ręczna walidacja dotyku/animacji oraz 30 minut stabilnej gry.
@@ -70,3 +73,6 @@ Odtworzono teleportację minotaura w stanie12 i zakresy jego timerów. Oryginał
 
 ## Dalszy postęp 2026-11-11 — część B-12
 Dodano cykl śmierci/powrotu minotaura oraz zapis długiego licznika. Śmierć robaka/minotaura przerywa przygotowany atak. PC PASS880000 kroków; ReachReport42/55 bez zmiany; Huawei107/107. [Raport B-12](analysis/TESTS-B12-2026-11-11.md), testowy APK0.37-b12. Dokładny ruch i sondy minotaura pozostają nieukończone.
+
+## B-12 — kierunek podczas przygotowania ataku
+Minotaur śledzi stronę bohatera w każdym kroku stanu 9, także przy przejściu za jego plecy. Nowe asercje PC oraz pełny PC PASS880000; Huawei107/107 na APK0.37-b12-facing. Szczegóły: [raport kierunku](analysis/TESTS-B12-FACING-2026-11-11.md). Globalny timer ataku wymaga osobnej korekty; B-12 nadal nieukończone.
