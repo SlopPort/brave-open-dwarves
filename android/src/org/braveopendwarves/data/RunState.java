@@ -76,7 +76,7 @@ public final class RunState {
     public void write(File target)throws IOException{
         File temp=new File(target.getParentFile(),target.getName()+".tmp");
         try(DataOutputStream out=new DataOutputStream(new BufferedOutputStream(new FileOutputStream(temp)))){
-            out.writeInt(0x424f4431);out.writeInt(20);out.writeUTF(levelName);out.writeUTF(digest);
+            out.writeInt(0x424f4431);out.writeInt(21);out.writeUTF(levelName);out.writeUTF(digest);
             out.writeFloat(x);out.writeFloat(y);out.writeInt(health);out.writeInt(keys);out.writeInt(treasure);out.writeInt(kills);out.writeInt(facing);out.writeBoolean(wizard);
             out.writeInt(taken.length);for(boolean t:taken)out.writeBoolean(t);
             out.writeInt(foeX.length);for(int i=0;i<foeX.length;i++){out.writeFloat(foeX[i]);out.writeFloat(foeY[i]);out.writeInt(foeHp[i]);out.writeInt(foeDirection[i]);}
@@ -111,7 +111,7 @@ public final class RunState {
         if(source.length()>1000000)throw new IOException("Punkt kontrolny jest za duzy");
         try(DataInputStream in=new DataInputStream(new BufferedInputStream(new FileInputStream(source)))){
             if(in.readInt()!=0x424f4431)throw new IOException("Nieobslugiwany zapis");
-            int version=in.readInt();if(version<1||version>20)throw new IOException("Nieobslugiwany zapis");
+            int version=in.readInt();if(version<1||version>21)throw new IOException("Nieobslugiwany zapis");
             RunState s=new RunState();s.legacyHealth=version<6;s.levelName=in.readUTF();s.digest=in.readUTF();s.x=in.readFloat();s.y=in.readFloat();s.health=in.readInt();s.keys=in.readInt();s.treasure=in.readInt();s.kills=in.readInt();s.facing=in.readInt();s.wizard=in.readBoolean();
             int n=in.readInt();if(n<0||n>20000)throw new IOException("Bledny licznik przedmiotow");s.taken=new boolean[n];for(int i=0;i<n;i++)s.taken[i]=in.readBoolean();
             n=in.readInt();if(n<0||n>20000)throw new IOException("Bledny licznik przeciwnikow");s.foeX=new float[n];s.foeY=new float[n];s.foeHp=new int[n];s.foeDirection=new int[n];
@@ -163,7 +163,7 @@ public final class RunState {
         if(!expectedName.equals(levelName)||!expectedDigest.equals(digest))throw new IOException("Zapis pochodzi z innej mapy lub wersji danych");
         if(!coordinate(x,y,level)||y<0||health<1||health>20||keys<0||keys>7||treasure<0||treasure>level.items.length||kills<0||kills>combat.foes.size()||(facing!=1&&facing!=-1)||taken.length!=level.items.length||foeX.length!=combat.foes.size())throw new IOException("Nieprawidlowy stan zapisu");
         if(foeContact!=null){if(foeContact.length!=foeX.length)throw new IOException("Nieprawidlowy licznik flag kontaktu");for(int flag:foeContact)if(flag!=0&&flag!=1)throw new IOException("Nieprawidlowa flaga kontaktu");}
-        if(foeAnimation!=null){if(foeAnimation.length!=foeX.length)throw new IOException("Nieprawidlowy licznik animacji");for(int i=0;i<foeAnimation.length;i++)if(foeAnimation[i]<0||foeAnimation[i]>7||(combat.foes.get(i).type!=10&&combat.foes.get(i).type!=8&&foeAnimation[i]!=0)||(combat.foes.get(i).type==8&&(foeAnimation[i]==5||foeAnimation[i]==6)))throw new IOException("Nieprawidlowa animacja przeciwnika");}
+        if(foeAnimation!=null){if(foeAnimation.length!=foeX.length)throw new IOException("Nieprawidlowy licznik animacji");for(int i=0;i<foeAnimation.length;i++)if(foeAnimation[i]<0||foeAnimation[i]>7||(combat.foes.get(i).type!=10&&combat.foes.get(i).type!=8&&combat.foes.get(i).type!=11&&foeAnimation[i]!=0)||(combat.foes.get(i).type==8&&(foeAnimation[i]==5||foeAnimation[i]==6)))throw new IOException("Nieprawidlowa animacja przeciwnika");}
         if(foeMotion!=null){
             if(foeMotion.length!=foeX.length)throw new IOException("Nieprawidlowy licznik stanow przeciwnikow");
             for(int i=0;i<foeMotion.length;i++){

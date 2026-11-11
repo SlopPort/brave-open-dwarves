@@ -4,11 +4,11 @@ Sprawdzone: **2026-11-11**. Podstawa: bieżący kod i historia Git, nie tylko od
 
 ## Bieżący punkt
 
-- Manifest i `build.ps1`: **0.37**; zapis portu: **v20**.
+- Manifest i `build.ps1`: **0.37**; zapis portu: **v21**.
 - Bieżący zakres: częściowe B-12/B-13/B-14 (minotaur i pająk), punkty W-23 oraz kontakt C-31–C-33. Historia kodu i szczegółowe raporty poniżej.
 - W repozytorium są nowsze prace niż wersja 0.32 opisana w starszym TODO i w historii rozmowy.
 - Bieżący plan: [TODO-1.0.md](TODO-1.0.md). [TODO.md](TODO.md) zachowano jako starszą listę.
-- Najnowszy zapisany wynik: APK **0.37-b16-fire-patrol** (manifest0.37.0), PC **PASS /880000 kroków**, Huawei **186/186 PASS**, ReachReport **42/55**. [Raport patrolu](analysis/TESTS-B16-FIRE-PATROL-2026-11-11.md).
+- Najnowszy zapisany wynik: APK **0.37-b16-fire-anm** (manifest0.37.0), PC **PASS /880000 kroków**, Huawei **192/192 PASS**, ReachReport **42/55**. [Raport ANM](analysis/TESTS-B16-FIRE-ANM-2026-11-11.md).
 - Ten przegląd dokumentacji sprawdza istniejące raporty i historię kodu; nie oznacza ponownego uruchomienia testów ani nowego wydania.
 
 ## Wykonane i objęte testami komputerowymi
@@ -172,3 +172,6 @@ Ponowny odczyt EXE wykazał, że wystarcza jeden z dwóch punktów podłoża, a 
 
 ## B-16 — ściany i losowe zwroty przy krawędzi
 Ognisty boss zawraca przy ścianie bez zwłoki, przy krawędzi wykonuje losowanie po kroku/helperze zamiast automatycznie zawracać. Boczną sondę minotaura/ognistego skorygowano na stałą106; kontakt ognistego także106. PC PASS880000 plus BossTest klatki90 PASS, Huawei186/186, ReachReport42/55. APK0.37-b16-fire-patrol zachowany i zainstalowany; zapisv20. [Raport](analysis/TESTS-B16-FIRE-PATROL-2026-11-11.md). ANM/śmierć, trafienia pociskami i efekty nadal otwarte.
+
+## B-16 — wybrana ANM i ocena renderowania
+Ognisty używa własnej wybranej ANM/animClock, z zachowaniem klatki na granicach stanów; Dead ma oryginalne2x2. Zapisv21, odczytv20 i walidacja sprawdzone. PC PASS880000, Huawei192/192, ReachReport42/55. Obejrzano kontrolowane klatki chodzenia/rzucania/śmierci z Huawei; bez nowej ręcznej walki. APK0.37-b16-fire-anm zachowany i zainstalowany. [Raport](analysis/TESTS-B16-FIRE-ANM-2026-11-11.md). Pociski/efekty/audio i pełne porównanie pozostają otwarte.

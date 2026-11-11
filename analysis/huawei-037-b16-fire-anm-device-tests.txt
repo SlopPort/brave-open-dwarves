@@ -1,0 +1,193 @@
+PASS original archive remains imported
+PASS two-finger movement advances hero
+PASS second pointer holds attack
+PASS attack fires while moving
+PASS releasing fingers clears movement and attack
+PASS retry restores health after death
+PASS checkpoint restores position
+PASS checkpoint restores health
+PASS restored game starts paused
+PASS level 11 contains three original lifts
+PASS horizontal lift carries hero
+PASS vertical lift carries hero upward (platform=766.0, hero feet=766.0, initial=768.0)
+PASS checkpoint restores lift position
+PASS door opening waits before changing map
+PASS checkpoint restores door animation
+PASS open door advances to next map
+PASS item 31 awards treasure without healing
+PASS checkpoint retains scored treasure
+PASS item 45 heals by original ten points
+PASS healing caps health and does not grant keys
+PASS original lethal cell kills despite immunity
+PASS original water cell starts breath counter
+PASS checkpoint restores breath and drowning progress
+PASS releasing ladder control holds hero in place
+PASS checkpoint resumes holding ladder
+PASS pause freezes world animation clock
+PASS ladder state ignores jump (EXE 0x40ab6d)
+PASS campaign transition preserves score and health
+PASS checkpoint preserves campaign score
+PASS campaign ends at map 50 without entering bonus maps
+PASS checkpoint retains completed campaign state
+PASS map 10 instantiates worm boss
+PASS defeated worm boss unlocks door without keys
+PASS checkpoint preserves defeated boss
+PASS map 20 instantiates minotaur boss
+PASS defeated minotaur unlocks exit
+PASS checkpoint preserves defeated minotaur
+PASS door clock uses nominal original 75 Hz
+PASS opposing projectiles intercept and reduce remaining damage
+PASS enemy contact deals original five health points
+PASS item 40 restores health and grants 500 ticks protection
+PASS checkpoint retains remaining protection duration
+PASS map 30 instantiates spider boss
+PASS defeated spider unlocks exit
+PASS web bind blocks hero movement
+PASS checkpoint retains remaining web bind
+PASS map 40 instantiates fire elemental with original health
+PASS fire elemental fires three original missiles on device
+PASS fire missile retains original type and reduced damage
+PASS fire missile retains original type and reduced damage
+PASS fire missile retains original type and reduced damage
+PASS fire next attack delay freezes during cast
+PASS fire cast completion does not reroll next delay
+PASS checkpoint retains fire next attack delay
+PASS v21 checkpoint restores native fire walk frame on device
+PASS fire cast selects original facing ANM on device
+PASS defeated fire elemental unlocks exit
+PASS dead fire selects original2px ANM height on device
+PASS checkpoint preserves defeated fire elemental
+PASS fire actors advance one global attack clock on device
+PASS fire shared clock mirrors agree on device
+PASS living fire actor advances clocks stored by dead first actor
+PASS fire fall entry waits without lateral drift on device
+PASS fire constant fall freezes clocks on device
+PASS fire landing snaps without patrol on same tick
+PASS fire fixed106 floor probe retains single left support on device
+PASS fire wall turns immediately and freezes attack on device
+PASS fire opposite wall turns on next tick without prototype delay
+PASS fire contact uses106 width on device
+PASS fire special expires before missing-floor fall
+PASS checkpoint preserves fire special entered before floor probe
+PASS zero fire special countdown stays inactive
+PASS fire teleport selects original floor and empty cell above
+PASS fire teleport prepares original quick follow-up cast
+PASS checkpoint preserves teleported boss position
+PASS checkpoint preserves boss attack and teleport countdowns
+PASS checkpoint preserves enemy vertical movement and turn delay
+PASS restored prepared cast fires at original threshold
+PASS checkpoint preserves pending teleport state
+PASS map 50 instantiates lich with original health
+PASS lich spell pattern 0 fires on device
+PASS lich spell pattern 1 fires on device
+PASS lich spell pattern 2 fires on device
+PASS checkpoint preserves lich teleport position and state
+PASS defeated lich arena unlocks final exit
+PASS checkpoint preserves defeated lich
+PASS lich hit primes original five-tick teleport on device
+PASS checkpoint preserves hit-triggered teleport countdown
+PASS fire elemental ignores original immune projectile type
+PASS fire elemental takes double damage from original vulnerability
+PASS wizard starts with original energy reserve
+PASS original item6 replenishes first energy channel
+PASS energy pickup caps at original hundred
+PASS base wizard shot consumes one energy on device
+PASS empty energy blocks wizard casting on device
+PASS checkpoint preserves all four energy reserves
+PASS campaign transition preserves energy reserves
+PASS wizard chapter transition resets original energy reserve
+PASS chapter energy reset preserves score and health
+PASS checkpoint preserves reset chapter energy
+PASS warrior chapter transition uses original second energy channel
+PASS wizard regenerates one energy at original128-tick boundary
+PASS warrior regenerates original second energy channel
+PASS automatic regeneration stops at original25 reserve
+PASS checkpoint preserves regeneration phase
+PASS pause freezes energy regeneration clock
+PASS original power orb56 unlocks first fire ability on device
+PASS unlocked fireball uses original projectile and energy cost
+PASS unlocked lightning uses original projectile and energy cost
+PASS checkpoint preserves unlocked abilities and selected spell
+PASS ordinary map transition preserves ability progression
+PASS new chapter resets original ability levels and selected spell
+PASS original orb58 unlocks fourth basic spell
+PASS fourth spell fires original projectile at original energy cost
+PASS checkpoint restores fourth selected spell
+PASS fourth spell selection cycles back to first unlocked spell
+PASS worm boss uses original map-specific death delay
+PASS checkpoint preserves long worm boss death delay
+PASS worm boss returns to spawn with inactive phase
+PASS minotaur pending special state survives checkpoint
+PASS minotaur teleport selects original floor and quick follow-up attack
+PASS minotaur teleport position survives checkpoint
+PASS minotaur global attack delay freezes during cast
+PASS checkpoint preserves minotaur scheduled delay during cast
+PASS minotaur cast end does not replace scheduled global delay
+PASS airborne minotaur preserves attack timer without casting
+PASS minotaur enters original fall state without entry displacement
+PASS minotaur fall advances four pixels without horizontal drift
+PASS checkpoint resumes minotaur constant speed falling state
+PASS minotaur special expiry precedes fall and preserves selected animation
+PASS checkpoint preserves animation frozen at special expiry
+PASS minotaur session binds original ANM walk geometry
+PASS native minotaur ANM retains frame during pause command overhead
+PASS minotaur collision geometry follows original ANM timing
+PASS checkpoint restores minotaur ANM geometry clock
+PASS combat shares current GameSession lift state for minotaur probes
+PASS vertical lift cabin blocks tall minotaur frame
+PASS shorter minotaur frame clears same raised lift cabin
+PASS attack entry retains minotaur walk frame and patrol direction
+PASS checkpoint preserves selected walk on attack entry boundary
+PASS following attack tick selects left kick with reset animation clock
+PASS cast completion retains selected kick through current tick
+PASS minotaur contact uses fixed width106 independently of walk frame
+PASS minotaur contact height uses current ANM walk frame
+PASS minotaur return phase accepts marginal full-width projectile hit
+PASS minotaur projectile hit uses strict85px horizontal boundary
+PASS dead minotaur does not absorb friendly projectile
+PASS wizard quarter-width excludes marginal enemy contact
+PASS warrior quarter-width includes original wider contact margin
+PASS contact shield protects hero and kills ordinary foe through original damage
+PASS contact shield damages minotaur on odd tick without hurting hero
+PASS checkpoint preserves contact shield clock phase
+PASS restored contact shield deals zero on following even boss tick
+PASS minotaur death interrupts cast and starts original long delay
+PASS defeating minotaur awards original20000 points
+PASS checkpoint preserves minotaur death delay
+PASS checkpoint preserves earned defeat points
+PASS minotaur returns to spawn with original hidden phase
+PASS minotaur respawn does not subtract earned score
+PASS map advance banks defeat points exactly once
+PASS map30 instantiates spider boss for original death cycle
+PASS spider death starts11250000 ticks and cancels pending web
+PASS spider long death timer advances one second in75 steps
+PASS checkpoint preserves long spider timer and precision residual
+PASS spider returns in place with full health and40 inactive ticks
+PASS spider can prepare web through distant wall after valid patrol step
+PASS spider does not prepare another web while hero is bound
+PASS spider recovery deadline is strict for first ten ticks
+PASS spider resumes web on following successful step after deadline
+PASS blocked spider cannot attack hero now ahead after wall turn
+PASS spider accepts one supporting forward floor probe
+PASS spider turns only when both forward probes lack floor
+PASS spider patrol accepts original platform floor flag
+PASS spider patrol does not apply prototype gravity without support
+PASS spider session binds original first walk frame geometry
+PASS spider walk geometry advances with native pause timing
+PASS spider state9 uses original AttackRight180x117 ANM geometry
+PASS checkpoint preserves spider selected shot sequence
+PASS spider death update uses original184x88 ANM frame
+PASS spider last inactive tick retains cleared contact bit
+PASS checkpoint preserves contact flag independently of inactive timer
+PASS hero contact skips spider before first active actor update
+PASS following hero contact uses reactivated spider flag
+PASS hero contact precedes movement into enemy range
+PASS following contact starts same-step knockback instead of walking
+PASS touching CZAR cycles to unlocked spell
+PASS saved controlled renderer frame spider-walk-render.png
+PASS saved controlled renderer frame spider-shot-render.png
+PASS saved controlled renderer frame spider-dead-render.png
+PASS saved controlled renderer frame fire-walk-render.png
+PASS saved controlled renderer frame fire-cast-render.png
+PASS saved controlled renderer frame fire-dead-render.png
+
