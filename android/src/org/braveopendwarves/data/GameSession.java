@@ -228,7 +228,7 @@ public final class GameSession {
         combat.viewportY = Math.max(0, Math.min(level.height * 64 - 420, y - 180));
         combat.viewportWidth = 960;
         int healthBefore = combat.health;
-        combat.update(dt, x, y);
+        combat.update(dt, x, y, wizard);
         if (combat.health < healthBefore && combat.health > 0) startHitReaction();
         environment.update(dt, x, y, combat);
         if (combat.health <= 0) { resetInput(); return; }

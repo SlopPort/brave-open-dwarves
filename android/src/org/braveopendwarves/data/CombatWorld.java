@@ -61,6 +61,9 @@ public final class CombatWorld {
         public AnmAnimations.Frame minotaurFrame(){return minotaurAnimations==null?null:minotaurAnimations.sample(minotaurSequence(),attackTime>0?(OriginalClock.seconds(79)-attackTime)*OriginalClock.HZ:animClock*OriginalClock.HZ);}
         public int bodyWidth(){AnmAnimations.Frame frame=type==10?minotaurFrame():null;return frame==null?width():frame.width;}
         public int bodyHeight(){AnmAnimations.Frame frame=type==10?minotaurFrame():null;return frame==null?height():frame.height;}
+        /** EXE contact calls width(arg0): minotaur returns106; height always uses the ANM frame. */
+        public int contactWidth(){return type==10?106:width();}
+        public int contactHeight(){return type==10?bodyHeight():height();}
         public int direction=1,hp=2;
         public final int type;
         public int height(){return type==12?105:type==11?80:type==8?122:type==10?118:type==9?40:type==2?25:type==3?54:type==4?105:type==5?90:type==6?32:50;}
@@ -461,7 +464,8 @@ public final class CombatWorld {
     /** EXE 0x415ce0: paired floor probes using the current ANM frame width. */
     private boolean minoFooting(Foe f){return minoFooting(f,0,f.bodyWidth());}
     private boolean minoFooting(Foe f,int offset,int width){int cx=(int)f.center()+offset,y=(int)f.y+f.height(),spread=width/8;return footing(cx-spread,y)&&footing(cx+spread,y);}
-    public void update(float dt,float heroX,float heroY){
+    public void update(float dt,float heroX,float heroY){update(dt,heroX,heroY,true);}
+    public void update(float dt,float heroX,float heroY,boolean wizard){
         if(health<=0)return;
         // EXE 0x40a4a0: every 12th tick the shield drains one point of channel 1, and ends at zero.
         if(shield){shieldClock+=dt;while(shield&&shieldClock>=12f/OriginalClock.HZ){shieldClock-=12f/OriginalClock.HZ;if(--energy[1]<=0){energy[1]=0;shield=false;}}}
@@ -511,7 +515,8 @@ public final class CombatWorld {
                 if(f.vy>=0&&(level.solid((int)((f.x+3)/64),row)||level.solid((int)((f.x+f.width()-3)/64),row))){ny=row*64-height;f.vy=0;}
                 f.y=ny;
             }
-            if(immunity<=0&&Math.abs(f.center()-heroX-16)<f.width()/2+17&&Math.abs(f.y+height-1-height/2-heroY-12)<height/2+18){health=Math.max(0,health-5);immunity=OriginalClock.seconds(170);}
+            int contactW=f.contactWidth(),contactH=f.contactHeight();
+            if(immunity<=0&&Math.abs(f.center()-heroX-16)<contactW/2+(wizard?17:20)&&Math.abs(f.y+height-1-contactH/2-heroY-12)<contactH/2+18){health=Math.max(0,health-5);immunity=OriginalClock.seconds(170);}
             // EXE 0x40898b..0x40899d / 0x408a1a..0x408a2c: helper only follows a grounded step.
             boolean minoStepped=f.type==10&&grounded&&f.x!=patrolStartX&&f.attackTime<=0;
             boolean minoAttackReady=minoStepped&&minoClocks.attackCooldown>0&&minoClocks.attackCooldown<=dt+.000001f;

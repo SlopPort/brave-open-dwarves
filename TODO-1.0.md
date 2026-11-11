@@ -1,6 +1,6 @@
 # Brave Open Dwarves: droga do 1.0
 
-Stan sprawdzony 2026-11-11: manifest/build **0.37**; prace B-12 nadal częściowe. Najnowszy APK **0.37-b12-shared**: PC **PASS /880000 kroków na55 mapach**, Huawei **117/117 PASS**, ReachReport **42/55**. Raporty w STATUS.md; nie oznacza to ukończenia0.38 ani ręcznego przejścia kampanii.
+Stan sprawdzony 2026-11-11: manifest/build **0.37**; prace B-12 nadal częściowe. Najnowszy APK **0.37-b12-contact**: PC **PASS /880000 kroków na55 mapach**, Huawei **121/121 PASS**, ReachReport **42/55**. Raporty w STATUS.md; nie oznacza to ukończenia0.38 ani ręcznego przejścia kampanii.
 
 Podsumowanie i dowody: [STATUS.md](STATUS.md). Starszy [TODO.md](TODO.md) jest listą historyczną, a ten plik jest bieżącym planem. Odhaczenie oznacza implementację w podanym zakresie, nie pełną zgodność oryginału ani ręczne sprawdzenie.
 
@@ -164,7 +164,7 @@ Zależy od F-02.
 - [x] A-12 Typ 6: ruch `0x409730` lub `0x409cc0`
 - [x] A-13 Typ 6: strzał
 - [x] A-14 Obrażenia kontaktowe według typów
-- [x] A-14a Prostokąt bohatera przy kontakcie: 70x75 lub 80x75 z EXE zamiast 32x50, razem z kotwicą sond poziomu
+- [x] A-14a Prostokąt bohatera przy kontakcie: 70x75 lub 80x75 z EXE zamiast 32x50, razem z kotwicą sond poziomu; przekazanie wybranej postaci i margines20 wojownika dopięto w B-12, raport `analysis/TESTS-B12-CONTACT-2026-11-11.md`
 - [x] A-15 Reakcje na trafienie
 - [x] A-16 Animacje stanów typu 5 i kotwice rysowania typów 2-6
 - [x] A-16a Animacje stanów typu 2 `0x40f160`
@@ -178,7 +178,7 @@ Zależy od F-02.
 
 - [ ] B-10 Robak: pełna maszyna stanów (częściowo: czasy, zwrot i poziom z EXE; sondy zależą od rozmiaru klatki ANM; 2026-11-11 dodano mapowy licznik śmierci i powrót na start, zapis oraz Huawei 101/101 — raport `analysis/TESTS-B10-2026-11-11.md`)
 - [x] B-11 Minotaur: stan 12 — teleportacja, nie przywoływanie. `0x408c27`/`0x408ef0`; testy PC i Huawei104/104, raport `analysis/TESTS-B11-2026-11-11.md`. Efekty wizualne pozostają U-14.
-- [ ] B-12 Minotaur: dokładny ruch i czasy (częściowo: `0x408ef0` to już odtworzona teleportacja; początkowe/ponawiane zakresy timerów poprawiono; dodano fazę śmierci/powrotu z zapisem i Huawei107/107; dodano śledzenie kierunku podczas castu (PC PASS880000, Huawei107/107, raport `analysis/TESTS-B12-FACING-2026-11-11.md`); poprawiono losowanie przerwy przy wejściu w atak i zamrożenie w stanie9 (Huawei110/110, raport `analysis/TESTS-B12-TIMER-2026-11-11.md`); odliczanie zatrzymuje ściana/powietrze, zero nie wyzwala (PC PASS880000, Huawei111/111, `analysis/TESTS-B12-PATROL-TIMER-2026-11-11.md`); odtworzono stałe spadanie4px/krok, wejście/lądowanie i zapis (PC PASS880000, Huawei114/114, `analysis/TESTS-B12-FALL-2026-11-11.md`); podłączono ANM do wymiarów sond ścian/podłoża, salwy i wspólnego zegara rysowania (PC PASS880000, Huawei117/117, `analysis/TESTS-B12-ANM-2026-11-11.md`); odtworzono zwroty ścianą bez zwłoki i krok przed losowaniem krawędzi (PC PASS880000, Huawei117/117, `analysis/TESTS-B12-LEDGE-2026-11-11.md`); współdzielono oba globalne zegary minotaurów z zachowaniem zapisu v15 (PC PASS880000, pliki BossTest PASS, Huawei117/117, `analysis/TESTS-B12-SHARED-2026-11-11.md`); kabiny wind, lokalne+0x32, dynamiczne obrażenia i fazy animacji nadal otwarte — `analysis/TESTS-B12-2026-11-11.md`)
+- [ ] B-12 Minotaur: dokładny ruch i czasy (częściowo: `0x408ef0` to już odtworzona teleportacja; początkowe/ponawiane zakresy timerów poprawiono; dodano fazę śmierci/powrotu z zapisem i Huawei107/107; dodano śledzenie kierunku podczas castu (PC PASS880000, Huawei107/107, raport `analysis/TESTS-B12-FACING-2026-11-11.md`); poprawiono losowanie przerwy przy wejściu w atak i zamrożenie w stanie9 (Huawei110/110, raport `analysis/TESTS-B12-TIMER-2026-11-11.md`); odliczanie zatrzymuje ściana/powietrze, zero nie wyzwala (PC PASS880000, Huawei111/111, `analysis/TESTS-B12-PATROL-TIMER-2026-11-11.md`); odtworzono stałe spadanie4px/krok, wejście/lądowanie i zapis (PC PASS880000, Huawei114/114, `analysis/TESTS-B12-FALL-2026-11-11.md`); podłączono ANM do wymiarów sond ścian/podłoża, salwy i wspólnego zegara rysowania (PC PASS880000, Huawei117/117, `analysis/TESTS-B12-ANM-2026-11-11.md`); odtworzono zwroty ścianą bez zwłoki i krok przed losowaniem krawędzi (PC PASS880000, Huawei117/117, `analysis/TESTS-B12-LEDGE-2026-11-11.md`); współdzielono oba globalne zegary minotaurów z zachowaniem zapisu v15 (PC PASS880000, pliki BossTest PASS, Huawei117/117, `analysis/TESTS-B12-SHARED-2026-11-11.md`); kontakt minotaura W106/H z ANM i margines wojownika20 gotowe (PC PASS880000, Huawei121/121, `analysis/TESTS-B12-CONTACT-2026-11-11.md`); kabiny wind, lokalne+0x32, trafienia pocisków, kontakt osłony i fazy animacji nadal otwarte — `analysis/TESTS-B12-2026-11-11.md`)
 - [ ] B-13 Pająk: fazy po pajęczynie
 - [ ] B-14 Pająk: śmierć `DeadSpider`
 - [ ] B-15 Ognisty boss: stan specjalny `0x407e60`
