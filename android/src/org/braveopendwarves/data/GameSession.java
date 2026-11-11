@@ -32,7 +32,7 @@ public final class GameSession {
     public boolean jumpHeld;
 
     private final GogArchive archive;
-    private AnmAnimations minotaurAnimations;
+    private AnmAnimations minotaurAnimations,spiderAnimations;
     private final File saveFile;
     private final Host host;
     private float accumulator;
@@ -79,6 +79,10 @@ public final class GameSession {
             for(CombatWorld.Foe foe:combat.foes)if(foe.type==10){
                 if(minotaurAnimations==null){PcxImage image=PcxImage.decode(archive.read("Data/Creatures/boss_mino.pcx"),true);minotaurAnimations=new AnmAnimations(archive.read("Data/Creatures/boss_mino.anm"),image.width,image.height);}
                 combat.setMinotaurAnimations(minotaurAnimations);break;
+            }
+            for(CombatWorld.Foe foe:combat.foes)if(foe.type==8){
+                if(spiderAnimations==null){PcxImage image=PcxImage.decode(archive.read("Data/Creatures/boss_spider.pcx"),true);spiderAnimations=new AnmAnimations(archive.read("Data/Creatures/boss_spider.anm"),image.width,image.height);}
+                combat.setSpiderAnimations(spiderAnimations);break;
             }
             lifts = new LiftWorld(next);
             combat.setLifts(lifts);

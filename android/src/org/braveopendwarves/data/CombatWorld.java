@@ -58,23 +58,27 @@ public final class CombatWorld {
             if(attackTime>0)return new int[]{right?0:5,right?0:1};
             int t=(int)(animClock*OriginalClock.HZ/6+.001f)%4;return new int[]{right?5-t:t,right?0:1};
         }
-        private AnmAnimations minotaurAnimations;
-        /** Selected ANM, independent of a state transition later in the same tick;0 is legacy/unselected. */
+        private AnmAnimations minotaurAnimations,spiderAnimations;
+        /** Selected ANM for types8/10; legacy public field name retained.0 is legacy/unselected. */
         public int minotaurAnimation;
         private static final String[] MINO_ANIM={"","WalkRight","WalkLeft","KickRight","KickLeft","FallRight","FallLeft","Dead"};
         private int wantedMinotaurAnimation(){return hp<=0||hiddenTime>0?7:attackTime>0?(direction>0?3:4):vy>0?(direction>0?5:6):(direction>0?1:2);}
         public String minotaurSequence(){return MINO_ANIM[minotaurAnimation==0?wantedMinotaurAnimation():minotaurAnimation];}
-        private void advanceMinotaurAnimation(float dt,int desired){
-            if(minotaurAnimation==0){minotaurAnimation=desired;if(desired==3||desired==4)animClock=Math.max(0,OriginalClock.seconds(79)-attackTime);}
+        private void advanceBossAnimation(float dt,int desired){
+            if(minotaurAnimation==0){minotaurAnimation=desired;if(desired==3||desired==4)animClock=Math.max(0,OriginalClock.seconds(type==8?29:79)-attackTime);}
             else if(minotaurAnimation!=desired){minotaurAnimation=desired;animClock=0;}
             else animClock+=dt;
         }
         public AnmAnimations.Frame minotaurFrame(){float clock=minotaurAnimation==0&&attackTime>0?OriginalClock.seconds(79)-attackTime:animClock;return minotaurAnimations==null?null:minotaurAnimations.sampleNative(minotaurSequence(),clock*OriginalClock.HZ);}
-        public int bodyWidth(){AnmAnimations.Frame frame=type==10?minotaurFrame():null;return frame==null?width():frame.width;}
-        public int bodyHeight(){AnmAnimations.Frame frame=type==10?minotaurFrame():null;return frame==null?height():frame.height;}
+        private static final String[] SPIDER_ANIM={"","WalkRight","WalkLeft","ShotRight","ShotLeft","","","DeadSpider"};
+        private int wantedSpiderAnimation(){return hp<=0||hiddenTime>0?7:attackTime>0?(direction>0?3:4):(direction>0?1:2);}
+        public String spiderSequence(){return SPIDER_ANIM[minotaurAnimation==0?wantedSpiderAnimation():minotaurAnimation];}
+        public AnmAnimations.Frame spiderFrame(){float clock=minotaurAnimation==0&&attackTime>0?OriginalClock.seconds(29)-attackTime:animClock;return spiderAnimations==null?null:spiderAnimations.sampleNative(spiderSequence(),clock*OriginalClock.HZ);}
+        public int bodyWidth(){AnmAnimations.Frame frame=type==10?minotaurFrame():type==8?spiderFrame():null;return frame==null?width():frame.width;}
+        public int bodyHeight(){AnmAnimations.Frame frame=type==10?minotaurFrame():type==8?spiderFrame():null;return frame==null?height():frame.height;}
         /** EXE contact calls width(arg0): minotaur returns106; height always uses the ANM frame. */
-        public int contactWidth(){return type==10?106:width();}
-        public int contactHeight(){return type==10?bodyHeight():height();}
+        public int contactWidth(){return type==10?106:type==8?bodyWidth():width();}
+        public int contactHeight(){return type==10||type==8?bodyHeight():height();}
         public int direction=1,hp=2;
         public final int type;
         public int height(){return type==12?105:type==11?80:type==8?122:type==10?118:type==9?40:type==2?25:type==3?54:type==4?105:type==5?90:type==6?32:50;}
@@ -475,6 +479,7 @@ public final class CombatWorld {
         return true;
     }
     /** Bind user-owned animation data without changing the fixed coordinate anchor or checkpoint layout. */
+    public void setSpiderAnimations(AnmAnimations animations){for(Foe f:foes)if(f.type==8)f.spiderAnimations=animations;}
     public void setMinotaurAnimations(AnmAnimations animations){for(Foe f:foes)if(f.type==10)f.minotaurAnimations=animations;}
     /** EXE 0x415980/0x415ae0: side points at feet, head and half-height, followed by cabin obstruction0x416060. */
     private boolean bossWall(Foe f,int step){int cx=(int)f.center()+f.direction*(step+f.bodyWidth()*3/8),feet=(int)f.y+f.height()-1,h=f.bodyHeight();for(int y:new int[]{feet,feet-h,feet-h/2}){int[] cell=level.cell(Math.floorDiv(cx,64),Math.floorDiv(y,64));if(cell==null||cell[0]!=0)return true;}if(lifts!=null)for(LiftWorld.Lift lift:lifts.lifts)if(lift.blocksSide(f.center(),feet,f.direction,f.contactWidth(),f.contactHeight()))return true;return false;}
@@ -483,7 +488,7 @@ public final class CombatWorld {
     private boolean bossFooting(Foe f,int offset,int width){int cx=(int)f.center()+offset,y=(int)f.y+f.height(),spread=width/8;return footing(cx-spread,y)&&footing(cx+spread,y);}
     private boolean projectileHits(Foe f,Bolt b){
         // EXE 0x4168cd..0x41693a: width(arg0), height(arg0), feet anchor and full shot half-extents.
-        if(f.type==10){int w=f.contactWidth()/2,h=f.contactHeight()/2;return Math.abs(f.center()-(int)b.x)<w+b.width()/2&&Math.abs(f.y+f.height()-1-h-(int)b.y)<h+b.height()/2;}
+        if(f.type==10||f.type==8){int w=f.contactWidth()/2,h=f.contactHeight()/2;return Math.abs(f.center()-(int)b.x)<w+b.width()/2&&Math.abs(f.y+f.height()-1-h-(int)b.y)<h+b.height()/2;}
         return Math.abs(f.center()-b.x)<f.width()/2+(exactHit(b.kind)?b.width()/2:7)&&Math.abs(f.y+f.height()/2-b.y)<f.height()/2+(exactHit(b.kind)?b.height()/2:8);
     }
     public void update(float dt,float heroX,float heroY){update(dt,heroX,heroY,true);}
@@ -509,7 +514,7 @@ public final class CombatWorld {
         if(health<=0)return;
         webbed=Math.max(0,webbed-dt);cooldown=Math.max(0,cooldown-dt);swing=Math.max(0,swing-dt);
         for(Foe f:foes)f.returnedThisStep=false;
-        for(Foe f:foes)if(f.type==10&&f.hp<=0)f.advanceMinotaurAnimation(dt,7);
+        for(Foe f:foes)if((f.type==10||f.type==8)&&f.hp<=0)f.advanceBossAnimation(dt,7);
         // EXE 0x40eff7: a dead type 2 returns to its spawn cell after 750 ticks, hidden for 100 more.
         for(Foe f:foes)if((f.type==2||f.type==3||f.type==4||f.type==5||f.type==6||f.type==8||f.type==9||f.type==10)&&f.hp<=0&&f.respawnTime>0){if(f.type==8){double elapsed=f.flapClock+(double)dt,quantum=Math.ulp(f.respawnTime);float spent=(float)(Math.floor(elapsed/quantum)*quantum);f.respawnTime=Math.max(0,f.respawnTime-spent);f.flapClock=(float)(elapsed-spent);}else f.respawnTime-=dt;if(f.respawnTime<=.0001f){f.respawnTime=0;if(f.type!=4&&f.type!=5&&f.type!=8){f.x=f.spawnX;f.y=f.spawnY;}f.hp=f.maxHealth();f.direction=randomBelow(2)==0?1:-1;f.hiddenTime=OriginalClock.seconds(f.type==5?39:f.type==4||f.type==8?40:f.type==3?99:100);f.asleep=f.type==3;f.hung=false;if(f.type==8){f.flapClock=0;f.returnedThisStep=true;}if(f.type==10)f.vy=0;kills--;}}
         // EXE 0x40dbc0: the blow appears when the wind-up reaches zero, at the hero's position then.
@@ -531,7 +536,8 @@ public final class CombatWorld {
                 minoClocks.teleportCooldown=Math.max(0,minoClocks.teleportCooldown-dt);mirrorMinotaurClocks();
                 if(expires){f.teleportPending=true;continue;}
             }
-            if(f.type==10){if(f.attackTime>0)f.direction=heroX+16>f.center()?1:-1;f.advanceMinotaurAnimation(dt,f.wantedMinotaurAnimation());}
+            if(f.type==8)f.advanceBossAnimation(dt,f.wantedSpiderAnimation());
+            if(f.type==10){if(f.attackTime>0)f.direction=heroX+16>f.center()?1:-1;f.advanceBossAnimation(dt,f.wantedMinotaurAnimation());}
             f.turnCooldown=Math.max(0,f.turnCooldown-dt);
             int height=f.height();int front=(int)Math.floor((f.x+(f.direction>0?f.width()+2:-2))/64),feet=(int)Math.floor((f.y+height+1)/64);
             boolean minoFalling=f.type==10&&f.vy>0;
@@ -566,7 +572,7 @@ public final class CombatWorld {
             if(f.type!=10)f.attackCooldown-=dt;
             else if(minoStepped){minoClocks.attackCooldown=Math.max(0,minoClocks.attackCooldown-dt);mirrorMinotaurClocks();}
             if(f.type==8){
-                if(f.attackTime>0){float before=f.attackTime;f.attackTime=Math.max(0,f.attackTime-dt);if(before>OriginalClock.seconds(1)&&f.attackTime<=OriginalClock.seconds(1))bolts.add(new Bolt(f.center()+f.direction*93,f.y+height-15,f.direction*OriginalClock.speed(10),true,26));if(f.attackTime==0)f.attackCooldown=OriginalClock.seconds(10);}
+                if(f.attackTime>0){float before=f.attackTime;f.attackTime=Math.max(0,f.attackTime-dt);if(before>OriginalClock.seconds(1)&&f.attackTime<=OriginalClock.seconds(1))bolts.add(new Bolt(f.center()+f.direction*(f.bodyWidth()/2),f.y+height-15,f.direction*OriginalClock.speed(10),true,26));if(f.attackTime==0)f.attackCooldown=OriginalClock.seconds(10);}
                 else{float distance=(heroX+16-f.center())*f.direction;int spiderFeet=(int)f.y+height-1,heroBottom=(int)heroY+49;boolean sameLevel=(heroBottom>=spiderFeet-64&&heroBottom<=spiderFeet)||(heroBottom-37>=spiderFeet-64&&heroBottom-37<=spiderFeet)||(heroBottom-75>=spiderFeet-64&&heroBottom-75<=spiderFeet);if(f.x!=patrolStartX&&webbed<=0&&f.attackCooldown<-.000001f&&distance>=32&&distance<384&&sameLevel)f.attackTime=OriginalClock.seconds(29);}
             }
             if(f.type==9){
