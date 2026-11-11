@@ -18,7 +18,8 @@ public final class LiftWorld {
         /** 0x415fdc: feet within 4 px of the deck. */
         public boolean supports(float center,float feet){return overlaps(center)&&Math.abs(floor()-feet)<4;}
         /** 0x416060: a vertical cabin ahead of the hero blocks sideways movement. */
-        public boolean blocksSide(float center,float feet,int facing){float d=(facing>0?x-center:center-x);return type==2&&y>=feet-GameSession.HERO_HEIGHT&&y<feet-5&&d>=0&&d<GameSession.HERO_WIDTH/2+32;}
+        public boolean blocksSide(float center,float feet,int facing){return blocksSide(center,feet,facing,GameSession.HERO_WIDTH,GameSession.HERO_HEIGHT);}
+        public boolean blocksSide(float center,float feet,int facing,int width,int height){float d=(facing>0?x-center:center-x);return type==2&&y>=feet-height&&y<feet-5&&d>=0&&d<width/2+32;}
         /** 0x415fb2: a vertical cabin stops a rising head. */
         public boolean blocksRise(float center,float feet){float d=feet-floor();return type==2&&overlaps(center)&&d>=10&&d<80;}
     }

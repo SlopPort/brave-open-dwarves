@@ -17,6 +17,7 @@ public final class LiftTest {
         l.x=350;l.clock=0;w.update(.02f);check(l.x==350&&l.direction==0&&l.wait>1.9f,"rail end reverses and waits");
         map=map(2);w=new LiftWorld(map);l=w.lifts.get(0);
         check(l.y==320&&l.floor()==320&&l.halfWidth()==32,"vertical initial geometry");
+        l.x=369;l.y=126;check(l.blocksSide(285,255,1,106,129),"minotaur cabin includes head boundary and84px forward distance");l.x=370;check(!l.blocksSide(285,255,1,106,129),"minotaur cabin excludes85px horizontal boundary");l.x=369;l.y=250;check(!l.blocksSide(285,255,1,106,129),"cabin excludes feet-minus5 boundary");l.y=125;check(!l.blocksSide(285,255,1,106,129),"cabin above head is not side obstacle");l.y=130;check(!l.blocksSide(285,255,-1,106,129),"cabin behind actor does not block movement away");l.x=160;l.y=320;
         l.wait=0;w.update(.025f);check(l.y==322&&l.phase==2,"vertical steps and animation phase");
         map.cell(2,5)[5]=0x20;w.update(.01f);check(l.y==322&&l.direction==0,"vertical stop flag");
         boolean rejected=false;try{w.update(Float.NaN);}catch(IllegalArgumentException e){rejected=true;}check(rejected,"invalid interval");

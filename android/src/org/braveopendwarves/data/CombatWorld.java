@@ -380,6 +380,8 @@ public final class CombatWorld {
     public float immunity,cooldown,swing,webbed;
     public float viewportX,viewportY,viewportWidth=960;
     private final OriginalLevel level;
+    private LiftWorld lifts;
+    public void setLifts(LiftWorld world){lifts=world;}
     private boolean clear(float x,float y,float endX,float endY){
         int steps=Math.max(1,(int)(Math.max(Math.abs(endX-x),Math.abs(endY-y))/8)+1);
         for(int i=0;i<=steps;i++){
@@ -463,8 +465,8 @@ public final class CombatWorld {
     }
     /** Bind user-owned animation data without changing the fixed coordinate anchor or checkpoint layout. */
     public void setMinotaurAnimations(AnmAnimations animations){for(Foe f:foes)if(f.type==10)f.minotaurAnimations=animations;}
-    /** EXE 0x415980/0x415ae0: side points at feet, head and half-height. Lift obstruction remains separate. */
-    private boolean minoWall(Foe f){int cx=(int)f.center()+f.direction*(3+f.bodyWidth()*3/8),feet=(int)f.y+f.height()-1,h=f.bodyHeight();for(int y:new int[]{feet,feet-h,feet-h/2}){int[] cell=level.cell(Math.floorDiv(cx,64),Math.floorDiv(y,64));if(cell==null||cell[0]!=0)return true;}return false;}
+    /** EXE 0x415980/0x415ae0: side points at feet, head and half-height, followed by cabin obstruction0x416060. */
+    private boolean minoWall(Foe f){int cx=(int)f.center()+f.direction*(3+f.bodyWidth()*3/8),feet=(int)f.y+f.height()-1,h=f.bodyHeight();for(int y:new int[]{feet,feet-h,feet-h/2}){int[] cell=level.cell(Math.floorDiv(cx,64),Math.floorDiv(y,64));if(cell==null||cell[0]!=0)return true;}if(lifts!=null)for(LiftWorld.Lift lift:lifts.lifts)if(lift.blocksSide(f.center(),feet,f.direction,f.contactWidth(),f.contactHeight()))return true;return false;}
     /** EXE 0x415ce0: paired floor probes using the current ANM frame width. */
     private boolean minoFooting(Foe f){return minoFooting(f,0,f.bodyWidth());}
     private boolean minoFooting(Foe f,int offset,int width){int cx=(int)f.center()+offset,y=(int)f.y+f.height(),spread=width/8;return footing(cx-spread,y)&&footing(cx+spread,y);}

@@ -8,7 +8,7 @@ Sprawdzone: **2026-11-11**. Podstawa: bieżący kod i historia Git, nie tylko od
 - Bieżący zakres: częściowe B-12 — sondy ANM, spadanie, czas ataku i decyzje przy krawędzi. Historia kodu i szczegółowe raporty poniżej.
 - W repozytorium są nowsze prace niż wersja 0.32 opisana w starszym TODO i w historii rozmowy.
 - Bieżący plan: [TODO-1.0.md](TODO-1.0.md). [TODO.md](TODO.md) zachowano jako starszą listę.
-- Najnowszy zapisany wynik: APK **0.37-defeat-score** (manifest0.37.0), PC **PASS /880000 kroków**, Huawei **132/132 PASS**, ReachReport **42/55**. [Raport punktów](analysis/TESTS-DEFEAT-SCORE-2026-11-11.md).
+- Najnowszy zapisany wynik: APK **0.37-b12-cabin** (manifest0.37.0), PC **PASS /880000 kroków**, Huawei **135/135 PASS**, ReachReport **42/55**. [Raport kabin](analysis/TESTS-B12-CABIN-2026-11-11.md).
 - Ten przegląd dokumentacji sprawdza istniejące raporty i historię kodu; nie oznacza ponownego uruchomienia testów ani nowego wydania.
 
 ## Wykonane i objęte testami komputerowymi
@@ -106,3 +106,6 @@ Osłona chroni zdrowie i zadaje5 zwykłym przeciwnikom, a bossom0/1 według parz
 
 ## W-23 — punkty za pokonanie
 Dodano całą tabelę nagród i osobny wynik bieżącej mapy, nieodejmowany po odrodzeniu. Wynik w HUD/końcu kampanii i bankowanie korzystają z GameSession.totalScore. Zapis v17, migracja starszych daje0 nagród historycznych. PC PASS880000 plus dodatkowe migracje/sesja PASS, Huawei132/132, ReachReport42/55. APK0.37-defeat-score zachowany i zainstalowany. [Raport](analysis/TESTS-DEFEAT-SCORE-2026-11-11.md). Efekty/numerki nagród pozostają otwarte.
+
+## B-12 — kabiny wind
+Sonda boczna minotaura korzysta ze wspólnego stanu wind sesji i wymiarów W106/H klatki. PC PASS880000, Huawei135/135, ReachReport42/55. APK0.37-b12-cabin zachowany i zainstalowany; zapis nadal v17. [Raport](analysis/TESTS-B12-CABIN-2026-11-11.md). Ewentualna jazda minotaura na windzie nie została potwierdzona.

@@ -81,6 +81,7 @@ public final class GameSession {
                 combat.setMinotaurAnimations(minotaurAnimations);break;
             }
             lifts = new LiftWorld(next);
+            combat.setLifts(lifts);
             selected = index;
             bankedScore = 0;
             completed = false;
