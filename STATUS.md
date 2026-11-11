@@ -8,7 +8,7 @@ Sprawdzone: **2026-11-11**. Podstawa: bieżący kod i historia Git, nie tylko od
 - Bieżący zakres: częściowe B-12/B-13/B-14 (minotaur i pająk), punkty W-23 oraz kontakt C-31–C-33. Historia kodu i szczegółowe raporty poniżej.
 - W repozytorium są nowsze prace niż wersja 0.32 opisana w starszym TODO i w historii rozmowy.
 - Bieżący plan: [TODO-1.0.md](TODO-1.0.md). [TODO.md](TODO.md) zachowano jako starszą listę.
-- Najnowszy zapisany wynik: APK **0.37-b16-fire-anm** (manifest0.37.0), PC **PASS /880000 kroków**, Huawei **192/192 PASS**, ReachReport **42/55**. [Raport ANM](analysis/TESTS-B16-FIRE-ANM-2026-11-11.md).
+- Najnowszy zapisany wynik: APK **0.37-b16-fire-projectile** (manifest0.37.0), PC **PASS /880000 kroków**, Huawei **197/197 PASS**, ReachReport **42/55**. [Raport trafień](analysis/TESTS-B16-FIRE-PROJECTILE-2026-11-11.md).
 - Ten przegląd dokumentacji sprawdza istniejące raporty i historię kodu; nie oznacza ponownego uruchomienia testów ani nowego wydania.
 
 ## Wykonane i objęte testami komputerowymi
@@ -175,3 +175,6 @@ Ognisty boss zawraca przy ścianie bez zwłoki, przy krawędzi wykonuje losowani
 
 ## B-16 — wybrana ANM i ocena renderowania
 Ognisty używa własnej wybranej ANM/animClock, z zachowaniem klatki na granicach stanów; Dead ma oryginalne2x2. Zapisv21, odczytv20 i walidacja sprawdzone. PC PASS880000, Huawei192/192, ReachReport42/55. Obejrzano kontrolowane klatki chodzenia/rzucania/śmierci z Huawei; bez nowej ręcznej walki. APK0.37-b16-fire-anm zachowany i zainstalowany. [Raport](analysis/TESTS-B16-FIRE-ANM-2026-11-11.md). Pociski/efekty/audio i pełne porównanie pozostają otwarte.
+
+## B-16 — pełne granice trafień pociskami
+Ognisty używa W106/H bieżącej ANM, środka od stóp i pełnych połówek pocisku; ostre granice i pominięcie martwego aktora sprawdzone. PC PASS880000, Huawei197/197, ReachReport42/55. APK0.37-b16-fire-projectile zachowany i zainstalowany; zapisv21. [Raport](analysis/TESTS-B16-FIRE-PROJECTILE-2026-11-11.md). Efekty/audio i ręczne porównanie nadal otwarte.

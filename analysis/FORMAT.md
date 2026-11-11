@@ -737,3 +737,6 @@ Korekta:4159ac..4159b1 używa width(mode0),4159c6..4159d5 liczy3/8W+step. Dlateg
 
 ## B-16 — wybrana ANM ognistego bossa, zapisv21
 EXE40760b:Dead/48e7c0;4076b3/407742:WalkRight/Left48e7c8/48e7d4;40780a..40782f:CastLeft/Right48e7e0/48e7ec po ustawieniu strony bohatera4077de..407807 (równość w lewo);407930..407955:FallLeft/Right48e7f8/48e804. Wybór przed dalszymi zmianami stanu. Oryginalne żywe klatki80x80, Dead2x2. Port wiąże ANM w sesji i używa wybranego ID/animClock dla geometrii i rendererowania; czas sampleNative. Zapisv21 rozszerza semantykę bajtu animacji na11, bez nowych bajtów względemv20; stare11/ID0 wyprowadzają sekwencję ze stanu. PC PASS880000 (plik21/fixture20/walidacja), Huawei192/192 plus ocena trzech kontrolowanych obrazów; TESTS-B16-FIRE-ANM-2026-11-11.md. Efekty i pociski nadal niepełne.
+
+## B-16 — trafienia pocisków
+4168cd..41693a: width/height(arg0), środek feet-H/2, ostre porównanie sum połówek z pełnymi wymiarami pocisku. Dodano typ11 do geometrii8/10: W106 z4074ac, H bieżącej ANM, martwy pomijany. Testy kind1: offsetx84/85, offsety56/57 względem środka215; typ5 odporny nadal pochłania zwykły pocisk. PC PASS880000, Huawei197/197, Reach42/55; TESTS-B16-FIRE-PROJECTILE-2026-11-11.md. Inne typy prostokątów/efekty/kolejność całego systemu nadal częściowe.
