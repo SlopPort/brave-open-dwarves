@@ -493,7 +493,11 @@ public final class CombatWorld {
     private boolean bossWall(Foe f,int step){int cx=(int)f.center()+f.direction*(step+f.bodyWidth()*3/8),feet=(int)f.y+f.height()-1,h=f.bodyHeight();for(int y:new int[]{feet,feet-h,feet-h/2}){int[] cell=level.cell(Math.floorDiv(cx,64),Math.floorDiv(y,64));if(cell==null||cell[0]!=0)return true;}if(lifts!=null)for(LiftWorld.Lift lift:lifts.lifts)if(lift.blocksSide(f.center(),feet,f.direction,f.contactWidth(),f.contactHeight()))return true;return false;}
     /** EXE 0x415ce0: paired floor probes using the current ANM frame width. */
     private boolean bossFooting(Foe f){return bossFooting(f,0,f.bodyWidth());}
-    private boolean bossFooting(Foe f,int offset,int width){int cx=(int)f.center()+offset,y=(int)f.y+f.height(),spread=width/8;return footing(cx-spread,y)&&footing(cx+spread,y);}
+    private boolean bossFooting(Foe f,int offset,int width){
+        // EXE415d09 uses width mode0;415d98..415dc8 accepts either supporting probe.
+        int cx=(int)f.center()+offset,y=(int)f.y+f.height(),spread=(f.type==10||f.type==11?106:width)/8;
+        return footing(cx-spread,y)||footing(cx+spread,y);
+    }
     private boolean projectileHits(Foe f,Bolt b){
         // EXE 0x4168cd..0x41693a: width(arg0), height(arg0), feet anchor and full shot half-extents.
         if(f.type==10||f.type==8){int w=f.contactWidth()/2,h=f.contactHeight()/2;return Math.abs(f.center()-(int)b.x)<w+b.width()/2&&Math.abs(f.y+f.height()-1-h-(int)b.y)<h+b.height()/2;}

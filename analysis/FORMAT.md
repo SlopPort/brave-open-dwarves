@@ -727,3 +727,6 @@ Inicjalizacja `0x407bcf` zapisuje49e3d8, `0x407be3` zapisuje4a6244. Stan0 `0x407
 
 ### B-16 — spadanie ognistego bossa
 EXE `0x407733`/`0x4077c2` wchodzi w stan3 bez przesunięcia. `0x40795a..0x407966` dodaje4 do stóp, `0x407969..0x407984` sonduje podłoże i po sukcesie wybiera stan0 oraz415e20. Brak ruchu poziomego i odliczania ataku/special w tej gałęzi. Port: stałe4px/krok, wejście bez ruchu, brak dryfu, wznowienie patrolu po lądowaniu; zachowany zapisv20 przez dodatnievy jako znacznik stanu. Pełne wymiary ANM/sondy nadal częściowe. PC PASS880000, Huawei181/181; TESTS-B16-FIRE-FALL-2026-11-11.md.
+
+## Korekta wspólnej sondy podparcia bossów — 2026-11-11
+Wcześniejsze wymaganie OBU punktów było błędne. EXE415d09 używa szerokości tryb0,415d13..415d1c dzieli ją przez8;415d98..415dc8 akceptuje LEWY LUB PRAWY punkt (typ1 lub bit0x20).415d85..415d96 akceptuje brak komórki. Ognisty4074ac zwraca106 dla trybu0, minotaur408710 również106; pająk408fc0 ma bieżącą szerokość klatki. Poprawiono wspólny bossFooting8/10/11 oraz nieaktualne oczekiwania testów krawędzi. Ta korekta ma pierwszeństwo przed wcześniejszymi opisami podparcia w tym pliku. PC PASS880000, Huawei183/183, Reach42/55; TESTS-BOSS-FOOTING-2026-11-11.md. Nie zmienia jeszcze uproszczonych sond ścian/patrolu ognistego.

@@ -1,6 +1,8 @@
 # Brave Open Dwarves: droga do 1.0
 
-Stan sprawdzony 2026-11-11: manifest/build **0.37**; prace B-12/B-13/B-14 nadal częściowe. Najnowszy APK **0.37-b16-fire-fall**, zapis **v20**: PC **PASS /880000 kroków na55 mapach**, Huawei **181/181 PASS**, ReachReport **42/55**. Raporty w STATUS.md; nie oznacza to ukończenia0.38 ani ręcznego przejścia kampanii.
+Stan sprawdzony 2026-11-11: manifest/build **0.37**; prace B-12/B-13/B-14 nadal częściowe. Najnowszy APK **0.37-boss-footing**, zapis **v20**: PC **PASS /880000 kroków na55 mapach**, Huawei **183/183 PASS**, ReachReport **42/55**. Raporty w STATUS.md; nie oznacza to ukończenia0.38 ani ręcznego przejścia kampanii.
+
+Korekta podparcia B-12/B-13/B-16: wystarcza jeden punkt; szerokość tryb0 minotaura/ognistego106. Wcześniejsze opisy wymagania obu punktów są nieaktualne. Raport `analysis/TESTS-BOSS-FOOTING-2026-11-11.md`.
 
 Podsumowanie i dowody: [STATUS.md](STATUS.md). Starszy [TODO.md](TODO.md) jest listą historyczną, a ten plik jest bieżącym planem. Odhaczenie oznacza implementację w podanym zakresie, nie pełną zgodność oryginału ani ręczne sprawdzenie.
 
