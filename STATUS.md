@@ -82,3 +82,6 @@ Następna przerwa minotaura jest losowana przy rozpoczęciu ataku i zamrożona p
 
 ## B-12 — licznik po udanym kroku
 Zatrzymano odliczanie i wyzwalanie ataku przy ścianie lub w powietrzu; zero pozostaje nieaktywne. PC PASS880000, Huawei111/111, ReachReport42/55. APK0.37-b12-patrol-timer zachowany i zainstalowany. [Raport](analysis/TESTS-B12-PATROL-TIMER-2026-11-11.md). Nadal uproszczone sondy i reprezentacja globalnego licznika per Foe.
+
+## B-12 — stałe spadanie
+Minotaur wchodzi w stan spadania bez przemieszczenia, potem opada4px/krok bez przyspieszenia i ruchu bocznego. Lądowanie wyrównuje stopy; odrodzenie zeruje stan. PC PASS880000, Huawei114/114, ReachReport42/55. APK0.37-b12-fall zachowany i zainstalowany. [Raport](analysis/TESTS-B12-FALL-2026-11-11.md). Sondy ANM/patrol i globalny licznik nadal częściowe.

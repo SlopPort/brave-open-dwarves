@@ -442,13 +442,15 @@ public final class CombatWorld {
         }
         return true;
     }
+    /** EXE 0x415ce0: paired floor probes; dynamic ANM width remains to be wired. */
+    private boolean minoFooting(Foe f){int cx=(int)f.center(),y=(int)f.y+f.height(),spread=f.width()/8;return footing(cx-spread,y)&&footing(cx+spread,y);}
     public void update(float dt,float heroX,float heroY){
         if(health<=0)return;
         // EXE 0x40a4a0: every 12th tick the shield drains one point of channel 1, and ends at zero.
         if(shield){shieldClock+=dt;while(shield&&shieldClock>=12f/OriginalClock.HZ){shieldClock-=12f/OriginalClock.HZ;if(--energy[1]<=0){energy[1]=0;shield=false;}}}
         webbed=Math.max(0,webbed-dt);immunity=Math.max(0,immunity-dt);cooldown=Math.max(0,cooldown-dt);swing=Math.max(0,swing-dt);
         // EXE 0x40eff7: a dead type 2 returns to its spawn cell after 750 ticks, hidden for 100 more.
-        for(Foe f:foes)if((f.type==2||f.type==3||f.type==4||f.type==5||f.type==6||f.type==9||f.type==10)&&f.hp<=0&&f.respawnTime>0){f.respawnTime-=dt;if(f.respawnTime<=.0001f){f.respawnTime=0;if(f.type!=4&&f.type!=5){f.x=f.spawnX;f.y=f.spawnY;}f.hp=f.maxHealth();f.direction=randomBelow(2)==0?1:-1;f.hiddenTime=OriginalClock.seconds(f.type==5?39:f.type==4?40:f.type==3?99:100);f.asleep=f.type==3;f.hung=false;kills--;}}
+        for(Foe f:foes)if((f.type==2||f.type==3||f.type==4||f.type==5||f.type==6||f.type==9||f.type==10)&&f.hp<=0&&f.respawnTime>0){f.respawnTime-=dt;if(f.respawnTime<=.0001f){f.respawnTime=0;if(f.type!=4&&f.type!=5){f.x=f.spawnX;f.y=f.spawnY;}f.hp=f.maxHealth();f.direction=randomBelow(2)==0?1:-1;f.hiddenTime=OriginalClock.seconds(f.type==5?39:f.type==4?40:f.type==3?99:100);f.asleep=f.type==3;f.hung=false;if(f.type==10)f.vy=0;kills--;}}
         // EXE 0x40dbc0: the blow appears when the wind-up reaches zero, at the hero's position then.
         if(meleeWindup>0){meleeWindup-=dt;if(meleeWindup<=.0001f){meleeWindup=0;releaseBlow(heroX,heroY);}}
         for(Foe f:foes)if(f.hp>0){
@@ -461,17 +463,23 @@ public final class CombatWorld {
             if((f.type==10||f.type==11||f.type==12)&&f.teleportPending){teleport(f);continue;}
             f.turnCooldown=Math.max(0,f.turnCooldown-dt);
             int height=f.height();int front=(int)Math.floor((f.x+(f.direction>0?f.width()+2:-2))/64),feet=(int)Math.floor((f.y+height+1)/64);
-            boolean grounded=level.solid((int)(f.center()/64),feet);
-            if((f.type==10||f.type==11||f.type==12)&&f.attackTime<=0&&grounded){
+            boolean minoFalling=f.type==10&&f.vy>0;
+            boolean grounded=f.type==10?minoFooting(f):level.solid((int)(f.center()/64),feet);
+            if((f.type==10||f.type==11||f.type==12)&&f.attackTime<=0&&grounded&&!minoFalling){
                 f.teleportCooldown=Math.max(0,f.teleportCooldown-dt);
                 if(f.teleportCooldown==0){f.teleportPending=true;continue;}
             }
             float patrolStartX=f.x;
             boolean wall=level.solid(front,(int)((f.y+height/2)/64));
             boolean ledge=f.type!=3&&grounded&&!level.solid(front,feet);
-            if(f.type!=2&&f.type!=3&&f.type!=4&&f.type!=5&&f.type!=6&&(wall||ledge)&&(f.turnCooldown<=0||f.type==9)&&f.attackTime<=0){f.direction=-f.direction;f.turnCooldown=.15f;}
-            else if(f.type!=2&&f.type!=3&&f.type!=4&&f.type!=5&&f.type!=6&&!wall&&!ledge&&f.attackTime<=0)f.x+=f.direction*(f.type==8?OriginalClock.speed(4):f.type==9||f.type==10||f.type==11||f.type==12?OriginalClock.speed(3):55)*dt;
-            if(f.type!=3&&f.type!=2&&f.type!=4&&f.type!=5&&f.type!=6){
+            if(f.type!=2&&f.type!=3&&f.type!=4&&f.type!=5&&f.type!=6&&(f.type!=10||grounded&&!minoFalling)&&(wall||ledge)&&(f.turnCooldown<=0||f.type==9)&&f.attackTime<=0){f.direction=-f.direction;f.turnCooldown=.15f;}
+            else if(f.type!=2&&f.type!=3&&f.type!=4&&f.type!=5&&f.type!=6&&(f.type!=10||grounded&&!minoFalling)&&!wall&&!ledge&&f.attackTime<=0)f.x+=f.direction*(f.type==8?OriginalClock.speed(4):f.type==9||f.type==10||f.type==11||f.type==12?OriginalClock.speed(3):55)*dt;
+            if(f.type==10&&f.attackTime<=0){
+                // EXE state3: enter without moving, then four pixels down per tick; no lateral drift.
+                if(minoFalling){f.y+=OriginalClock.speed(4)*dt;if(minoFooting(f)){int row=Math.floorDiv((int)(f.y+height),64);f.y=row*64-height;f.vy=0;}}
+                else f.vy=grounded?0:OriginalClock.speed(4);
+            }
+            if(f.type!=10&&f.type!=3&&f.type!=2&&f.type!=4&&f.type!=5&&f.type!=6){
                 f.vy+=1000*dt;float ny=f.y+f.vy*dt;
                 int row=(int)((ny+height)/64);
                 if(f.vy>=0&&(level.solid((int)((f.x+3)/64),row)||level.solid((int)((f.x+f.width()-3)/64),row))){ny=row*64-height;f.vy=0;}
