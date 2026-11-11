@@ -8,7 +8,7 @@ Sprawdzone: **2026-11-11**. Podstawa: bieżący kod i historia Git, nie tylko od
 - Bieżący zakres: częściowe B-12 — sondy ANM, spadanie, czas ataku i decyzje przy krawędzi. Historia kodu i szczegółowe raporty poniżej.
 - W repozytorium są nowsze prace niż wersja 0.32 opisana w starszym TODO i w historii rozmowy.
 - Bieżący plan: [TODO-1.0.md](TODO-1.0.md). [TODO.md](TODO.md) zachowano jako starszą listę.
-- Najnowszy zapisany wynik: APK **0.37-b12-special-order** (manifest0.37.0), PC **PASS /880000 kroków**, Huawei **142/142 PASS**, ReachReport **42/55**. [Raport specjalnego zegara](analysis/TESTS-B12-SPECIAL-ORDER-2026-11-11.md).
+- Najnowszy zapisany wynik: APK **0.37-contact-order** (manifest0.37.0), PC **PASS /880000 kroków**, Huawei **144/144 PASS**, ReachReport **42/55**. [Raport kolejności kontaktu](analysis/TESTS-CONTACT-ORDER-2026-11-11.md).
 - Ten przegląd dokumentacji sprawdza istniejące raporty i historię kodu; nie oznacza ponownego uruchomienia testów ani nowego wydania.
 
 ## Wykonane i objęte testami komputerowymi
@@ -118,3 +118,6 @@ Wybrana animacja minotaura jest niezależna od zmiany stanu/kierunku w dalszej c
 
 ## B-12 — specjalny zegar przed Walk/podłożem
 Przeniesiono odliczanie przed wybór klatki chodu i sondę podparcia; wygaśnięcie zachowuje klatkę i ma pierwszeństwo przed wejściem w spadanie. PC PASS880000, Huawei142/142, ReachReport42/55; APK0.37-b12-special-order zachowany i zainstalowany, zapis v18. [Raport](analysis/TESTS-B12-SPECIAL-ORDER-2026-11-11.md).
+
+## C-32 — faza kontaktu przed ruchem
+Wydzielono kontakt przed zwykłym ruchem bohatera i aktualizacją AI; odrzut może ruszyć w tym samym kroku. PC PASS880000 plus dodatkowy CombatTest granicy ochrony PASS, Huawei144/144, ReachReport42/55. APK0.37-contact-order zachowany i zainstalowany, zapis v18. Potwierdzono też non-loop ANM zerowym ogonem (AnimationTest PASS). [Raport](analysis/TESTS-CONTACT-ORDER-2026-11-11.md).

@@ -485,12 +485,27 @@ public final class CombatWorld {
         return Math.abs(f.center()-b.x)<f.width()/2+(exactHit(b.kind)?b.width()/2:7)&&Math.abs(f.y+f.height()/2-b.y)<f.height()/2+(exactHit(b.kind)?b.height()/2:8);
     }
     public void update(float dt,float heroX,float heroY){update(dt,heroX,heroY,true);}
-    public void update(float dt,float heroX,float heroY,boolean wizard){
+    public void update(float dt,float heroX,float heroY,boolean wizard){beginHeroStep(dt,heroX,heroY,wizard);updateWorld(dt,heroX,heroY);}
+    /** EXE40a3e3 /40c201: contact is part of the hero update, before movement and foe updates. */
+    public void beginHeroStep(float dt,float heroX,float heroY,boolean wizard){
         if(health<=0)return;
         contactClock=(contactClock+dt*OriginalClock.HZ)%4;
+        for(Foe f:foes)if(f.hp>0&&f.hiddenTime<=0&&immunity<=0){
+            int w=f.contactWidth(),h=f.contactHeight();
+            if(Math.abs(f.center()-heroX-16)<w/2+(wizard?17:20)&&Math.abs(f.y+f.height()-1-h/2-heroY-12)<h/2+18){
+                if(shield){int damage=f.type>=8&&f.type<=12?((int)(contactClock+.00001f)&1):5;hitFoe(f,damage,wizard?5:1);}
+                else{health=Math.max(0,health-5);immunity=OriginalClock.seconds(170);break;}
+            }
+        }
+        // EXE40a3e8..40a401: immunity is decremented after the contact test.
+        immunity=Math.max(0,immunity-dt);
         // EXE 0x40a4a0: every 12th tick the shield drains one point of channel 1, and ends at zero.
         if(shield){shieldClock+=dt;while(shield&&shieldClock>=12f/OriginalClock.HZ){shieldClock-=12f/OriginalClock.HZ;if(--energy[1]<=0){energy[1]=0;shield=false;}}}
-        webbed=Math.max(0,webbed-dt);immunity=Math.max(0,immunity-dt);cooldown=Math.max(0,cooldown-dt);swing=Math.max(0,swing-dt);
+    }
+    /** Called once after hero movement; beginHeroStep must already have run for this step. */
+    public void updateWorld(float dt,float heroX,float heroY){
+        if(health<=0)return;
+        webbed=Math.max(0,webbed-dt);cooldown=Math.max(0,cooldown-dt);swing=Math.max(0,swing-dt);
         for(Foe f:foes)if(f.type==10&&f.hp<=0)f.advanceMinotaurAnimation(dt,7);
         // EXE 0x40eff7: a dead type 2 returns to its spawn cell after 750 ticks, hidden for 100 more.
         for(Foe f:foes)if((f.type==2||f.type==3||f.type==4||f.type==5||f.type==6||f.type==9||f.type==10)&&f.hp<=0&&f.respawnTime>0){f.respawnTime-=dt;if(f.respawnTime<=.0001f){f.respawnTime=0;if(f.type!=4&&f.type!=5){f.x=f.spawnX;f.y=f.spawnY;}f.hp=f.maxHealth();f.direction=randomBelow(2)==0?1:-1;f.hiddenTime=OriginalClock.seconds(f.type==5?39:f.type==4?40:f.type==3?99:100);f.asleep=f.type==3;f.hung=false;if(f.type==10)f.vy=0;kills--;}}
@@ -538,11 +553,6 @@ public final class CombatWorld {
                 int row=(int)((ny+height)/64);
                 if(f.vy>=0&&(level.solid((int)((f.x+3)/64),row)||level.solid((int)((f.x+f.width()-3)/64),row))){ny=row*64-height;f.vy=0;}
                 f.y=ny;
-            }
-            int contactW=f.contactWidth(),contactH=f.contactHeight();
-            if(immunity<=0&&Math.abs(f.center()-heroX-16)<contactW/2+(wizard?17:20)&&Math.abs(f.y+height-1-contactH/2-heroY-12)<contactH/2+18){
-                if(shield){int damage=f.type>=8&&f.type<=12?((int)(contactClock+.00001f)&1):5;hitFoe(f,damage,wizard?5:1);if(f.hp<=0)continue;}
-                else{health=Math.max(0,health-5);immunity=OriginalClock.seconds(170);}
             }
             // EXE 0x40898b..0x40899d / 0x408a1a..0x408a2c: helper only follows a grounded step.
             boolean minoStepped=f.type==10&&grounded&&f.x!=patrolStartX&&f.attackTime<=0;

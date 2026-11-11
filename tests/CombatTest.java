@@ -25,8 +25,9 @@ public final class CombatTest {
         for(int i=0;i<240;i++){w.attack(100,206,1,true);w.update(1f/120,100,206);}
         check(f.hp<=0&&w.kills==1,"projectiles hit and kill once");
         w=new CombatWorld(map());f=new CombatWorld.Foe(4,100,151);w.foes.add(f);
-        w.update(.01f,100,206);check(w.health==15,"contact damage");check(Math.abs(w.immunity-170f/75)<.001f,"hurt phase plus original protection duration");
+        w.update(.01f,100,206);check(w.health==15,"contact damage");check(Math.abs(w.immunity-(170f/75-.01f))<.001f,"contact immunity decrements after original contact test");
         for(int i=0;i<50;i++)w.update(.01f,f.x,f.y);check(w.health==15,"immunity window");
+        CombatWorld contactExpiry=new CombatWorld(map());contactExpiry.foes.add(new CombatWorld.Foe(4,100,151));contactExpiry.immunity=1f/75;contactExpiry.update(1f/75,100,206);check(contactExpiry.health==20&&contactExpiry.immunity==0,"contact tests immunity before decrementing final protected tick");contactExpiry.update(1f/75,100,206);check(contactExpiry.health==15,"contact becomes active on following hero step");
         w.health=1;w.immunity=0;w.update(.01f,f.x,f.y);check(w.health==0,"death");
         check(!w.attack(100,206,1,true),"dead hero cannot attack");
         w=new CombatWorld(map());f=new CombatWorld.Foe(4,400,151);w.foes.add(f);

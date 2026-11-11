@@ -220,16 +220,20 @@ public final class GameSession {
             y = Math.max(0, passenger.floor() - 50);
             ground = true;
         }
+        combat.regenerateEnergy(dt, wizard);
+        int contactHealthBefore = combat.health;
+        combat.beginHeroStep(dt, x, y, wizard);
+        if(combat.health<contactHealthBefore&&combat.health>0)startHitReaction();
+        if(combat.health<=0){resetInput();return;}
         if (hitStun > 0) knockBack();
         else if (combat.webbed <= 0) move(dt);
         else { vy = 0; jump = false; }
-        combat.regenerateEnergy(dt, wizard);
         if (fire) combat.attack(x, y, facing, wizard);
         combat.viewportX = Math.max(0, Math.min(level.width * 64 - 960, x - 450));
         combat.viewportY = Math.max(0, Math.min(level.height * 64 - 420, y - 180));
         combat.viewportWidth = 960;
         int healthBefore = combat.health;
-        combat.update(dt, x, y, wizard);
+        combat.updateWorld(dt, x, y);
         if (combat.health < healthBefore && combat.health > 0) startHitReaction();
         environment.update(dt, x, y, combat);
         if (combat.health <= 0) { resetInput(); return; }

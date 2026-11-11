@@ -1,0 +1,1 @@
+PASS combat: melee, facing, cooldown, projectiles, damage, immunity, death, patrol, healing

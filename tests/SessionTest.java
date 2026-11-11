@@ -257,6 +257,9 @@ public final class SessionTest {
             check(restored.x == clock.x && restored.y == clock.y && restored.combat.health == clock.combat.health && restored.selected == clock.selected, "checkpoint round trip");
             check(restored.paused, "restored session starts paused");
 
+            GameSession contactOrder = new GameSession(archive, save, HOST);contactOrder.load(0);contactOrder.x=100;contactOrder.y=206;contactOrder.facing=1;contactOrder.wizard=true;contactOrder.combat.foes.clear();contactOrder.combat.foes.add(new CombatWorld.Foe(2,133,231));contactOrder.combat.immunity=0;contactOrder.right=true;
+            for(int contactRow=1;contactRow<4;contactRow++)for(int contactCol=1;contactCol<5;contactCol++)contactOrder.level.cell(contactCol,contactRow)[0]=0;for(int contactCol=1;contactCol<5;contactCol++)contactOrder.level.cell(contactCol,4)[0]=1;
+            contactOrder.step();check(contactOrder.combat.health==20&&contactOrder.x==103,"contact uses pre-movement positions and does not hit on entry step");contactOrder.step();check(contactOrder.combat.health==15&&contactOrder.hitStun==GameSession.HIT_STEPS-1&&contactOrder.x==98,"next step contact starts knockback before normal movement");
             int last = probe.levels.indexOf("Data/Levels/Level0050.dat");
             GameSession end = new GameSession(archive, save, HOST);
             end.load(last);

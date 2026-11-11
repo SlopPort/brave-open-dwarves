@@ -1,0 +1,1 @@
+PASS ANM: frame geometry, ticks, loops, clamping, invalid bounds, missing references
