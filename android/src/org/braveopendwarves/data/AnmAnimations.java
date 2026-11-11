@@ -41,8 +41,8 @@ public final class AnmAnimations {
                 if(line.equalsIgnoreCase("*LOOP")){current.loop=true;continue;}
                 match=step.matcher(line);
                 if(match.matches()){
-                    int duration=match.group(2)==null?1:number(match.group(2));if(duration<1||duration>10000||current.steps.size()>=512)throw new IOException("Nieprawidlowy czas klatki ANM");
-                    current.steps.add(new Step(key(match.group(1)),duration));current.length+=duration;continue;
+                    int duration=match.group(2)==null?0:number(match.group(2));if((match.group(2)!=null&&duration<1)||duration>10000||current.steps.size()>=512)throw new IOException("Nieprawidlowy czas klatki ANM");
+                    current.steps.add(new Step(key(match.group(1)),duration));current.length+=Math.max(1,duration);continue;
                 }
             }
             throw new IOException("Nieobslugiwana instrukcja ANM: "+line);
@@ -62,6 +62,18 @@ public final class AnmAnimations {
     public Frame sample(String name,float ticks){
         Sequence sequence=sequences.get(key(name));if(sequence==null||Float.isNaN(ticks)||Float.isInfinite(ticks))return null;
         float t=Math.max(0,ticks);if(sequence.loop)t%=sequence.length;else t=Math.min(t,sequence.length-1);
-        for(Step step:sequence.steps){if(t<step.ticks)return frames.get(step.frame);t-=step.ticks;}return null;
+        for(Step step:sequence.steps){if(t<Math.max(1,step.ticks))return frames.get(step.frame);t-=Math.max(1,step.ticks);}return null;
     }
+    /** EXE401b0d..401b87 emits FRAME then optional PAUSE.401fc0 executes one command per call:
+     * FRAME selects, PAUSE first initializes its counter, subsequent calls decrement; LOOP takes a call too.
+     * calls=0 denotes the first selection call. Missing frame commands are skipped by the native compiler. */
+    public Frame sampleNative(String name,float calls){
+        Sequence sequence=sequences.get(key(name));if(sequence==null||Float.isNaN(calls)||Float.isInfinite(calls))return null;
+        int length=0;Frame last=null;for(Step step:sequence.steps){Frame frame=frames.get(step.frame);if(frame!=null){length+=step.ticks==0?1:step.ticks+2;last=frame;}}
+        if(last==null)return null;float t=Math.max(0,(float)Math.floor(calls+.0001f));
+        if(sequence.loop)t%=length+1;else if(t>=length)return last;
+        for(Step step:sequence.steps){Frame frame=frames.get(step.frame);if(frame==null)continue;int duration=step.ticks==0?1:step.ticks+2;if(t<duration)return frame;t-=duration;}
+        return last; // LOOP changes the instruction pointer, retaining the last selected frame for this call.
+    }
+
 }

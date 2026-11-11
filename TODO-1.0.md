@@ -1,6 +1,6 @@
 # Brave Open Dwarves: droga do 1.0
 
-Stan sprawdzony 2026-11-11: manifest/build **0.37**; prace B-12 nadal częściowe. Najnowszy APK **0.37-b12-cabin**, zapis **v17**: PC **PASS /880000 kroków na55 mapach**, Huawei **135/135 PASS**, ReachReport **42/55**. Raporty w STATUS.md; nie oznacza to ukończenia0.38 ani ręcznego przejścia kampanii.
+Stan sprawdzony 2026-11-11: manifest/build **0.37**; prace B-12 nadal częściowe. Najnowszy APK **0.37-anm-native-timing**, zapis **v17**: PC **PASS /880000 kroków na55 mapach**, Huawei **136/136 PASS**, ReachReport **42/55**. Raporty w STATUS.md; nie oznacza to ukończenia0.38 ani ręcznego przejścia kampanii.
 
 Podsumowanie i dowody: [STATUS.md](STATUS.md). Starszy [TODO.md](TODO.md) jest listą historyczną, a ten plik jest bieżącym planem. Odhaczenie oznacza implementację w podanym zakresie, nie pełną zgodność oryginału ani ręczne sprawdzenie.
 
@@ -253,7 +253,7 @@ Zależy od F-02.
 - [ ] U-08 Wybór postaci `selectdwarf.tga`
 - [ ] U-09 Pomoc `Help/*.txt`
 - [ ] U-10 Zakończenie `HappyEnd`
-- [ ] U-11 Zdarzenia i skala czasu ANM
+- [ ] U-11 Zdarzenia i skala czasu ANM — częściowo: FRAME/opcjonalna PAUSE/LOOP odtworzone w sampleNative i podłączone do minotaura (PC PASS880000, Huawei136/136, `analysis/TESTS-ANM-NATIVE-TIMING-2026-11-11.md`); pozostałe animacje, jawne PAUSE/eventy i kolejność wyboru nadal otwarte
 - [ ] U-12 Animacje bohaterów: walka i czary
 - [ ] U-13 Animacje: trafienie i śmierć
 - [ ] U-14 Efekty cząsteczkowe, efekt 254

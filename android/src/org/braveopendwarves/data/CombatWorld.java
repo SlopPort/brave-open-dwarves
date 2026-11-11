@@ -58,7 +58,7 @@ public final class CombatWorld {
         }
         private AnmAnimations minotaurAnimations;
         public String minotaurSequence(){return hp<=0||hiddenTime>0?"Dead":(attackTime>0?"Kick":vy>0?"Fall":"Walk")+(direction>0?"Right":"Left");}
-        public AnmAnimations.Frame minotaurFrame(){return minotaurAnimations==null?null:minotaurAnimations.sample(minotaurSequence(),attackTime>0?(OriginalClock.seconds(79)-attackTime)*OriginalClock.HZ:animClock*OriginalClock.HZ);}
+        public AnmAnimations.Frame minotaurFrame(){return minotaurAnimations==null?null:minotaurAnimations.sampleNative(minotaurSequence(),attackTime>0?(OriginalClock.seconds(79)-attackTime)*OriginalClock.HZ:animClock*OriginalClock.HZ);}
         public int bodyWidth(){AnmAnimations.Frame frame=type==10?minotaurFrame():null;return frame==null?width():frame.width;}
         public int bodyHeight(){AnmAnimations.Frame frame=type==10?minotaurFrame():null;return frame==null?height():frame.height;}
         /** EXE contact calls width(arg0): minotaur returns106; height always uses the ANM frame. */
