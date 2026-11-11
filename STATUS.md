@@ -8,7 +8,7 @@ Sprawdzone: **2026-11-11**. Podstawa: bieżący kod i historia Git, nie tylko od
 - Bieżący zakres: częściowe B-12/B-13/B-14 (minotaur i pająk), punkty W-23 oraz kontakt C-31–C-33. Historia kodu i szczegółowe raporty poniżej.
 - W repozytorium są nowsze prace niż wersja 0.32 opisana w starszym TODO i w historii rozmowy.
 - Bieżący plan: [TODO-1.0.md](TODO-1.0.md). [TODO.md](TODO.md) zachowano jako starszą listę.
-- Najnowszy zapisany wynik: APK **0.37-boss-footing** (manifest0.37.0), PC **PASS /880000 kroków**, Huawei **183/183 PASS**, ReachReport **42/55**. [Raport podparcia](analysis/TESTS-BOSS-FOOTING-2026-11-11.md).
+- Najnowszy zapisany wynik: APK **0.37-b16-fire-patrol** (manifest0.37.0), PC **PASS /880000 kroków**, Huawei **186/186 PASS**, ReachReport **42/55**. [Raport patrolu](analysis/TESTS-B16-FIRE-PATROL-2026-11-11.md).
 - Ten przegląd dokumentacji sprawdza istniejące raporty i historię kodu; nie oznacza ponownego uruchomienia testów ani nowego wydania.
 
 ## Wykonane i objęte testami komputerowymi
@@ -169,3 +169,6 @@ Usunięto przyspieszaną grawitację i poziomy dryf; wejście/lądowanie rozdzie
 
 ## B-12/B-13/B-16 — korekta podparcia
 Ponowny odczyt EXE wykazał, że wystarcza jeden z dwóch punktów podłoża, a szerokość sond minotaura/ognistego w tym trybie wynosi106. Poprawiono wspólną sondę i stare oczekiwania krawędzi w testach. Końcowy pełny PC PASS880000, Huawei183/183, ReachReport42/55. APK0.37-boss-footing zachowany i zainstalowany, zapisv20. [Raport i korekta wcześniejszych ustaleń](analysis/TESTS-BOSS-FOOTING-2026-11-11.md). Dokładny patrol/ANM ognistego pozostaje otwarty.
+
+## B-16 — ściany i losowe zwroty przy krawędzi
+Ognisty boss zawraca przy ścianie bez zwłoki, przy krawędzi wykonuje losowanie po kroku/helperze zamiast automatycznie zawracać. Boczną sondę minotaura/ognistego skorygowano na stałą106; kontakt ognistego także106. PC PASS880000 plus BossTest klatki90 PASS, Huawei186/186, ReachReport42/55. APK0.37-b16-fire-patrol zachowany i zainstalowany; zapisv20. [Raport](analysis/TESTS-B16-FIRE-PATROL-2026-11-11.md). ANM/śmierć, trafienia pociskami i efekty nadal otwarte.

@@ -730,3 +730,7 @@ EXE `0x407733`/`0x4077c2` wchodzi w stan3 bez przesunięcia. `0x40795a..0x407966
 
 ## Korekta wspólnej sondy podparcia bossów — 2026-11-11
 Wcześniejsze wymaganie OBU punktów było błędne. EXE415d09 używa szerokości tryb0,415d13..415d1c dzieli ją przez8;415d98..415dc8 akceptuje LEWY LUB PRAWY punkt (typ1 lub bit0x20).415d85..415d96 akceptuje brak komórki. Ognisty4074ac zwraca106 dla trybu0, minotaur408710 również106; pająk408fc0 ma bieżącą szerokość klatki. Poprawiono wspólny bossFooting8/10/11 oraz nieaktualne oczekiwania testów krawędzi. Ta korekta ma pierwszeństwo przed wcześniejszymi opisami podparcia w tym pliku. PC PASS880000, Huawei183/183, Reach42/55; TESTS-BOSS-FOOTING-2026-11-11.md. Nie zmienia jeszcze uproszczonych sond ścian/patrolu ognistego.
+
+## B-16 — patrol ognistego i korekta szerokości boku
+4076c5..407707 /407754..407796: krok3 po sondach, helper tylko po ruchu, ściana odwraca bez zwłoki.407707..40772a /407796..4077b9: po kroku/helperze brak podłoża±32 i random999<10 ustawia przeciwny kierunek gałęzi. Odtworzono w porcie.
+Korekta:4159ac..4159b1 używa width(mode0),4159c6..4159d5 liczy3/8W+step. Dlatego minotaur i ognisty używają106 także w bocznej sondzie, a nie szerokości klatki. bossWall poprawiono dla obu; kontakt ognistego106. Żywe klatki fire_elemental.anm80x80, Dead2x2 wymaga kolejnego zadania. Wcześniejsze opisy zmiennej szerokości boku minotaura są nieaktualne. PC PASS880000 i dodatkowy BossTest PASS, Huawei186/186; TESTS-B16-FIRE-PATROL-2026-11-11.md.
