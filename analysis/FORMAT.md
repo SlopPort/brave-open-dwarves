@@ -740,3 +740,6 @@ EXE40760b:Dead/48e7c0;4076b3/407742:WalkRight/Left48e7c8/48e7d4;40780a..40782f:C
 
 ## B-16 — trafienia pocisków
 4168cd..41693a: width/height(arg0), środek feet-H/2, ostre porównanie sum połówek z pełnymi wymiarami pocisku. Dodano typ11 do geometrii8/10: W106 z4074ac, H bieżącej ANM, martwy pomijany. Testy kind1: offsetx84/85, offsety56/57 względem środka215; typ5 odporny nadal pochłania zwykły pocisk. PC PASS880000, Huawei197/197, Reach42/55; TESTS-B16-FIRE-PROJECTILE-2026-11-11.md. Inne typy prostokątów/efekty/kolejność całego systemu nadal częściowe.
+
+## B-17 — śmierć/powrót licza
+40848f..4084ba wybiera stan4 i750000 kroków na mapach%10==0, inaczej750.407e88..407ef5 wybiera Dead, odlicza i przy zerze wywołuje415460, losuje kierunek, ustawia stan6/licznik100 i kasuje bit kontaktu.41547a..4154b7 przywraca start i HP.407f09..407f43 kasuje kontakt i dopiero po100 krokach przechodzi do0. Port odtwarza cykl i przerywa poprzedni atak/pending; reszta precyzji w flapClock zapobiega błędowi odliczania10000s. Walidacja rozszerzona na12 bez zmiany formatv21. Nieaktywna faza rysuje Dead. PC PASS880000, Huawei204/204 i obraz kontrolowany, Reach42/55; TESTS-B17-LICH-RETURN-2026-11-11.md.445340 wywołane40853b nie zostało utożsamione z wyjściem — B-18 wymaga dalszej analizy.

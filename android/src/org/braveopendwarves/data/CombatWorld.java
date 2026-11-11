@@ -17,7 +17,7 @@ public final class CombatWorld {
         public float respawnTime,hiddenTime,spawnX,spawnY;
         /** EXE type 3: state 7 hanging, flag +0x4c bit 3 climbing, and the 20 tick flap counter. */
         public boolean asleep,hung,climbing;
-        /** Type8 also uses this saved field for sub-ULP residual of its long death timer. */
+        /** Types8/12 also use this saved field for sub-ULP residual of their long death timers. */
         public float flapClock;
         private boolean returnedThisStep;
         /** EXE state 11 of type 5: seconds left of the pause before it turns round. */
@@ -463,7 +463,7 @@ public final class CombatWorld {
         f.hp-=damage;
         // Only the lich shortens its teleport delay when hit (0x40846f).
         if(f.type==12)f.teleportCooldown=Math.min(f.teleportCooldown,OriginalClock.seconds(5));
-        if(f.hp<=0){f.contactActive=false;if(f.type==8){f.respawnTime=OriginalClock.seconds(11250000);f.flapClock=0;f.attackTime=0;}kills++;defeatScore=Math.min(100000000,defeatScore+VitalStats.reward(f.type));if(f.type==2)f.respawnTime=OriginalClock.seconds(750);if(f.type==3||f.type==4||f.type==5)f.respawnTime=OriginalClock.seconds(1125);if(f.type==6)f.respawnTime=OriginalClock.seconds(600);if(f.type==9||f.type==10){f.respawnTime=OriginalClock.seconds(levelNumber%10==0?750000:750);f.attackTime=0;f.teleportPending=false;}if(f.type==4)burstTroll(f);}
+        if(f.hp<=0){f.contactActive=false;if(f.type==8){f.respawnTime=OriginalClock.seconds(11250000);f.flapClock=0;f.attackTime=0;}kills++;defeatScore=Math.min(100000000,defeatScore+VitalStats.reward(f.type));if(f.type==2)f.respawnTime=OriginalClock.seconds(750);if(f.type==3||f.type==4||f.type==5)f.respawnTime=OriginalClock.seconds(1125);if(f.type==6)f.respawnTime=OriginalClock.seconds(600);if(f.type==9||f.type==10||f.type==12){if(f.type==12)f.flapClock=0;f.respawnTime=OriginalClock.seconds(levelNumber%10==0?750000:750);f.attackTime=0;f.teleportPending=false;}if(f.type==4)burstTroll(f);}
     }
     public boolean attack(float x,float y,int direction,boolean wizard){
         int cost=selectedSpell>=0&&selectedSpell<SPELL_COST.length?SPELL_COST[selectedSpell]:0;
@@ -532,7 +532,7 @@ public final class CombatWorld {
         for(Foe f:foes){f.returnedThisStep=false;if(f.hp<=0)f.contactActive=false;}
         for(Foe f:foes)if((f.type==10||f.type==8||f.type==11)&&f.hp<=0)f.advanceBossAnimation(dt,7);
         // EXE 0x40eff7: a dead type 2 returns to its spawn cell after 750 ticks, hidden for 100 more.
-        for(Foe f:foes)if((f.type==2||f.type==3||f.type==4||f.type==5||f.type==6||f.type==8||f.type==9||f.type==10)&&f.hp<=0&&f.respawnTime>0){if(f.type==8){double elapsed=f.flapClock+(double)dt,quantum=Math.ulp(f.respawnTime);float spent=(float)(Math.floor(elapsed/quantum)*quantum);f.respawnTime=Math.max(0,f.respawnTime-spent);f.flapClock=(float)(elapsed-spent);}else f.respawnTime-=dt;if(f.respawnTime<=.0001f){f.respawnTime=0;f.contactActive=false;if(f.type!=4&&f.type!=5&&f.type!=8){f.x=f.spawnX;f.y=f.spawnY;}f.hp=f.maxHealth();f.direction=randomBelow(2)==0?1:-1;f.hiddenTime=OriginalClock.seconds(f.type==5?39:f.type==4||f.type==8?40:f.type==3?99:100);f.asleep=f.type==3;f.hung=false;if(f.type==8){f.flapClock=0;f.returnedThisStep=true;}if(f.type==10)f.vy=0;kills--;}}
+        for(Foe f:foes)if((f.type==2||f.type==3||f.type==4||f.type==5||f.type==6||f.type==8||f.type==9||f.type==10||f.type==12)&&f.hp<=0&&f.respawnTime>0){if(f.type==8||f.type==12){double elapsed=f.flapClock+(double)dt,quantum=Math.ulp(f.respawnTime);float spent=(float)(Math.floor(elapsed/quantum)*quantum);f.respawnTime=Math.max(0,f.respawnTime-spent);f.flapClock=(float)(elapsed-spent);}else f.respawnTime-=dt;if(f.respawnTime<=.0001f){f.respawnTime=0;f.contactActive=false;if(f.type!=4&&f.type!=5&&f.type!=8){f.x=f.spawnX;f.y=f.spawnY;}f.hp=f.maxHealth();f.direction=randomBelow(2)==0?1:-1;f.hiddenTime=OriginalClock.seconds(f.type==5?39:f.type==4||f.type==8?40:f.type==3?99:100);f.asleep=f.type==3;f.hung=false;if(f.type==8){f.flapClock=0;f.returnedThisStep=true;}if(f.type==10||f.type==12)f.vy=0;if(f.type==12){f.flapClock=0;f.returnedThisStep=true;}kills--;}}
         // EXE 0x40dbc0: the blow appears when the wind-up reaches zero, at the hero's position then.
         if(meleeWindup>0){meleeWindup-=dt;if(meleeWindup<=.0001f){meleeWindup=0;releaseBlow(heroX,heroY);}}
         Foe minoClocks=minotaurClocks();
@@ -541,6 +541,7 @@ public final class CombatWorld {
         for(Foe f:foes)if(f.hp>0){
             f.contactActive=f.hiddenTime<=0;
             if(f.type==8&&f.hiddenTime>0){if(!f.returnedThisStep)f.hiddenTime=Math.max(0,f.hiddenTime-dt);continue;}
+            if(f.type==12&&f.hiddenTime>0){if(!f.returnedThisStep)f.hiddenTime=Math.max(0,f.hiddenTime-dt);continue;}
             if((f.type==9||f.type==10)&&f.hiddenTime>0){f.hiddenTime=Math.max(0,f.hiddenTime-dt);continue;}
             if(f.type==2){if(f.hiddenTime>0){f.hiddenTime=Math.max(0,f.hiddenTime-dt);continue;}crawlWorm(f,dt);}
             if(f.type==3){if(f.hiddenTime>0){f.hiddenTime=Math.max(0,f.hiddenTime-dt);continue;}if(f.asleep){hangBat(f,heroX,heroY);continue;}flyBat(f,dt);}
