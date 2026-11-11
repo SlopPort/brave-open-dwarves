@@ -565,7 +565,7 @@ public final class CombatWorld {
             else if(minoStepped){minoClocks.attackCooldown=Math.max(0,minoClocks.attackCooldown-dt);mirrorMinotaurClocks();}
             if(f.type==8){
                 if(f.attackTime>0){float before=f.attackTime;f.attackTime=Math.max(0,f.attackTime-dt);if(before>OriginalClock.seconds(1)&&f.attackTime<=OriginalClock.seconds(1))bolts.add(new Bolt(f.center()+f.direction*93,f.y+height-15,f.direction*OriginalClock.speed(10),true,26));if(f.attackTime==0)f.attackCooldown=OriginalClock.seconds(10);}
-                else{float distance=(heroX+16-f.center())*f.direction;if(webbed<=0&&f.attackCooldown<=0&&distance>=32&&distance<384&&Math.abs(heroY+25-f.y-height/2)<90&&clear(f.center(),f.y+height/2,heroX+16,heroY+25))f.attackTime=OriginalClock.seconds(29);}
+                else{float distance=(heroX+16-f.center())*f.direction;int spiderFeet=(int)f.y+height-1,heroBottom=(int)heroY+49;boolean sameLevel=(heroBottom>=spiderFeet-64&&heroBottom<=spiderFeet)||(heroBottom-37>=spiderFeet-64&&heroBottom-37<=spiderFeet)||(heroBottom-75>=spiderFeet-64&&heroBottom-75<=spiderFeet);if(f.x!=patrolStartX&&webbed<=0&&f.attackCooldown<-.000001f&&distance>=32&&distance<384&&sameLevel)f.attackTime=OriginalClock.seconds(29);}
             }
             if(f.type==9){
                 if(f.attackTime>0){float before=f.attackTime;f.attackTime=Math.max(0,f.attackTime-dt);if(before>OriginalClock.seconds(60)&&f.attackTime<=OriginalClock.seconds(60))bolts.add(new Bolt(f.center()+f.direction*85,f.y+height-15,f.direction*OriginalClock.speed(10),true,25));if(f.attackTime==0)f.attackCooldown=OriginalClock.seconds(50+randomBelow(40)-20);}
