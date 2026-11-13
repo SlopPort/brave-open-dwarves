@@ -1,0 +1,3 @@
+Exception in thread "main" java.lang.AssertionError: fire cast-entry delay is drawn before edge decision in original helper order
+	at BossTest.check(BossTest.java:3)
+	at BossTest.main(BossTest.java:189)

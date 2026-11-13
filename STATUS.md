@@ -8,7 +8,7 @@ Sprawdzone: **2026-11-13**. Podstawa: bieżący kod i historia Git, nie tylko od
 - Bieżący zakres: częściowe B-12/B-13/B-14 (minotaur i pająk), punkty W-23 oraz kontakt C-31–C-33. Historia kodu i szczegółowe raporty poniżej.
 - W repozytorium są nowsze prace niż wersja 0.32 opisana w starszym TODO i w historii rozmowy.
 - Bieżący plan: [TODO-1.0.md](TODO-1.0.md). [TODO.md](TODO.md) zachowano jako starszą listę.
-- Najnowszy zapisany wynik: APK **0.37-lich-movement** (manifest0.37.0), PC **PASS /880000 kroków**, Huawei **217/217 PASS**, ReachReport **42/55**. [Raport ruchu licza](analysis/TESTS-LICH-MOVEMENT-2026-11-13.md).
+- Najnowszy zapisany wynik: APK **0.37-b04-fire-order** (manifest0.37.0), PC **PASS /880000 kroków**, Huawei **218/218 PASS**, ReachReport **42/55**. [Raport B-04](analysis/TESTS-B04-FIRE-ORDER-2026-11-13.md).
 - Ten przegląd dokumentacji sprawdza istniejące raporty i historię kodu; nie oznacza ponownego uruchomienia testów ani nowego wydania.
 
 ## Wykonane i objęte testami komputerowymi
@@ -190,3 +190,6 @@ Dokończono przerwaną poprawkę: wspólne zegary typu12, atak po udanym kroku i
 
 ## Licz — spadanie i patrol, 2026-11-13
 Odtworzono stałe4px spadania bez dryfu, wejście/lądowanie, przerwę zegarów, krok3px, natychmiastowe ściany i losowe krawędzie po helperze. Sondy/kontakt mają szerokość106. PC PASS880000+dodatkowy BossTest podparcia, Huawei217/217, ReachReport42/55. APK0.37-lich-movement zachowany i zainstalowany; zapisv22. [Raport](analysis/TESTS-LICH-MOVEMENT-2026-11-13.md). ANM/geometria stanów i pociski/efekty nadal otwarte; dopisano B-04 o kolejności losowań ognistego.
+
+## B-04 — kolejność losowań, 2026-11-13
+Naprawiono błąd zanotowany przy ruchu licza: ognisty losuje przerwę ataku przed decyzją krawędzi. Nowa regresja wykazała błąd przed zmianą. Pełny PC PASS880000, Huawei218/218, ReachReport42/55. APK0.37-b04-fire-order zachowany i zainstalowany; zapisv22 bez zmian. [Raport](analysis/TESTS-B04-FIRE-ORDER-2026-11-13.md). Oryginalny globalny RNG i pozostałe braki portu nadal otwarte.

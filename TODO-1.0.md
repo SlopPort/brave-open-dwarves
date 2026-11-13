@@ -1,6 +1,6 @@
 # Brave Open Dwarves: droga do 1.0
 
-Stan sprawdzony 2026-11-13: manifest/build **0.37**; prace B-12/B-13/B-14 nadal częściowe. Najnowszy APK **0.37-lich-movement**, zapis **v22**: PC **PASS /880000 kroków na55 mapach**, Huawei **217/217 PASS**, ReachReport **42/55**. Raporty w STATUS.md; nie oznacza to ukończenia0.38 ani ręcznego przejścia kampanii.
+Stan sprawdzony 2026-11-13: manifest/build **0.37**; prace B-12/B-13/B-14 nadal częściowe. Najnowszy APK **0.37-b04-fire-order**, zapis **v22**: PC **PASS /880000 kroków na55 mapach**, Huawei **218/218 PASS**, ReachReport **42/55**. Raporty w STATUS.md; nie oznacza to ukończenia0.38 ani ręcznego przejścia kampanii.
 
 Korekta podparcia B-12/B-13/B-16: wystarcza jeden punkt; szerokość tryb0 minotaura/ognistego106. Wcześniejsze opisy wymagania obu punktów są nieaktualne. Raport `analysis/TESTS-BOSS-FOOTING-2026-11-11.md`.
 
@@ -70,7 +70,7 @@ Niezależne strumienie: dźwięk (`S`), UI (`U`), analiza przedmiotów (`W`). Fi
 - [ ] B-01 **Blokada (częściowo):** raport z 2026-11-11 daje 42/55; nie potwierdza map 5, 6, 8, 9, 25, 27, 29, 33, 38, 43, 45, 1002, 1004. To przybliżony model osiągalności, nie dowód błędu tych map. Mapy 4, 35 i 1005 nie są obecnie zgłaszane.
 - [x] B-02 Tornado może nie znikać po trafieniu w oryginale
 - [x] B-03 Trzymany skok na windzie może nie mieć blokady z `0x40a8fa` (EXE: blokada opcją `Jump in lift`)
-- [ ] B-04 Ognisty boss: fireDelay przy wygaśnięciu zegara musi być losowane przed decyzją krawędzi (EXE4076f6 przed40771d); obecny blok portu ma odwróconą kolejność. Dodać regresję jednoczesnego wejścia w atak przy luce.
+- [x] B-04 Ognisty boss: fireDelay przy wygaśnięciu zegara przed decyzją krawędzi (EXE4076f6 przed40771d); poprawiono kolejność i dodano regresję wejścia w atak przy luce, która wykryła błąd przed zmianą (PC PASS880000, Huawei218/218, `analysis/TESTS-B04-FIRE-ORDER-2026-11-13.md`).
 
 ## 0.34: walidacja [RĘCZNIE]
 

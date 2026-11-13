@@ -654,8 +654,6 @@ public final class CombatWorld {
             // EXE 0x4089ae..0x4089d8 / 0x408a3d..0x408a67: after the step (or wall turn),
             // missing ground 32px ahead only turns with random(999)<10, towards the branch's opposite side.
             if(minoPatrol&&!bossFooting(f,minoPatrolDirection*32,minoProbeWidth)&&randomBelow(999)<10)f.direction=-minoPatrolDirection;
-            // EXE407707..40772a /407796..4077b9: edge decision follows step/helper, no automatic turn.
-            if(firePatrol&&!bossFooting(f,firePatrolDirection*32,106)&&randomBelow(999)<10)f.direction=-firePatrolDirection;
             if(f.type==11){
                 if(f.attackTime>0){
                     f.direction=heroX+16>f.center()?1:-1;
@@ -663,6 +661,8 @@ public final class CombatWorld {
                     if(before>OriginalClock.seconds(60)&&f.attackTime<=OriginalClock.seconds(60))fireMissiles(f);
                 }else if(fireAttackReady){f.attackTime=OriginalClock.seconds(79);fireClocks.attackCooldown=fireDelay();mirrorFireClocks();}
             }
+            // EXE407707..40772a /407796..4077b9: edge decision follows step/helper, no automatic turn.
+            if(firePatrol&&!bossFooting(f,firePatrolDirection*32,106)&&randomBelow(999)<10)f.direction=-firePatrolDirection;
             if(f.type==12){
                 if(f.attackTime>0){
                     f.direction=heroX+16>=f.center()?1:-1;
