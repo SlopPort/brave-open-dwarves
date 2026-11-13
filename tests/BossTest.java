@@ -1,7 +1,22 @@
 import org.braveopendwarves.data.*;
 public final class BossTest {
     static void check(boolean b,String s){if(!b)throw new AssertionError(s);}
+    static void returnOrdering()throws Exception{
+        for(int type:new int[]{10,12})for(boolean returnFirst:new boolean[]{false,true}){
+            CombatWorld w=new CombatWorld(CombatTest.map(),20);
+            CombatWorld.Foe active=new CombatWorld.Foe(type,200,256-(type==10?118:105));
+            CombatWorld.Foe returning=new CombatWorld.Foe(type,320,active.y);
+            active.teleportCooldown=OriginalClock.seconds(1);active.attackCooldown=10;
+            returning.hp=0;returning.respawnTime=OriginalClock.seconds(1);
+            if(returnFirst){w.foes.add(returning);w.foes.add(active);}else{w.foes.add(active);w.foes.add(returning);}w.kills=1;w.immunity=2;
+            w.update(OriginalClock.seconds(1),0,0,false);
+            check(active.teleportPending==!returnFirst,"shared clock observes return slot order type "+type+" returnFirst="+returnFirst);
+            check(returning.hp==returning.maxHealth()&&Math.abs(returning.hiddenTime-OriginalClock.seconds(100))<.00001f,"later actor returns with full phase");
+            check(active.teleportCooldown>=OriginalClock.seconds(returnFirst?99:100),"return resets shared clock at its actor slot");
+        }
+    }
     public static void main(String[] args)throws Exception{
+        returnOrdering();
         CombatWorld w=new CombatWorld(CombatTest.map());CombatWorld.Foe boss=new CombatWorld.Foe(9,240,216);boss.direction=-1;boss.attackCooldown=0;w.foes.add(boss);w.immunity=100;
         w.update(.01f,50,206);check(boss.attackTime>1,"boss starts windup in range");float position=boss.x;
         for(int i=0;i<40;i++)w.update(.01f,50,206);check(boss.x==position,"boss holds position while attacking");

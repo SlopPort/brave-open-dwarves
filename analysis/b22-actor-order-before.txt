@@ -1,0 +1,4 @@
+Exception in thread "main" java.lang.AssertionError: earlier actor expires shared clock before later return initializer type 10
+	at BossTest.check(BossTest.java:3)
+	at BossTest.returnOrdering(BossTest.java:13)
+	at BossTest.main(BossTest.java:19)

@@ -8,7 +8,7 @@ Sprawdzone: **2026-11-13**. Podstawa: bieżący kod i historia Git, nie tylko od
 - Bieżący zakres: częściowe prace nad pięcioma bossami, punkty W-23, kontakt C-31–C-33, trafienia C-34 i odrodzenia B-09. Historia kodu i szczegółowe raporty poniżej.
 - W repozytorium są nowsze prace niż wersja 0.32 opisana w starszym TODO i w historii rozmowy.
 - Bieżący plan: [TODO-1.0.md](TODO-1.0.md). [TODO.md](TODO.md) zachowano jako starszą listę.
-- Najnowszy zapisany wynik: APK **0.37-b09-regular-return** (manifest0.37.0), PC **PASS /880000 kroków**, Huawei **271/271 PASS**, ReachReport **42/55**. [Raport B-09](analysis/TESTS-B09-REGULAR-RETURN-2026-11-13.md).
+- Najnowszy zapisany wynik: APK **0.37-b22-actor-order** (manifest0.37.0), PC **PASS /880000 kroków**, Huawei **275/275 PASS**, ReachReport **42/55**. [Raport B-22](analysis/TESTS-B22-ACTOR-ORDER-2026-11-13.md).
 - Ten przegląd dokumentacji sprawdza istniejące raporty i historię kodu; nie oznacza ponownego uruchomienia testów ani nowego wydania.
 
 ## Wykonane i objęte testami komputerowymi
@@ -228,3 +228,6 @@ Nadal otwarte: 13 map niepotwierdzonych przez przybliżony ReachReport, migracja
 
 ## B-19 — skryptowe zwycięstwa, 2026-11-13
 Dodano standardową bramkę integracyjną: pięć oryginalnych map bossów, pełne HP, wielokrotne zwykłe ataki wojownika, śmierć/nagroda i otwarcie wyjścia przez GameSession. Wszystkie pięć przypadków PASS; pełny PC PASS880000 kroków/55 map. [Zakres, wyniki i ograniczenia](analysis/TESTS-B19-SCRIPTED-VICTORY-2026-11-13.md). Bohater ma odporność i skryptowo podąża za celem, więc B-20/ręczna kampania pozostają otwarte. Tylko testy/dokumentacja: bez nowego APK ani ponowienia Huawei; ostatni Android B-09:271/271.
+
+## B-22 — odradzanie w kolejności aktorów, 2026-11-13
+Usunięto osobny przebieg wszystkich powrotów przed żywymAI. Powrót teraz resetuje wspólne zegary w miejscu danego aktora, zgodnie z pętlą415840. Regresja wykryła błąd przed zmianą; PC PASS880000/55 map (w tym B-19), Huawei275/275, Reach42/55. [Dowód, logi i ograniczenia](analysis/TESTS-B22-ACTOR-ORDER-2026-11-13.md). APK0.37-b22-actor-order zachowany/zainstalowany, podpisy i brak zasobów potwierdzone; zapisv24. Nie zamyka całej kolejności slotów/RNG/pocisków ani ręcznej kampanii.

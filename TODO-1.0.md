@@ -1,6 +1,6 @@
 # Brave Open Dwarves: droga do 1.0
 
-Stan sprawdzony 2026-11-13: manifest/build **0.37**; prace B-12/B-13/B-14 nadal częściowe. Najnowszy APK **0.37-b09-regular-return**, zapis **v24**: PC **PASS /880000 kroków na55 mapach**, Huawei **271/271 PASS**, ReachReport **42/55**. Raporty w STATUS.md; nie oznacza to ukończenia0.38 ani ręcznego przejścia kampanii.
+Stan sprawdzony 2026-11-13: manifest/build **0.37**; prace B-12/B-13/B-14 nadal częściowe. Najnowszy APK **0.37-b22-actor-order**, zapis **v24**: PC **PASS /880000 kroków na55 mapach**, Huawei **275/275 PASS**, ReachReport **42/55**. Raporty w STATUS.md; nie oznacza to ukończenia0.38 ani ręcznego przejścia kampanii.
 
 Korekta podparcia B-12/B-13/B-16: wystarcza jeden punkt; szerokość tryb0 minotaura/ognistego106. Wcześniejsze opisy wymagania obu punktów są nieaktualne. Raport `analysis/TESTS-BOSS-FOOTING-2026-11-11.md`.
 
@@ -77,6 +77,8 @@ Niezależne strumienie: dźwięk (`S`), UI (`U`), analiza przedmiotów (`W`). Fi
 - [x] B-08 Powrót9/10/12 wywołuje initializerWalkLeft;10/12 ponownie losują wspólne zegary,9 zachowuje upływ globalnego terminu ataku podczas nieaktywności. Korekta wcześniejszego opisuDead. PC PASS880000, Huawei258/258 i obraz (`analysis/TESTS-B08-RETURN-INIT-2026-11-13.md`); pełna kolejnośćAI/RNG nadal otwarta.
 
 - [x] B-09 Zwykli przeciwnicy2–6: pełna faza powrotu100/99/40/39/100 kroków, bez zmniejszenia w kroku odrodzenia; śmierć przerywa atak/pauzę. PC PASS880000, Huawei271/271, Reach42/55; raport `analysis/TESTS-B09-REGULAR-RETURN-2026-11-13.md`. Kod, testy i dowody zapisane razem w zmianie B-09.
+
+- [x] B-22 Powrót/animacja śmierci i żywe AI w kolejności listy aktorów zamiast wszystkich powrotów przedAI; regresje obu kolejności typ10/12, PC PASS880000, Huawei275/275, Reach42/55 (`analysis/TESTS-B22-ACTOR-ORDER-2026-11-13.md`). Oryginalne sloty/globalna flaga i pełne RNG pozostają otwarte.
 
 ## 0.34: walidacja [RĘCZNIE]
 
