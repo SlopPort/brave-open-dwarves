@@ -49,6 +49,7 @@ public final class RunState {
         }
     }
     private static boolean validFoeAnimation(int type,int selected){
+        if(type==9)return selected>=0&&selected<=8&&selected!=5&&selected!=6;
         if(type==12)return selected>=0&&(selected<=7||selected>=129&&selected<=135);
         return selected>=0&&selected<=7&&(type==8||type==10||type==11||selected==0)&&!(type==8&&(selected==5||selected==6));
     }
@@ -80,7 +81,7 @@ public final class RunState {
     public void write(File target)throws IOException{
         File temp=new File(target.getParentFile(),target.getName()+".tmp");
         try(DataOutputStream out=new DataOutputStream(new BufferedOutputStream(new FileOutputStream(temp)))){
-            out.writeInt(0x424f4431);out.writeInt(23);out.writeUTF(levelName);out.writeUTF(digest);
+            out.writeInt(0x424f4431);out.writeInt(24);out.writeUTF(levelName);out.writeUTF(digest);
             out.writeFloat(x);out.writeFloat(y);out.writeInt(health);out.writeInt(keys);out.writeInt(treasure);out.writeInt(kills);out.writeInt(facing);out.writeBoolean(wizard);
             out.writeInt(taken.length);for(boolean t:taken)out.writeBoolean(t);
             out.writeInt(foeX.length);for(int i=0;i<foeX.length;i++){out.writeFloat(foeX[i]);out.writeFloat(foeY[i]);out.writeInt(foeHp[i]);out.writeInt(foeDirection[i]);}
@@ -115,7 +116,7 @@ public final class RunState {
         if(source.length()>1000000)throw new IOException("Punkt kontrolny jest za duzy");
         try(DataInputStream in=new DataInputStream(new BufferedInputStream(new FileInputStream(source)))){
             if(in.readInt()!=0x424f4431)throw new IOException("Nieobslugiwany zapis");
-            int version=in.readInt();if(version<1||version>23)throw new IOException("Nieobslugiwany zapis");
+            int version=in.readInt();if(version<1||version>24)throw new IOException("Nieobslugiwany zapis");
             RunState s=new RunState();s.legacyHealth=version<6;s.levelName=in.readUTF();s.digest=in.readUTF();s.x=in.readFloat();s.y=in.readFloat();s.health=in.readInt();s.keys=in.readInt();s.treasure=in.readInt();s.kills=in.readInt();s.facing=in.readInt();s.wizard=in.readBoolean();
             int n=in.readInt();if(n<0||n>20000)throw new IOException("Bledny licznik przedmiotow");s.taken=new boolean[n];for(int i=0;i<n;i++)s.taken[i]=in.readBoolean();
             n=in.readInt();if(n<0||n>20000)throw new IOException("Bledny licznik przeciwnikow");s.foeX=new float[n];s.foeY=new float[n];s.foeHp=new int[n];s.foeDirection=new int[n];

@@ -100,6 +100,7 @@ public final class OriginalGameView extends View {
                 if(enemy.type==8)f=enemy.spiderFrame();
                 if(enemy.type==11)f=enemy.fireFrame();
                 if(enemy.type==12)f=enemy.lichFrame();
+                if(enemy.type==9)f=enemy.wormFrame();
                 if(f!=null){paint.setColor(Color.WHITE);c.drawBitmap(sheet,new Rect(f.x,f.y,f.x+f.width,f.y+f.height),new RectF(enemy.center()-f.width/2f,enemy.y+enemy.height()-f.height,enemy.center()+f.width/2f,enemy.y+enemy.height()),paint);}
                 if(enemy.hp>0){fill(c,enemy.x,enemy.y-12,enemy.width(),5,0xff421f28);fill(c,enemy.x,enemy.y-12,enemy.width()*enemy.hp/enemy.maxHealth(),5,0xffd65c51);}continue;
             }

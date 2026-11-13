@@ -4,11 +4,11 @@ Sprawdzone: **2026-11-13**. Podstawa: bieżący kod i historia Git, nie tylko od
 
 ## Bieżący punkt
 
-- Manifest i `build.ps1`: **0.37**; zapis portu: **v23**.
+- Manifest i `build.ps1`: **0.37**; zapis portu: **v24**.
 - Bieżący zakres: częściowe B-12/B-13/B-14 (minotaur i pająk), punkty W-23 oraz kontakt C-31–C-33. Historia kodu i szczegółowe raporty poniżej.
 - W repozytorium są nowsze prace niż wersja 0.32 opisana w starszym TODO i w historii rozmowy.
 - Bieżący plan: [TODO-1.0.md](TODO-1.0.md). [TODO.md](TODO.md) zachowano jako starszą listę.
-- Najnowszy zapisany wynik: APK **0.37-boss-return-precision** (manifest0.37.0), PC **PASS /880000 kroków**, Huawei **237/237 PASS**, ReachReport **42/55**. [Raport liczników](analysis/TESTS-BOSS-RETURN-PRECISION-2026-11-13.md).
+- Najnowszy zapisany wynik: APK **0.37-worm-anm** (manifest0.37.0), PC **PASS /880000 kroków**, Huawei **243/243 PASS**, ReachReport **42/55**. [Raport ANM robaka](analysis/TESTS-WORM-ANM-2026-11-13.md).
 - Ten przegląd dokumentacji sprawdza istniejące raporty i historię kodu; nie oznacza ponownego uruchomienia testów ani nowego wydania.
 
 ## Wykonane i objęte testami komputerowymi
@@ -202,3 +202,6 @@ Dokładne graniceW106/H bieżącej ANM, kotwica stóp i pełne połówki pocisku
 
 ## B-05 — precyzja robaka/minotaura, 2026-11-13
 Usunięto dryf float długiego licznika przez zachowanie reszty oraz skracanie nowej fazy powrotu100→99 w tym samym kroku. Regresja wykryła błąd przed zmianą; PC PASS880000 (75 kroków z plikiem po37), Huawei237/237, ReachReport42/55. APK0.37-boss-return-precision zachowany i zainstalowany; zapisv23 bez zmian. [Raport](analysis/TESTS-BOSS-RETURN-PRECISION-2026-11-13.md). Pozostała zgodność bossów i ręczna kampania nadal otwarte.
+
+## B-10a — animacje robaka, 2026-11-13
+Wybrana natywna ANM i własny zegar robaka sterują rysowaniem oraz wymiarami kontaktu/trafienia. Obie kierunkowe śmierci i ich zachowanie w powrocie zapisane wv24; fixturev23/walidacja sprawdzone. PC PASS880000, Huawei243/243 oraz ocena kontrolowanych obrazów, ReachReport42/55. APK0.37-worm-anm zachowany i zainstalowany. [Raport](analysis/TESTS-WORM-ANM-2026-11-13.md). Patrol/grawitacja/warunek ataku i emisja pocisku nadal otwarte (B-06).
