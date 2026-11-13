@@ -543,8 +543,8 @@ public final class CombatWorld {
     }
     private boolean projectileHits(Foe f,Bolt b){
         // EXE 0x4168cd..0x41693a: width(arg0), height(arg0), feet anchor and full shot half-extents.
-        if(f.type==10||f.type==8||f.type==9||f.type==11||f.type==12){int w=f.contactWidth()/2,h=f.contactHeight()/2;return Math.abs(f.center()-(int)b.x)<w+b.width()/2&&Math.abs(f.y+f.height()-1-h-(int)b.y)<h+b.height()/2;}
-        return Math.abs(f.center()-b.x)<f.width()/2+(exactHit(b.kind)?b.width()/2:7)&&Math.abs(f.y+f.height()/2-b.y)<f.height()/2+(exactHit(b.kind)?b.height()/2:8);
+        int w=f.contactWidth()/2,h=f.contactHeight()/2;
+        return Math.abs(f.center()-(int)b.x)<w+b.width()/2&&Math.abs(f.y+f.height()-1-h-(int)b.y)<h+b.height()/2;
     }
     public void update(float dt,float heroX,float heroY){update(dt,heroX,heroY,true);}
     public void update(float dt,float heroX,float heroY,boolean wizard){beginHeroStep(dt,heroX,heroY,wizard);updateWorld(dt,heroX,heroY);}

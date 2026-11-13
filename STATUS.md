@@ -8,7 +8,7 @@ Sprawdzone: **2026-11-13**. Podstawa: bieżący kod i historia Git, nie tylko od
 - Bieżący zakres: częściowe B-12/B-13/B-14 (minotaur i pająk), punkty W-23 oraz kontakt C-31–C-33. Historia kodu i szczegółowe raporty poniżej.
 - W repozytorium są nowsze prace niż wersja 0.32 opisana w starszym TODO i w historii rozmowy.
 - Bieżący plan: [TODO-1.0.md](TODO-1.0.md). [TODO.md](TODO.md) zachowano jako starszą listę.
-- Najnowszy zapisany wynik: APK **0.37-b08-return-init** (manifest0.37.0), PC **PASS /880000 kroków**, Huawei **258/258 PASS**, ReachReport **42/55**. [Raport B-08](analysis/TESTS-B08-RETURN-INIT-2026-11-13.md).
+- Najnowszy zapisany wynik: APK **0.37-regular-projectile** (manifest0.37.0), PC **PASS /880000 kroków**, Huawei **263/263 PASS**, ReachReport **42/55**. [Raport C-34](analysis/TESTS-REGULAR-PROJECTILE-2026-11-13.md).
 - Ten przegląd dokumentacji sprawdza istniejące raporty i historię kodu; nie oznacza ponownego uruchomienia testów ani nowego wydania.
 
 ## Wykonane i objęte testami komputerowymi
@@ -214,3 +214,6 @@ Usunięto1px przesunięcia u pająka/minotaura/ognistego/licza, licząc offset o
 
 ## B-08 — korekta wspólnej inicjalizacji, 2026-11-13
 Ścieżka415460 wywołuje ponownie typowy initializer: robak/minotaur/licz wybieraWalkLeft, a10/12 resetują wspólne zegary. Robak zachowuje absolutny termin+32, więc czas upływa także podczas nieaktywności. To zastępuje wcześniejsze opisyDead jako nowej fazy powrotu; stare raporty oznaczono korektą. PC PASS880000, Huawei258/258 i poprawiony obraz powrotu licza, ReachReport42/55. APK0.37-b08-return-init zachowany i zainstalowany; zapisv24. [Raport](analysis/TESTS-B08-RETURN-INIT-2026-11-13.md). Pełna kolejnośćAI/RNG i pozostałe braki nadal otwarte.
+
+## C-34 — trafienia w zwykłych przeciwników, 2026-11-13
+Typy2..6 używają pełnych połówek pocisku, natywnych wymiarów i środka od stóp, jak bossowie; usunięto stary fallback7/8px. Regresja wykryła błąd przed zmianą. PC PASS880000 i20 granic, Huawei263/263, ReachReport42/55. APK0.37-regular-projectile zachowany i zainstalowany; zapisv24 bez zmian. [Raport](analysis/TESTS-REGULAR-PROJECTILE-2026-11-13.md). Pełna kolejność walki, fizyka map i ręczna kampania nadal otwarte.

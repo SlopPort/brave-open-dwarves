@@ -1,6 +1,6 @@
 # Brave Open Dwarves: droga do 1.0
 
-Stan sprawdzony 2026-11-13: manifest/build **0.37**; prace B-12/B-13/B-14 nadal częściowe. Najnowszy APK **0.37-b08-return-init**, zapis **v24**: PC **PASS /880000 kroków na55 mapach**, Huawei **258/258 PASS**, ReachReport **42/55**. Raporty w STATUS.md; nie oznacza to ukończenia0.38 ani ręcznego przejścia kampanii.
+Stan sprawdzony 2026-11-13: manifest/build **0.37**; prace B-12/B-13/B-14 nadal częściowe. Najnowszy APK **0.37-regular-projectile**, zapis **v24**: PC **PASS /880000 kroków na55 mapach**, Huawei **263/263 PASS**, ReachReport **42/55**. Raporty w STATUS.md; nie oznacza to ukończenia0.38 ani ręcznego przejścia kampanii.
 
 Korekta podparcia B-12/B-13/B-16: wystarcza jeden punkt; szerokość tryb0 minotaura/ognistego106. Wcześniejsze opisy wymagania obu punktów są nieaktualne. Raport `analysis/TESTS-BOSS-FOOTING-2026-11-11.md`.
 
@@ -157,6 +157,7 @@ Zależy od F-02.
 - [x] C-31 Osłona przy kontakcie: ochrona zdrowia, typ5 maga/typ1 wojownika, damage5 lub0/1 bossów, odporności i zapis fazy v16 z migracją (PC PASS880000, Huawei128/128, `analysis/TESTS-SHIELD-CONTACT-2026-11-11.md`). Dźwięk pozostaje otwarty; punkty dodano w W-23.
 - [x] C-32 Kontakt przed zwykłym ruchem bohatera/AI, natychmiastowy odrzut i ochrona odliczana po kontakcie (PC PASS880000, Huawei144/144, `analysis/TESTS-CONTACT-ORDER-2026-11-11.md`). Pełna kolejność pozostałych etapów nadal otwarta.
 - [x] C-33 Osobna flaga aktywności kontaktu, granica ostatniego kroku stanu6, zapis v20 i migracja19 (PC PASS880000, Huawei169/169, `analysis/TESTS-FOE-CONTACT-FLAG-2026-11-11.md`).
+- [x] C-34 Wspólny natywny prostokąt trafień pocisków także dla zwykłych typów2..6: pełne połówki pocisku, ostre granice i środek od stóp. Regresja przed zmianą, PC PASS880000/20 granic, Huawei263/263 (`analysis/TESTS-REGULAR-PROJECTILE-2026-11-13.md`). Pełna kolejność pocisków iF-02/F-03 nadal otwarte.
 
 ## 0.37: przeciwnicy [PC]
 
