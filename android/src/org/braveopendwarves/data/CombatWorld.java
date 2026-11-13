@@ -619,15 +619,17 @@ public final class CombatWorld {
             int lichPatrolDirection=f.direction;
             int minoPatrolDirection=f.direction,minoProbeWidth=f.type==10?f.bodyWidth():0;
             float patrolStartX=f.x;
-            boolean wall=(f.type==10||f.type==11||f.type==12)?bossWall(f,3):f.type==8?bossWall(f,4):level.solid(front,(int)((f.y+height/2)/64));
+            boolean wall=(f.type==9||f.type==10||f.type==11||f.type==12)?bossWall(f,3):f.type==8?bossWall(f,4):level.solid(front,(int)((f.y+height/2)/64));
             boolean ledge=f.type==8?!bossFooting(f,f.direction*32,f.bodyWidth()):f.type!=3&&grounded&&!level.solid(front,feet);
             // EXE409244..40927a /40930f..409345:4px only after side and paired +/-32 floor probes.
             if(f.type==8){f.vy=0;if(f.attackTime<=0){if(wall||ledge)f.direction=-f.direction;else f.x+=f.direction*OriginalClock.speed(4)*dt;}}
+            // EXE40986b..409899 /409919..409947: no gravity; side and forward floor before3px step.
+            if(f.type==9){f.vy=0;if(f.attackTime<=0){if(wall||!bossFooting(f,f.direction*32,f.bodyWidth()))f.direction=-f.direction;else f.x+=f.direction*OriginalClock.speed(3)*dt;}}
             if(minoPatrol){if(wall)f.direction=-f.direction;else f.x+=f.direction*OriginalClock.speed(3)*dt;}
             if(firePatrol){if(wall)f.direction=-f.direction;else f.x+=f.direction*OriginalClock.speed(3)*dt;}
             if(lichPatrol){if(wall)f.direction=-f.direction;else f.x+=f.direction*OriginalClock.speed(3)*dt;}
-            if(f.type!=8&&f.type!=10&&f.type!=11&&f.type!=12&&f.type!=2&&f.type!=3&&f.type!=4&&f.type!=5&&f.type!=6&&(wall||ledge)&&(f.turnCooldown<=0||f.type==9)&&f.attackTime<=0){f.direction=-f.direction;f.turnCooldown=.15f;}
-            else if(f.type!=8&&f.type!=10&&f.type!=11&&f.type!=12&&f.type!=2&&f.type!=3&&f.type!=4&&f.type!=5&&f.type!=6&&!wall&&!ledge&&f.attackTime<=0)f.x+=f.direction*(f.type==8?OriginalClock.speed(4):f.type==9||f.type==10||f.type==11||f.type==12?OriginalClock.speed(3):55)*dt;
+            if(f.type!=8&&f.type!=9&&f.type!=10&&f.type!=11&&f.type!=12&&f.type!=2&&f.type!=3&&f.type!=4&&f.type!=5&&f.type!=6&&(wall||ledge)&&(f.turnCooldown<=0||f.type==9)&&f.attackTime<=0){f.direction=-f.direction;f.turnCooldown=.15f;}
+            else if(f.type!=8&&f.type!=9&&f.type!=10&&f.type!=11&&f.type!=12&&f.type!=2&&f.type!=3&&f.type!=4&&f.type!=5&&f.type!=6&&!wall&&!ledge&&f.attackTime<=0)f.x+=f.direction*(f.type==8?OriginalClock.speed(4):f.type==9||f.type==10||f.type==11||f.type==12?OriginalClock.speed(3):55)*dt;
             if(f.type==10&&f.attackTime<=0){
                 // EXE state3: enter without moving, then four pixels down per tick; no lateral drift.
                 if(minoFalling){f.y+=OriginalClock.speed(4)*dt;if(bossFooting(f)){int row=Math.floorDiv((int)(f.y+height),64);f.y=row*64-height;f.vy=0;}}
@@ -643,7 +645,7 @@ public final class CombatWorld {
                 if(lichFalling){f.y+=OriginalClock.speed(4)*dt;if(bossFooting(f)){int row=Math.floorDiv((int)(f.y+height),64);f.y=row*64-height;f.vy=0;}}
                 else f.vy=grounded?0:OriginalClock.speed(4);
             }
-            if(f.type!=8&&f.type!=10&&f.type!=11&&f.type!=12&&f.type!=3&&f.type!=2&&f.type!=4&&f.type!=5&&f.type!=6){
+            if(f.type!=8&&f.type!=9&&f.type!=10&&f.type!=11&&f.type!=12&&f.type!=3&&f.type!=2&&f.type!=4&&f.type!=5&&f.type!=6){
                 f.vy+=1000*dt;float ny=f.y+f.vy*dt;
                 int row=(int)((ny+height)/64);
                 if(f.vy>=0&&(level.solid((int)((f.x+3)/64),row)||level.solid((int)((f.x+f.width()-3)/64),row))){ny=row*64-height;f.vy=0;}
@@ -666,8 +668,8 @@ public final class CombatWorld {
                 else{float distance=(heroX+16-f.center())*f.direction;int spiderFeet=(int)f.y+height-1,heroBottom=(int)heroY+49;boolean sameLevel=(heroBottom>=spiderFeet-64&&heroBottom<=spiderFeet)||(heroBottom-37>=spiderFeet-64&&heroBottom-37<=spiderFeet)||(heroBottom-75>=spiderFeet-64&&heroBottom-75<=spiderFeet);if(f.x!=patrolStartX&&webbed<=0&&f.attackCooldown<-.000001f&&distance>=32&&distance<384&&sameLevel)f.attackTime=OriginalClock.seconds(29);}
             }
             if(f.type==9){
-                if(f.attackTime>0){float before=f.attackTime;f.attackTime=Math.max(0,f.attackTime-dt);if(before>OriginalClock.seconds(60)&&f.attackTime<=OriginalClock.seconds(60))bolts.add(new Bolt(f.center()+f.direction*85,f.y+height-15,f.direction*OriginalClock.speed(10),true,25));if(f.attackTime==0)f.attackCooldown=OriginalClock.seconds(50+randomBelow(40)-20);}
-                else{float distance=(heroX+16-f.center())*f.direction;int bossFeet=(int)f.y+height-1,heroBottom=(int)heroY+49;boolean level9=(heroBottom>=bossFeet-64&&heroBottom<=bossFeet)||(heroBottom-37>=bossFeet-64&&heroBottom-37<=bossFeet)||(heroBottom-75>=bossFeet-64&&heroBottom-75<=bossFeet);if(f.attackCooldown<=0&&distance>=128&&distance<384&&level9)f.attackTime=OriginalClock.seconds(79);}
+                if(f.attackTime>0){float before=f.attackTime;f.attackTime=Math.max(0,f.attackTime-dt);if(before>OriginalClock.seconds(60)&&f.attackTime<=OriginalClock.seconds(60))bolts.add(new Bolt(f.center()+f.direction*(f.bodyWidth()/2),f.y+height-1-15,f.direction*OriginalClock.speed(10),true,25));if(f.attackTime==0)f.attackCooldown=OriginalClock.seconds(50+randomBelow(40)-20);}
+                else{float distance=(heroX+16-f.center())*f.direction;int bossFeet=(int)f.y+height-1,heroBottom=(int)heroY+49;boolean level9=(heroBottom>=bossFeet-64&&heroBottom<=bossFeet)||(heroBottom-37>=bossFeet-64&&heroBottom-37<=bossFeet)||(heroBottom-75>=bossFeet-64&&heroBottom-75<=bossFeet);if(f.x!=patrolStartX&&f.attackCooldown<-.000001f&&distance>=128&&distance<384&&level9)f.attackTime=OriginalClock.seconds(79);}
             }
             if(f.type==10){
                 // EXE 0x408a85..0x408aae: face the current hero on every state-9 tick.

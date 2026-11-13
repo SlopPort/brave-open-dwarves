@@ -8,7 +8,7 @@ Sprawdzone: **2026-11-13**. Podstawa: bieżący kod i historia Git, nie tylko od
 - Bieżący zakres: częściowe B-12/B-13/B-14 (minotaur i pająk), punkty W-23 oraz kontakt C-31–C-33. Historia kodu i szczegółowe raporty poniżej.
 - W repozytorium są nowsze prace niż wersja 0.32 opisana w starszym TODO i w historii rozmowy.
 - Bieżący plan: [TODO-1.0.md](TODO-1.0.md). [TODO.md](TODO.md) zachowano jako starszą listę.
-- Najnowszy zapisany wynik: APK **0.37-worm-anm** (manifest0.37.0), PC **PASS /880000 kroków**, Huawei **243/243 PASS**, ReachReport **42/55**. [Raport ANM robaka](analysis/TESTS-WORM-ANM-2026-11-13.md).
+- Najnowszy zapisany wynik: APK **0.37-b06-worm-patrol** (manifest0.37.0), PC **PASS /880000 kroków**, Huawei **247/247 PASS**, ReachReport **42/55**. [Raport B-06](analysis/TESTS-B06-WORM-PATROL-2026-11-13.md).
 - Ten przegląd dokumentacji sprawdza istniejące raporty i historię kodu; nie oznacza ponownego uruchomienia testów ani nowego wydania.
 
 ## Wykonane i objęte testami komputerowymi
@@ -205,3 +205,6 @@ Usunięto dryf float długiego licznika przez zachowanie reszty oraz skracanie n
 
 ## B-10a — animacje robaka, 2026-11-13
 Wybrana natywna ANM i własny zegar robaka sterują rysowaniem oraz wymiarami kontaktu/trafienia. Obie kierunkowe śmierci i ich zachowanie w powrocie zapisane wv24; fixturev23/walidacja sprawdzone. PC PASS880000, Huawei243/243 oraz ocena kontrolowanych obrazów, ReachReport42/55. APK0.37-worm-anm zachowany i zainstalowany. [Raport](analysis/TESTS-WORM-ANM-2026-11-13.md). Patrol/grawitacja/warunek ataku i emisja pocisku nadal otwarte (B-06).
+
+## B-06 — patrol i strzał robaka, 2026-11-13
+Odtworzono sondy ANM/bok i podłoże±32 przed3px ruchem, natychmiastowy zwrot, brak grawitacji i atak po udanym kroku. Emisja ma kierunkoweW/2 i pionfeet-15. Finalny PC PASS880000, Huawei247/247, ReachReport42/55. APK0.37-b06-worm-patrol zachowany i zainstalowany; zapisv24. [Raport](analysis/TESTS-B06-WORM-PATROL-2026-11-13.md). Fuzz nie widział25, ale dedykowane testy strzału PC/device przeszły; pełna ręczna walka nadal otwarta. B-07 zapisuje audyt kotwic innych bossów.
