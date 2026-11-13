@@ -249,11 +249,12 @@ public final class GameSession {
         combat.viewportY = Math.max(0, Math.min(level.height * 64 - 420, y - 180));
         combat.viewportWidth = 960;
         int healthBefore = combat.health;
+        collectItems(true); // Item20 must freeze foes during the collection step.
         combat.updateWorld(dt, x, y);
         if (combat.health < healthBefore && combat.health > 0) startHitReaction();
         environment.update(dt, x, y, combat);
         if (combat.health <= 0) { resetInput(); return; }
-        collectItems();
+        collectItems(false);
         // EXE416fe1..41700e checks the map number, not a periodic ten-tick clock.
         if (combat.levelNumber % 10 == 0 && combat.bossHealth() <= 0 && door.progress < 0) { door.unlock(); host.doorSound(); }
         if (door.update(dt, keys, centerX(), feetY(), ground)) advance();
@@ -365,12 +366,14 @@ public final class GameSession {
         y = Math.max(0, Math.min(level.height * 64 - 50, ny));
     }
 
-    private void collectItems() {
+    private void collectItems(boolean freezeOnly) {
         for (OriginalLevel.Item item : level.items) {
+            if ((item.type==20)!=freezeOnly) continue;
             if (item.taken || Math.abs(item.x - x - 16) >= 25 || Math.abs(item.y - y - 25) >= 35 || !ItemRules.supported(item.type)) continue;
             item.taken = true;
             treasure++;
             if (item.type >= 41 && item.type <= 43) keys |= 1 << (item.type - 41);
+            if(ItemRules.freezeTicks(item.type)>0)combat.foeFreezeTicks=ItemRules.freezeTicks(item.type);
             combat.collectPowerOrb(item.type);
             combat.replenishEnergy(item.type);
             combat.health = Math.min(20, combat.health + ItemRules.healing(item.type));

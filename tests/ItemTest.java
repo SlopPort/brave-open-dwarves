@@ -2,6 +2,7 @@ import org.braveopendwarves.data.*;
 public final class ItemTest {
     static void check(boolean b,String s){if(!b)throw new AssertionError(s);}
     public static void main(String[] args)throws Exception{
+        check(ItemRules.supported(20),"time-stop item20 is collectable");
         check(ItemRules.score(1)==70&&ItemRules.score(31)==1300&&ItemRules.score(68)==600,"original score table");
         check(ItemRules.score(-1)==0&&ItemRules.score(1000)==0,"unknown scores bounded");
         check(ItemRules.healing(31)==0&&ItemRules.healing(40)==20&&ItemRules.healing(44)==5&&ItemRules.healing(45)==10&&ItemRules.healing(46)==2,"healing IDs and scaled amounts");

@@ -1,0 +1,3 @@
+Exception in thread "main" java.lang.AssertionError: time-stop item20 is collectable
+	at ItemTest.check(ItemTest.java:3)
+	at ItemTest.main(ItemTest.java:5)

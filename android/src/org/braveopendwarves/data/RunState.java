@@ -11,6 +11,8 @@ public final class RunState {
     public float immunity,webbed,energyClock;
     /** Version16: modulo-four contact shield clock. Older checkpoints start at zero. */
     public float contactClock;
+    /** Version25: global item20 freeze timer; older checkpoints default to zero. */
+    public float foeFreezeTicks;
     public float[] environment={0,0,128,0};
     public int[] energy={25,0,0,0};
     public int[] abilityLevels={1,0,0,0};
@@ -39,8 +41,8 @@ public final class RunState {
     public float[][] liftState=new float[0][];
     public float[] combatTimers;
     public float[][] bolts=new float[0][];
-    public void captureCombat(CombatWorld world){combatTimers=world.saveTimers();bolts=world.saveBolts();contactClock=world.contactClock;defeatScore=world.defeatScore;}
-    public void restoreCombat(CombatWorld world){if(combatTimers!=null)world.loadTimers(combatTimers);world.loadBolts(bolts);world.contactClock=contactClock;world.defeatScore=defeatScore;}
+    public void captureCombat(CombatWorld world){combatTimers=world.saveTimers();bolts=world.saveBolts();contactClock=world.contactClock;defeatScore=world.defeatScore;foeFreezeTicks=world.foeFreezeTicks;}
+    public void restoreCombat(CombatWorld world){if(combatTimers!=null)world.loadTimers(combatTimers);world.loadBolts(bolts);world.contactClock=contactClock;world.defeatScore=defeatScore;world.foeFreezeTicks=foeFreezeTicks;}
     public void captureFoes(CombatWorld world){
         int n=world.foes.size();foeX=new float[n];foeY=new float[n];foeHp=new int[n];foeDirection=new int[n];foeAnimation=new int[n];foeContact=new int[n];foeMotion=new float[n][6];foeAi=new float[n][FOE_AI_FIELDS];
         for(int i=0;i<n;i++){
@@ -81,7 +83,7 @@ public final class RunState {
     public void write(File target)throws IOException{
         File temp=new File(target.getParentFile(),target.getName()+".tmp");
         try(DataOutputStream out=new DataOutputStream(new BufferedOutputStream(new FileOutputStream(temp)))){
-            out.writeInt(0x424f4431);out.writeInt(24);out.writeUTF(levelName);out.writeUTF(digest);
+            out.writeInt(0x424f4431);out.writeInt(25);out.writeUTF(levelName);out.writeUTF(digest);
             out.writeFloat(x);out.writeFloat(y);out.writeInt(health);out.writeInt(keys);out.writeInt(treasure);out.writeInt(kills);out.writeInt(facing);out.writeBoolean(wizard);
             out.writeInt(taken.length);for(boolean t:taken)out.writeBoolean(t);
             out.writeInt(foeX.length);for(int i=0;i<foeX.length;i++){out.writeFloat(foeX[i]);out.writeFloat(foeY[i]);out.writeInt(foeHp[i]);out.writeInt(foeDirection[i]);}
@@ -98,6 +100,7 @@ public final class RunState {
             out.writeFloat(contactClock);out.writeInt(defeatScore);
             for(int i=0;i<foeX.length;i++)out.writeByte(foeAnimation==null?0:foeAnimation[i]);
             for(int i=0;i<foeX.length;i++)out.writeByte(foeContact==null?1:foeContact[i]);
+            out.writeFloat(foeFreezeTicks);
         }
         File backup=new File(target.getPath()+".bak");
         if(target.exists()){
@@ -116,7 +119,7 @@ public final class RunState {
         if(source.length()>1000000)throw new IOException("Punkt kontrolny jest za duzy");
         try(DataInputStream in=new DataInputStream(new BufferedInputStream(new FileInputStream(source)))){
             if(in.readInt()!=0x424f4431)throw new IOException("Nieobslugiwany zapis");
-            int version=in.readInt();if(version<1||version>24)throw new IOException("Nieobslugiwany zapis");
+            int version=in.readInt();if(version<1||version>25)throw new IOException("Nieobslugiwany zapis");
             RunState s=new RunState();s.legacyHealth=version<6;s.levelName=in.readUTF();s.digest=in.readUTF();s.x=in.readFloat();s.y=in.readFloat();s.health=in.readInt();s.keys=in.readInt();s.treasure=in.readInt();s.kills=in.readInt();s.facing=in.readInt();s.wizard=in.readBoolean();
             int n=in.readInt();if(n<0||n>20000)throw new IOException("Bledny licznik przedmiotow");s.taken=new boolean[n];for(int i=0;i<n;i++)s.taken[i]=in.readBoolean();
             n=in.readInt();if(n<0||n>20000)throw new IOException("Bledny licznik przeciwnikow");s.foeX=new float[n];s.foeY=new float[n];s.foeHp=new int[n];s.foeDirection=new int[n];
@@ -138,6 +141,7 @@ public final class RunState {
             if(version>=17)s.defeatScore=in.readInt();
             if(version>=18){s.foeAnimation=new int[s.foeX.length];for(int i=0;i<s.foeAnimation.length;i++)s.foeAnimation[i]=in.readUnsignedByte();}
             if(version>=20){s.foeContact=new int[s.foeX.length];for(int i=0;i<s.foeContact.length;i++)s.foeContact[i]=in.readUnsignedByte();}
+            if(version>=25)s.foeFreezeTicks=in.readFloat();
             if(in.read()!=-1)throw new IOException("Nadmiarowe dane zapisu");return s;
         }
     }
@@ -154,6 +158,7 @@ public final class RunState {
         if(abilityLevels==null||abilityLevels.length!=4||!CombatWorld.spellImplemented(selectedSpell))throw new IOException("Nieprawidlowy wybor czaru");
         for(int levelValue:abilityLevels)if(levelValue<0||levelValue>255)throw new IOException("Nieprawidlowy poziom umiejetnosci");
         if(abilityLevels[selectedSpell%4]<selectedSpell/4+1)throw new IOException("Zapis wybral zablokowany czar");
+        if(Float.isNaN(foeFreezeTicks)||Float.isInfinite(foeFreezeTicks)||foeFreezeTicks<0||foeFreezeTicks>500)throw new IOException("Nieprawidlowy czas zatrzymania przeciwnikow");
         if(Float.isNaN(contactClock)||Float.isInfinite(contactClock)||contactClock<0||contactClock>=4)throw new IOException("Nieprawidlowy zegar kontaktu");
         if(combatTimers!=null&&!CombatWorld.validTimers(combatTimers))throw new IOException("Nieprawidlowe liczniki ataku");
         if(bolts==null||bolts.length>CombatWorld.MAX_SAVED_BOLTS)throw new IOException("Nieprawidlowy licznik pociskow");

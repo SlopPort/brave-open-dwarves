@@ -1,6 +1,6 @@
 # Brave Open Dwarves: droga do 1.0
 
-Stan sprawdzony 2026-11-13: manifest/build **0.37**; prace B-12/B-13/B-14 nadal częściowe. Najnowszy APK **0.37-b22-actor-order**, zapis **v24**: PC **PASS /880000 kroków na55 mapach**, Huawei **275/275 PASS**, ReachReport **42/55**. Raporty w STATUS.md; nie oznacza to ukończenia0.38 ani ręcznego przejścia kampanii.
+Stan sprawdzony 2026-11-13: manifest/build **0.37**; prace B-12/B-13/B-14 nadal częściowe. Najnowszy APK **0.37-w24-time-stop**, zapis **v25**: PC **PASS /880000 kroków na55 mapach**, Huawei **290/290 PASS**, ReachReport **42/55**. Raporty w STATUS.md; nie oznacza to ukończenia0.38 ani ręcznego przejścia kampanii.
 
 Korekta podparcia B-12/B-13/B-16: wystarcza jeden punkt; szerokość tryb0 minotaura/ognistego106. Wcześniejsze opisy wymagania obu punktów są nieaktualne. Raport `analysis/TESTS-BOSS-FOOTING-2026-11-11.md`.
 
@@ -234,6 +234,7 @@ Zależy od F-02.
 - [ ] W-21 Bot przejścia map bez wrogów, raport blokad
 - [ ] W-22 Wydanie 0.39
 - [x] W-23 Punkty za pokonanie według tabeli EXE, pociski/osłona, zachowanie po odrodzeniu, bankowanie mapy i zapis v17 (PC PASS880000, Huawei132/132, `analysis/TESTS-DEFEAT-SCORE-2026-11-11.md`). Efekty/numerki nagród otwarte.
+- [x] W-24 Przedmiot20:500 kroków zatrzymania żywegoAI/ANM, martwe/pociski/bohater/windy nadal działają; zbieranie w tym samym kroku, zapisv25 i migracjav24. PC PASS880000+TimeStopTest, Huawei290/290, Reach42/55 (`analysis/TESTS-W24-TIME-STOP-2026-11-13.md`). Dźwięk i pełna kolejność zbierania pozostają otwarte.
 
 ## 0.40: dźwięk [PC, RĘCZNIE]
 

@@ -421,6 +421,8 @@ public final class CombatWorld {
     private int pendingAttack=1,pendingDirection=1;
     private float pendingSkyX,pendingSkyY;
     public float immunity,cooldown,swing,webbed;
+    /** EXE4b0d74: item20, remaining global ticks; dead actors still update. */
+    public float foeFreezeTicks;
     public float viewportX,viewportY,viewportWidth=960;
     private final OriginalLevel level;
     private LiftWorld lifts;
@@ -551,6 +553,7 @@ public final class CombatWorld {
     /** EXE40a3e3 /40c201: contact is part of the hero update, before movement and foe updates. */
     public void beginHeroStep(float dt,float heroX,float heroY,boolean wizard){
         if(health<=0)return;
+        foeFreezeTicks=Math.max(0,foeFreezeTicks-dt*OriginalClock.HZ);
         contactClock=(contactClock+dt*OriginalClock.HZ)%4;
         for(Foe f:foes)if(f.hp>0&&f.hiddenTime<=0&&f.contactActive&&immunity<=0){
             int w=f.contactWidth(),h=f.contactHeight();
@@ -579,6 +582,7 @@ public final class CombatWorld {
         Foe lichClocks=lichClocks();mirrorLichClocks();
         // EXE415840 visits each actor once in slot order, including its death/return branch.
         for(Foe f:foes){
+            if(foeFreezeTicks>0&&f.hp>0)continue;
             if((f.type==10||f.type==8||f.type==9||f.type==11||f.type==12)&&f.hp<=0)f.advanceBossAnimation(dt,f.type==9?(f.direction>0?7:8):7);
             if((f.type==2||f.type==3||f.type==4||f.type==5||f.type==6||f.type==8||f.type==9||f.type==10||f.type==12)&&f.hp<=0&&f.respawnTime>0){if(f.type==8||f.type==9||f.type==10||f.type==12){double elapsed=f.flapClock+(double)dt,quantum=Math.ulp(f.respawnTime);float spent=(float)(Math.floor(elapsed/quantum)*quantum);f.respawnTime=Math.max(0,f.respawnTime-spent);f.flapClock=(float)(elapsed-spent);}else f.respawnTime-=dt;if(f.respawnTime<=.0001f){f.respawnTime=0;f.returnedThisStep=true;f.contactActive=false;if(f.type!=4&&f.type!=5&&f.type!=8){f.x=f.spawnX;f.y=f.spawnY;}f.hp=f.maxHealth();initializeReturnedBoss(f);f.direction=randomBelow(2)==0?1:-1;f.hiddenTime=OriginalClock.seconds(f.type==5?39:f.type==4||f.type==8?40:f.type==3?99:100);f.asleep=f.type==3;f.hung=false;if(f.type==8){f.flapClock=0;f.returnedThisStep=true;}if(f.type==10||f.type==12)f.vy=0;if(f.type==9||f.type==10||f.type==12){f.flapClock=0;f.returnedThisStep=true;}kills--;}}
             if(f.hp<=0)continue;

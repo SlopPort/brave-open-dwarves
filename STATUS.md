@@ -4,11 +4,11 @@ Sprawdzone: **2026-11-13**. Podstawa: bieżący kod i historia Git, nie tylko od
 
 ## Bieżący punkt
 
-- Manifest i `build.ps1`: **0.37**; zapis portu: **v24**.
+- Manifest i `build.ps1`: **0.37**; zapis portu: **v25**.
 - Bieżący zakres: częściowe prace nad pięcioma bossami, punkty W-23, kontakt C-31–C-33, trafienia C-34 i odrodzenia B-09. Historia kodu i szczegółowe raporty poniżej.
 - W repozytorium są nowsze prace niż wersja 0.32 opisana w starszym TODO i w historii rozmowy.
 - Bieżący plan: [TODO-1.0.md](TODO-1.0.md). [TODO.md](TODO.md) zachowano jako starszą listę.
-- Najnowszy zapisany wynik: APK **0.37-b22-actor-order** (manifest0.37.0), PC **PASS /880000 kroków**, Huawei **275/275 PASS**, ReachReport **42/55**. [Raport B-22](analysis/TESTS-B22-ACTOR-ORDER-2026-11-13.md).
+- Najnowszy zapisany wynik: APK **0.37-w24-time-stop** (manifest0.37.0), PC **PASS /880000 kroków**, Huawei **290/290 PASS**, ReachReport **42/55**. [Raport W-24](analysis/TESTS-W24-TIME-STOP-2026-11-13.md).
 - Ten przegląd dokumentacji sprawdza istniejące raporty i historię kodu; nie oznacza ponownego uruchomienia testów ani nowego wydania.
 
 ## Wykonane i objęte testami komputerowymi
@@ -60,7 +60,7 @@ Poniżej zachowano wyniki pierwszego audytu na `ffa4eb4`; nowsze wyniki B-10/B-1
 
 - Rozstrzygnąć B-01 i dokończyć F-02/F-03/F-04/F-24; nie zakrywać ograniczeń fizyki nowymi odhaczeniami.
 - Dokończyć B-10, B-12–B-21; części B-13/B-14 są już zaimplementowane i opisane poniżej. B-11 wykonano w opisanym zakresie. Najnowsza bramka Huawei po B-09: 271/271; wcześniejsze liczby opisują historyczne etapy.
-- Przedmioty bez obsługi według aktualnego fuzz: **9, 10, 11, 20, 34, 51, 52, 53, 54, 70, 71, 79, 88, 162, 182**.
+- Przedmioty bez obsługi według aktualnego fuzz: **9, 10, 11, 34, 51, 52, 53, 54, 70, 71, 79, 88, 162, 182**.
 - Punkty za przeciwników dodano w W-23; otwarte pozostają mapy bonusowe, końcowe ekrany i hasła; pełne audio, muzyka, oryginalny HUD/menu i efekty.
 - Przegląd migracji zapisu/awarii, wydajność i temperatura na urządzeniu, ręczna walidacja dotyku/animacji oraz 30 minut stabilnej gry.
 - Ręczne przejście kampanii 1–50 i porównanie z oryginałem nadal nie są wykonane. **Projekt nie jest ukończonym portem 1.0.**
@@ -231,3 +231,6 @@ Dodano standardową bramkę integracyjną: pięć oryginalnych map bossów, peł
 
 ## B-22 — odradzanie w kolejności aktorów, 2026-11-13
 Usunięto osobny przebieg wszystkich powrotów przed żywymAI. Powrót teraz resetuje wspólne zegary w miejscu danego aktora, zgodnie z pętlą415840. Regresja wykryła błąd przed zmianą; PC PASS880000/55 map (w tym B-19), Huawei275/275, Reach42/55. [Dowód, logi i ograniczenia](analysis/TESTS-B22-ACTOR-ORDER-2026-11-13.md). APK0.37-b22-actor-order zachowany/zainstalowany, podpisy i brak zasobów potwierdzone; zapisv24. Nie zamyka całej kolejności slotów/RNG/pocisków ani ręcznej kampanii.
+
+## W-24 — zatrzymanie przeciwników, 2026-11-13
+Przedmiot20 uruchamia500 globalnych kroków zatrzymania żywegoAI/ANM. Martwi wracają, pociski/bohater/windy działają, kontakt nadal może ranić. Efekt działa w kroku zebrania i zachowuje pozostały czas w zapisiev25; wcześniejsze zapisy wczytują się z0. Pełny PC PASS880000, dodatkowy test500 kroków/korupcji, Huawei290/290, Reach42/55. [Dowód EXE, logi i ograniczenia](analysis/TESTS-W24-TIME-STOP-2026-11-13.md). APK0.37-w24-time-stop zainstalowany/zachowany, podpis/brak zasobów potwierdzone. Dźwięk i pełna kolejność przedmiotów pozostają otwarte.
