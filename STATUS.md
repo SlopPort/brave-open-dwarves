@@ -4,11 +4,11 @@ Sprawdzone: **2026-11-13**. Podstawa: bieżący kod i historia Git, nie tylko od
 
 ## Bieżący punkt
 
-- Manifest i `build.ps1`: **0.37**; zapis portu: **v22**.
+- Manifest i `build.ps1`: **0.37**; zapis portu: **v23**.
 - Bieżący zakres: częściowe B-12/B-13/B-14 (minotaur i pająk), punkty W-23 oraz kontakt C-31–C-33. Historia kodu i szczegółowe raporty poniżej.
 - W repozytorium są nowsze prace niż wersja 0.32 opisana w starszym TODO i w historii rozmowy.
 - Bieżący plan: [TODO-1.0.md](TODO-1.0.md). [TODO.md](TODO.md) zachowano jako starszą listę.
-- Najnowszy zapisany wynik: APK **0.37-b04-fire-order** (manifest0.37.0), PC **PASS /880000 kroków**, Huawei **218/218 PASS**, ReachReport **42/55**. [Raport B-04](analysis/TESTS-B04-FIRE-ORDER-2026-11-13.md).
+- Najnowszy zapisany wynik: APK **0.37-lich-anm** (manifest0.37.0), PC **PASS /880000 kroków**, Huawei **224/224 PASS**, ReachReport **42/55**. [Raport ANM licza](analysis/TESTS-LICH-ANM-2026-11-13.md).
 - Ten przegląd dokumentacji sprawdza istniejące raporty i historię kodu; nie oznacza ponownego uruchomienia testów ani nowego wydania.
 
 ## Wykonane i objęte testami komputerowymi
@@ -193,3 +193,6 @@ Odtworzono stałe4px spadania bez dryfu, wejście/lądowanie, przerwę zegarów,
 
 ## B-04 — kolejność losowań, 2026-11-13
 Naprawiono błąd zanotowany przy ruchu licza: ognisty losuje przerwę ataku przed decyzją krawędzi. Nowa regresja wykazała błąd przed zmianą. Pełny PC PASS880000, Huawei218/218, ReachReport42/55. APK0.37-b04-fire-order zachowany i zainstalowany; zapisv22 bez zmian. [Raport](analysis/TESTS-B04-FIRE-ORDER-2026-11-13.md). Oryginalny globalny RNG i pozostałe braki portu nadal otwarte.
+
+## Licz — natywna ANM i zatrzymana klatka, 2026-11-13
+Odtworzono zachowanie brakujących FallLeft/Right: ostatnia klatka/czas zostaje zatrzymana, istniejący Walk restartuje po powrocie. ANM aktora steruje geometrią i widokiem; Dead2x2. Zapisv23 przechowuje źródło zatrzymanej klatki, odczytv22 i walidacja sprawdzone. PC PASS880000, Huawei224/224 oraz ocena kontrolowanych obrazów, ReachReport42/55. APK0.37-lich-anm zachowany i zainstalowany. [Raport](analysis/TESTS-LICH-ANM-2026-11-13.md). Dokładne pociski/efekty/audio i ręczne porównanie nadal otwarte.

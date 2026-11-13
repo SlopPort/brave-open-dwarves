@@ -60,8 +60,8 @@ public final class CombatWorld {
             if(attackTime>0)return new int[]{right?0:5,right?0:1};
             int t=(int)(animClock*OriginalClock.HZ/6+.001f)%4;return new int[]{right?5-t:t,right?0:1};
         }
-        private AnmAnimations minotaurAnimations,spiderAnimations,fireAnimations;
-        /** Selected ANM for types8/10/11; legacy public field name retained.0 is legacy/unselected. */
+        private AnmAnimations minotaurAnimations,spiderAnimations,fireAnimations,lichAnimations;
+        /** Selected ANM for types8/10/11/12; legacy public field name retained.0 is legacy/unselected. */
         public int minotaurAnimation;
         private static final String[] MINO_ANIM={"","WalkRight","WalkLeft","KickRight","KickLeft","FallRight","FallLeft","Dead"};
         private int wantedMinotaurAnimation(){return hp<=0||hiddenTime>0?7:attackTime>0?(direction>0?3:4):vy>0?(direction>0?5:6):(direction>0?1:2);}
@@ -79,11 +79,30 @@ public final class CombatWorld {
         private static final String[] FIRE_ANIM={"","WalkRight","WalkLeft","CastRight","CastLeft","FallRight","FallLeft","Dead"};
         public String fireSequence(){return FIRE_ANIM[minotaurAnimation==0?wantedMinotaurAnimation():minotaurAnimation];}
         public AnmAnimations.Frame fireFrame(){float clock=minotaurAnimation==0&&attackTime>0?OriginalClock.seconds(79)-attackTime:animClock;return fireAnimations==null?null:fireAnimations.sampleNative(fireSequence(),clock*OriginalClock.HZ);}
-        public int bodyWidth(){AnmAnimations.Frame frame=type==10?minotaurFrame():type==8?spiderFrame():type==11?fireFrame():null;return frame==null?width():frame.width;}
-        public int bodyHeight(){AnmAnimations.Frame frame=type==10?minotaurFrame():type==8?spiderFrame():type==11?fireFrame():null;return frame==null?height():frame.height;}
+        private static final String[] LICH_ANIM={"","WalkRight","WalkLeft","CastRight","CastLeft","FallRight","FallLeft","Dead"};
+        /** Bit128 retains the last frame source after an unavailable sequence (EXE401daf). */
+        private void advanceLichAnimation(float dt){
+            int desired=wantedMinotaurAnimation();
+            if(lichAnimations!=null&&lichAnimations.sampleNative(LICH_ANIM[desired],0)==null){
+                if(minotaurAnimation==0)minotaurAnimation=direction>0?1:2;
+                minotaurAnimation|=128;return;
+            }
+            advanceBossAnimation(dt,desired);
+        }
+        public String lichSequence(){return LICH_ANIM[minotaurAnimation==0?wantedMinotaurAnimation():minotaurAnimation&127];}
+        public boolean lichFrameFrozen(){return (minotaurAnimation&128)!=0;}
+        public AnmAnimations.Frame lichFrame(){
+            if(lichAnimations==null)return null;
+            float clock=minotaurAnimation==0&&attackTime>0?OriginalClock.seconds(79)-attackTime:animClock;
+            AnmAnimations.Frame frame=lichAnimations.sampleNative(lichSequence(),clock*OriginalClock.HZ);
+            // Older saves never recorded the last selected frame before falling.
+            return frame==null&&minotaurAnimation==0?lichAnimations.sampleNative(direction>0?"WalkRight":"WalkLeft",clock*OriginalClock.HZ):frame;
+        }
+        public int bodyWidth(){AnmAnimations.Frame frame=type==10?minotaurFrame():type==8?spiderFrame():type==11?fireFrame():type==12?lichFrame():null;return frame==null?width():frame.width;}
+        public int bodyHeight(){AnmAnimations.Frame frame=type==10?minotaurFrame():type==8?spiderFrame():type==11?fireFrame():type==12?lichFrame():null;return frame==null?height():frame.height;}
         /** EXE contact calls width(arg0): types10/11/12 return106; bound actors use ANM height. */
         public int contactWidth(){return type==10||type==11||type==12?106:type==8?bodyWidth():width();}
-        public int contactHeight(){return type==10||type==8||type==11?bodyHeight():height();}
+        public int contactHeight(){return type==10||type==8||type==11||type==12?bodyHeight():height();}
         public int direction=1,hp=2;
         public final int type;
         public int height(){return type==12?105:type==11?80:type==8?122:type==10?118:type==9?40:type==2?25:type==3?54:type==4?105:type==5?90:type==6?32:50;}
@@ -500,6 +519,7 @@ public final class CombatWorld {
     /** Bind user-owned animation data without changing the fixed coordinate anchor or checkpoint layout. */
     public void setSpiderAnimations(AnmAnimations animations){for(Foe f:foes)if(f.type==8)f.spiderAnimations=animations;}
     public void setFireAnimations(AnmAnimations animations){for(Foe f:foes)if(f.type==11)f.fireAnimations=animations;}
+    public void setLichAnimations(AnmAnimations animations){for(Foe f:foes)if(f.type==12)f.lichAnimations=animations;}
     public void setMinotaurAnimations(AnmAnimations animations){for(Foe f:foes)if(f.type==10)f.minotaurAnimations=animations;}
     /** EXE 0x415980/0x415ae0: side points at feet, head and half-height, followed by cabin obstruction0x416060. */
     private boolean bossWall(Foe f,int step){int cx=(int)f.center()+f.direction*(step+f.contactWidth()*3/8),feet=(int)f.y+f.height()-1,h=f.bodyHeight();for(int y:new int[]{feet,feet-h,feet-h/2}){int[] cell=level.cell(Math.floorDiv(cx,64),Math.floorDiv(y,64));if(cell==null||cell[0]!=0)return true;}if(lifts!=null)for(LiftWorld.Lift lift:lifts.lifts)if(lift.blocksSide(f.center(),feet,f.direction,f.contactWidth(),f.contactHeight()))return true;return false;}
@@ -538,7 +558,7 @@ public final class CombatWorld {
         if(health<=0)return;
         webbed=Math.max(0,webbed-dt);cooldown=Math.max(0,cooldown-dt);swing=Math.max(0,swing-dt);
         for(Foe f:foes){f.returnedThisStep=false;if(f.hp<=0)f.contactActive=false;}
-        for(Foe f:foes)if((f.type==10||f.type==8||f.type==11)&&f.hp<=0)f.advanceBossAnimation(dt,7);
+        for(Foe f:foes)if((f.type==10||f.type==8||f.type==11||f.type==12)&&f.hp<=0)f.advanceBossAnimation(dt,7);
         // EXE 0x40eff7: a dead type 2 returns to its spawn cell after 750 ticks, hidden for 100 more.
         for(Foe f:foes)if((f.type==2||f.type==3||f.type==4||f.type==5||f.type==6||f.type==8||f.type==9||f.type==10||f.type==12)&&f.hp<=0&&f.respawnTime>0){if(f.type==8||f.type==12){double elapsed=f.flapClock+(double)dt,quantum=Math.ulp(f.respawnTime);float spent=(float)(Math.floor(elapsed/quantum)*quantum);f.respawnTime=Math.max(0,f.respawnTime-spent);f.flapClock=(float)(elapsed-spent);}else f.respawnTime-=dt;if(f.respawnTime<=.0001f){f.respawnTime=0;f.contactActive=false;if(f.type!=4&&f.type!=5&&f.type!=8){f.x=f.spawnX;f.y=f.spawnY;}f.hp=f.maxHealth();f.direction=randomBelow(2)==0?1:-1;f.hiddenTime=OriginalClock.seconds(f.type==5?39:f.type==4||f.type==8?40:f.type==3?99:100);f.asleep=f.type==3;f.hung=false;if(f.type==8){f.flapClock=0;f.returnedThisStep=true;}if(f.type==10||f.type==12)f.vy=0;if(f.type==12){f.flapClock=0;f.returnedThisStep=true;}kills--;}}
         // EXE 0x40dbc0: the blow appears when the wind-up reaches zero, at the hero's position then.
@@ -579,6 +599,7 @@ public final class CombatWorld {
             if(f.type==8)f.advanceBossAnimation(dt,f.wantedSpiderAnimation());
             if(f.type==10){if(f.attackTime>0)f.direction=heroX+16>f.center()?1:-1;f.advanceBossAnimation(dt,f.wantedMinotaurAnimation());}
             if(f.type==11){if(f.attackTime>0)f.direction=heroX+16>f.center()?1:-1;f.advanceBossAnimation(dt,f.wantedMinotaurAnimation());}
+            if(f.type==12){if(f.attackTime>0)f.direction=heroX+16>f.center()?1:-1;f.advanceLichAnimation(dt);}
             f.turnCooldown=Math.max(0,f.turnCooldown-dt);
             int height=f.height();int front=(int)Math.floor((f.x+(f.direction>0?f.width()+2:-2))/64),feet=(int)Math.floor((f.y+height+1)/64);
             boolean minoFalling=f.type==10&&f.vy>0;
@@ -665,7 +686,7 @@ public final class CombatWorld {
             if(firePatrol&&!bossFooting(f,firePatrolDirection*32,106)&&randomBelow(999)<10)f.direction=-firePatrolDirection;
             if(f.type==12){
                 if(f.attackTime>0){
-                    f.direction=heroX+16>=f.center()?1:-1;
+                    f.direction=heroX+16>f.center()?1:-1;
                     float before=f.attackTime;f.attackTime=Math.max(0,f.attackTime-dt);
                     if(before>OriginalClock.seconds(60)&&f.attackTime<=OriginalClock.seconds(60)){
                         int spell=random.nextInt(3);
