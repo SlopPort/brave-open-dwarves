@@ -203,7 +203,7 @@ Zależy od F-02.
 - [x] B-17c Licz: wybrana natywna ANM, zatrzymana poprzednia klatka przy brakujących FallLeft/Right, restart po znalezionej sekwencji, geometria Dead2x2 i zapisv23/migracja22 (PC PASS880000, Huawei224/224 i ocena obrazów; `analysis/TESTS-LICH-ANM-2026-11-13.md`). Pociski/efekty/audio i ręczne porównanie nadal otwarte.
 - [x] B-17d Licz: pełne granice trafieńW106/H wybranej ANM, kotwica stóp, powrót z Dead2 podatny i martwy aktor pomijany (PC PASS880000, Huawei231/231, zapisv23; `analysis/TESTS-LICH-PROJECTILE-2026-11-13.md`). Efekty/audio i ręczne porównanie nadal otwarte.
 - [x] B-18 Licz: warunek ostatniego wyjścia — EXE416fc0/417e50/4167d0: mapa%10==0 i suma podpisanych HP bossów<=0, nietoperze pomijane; zapisv22 zachowuje ujemne HP (PC PASS880000, Huawei207/207, `analysis/TESTS-B18-FINAL-EXIT-2026-11-11.md`). Ręczny finał i pełne zakończenie należą do osobnych otwartych zadań
-- [ ] B-19 Testy skryptowe wygranej z każdym bossem
+- [x] B-19 Testy skryptowe wygranej z każdym bossem: oryginalne mapy10/20/30/40/50, pełne HP, zwykły atak wojownika, śmierć/punkty i otwarcie wyjść. Pełny PC PASS880000/55 map. Kontrolowane śledzenie celu i odporność bohatera; nie zastępuje B-20 ani nawigacji. `analysis/TESTS-B19-SCRIPTED-VICTORY-2026-11-13.md`
 - [ ] B-20 [RĘCZNIE] Walka z każdym z 5 bossów
 - [ ] B-21 Wydanie 0.38
 

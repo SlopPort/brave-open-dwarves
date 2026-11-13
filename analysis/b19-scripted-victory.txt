@@ -1,0 +1,5 @@
+PASS scripted full-health boss map=10 type=9 steps=150 attacks=15 hp=-25 score=10000 exit=1.0
+PASS scripted full-health boss map=20 type=10 steps=300 attacks=30 hp=-26 score=20000 exit=1.0
+PASS scripted full-health boss map=30 type=8 steps=290 attacks=29 hp=-15 score=10000 exit=1.0
+PASS scripted full-health boss map=40 type=11 steps=220 attacks=22 hp=-20 score=20000 exit=1.0
+PASS scripted full-health boss map=50 type=12 steps=230 attacks=23 hp=-5 score=100000 exit=1.0

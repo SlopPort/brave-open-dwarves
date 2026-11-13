@@ -224,4 +224,7 @@ Dopisano brakującą poprawkę B-09: przeciwnicy2–6 zachowują pełny licznik 
 
 Podczas tego przeglądu odczytano istniejące logi; nie uruchamiano ponownie całych testów. Ponownie sprawdzono podpisy v1/v2/v3 i zawartość najnowszego APK: manifest, dex i trzy wpisy podpisu, bez zasobów gry. Poprawiono nieaktualne podsumowania B-17 oraz odniesienia do ukończonego B-18. Wyniki historyczne zachowano.
 
-Nadal otwarte: 13 map niepotwierdzonych przez przybliżony ReachReport, migracja współrzędnych F-02/F-03/F-04, brakujące przedmioty, mapy bonusowe, pełne audio/menu/HUD, skryptowe zwycięstwa i ręczne walki z bossami, kampania1–50 oraz30-minutowy test wydajności na Huawei. Brak podstaw do oznaczenia0.38 lub1.0 jako ukończonych.
+Nadal otwarte: 13 map niepotwierdzonych przez przybliżony ReachReport, migracja współrzędnych F-02/F-03/F-04, brakujące przedmioty, mapy bonusowe, pełne audio/menu/HUD, ręczne walki z bossami (skryptowe zwycięstwa dodano później w B-19), kampania1–50 oraz30-minutowy test wydajności na Huawei. Brak podstaw do oznaczenia0.38 lub1.0 jako ukończonych.
+
+## B-19 — skryptowe zwycięstwa, 2026-11-13
+Dodano standardową bramkę integracyjną: pięć oryginalnych map bossów, pełne HP, wielokrotne zwykłe ataki wojownika, śmierć/nagroda i otwarcie wyjścia przez GameSession. Wszystkie pięć przypadków PASS; pełny PC PASS880000 kroków/55 map. [Zakres, wyniki i ograniczenia](analysis/TESTS-B19-SCRIPTED-VICTORY-2026-11-13.md). Bohater ma odporność i skryptowo podąża za celem, więc B-20/ręczna kampania pozostają otwarte. Tylko testy/dokumentacja: bez nowego APK ani ponowienia Huawei; ostatni Android B-09:271/271.
