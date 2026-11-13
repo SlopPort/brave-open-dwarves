@@ -1,6 +1,6 @@
 # Brave Open Dwarves: droga do 1.0
 
-Stan sprawdzony 2026-11-13: manifest/build **0.37**; prace B-12/B-13/B-14 nadal częściowe. Najnowszy APK **0.37-w04a-password-reader**, zapis **v25**: PC **PASS /880000 kroków na55 mapach**, Huawei **293/293 PASS**, ReachReport **42/55**. Raporty w STATUS.md; nie oznacza to ukończenia0.38 ani ręcznego przejścia kampanii.
+Stan sprawdzony 2026-11-13: manifest/build **0.37**; prace B-12/B-13/B-14 nadal częściowe. Najnowszy APK **0.37-w04b-password-validation**, zapis **v25**: PC **PASS /880000 kroków na55 mapach**, Huawei **294/294 PASS**, ReachReport **42/55**. Raporty w STATUS.md; nie oznacza to ukończenia0.38 ani ręcznego przejścia kampanii.
 
 Korekta podparcia B-12/B-13/B-16: wystarcza jeden punkt; szerokość tryb0 minotaura/ognistego106. Wcześniejsze opisy wymagania obu punktów są nieaktualne. Raport `analysis/TESTS-BOSS-FOOTING-2026-11-11.md`.
 
@@ -216,7 +216,9 @@ Zależy od F-02.
 - [x] W-03 Przedmiot20: wykonane w W-24,500 kroków zatrzymania żywegoAI, PC/Huawei290 i zapisv25; dźwięk nadal otwarty
 - [ ] W-04 Przedmiot 34: hasło i punkt kontrolny — częściowo: W-04a czyta lokalną tabelę slots z dwarves.sav i wyszukuje rekord; brak UI/importu do sesji i tworzenia rekordów. Hasło zależy od tabeli, nie jest uniwersalne.
 - [x] W-04a Czytnik nagłówka/rekordów slots i osobny profil kontenera dwarves.sav, pierwszy aktywny kod, pola postaci/żyć/mapy/energii/umiejętności; prawdziwy plik PC/Huawei,293/293 na urządzeniu (`analysis/TESTS-W04A-NATIVE-PASSWORD-2026-11-13.md`). Bez odtwarzania sesji i UI.
+- [x] W-04b Walidacja danych punktu kontrolnego: rzeczywista mapa, energie i podstawowy atak przed mutacją sesji; PC PASS880000, Huawei294/294 (`analysis/TESTS-W04B-PASSWORD-VALIDATION-2026-11-13.md`). Nadal bez odtwarzania sesji.
 - [ ] W-05 Przedmioty51–54:51 zwiększa licznik żyć(+0),52–54 zapisują typ do pola ekwipunku+1a; śmierć przywraca odrębną kopię checkpointu. Analiza i zależności: `analysis/ITEM-DISPATCH-REMAINING-2026-11-13.md`
+- [ ] W-05a Model zapasowych żyć i checkpointu ekwipunku: EXE start3 (411f92), kopia51B przy wejściu na mapę, śmierć zmniejsza kopię i zachowuje wynik; koniec gry przy liczniku<=0 (41757a). Wymaga migracji zapisu; zależność odtwarzania W-04.
 - [ ] W-06 Przedmioty 70, 71, 79, 88
 - [ ] W-07 Przedmioty 162 i 182: czy są błędem danych
 - [x] W-08 Korekta adresu:4163f1 odczytuje dźwięk, zegar zatrzymania czasu to4b0d74; mechanika wykonana w W-24, podłączenie dźwięku pozostaje otwarte

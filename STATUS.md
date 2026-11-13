@@ -8,7 +8,7 @@ Sprawdzone: **2026-11-13**. Podstawa: bieżący kod i historia Git, nie tylko od
 - Bieżący zakres: częściowe prace nad pięcioma bossami, punkty W-23, kontakt C-31–C-33, trafienia C-34 i odrodzenia B-09. Historia kodu i szczegółowe raporty poniżej.
 - W repozytorium są nowsze prace niż wersja 0.32 opisana w starszym TODO i w historii rozmowy.
 - Bieżący plan: [TODO-1.0.md](TODO-1.0.md). [TODO.md](TODO.md) zachowano jako starszą listę.
-- Najnowszy zapisany wynik: APK **0.37-w04a-password-reader** (manifest0.37.0), PC **PASS /880000 kroków**, Huawei **293/293 PASS**, ReachReport **42/55**. [Raport W-04a](analysis/TESTS-W04A-NATIVE-PASSWORD-2026-11-13.md).
+- Najnowszy zapisany wynik: APK **0.37-w04b-password-validation** (manifest0.37.0), PC **PASS /880000 kroków**, Huawei **294/294 PASS**, ReachReport **42/55**. [Raport W-04b](analysis/TESTS-W04B-PASSWORD-VALIDATION-2026-11-13.md).
 - Ten przegląd dokumentacji sprawdza istniejące raporty i historię kodu; nie oznacza ponownego uruchomienia testów ani nowego wydania.
 
 ## Wykonane i objęte testami komputerowymi
@@ -240,3 +240,6 @@ Ustalono dyspozytor9–11/34/51–54, dwa pola ekwipunku i powiązanie licznika 
 
 ## W-04a — odczyt oryginalnych haseł, 2026-11-13
 Dodano czytnik lokalnych rekordów slots z dwarves.sav i oddzielny profil kontenera. Odczyt prawdziwego pliku (9999 rekordów/67 aktywnych) działa na PC i Huawei bez zmiany oryginału. Hasło odwołuje się do lokalnej tabeli, nie koduje samodzielnie stanu. Pełny PC PASS880000/55 map, Huawei293/293, Reach42/55. [Dowód, logi i ograniczenia](analysis/TESTS-W04A-NATIVE-PASSWORD-2026-11-13.md). APK0.37-w04a-password-reader zachowany/zainstalowany, podpisy/brak zasobów i pliku zapisu potwierdzone; zapis portuv25. Brak jeszcze ekranu hasła, importu do sesji i tworzenia rekordów; W-04/przedmiot34 pozostają nieukończone.
+
+## W-04b — walidacja i warunki odtworzenia, 2026-11-13
+Czytnik sprawdza warunki portu przed przyszłym zastosowaniem rekordu: rzeczywistą mapę, energię i podstawowy poziom ataku.65/67 aktywnych rekordów lokalnego pliku spełnia te warunki; źródło pozostaje niezmienione. Pełny PC PASS880000, Huawei294/294. [Raport i nowe ustalenia EXE](analysis/TESTS-W04B-PASSWORD-VALIDATION-2026-11-13.md). APK0.37-w04b-password-validation zachowany/zainstalowany, zapisv25. Odtwarzanie wymaga jeszcze W-05a:3 zapasowych żyć, kopii ekwipunku z początku mapy i właściwego retry. UI i przedmiot34 pozostają otwarte; walidacja nie uruchamia jeszcze rozgrywki z hasła.

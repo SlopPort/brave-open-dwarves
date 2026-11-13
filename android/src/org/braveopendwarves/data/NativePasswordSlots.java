@@ -19,6 +19,17 @@ public final class NativePasswordSlots {
             energy=new int[4];abilities=new int[4];
             for(int i=0;i<4;i++){energy[i]=data[p+4+i]&255;abilities[i]=data[p+8+i]&255;}
         }
+        /** Validate against the port's real level list before changing a live session. */
+        public int levelIndex(java.util.List<String> levels)throws IOException{
+            for(int value:energy)if(value>100)throw new IOException("Haslo zawiera nieprawidlowa energie");
+            if(abilities[wizard?0:1]<1)throw new IOException("Haslo nie odblokowuje podstawowego ataku postaci");
+            String expected=String.format(java.util.Locale.ROOT,"Data/Levels/Level%04d.dat",level);
+            if(levels!=null)for(int i=0;i<levels.size();i++){
+                String name=levels.get(i);
+                if(name!=null&&name.replace('\\','/').equalsIgnoreCase(expected))return i;
+            }
+            throw new IOException("Brak mapy wymaganej przez haslo");
+        }
         public int energy(int channel){return energy[channel];}
         public int ability(int channel){return abilities[channel];}
     }

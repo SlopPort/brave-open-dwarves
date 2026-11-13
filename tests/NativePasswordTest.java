@@ -15,6 +15,8 @@ public final class NativePasswordTest {
         NativePasswordSlots.Slot slot=slots.find(12345);
         check(slot!=null&&slot.index==2&&slot.level==30&&slot.wizard&&slot.lives==5,"record offsets, character flag and lives");
         for(int i=0;i<4;i++)check(slot.energy(i)==25*(i+1)&&slot.ability(i)==i+1,"four native energy and ability fields");
+        check(slot.levelIndex(Arrays.asList("Data/Levels/Level0001.dat","data\\levels\\level0030.dat"))==1,"validated start resolves map by number rather than assuming list index");
+        boolean noMap=false;try{slot.levelIndex(java.util.Collections.<String>emptyList());}catch(IOException expected){noMap=true;}check(noMap,"unknown map rejected before session mutation");
         check(slots.nextSlot==1&&slots.find(0)==null&&slots.find(-1)==null&&slots.find(65536)==null,"header and missing/invalid codes");
         check(Arrays.equals(slots.bytes(),table),"all reserved and disabled bytes preserved");
         table[40]=0;check(slots.find(12345).lives==5,"input mutation does not change parsed table");
@@ -25,6 +27,11 @@ public final class NativePasswordTest {
         word(duplicates,32,1);duplicates[20]=7;duplicates[24]=(byte)255;duplicates[28]=(byte)254;
         slot=new NativePasswordSlots(duplicates).find(12345);
         check(slot.index==1&&!slot.wizard&&slot.lives==7&&slot.energy(0)==255&&slot.ability(0)==254,"first match, warrior and unsigned bytes");
+        boolean badEnergy=false;try{slot.levelIndex(Arrays.asList("Data/Levels/Level0030.dat"));}catch(IOException expected){badEnergy=true;}
+        check(badEnergy,"raw unsigned energy above100 cannot become a playable start");
+        byte[] locked=slots.bytes();locked[48]=0;NativePasswordSlots.Slot lockedSlot=new NativePasswordSlots(locked).find(12345);
+        boolean badBase=false;try{lockedSlot.levelIndex(Arrays.asList("Data/Levels/Level0030.dat"));}catch(IOException expected){badBase=true;}
+        check(badBase,"missing base ability rejected before session mutation");
         // Same number can denote a different checkpoint in another locally shuffled table.
         word(duplicates,22,40);check(new NativePasswordSlots(duplicates).find(12345).level==40&&slots.find(12345).level==30,"password meaning depends on its local slots table");
         reject(null);reject(new byte[0]);reject(Arrays.copyOf(table,table.length-1));reject(Arrays.copyOf(table,table.length+1));
@@ -33,16 +40,18 @@ public final class NativePasswordTest {
         if(args.length>0){
             java.io.File originalFile=new java.io.File(args[0]);byte[] before=java.nio.file.Files.readAllBytes(originalFile.toPath());
             NativePasswordSlots original=NativePasswordSlots.read(originalFile);
-            byte[] originalBytes=original.bytes();int active=0;
+            byte[] originalBytes=original.bytes();int active=0,playable=0;
+            java.util.ArrayList<String> campaignLevels=new java.util.ArrayList<String>();for(int n=1;n<=50;n++)campaignLevels.add(String.format(java.util.Locale.ROOT,"Data/Levels/Level%04d.dat",n));
             for(int i=0;i<9999;i++)if(GogArchive.le16(originalBytes,i*20+12)!=0){
                 active++;int code=GogArchive.le16(originalBytes,i*20+14);
-                check(original.find(code)!=null,"each enabled original code resolves");
+                NativePasswordSlots.Slot found=original.find(code);check(found!=null,"each enabled original code resolves");
+                try{found.levelIndex(campaignLevels);playable++;}catch(IOException expected){ }
             }
-            check(active>0,"local original save contains enabled checkpoints");
+            check(active>0&&playable>0,"local original save contains playable checkpoints");
             check(Arrays.equals(before,java.nio.file.Files.readAllBytes(originalFile.toPath())),"original save bytes unchanged");
             boolean dataProfileRejected=false;try(GogArchive wrong=new GogArchive(new java.io.File(args[0]))){ }catch(IOException expected){dataProfileRejected=true;}
             check(dataProfileRejected,"save profile does not loosen original game-data import");
-            System.out.println("PASS local dwarves.sav: decoded slots="+9999+" enabled="+active+" next="+original.nextSlot+", original left unchanged");
+            System.out.println("PASS local dwarves.sav: decoded slots="+9999+" enabled="+active+" playable="+playable+" next="+original.nextSlot+", original left unchanged");
         }
         System.out.println("PASS native passwords: record offsets, local lookup, disabled/duplicate order, unsigned fields, byte preservation, corrupt headers and bounds");
     }
