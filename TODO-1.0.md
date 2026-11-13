@@ -1,6 +1,6 @@
 # Brave Open Dwarves: droga do 1.0
 
-Stan sprawdzony 2026-11-13: manifest/build **0.37**; prace B-12/B-13/B-14 nadal częściowe. Najnowszy APK **0.37-lich-projectile**, zapis **v23**: PC **PASS /880000 kroków na55 mapach**, Huawei **231/231 PASS**, ReachReport **42/55**. Raporty w STATUS.md; nie oznacza to ukończenia0.38 ani ręcznego przejścia kampanii.
+Stan sprawdzony 2026-11-13: manifest/build **0.37**; prace B-12/B-13/B-14 nadal częściowe. Najnowszy APK **0.37-boss-return-precision**, zapis **v23**: PC **PASS /880000 kroków na55 mapach**, Huawei **237/237 PASS**, ReachReport **42/55**. Raporty w STATUS.md; nie oznacza to ukończenia0.38 ani ręcznego przejścia kampanii.
 
 Korekta podparcia B-12/B-13/B-16: wystarcza jeden punkt; szerokość tryb0 minotaura/ognistego106. Wcześniejsze opisy wymagania obu punktów są nieaktualne. Raport `analysis/TESTS-BOSS-FOOTING-2026-11-11.md`.
 
@@ -71,6 +71,7 @@ Niezależne strumienie: dźwięk (`S`), UI (`U`), analiza przedmiotów (`W`). Fi
 - [x] B-02 Tornado może nie znikać po trafieniu w oryginale
 - [x] B-03 Trzymany skok na windzie może nie mieć blokady z `0x40a8fa` (EXE: blokada opcją `Jump in lift`)
 - [x] B-04 Ognisty boss: fireDelay przy wygaśnięciu zegara przed decyzją krawędzi (EXE4076f6 przed40771d); poprawiono kolejność i dodano regresję wejścia w atak przy luce, która wykryła błąd przed zmianą (PC PASS880000, Huawei218/218, `analysis/TESTS-B04-FIRE-ORDER-2026-11-13.md`).
+- [x] B-05 Robak/minotaur: reszta precyzji długiego timera i pełne100 nieaktywnych kroków na powrocie zamiast99. Regresja wykryła błąd przed zmianą; plik po37 z75 kroków, PC PASS880000, Huawei237/237 (zapisv23; `analysis/TESTS-BOSS-RETURN-PRECISION-2026-11-13.md`).
 
 ## 0.34: walidacja [RĘCZNIE]
 

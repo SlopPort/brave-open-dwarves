@@ -1,0 +1,3 @@
+Exception in thread "main" java.lang.AssertionError: worm/minotaur long death timer loses one second over75 steps including checkpoint
+	at BossTest.check(BossTest.java:3)
+	at BossTest.main(BossTest.java:198)

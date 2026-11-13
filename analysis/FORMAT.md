@@ -763,3 +763,6 @@ Przy przeglądzie zauważono osobny błąd ognistego (B-04):4076f6 wywołuje hel
 
 ## Licz — dokładne trafienia pociskami, 2026-11-13
 4168cd..41693a: width/height(mode0), środek feet-H/2, ostre porównanie sum połówek. LiczW106(407d9c), H wybranej ANM105/2Dead. Dodano12 do helpera8/10/11. Stan4 pomijany, stan6 podatny według małej klatkiDead. PC granice kind1:x84/85,y68/69,Dead17/18 i brak pochłonięcia martwego; pełny PASS880000. Huawei231/231, Reach42/55; TESTS-LICH-PROJECTILE-2026-11-13.md. Formatv23 bez zmian; efekty/audio i pełna kolejność pocisków nadal otwarte.
+
+## B-05 — precyzja czasu i granica powrotu typów9/10, 2026-11-13
+Robak409782..4097d6 i minotaur40885a..4088ae odliczają całkowite kroki. Po stanie4 nowy stan6/licznik100 kończy aktualizację (4097ec/4088c4), nie odlicza do99 tego samego kroku. Port poprawiono: reszta poniżej ULP w istniejącym flapClock9/10 (jak8/12), reset przy śmierci/powrocie, returnedThisStep dla pełnych100. Wcześniejsze odejmowanie dt od10000s miało dryf float, a stan6 zaczynał od99. Regresja przed zmianą wykryła problem; PC PASS880000 z plikiem po37 z75 kroków, Huawei237/237 na mapach10/20, Reach42/55; TESTS-BOSS-RETURN-PRECISION-2026-11-13.md. Formatv23 bez zmiany; dawnego dryfu ze starego zapisu nie odzyskamy.

@@ -8,7 +8,7 @@ Sprawdzone: **2026-11-13**. Podstawa: bieżący kod i historia Git, nie tylko od
 - Bieżący zakres: częściowe B-12/B-13/B-14 (minotaur i pająk), punkty W-23 oraz kontakt C-31–C-33. Historia kodu i szczegółowe raporty poniżej.
 - W repozytorium są nowsze prace niż wersja 0.32 opisana w starszym TODO i w historii rozmowy.
 - Bieżący plan: [TODO-1.0.md](TODO-1.0.md). [TODO.md](TODO.md) zachowano jako starszą listę.
-- Najnowszy zapisany wynik: APK **0.37-lich-projectile** (manifest0.37.0), PC **PASS /880000 kroków**, Huawei **231/231 PASS**, ReachReport **42/55**. [Raport trafień licza](analysis/TESTS-LICH-PROJECTILE-2026-11-13.md).
+- Najnowszy zapisany wynik: APK **0.37-boss-return-precision** (manifest0.37.0), PC **PASS /880000 kroków**, Huawei **237/237 PASS**, ReachReport **42/55**. [Raport liczników](analysis/TESTS-BOSS-RETURN-PRECISION-2026-11-13.md).
 - Ten przegląd dokumentacji sprawdza istniejące raporty i historię kodu; nie oznacza ponownego uruchomienia testów ani nowego wydania.
 
 ## Wykonane i objęte testami komputerowymi
@@ -199,3 +199,6 @@ Odtworzono zachowanie brakujących FallLeft/Right: ostatnia klatka/czas zostaje 
 
 ## Licz — trafienia pociskami, 2026-11-13
 Dokładne graniceW106/H bieżącej ANM, kotwica stóp i pełne połówki pocisku; faza powrotu podatna wedługDead2, martwy aktor pomijany. PC PASS880000, Huawei231/231, ReachReport42/55. APK0.37-lich-projectile zachowany i zainstalowany; zapisv23 bez zmian. [Raport](analysis/TESTS-LICH-PROJECTILE-2026-11-13.md). Efekty/audio, pełna kolejność i ręczne porównanie nadal otwarte.
+
+## B-05 — precyzja robaka/minotaura, 2026-11-13
+Usunięto dryf float długiego licznika przez zachowanie reszty oraz skracanie nowej fazy powrotu100→99 w tym samym kroku. Regresja wykryła błąd przed zmianą; PC PASS880000 (75 kroków z plikiem po37), Huawei237/237, ReachReport42/55. APK0.37-boss-return-precision zachowany i zainstalowany; zapisv23 bez zmian. [Raport](analysis/TESTS-BOSS-RETURN-PRECISION-2026-11-13.md). Pozostała zgodność bossów i ręczna kampania nadal otwarte.
