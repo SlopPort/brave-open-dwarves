@@ -1,6 +1,6 @@
 # Brave Open Dwarves: droga do 1.0
 
-Stan sprawdzony 2026-11-13: manifest/build **0.37**; prace B-12/B-13/B-14 nadal częściowe. Najnowszy APK **0.37-b06-worm-patrol**, zapis **v24**: PC **PASS /880000 kroków na55 mapach**, Huawei **247/247 PASS**, ReachReport **42/55**. Raporty w STATUS.md; nie oznacza to ukończenia0.38 ani ręcznego przejścia kampanii.
+Stan sprawdzony 2026-11-13: manifest/build **0.37**; prace B-12/B-13/B-14 nadal częściowe. Najnowszy APK **0.37-b07-emission-anchor**, zapis **v24**: PC **PASS /880000 kroków na55 mapach**, Huawei **252/252 PASS**, ReachReport **42/55**. Raporty w STATUS.md; nie oznacza to ukończenia0.38 ani ręcznego przejścia kampanii.
 
 Korekta podparcia B-12/B-13/B-16: wystarcza jeden punkt; szerokość tryb0 minotaura/ognistego106. Wcześniejsze opisy wymagania obu punktów są nieaktualne. Raport `analysis/TESTS-BOSS-FOOTING-2026-11-11.md`.
 
@@ -73,7 +73,7 @@ Niezależne strumienie: dźwięk (`S`), UI (`U`), analiza przedmiotów (`W`). Fi
 - [x] B-04 Ognisty boss: fireDelay przy wygaśnięciu zegara przed decyzją krawędzi (EXE4076f6 przed40771d); poprawiono kolejność i dodano regresję wejścia w atak przy luce, która wykryła błąd przed zmianą (PC PASS880000, Huawei218/218, `analysis/TESTS-B04-FIRE-ORDER-2026-11-13.md`).
 - [x] B-05 Robak/minotaur: reszta precyzji długiego timera i pełne100 nieaktywnych kroków na powrocie zamiast99. Regresja wykryła błąd przed zmianą; plik po37 z75 kroków, PC PASS880000, Huawei237/237 (zapisv23; `analysis/TESTS-BOSS-RETURN-PRECISION-2026-11-13.md`).
 - [x] B-06 Duży robak: sondy ANM/boku i podłoża±32 przed3px krokiem, natychmiastowe zwroty, brak grawitacji, atak po udanym ruchu i ścisłym terminie; emisja signedW/2,feet-15 (PC PASS880000, Huawei247/247; `analysis/TESTS-B06-WORM-PATROL-2026-11-13.md`).
-- [ ] B-07 Pozostali bossowie: audyt pionowej kotwicy emisji pocisków względemfeet=y+height-1; po korekcie robaka sprawdzić offsety-15/-25 w EXE i regresjach, bez zakładania poprawności obecnego y+height-offset.
+- [x] B-07 Pozostali bossowie: potwierdzono offsety-15/-25 i poprawiono1px kotwicy emisji nafeet=y+height-1; pięć wzorców PC/Huawei, sopleviewportY bez zmian. Regresja wykryła błąd przed zmianą; PC PASS880000, Huawei252/252 (`analysis/TESTS-B07-EMISSION-ANCHOR-2026-11-13.md`).
 
 ## 0.34: walidacja [RĘCZNIE]
 

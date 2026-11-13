@@ -476,13 +476,13 @@ public final class CombatWorld {
         // Original indices 0,1,2 remain world directions when facing left.
         float[] horizontal={0,1,1.4f},vertical={-1.4f,-1,0};
         for(int ray=0;ray<3;ray++){
-            Bolt shot=new Bolt(f.center(),f.y+f.height()-25,horizontal[ray]*OriginalClock.speed(4),true,9);
+            Bolt shot=new Bolt(f.center(),f.y+f.height()-1-25,horizontal[ray]*OriginalClock.speed(4),true,9);
             shot.variant=ray;shot.damage=2;shot.verticalSpeed=vertical[ray]*OriginalClock.speed(4);bolts.add(shot);
         }
     }
     private void radialSkulls(Foe f){
         for(int ray=0;ray<8;ray++){
-            double angle=Math.toRadians(12+45*ray);Bolt shot=new Bolt(f.center()+f.direction*f.width()/2f,f.y+f.height()-15,(float)Math.cos(angle)*OriginalClock.speed(4),true,27);
+            double angle=Math.toRadians(12+45*ray);Bolt shot=new Bolt(f.center()+f.direction*f.width()/2f,f.y+f.height()-1-15,(float)Math.cos(angle)*OriginalClock.speed(4),true,27);
             shot.verticalSpeed=(float)Math.sin(angle)*OriginalClock.speed(4);bolts.add(shot);
         }
     }
@@ -664,7 +664,7 @@ public final class CombatWorld {
             if(fireStepped){fireClocks.attackCooldown=Math.max(0,fireClocks.attackCooldown-dt);mirrorFireClocks();}
             else if(minoStepped){minoClocks.attackCooldown=Math.max(0,minoClocks.attackCooldown-dt);mirrorMinotaurClocks();}
             if(f.type==8){
-                if(f.attackTime>0){float before=f.attackTime;f.attackTime=Math.max(0,f.attackTime-dt);if(before>OriginalClock.seconds(1)&&f.attackTime<=OriginalClock.seconds(1))bolts.add(new Bolt(f.center()+f.direction*(f.bodyWidth()/2),f.y+height-15,f.direction*OriginalClock.speed(10),true,26));if(f.attackTime==0)f.attackCooldown=OriginalClock.seconds(10);}
+                if(f.attackTime>0){float before=f.attackTime;f.attackTime=Math.max(0,f.attackTime-dt);if(before>OriginalClock.seconds(1)&&f.attackTime<=OriginalClock.seconds(1))bolts.add(new Bolt(f.center()+f.direction*(f.bodyWidth()/2),f.y+height-1-15,f.direction*OriginalClock.speed(10),true,26));if(f.attackTime==0)f.attackCooldown=OriginalClock.seconds(10);}
                 else{float distance=(heroX+16-f.center())*f.direction;int spiderFeet=(int)f.y+height-1,heroBottom=(int)heroY+49;boolean sameLevel=(heroBottom>=spiderFeet-64&&heroBottom<=spiderFeet)||(heroBottom-37>=spiderFeet-64&&heroBottom-37<=spiderFeet)||(heroBottom-75>=spiderFeet-64&&heroBottom-75<=spiderFeet);if(f.x!=patrolStartX&&webbed<=0&&f.attackCooldown<-.000001f&&distance>=32&&distance<384&&sameLevel)f.attackTime=OriginalClock.seconds(29);}
             }
             if(f.type==9){
@@ -675,7 +675,7 @@ public final class CombatWorld {
                 // EXE 0x408a85..0x408aae: face the current hero on every state-9 tick.
                 if(f.attackTime>0){f.direction=heroX+16>f.center()?1:-1;float before=f.attackTime;f.attackTime=Math.max(0,f.attackTime-dt);
                     if(before>OriginalClock.seconds(60)&&f.attackTime<=OriginalClock.seconds(60))for(int ray=0;ray<8;ray++){
-                        double angle=Math.toRadians(12+45*ray);Bolt shot=new Bolt(f.center()+f.direction*(f.bodyWidth()/2),f.y+height-15,(float)Math.cos(angle)*OriginalClock.speed(4),true,27);shot.verticalSpeed=(float)Math.sin(angle)*OriginalClock.speed(4);bolts.add(shot);
+                        double angle=Math.toRadians(12+45*ray);Bolt shot=new Bolt(f.center()+f.direction*(f.bodyWidth()/2),f.y+height-1-15,(float)Math.cos(angle)*OriginalClock.speed(4),true,27);shot.verticalSpeed=(float)Math.sin(angle)*OriginalClock.speed(4);bolts.add(shot);
                     }
                     // 0x408af3 updates local +0x32, not the global attack timer.
                 }else if(minoAttackReady){f.attackTime=OriginalClock.seconds(79);minoClocks.attackCooldown=fireDelay();mirrorMinotaurClocks();}

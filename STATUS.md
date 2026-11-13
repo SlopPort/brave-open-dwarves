@@ -8,7 +8,7 @@ Sprawdzone: **2026-11-13**. Podstawa: bieżący kod i historia Git, nie tylko od
 - Bieżący zakres: częściowe B-12/B-13/B-14 (minotaur i pająk), punkty W-23 oraz kontakt C-31–C-33. Historia kodu i szczegółowe raporty poniżej.
 - W repozytorium są nowsze prace niż wersja 0.32 opisana w starszym TODO i w historii rozmowy.
 - Bieżący plan: [TODO-1.0.md](TODO-1.0.md). [TODO.md](TODO.md) zachowano jako starszą listę.
-- Najnowszy zapisany wynik: APK **0.37-b06-worm-patrol** (manifest0.37.0), PC **PASS /880000 kroków**, Huawei **247/247 PASS**, ReachReport **42/55**. [Raport B-06](analysis/TESTS-B06-WORM-PATROL-2026-11-13.md).
+- Najnowszy zapisany wynik: APK **0.37-b07-emission-anchor** (manifest0.37.0), PC **PASS /880000 kroków**, Huawei **252/252 PASS**, ReachReport **42/55**. [Raport B-07](analysis/TESTS-B07-EMISSION-ANCHOR-2026-11-13.md).
 - Ten przegląd dokumentacji sprawdza istniejące raporty i historię kodu; nie oznacza ponownego uruchomienia testów ani nowego wydania.
 
 ## Wykonane i objęte testami komputerowymi
@@ -208,3 +208,6 @@ Wybrana natywna ANM i własny zegar robaka sterują rysowaniem oraz wymiarami ko
 
 ## B-06 — patrol i strzał robaka, 2026-11-13
 Odtworzono sondy ANM/bok i podłoże±32 przed3px ruchem, natychmiastowy zwrot, brak grawitacji i atak po udanym kroku. Emisja ma kierunkoweW/2 i pionfeet-15. Finalny PC PASS880000, Huawei247/247, ReachReport42/55. APK0.37-b06-worm-patrol zachowany i zainstalowany; zapisv24. [Raport](analysis/TESTS-B06-WORM-PATROL-2026-11-13.md). Fuzz nie widział25, ale dedykowane testy strzału PC/device przeszły; pełna ręczna walka nadal otwarta. B-07 zapisuje audyt kotwic innych bossów.
+
+## B-07 — wysokość emisji pocisków, 2026-11-13
+Usunięto1px przesunięcia u pająka/minotaura/ognistego/licza, licząc offset od stóp zamiast dolnej krawędzi prostokąta portu. Nowa regresja wykryła błąd przed zmianą; PC PASS880000, Huawei252/252, ReachReport42/55. APK0.37-b07-emission-anchor zachowany i zainstalowany; zapisv24 bez zmian. [Raport](analysis/TESTS-B07-EMISSION-ANCHOR-2026-11-13.md). Sople zviewportY bez zmian; ręczne porównanie i pozostałe braki nadal otwarte.
