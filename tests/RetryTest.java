@@ -20,7 +20,7 @@ public final class RetryTest {
             check(resumed.keys==0&&resumed.treasure==0&&resumed.combat.bolts.isEmpty(),"retry resets transient world state");
             s=new GameSession(archive,file,SessionTest.HOST);s.restore();check(s.retryState.lives==4,"consumed life survives reopen");
             byte[] modern=Files.readAllBytes(file.toPath());
-            byte[] v25=java.util.Arrays.copyOf(modern,modern.length-37);v25[7]=25;Files.write(file.toPath(),v25);
+            byte[] v25=java.util.Arrays.copyOf(modern,modern.length-46);v25[7]=25;Files.write(file.toPath(),v25);
             GameSession legacy=new GameSession(archive,file,SessionTest.HOST);legacy.restore();
             check(legacy.retryState.lives==3,"legacy save starts documented three-life fallback");
             Files.write(file.toPath(),modern);
@@ -38,7 +38,7 @@ public final class RetryTest {
             check(pickup.taken&&s.retryState.lives==4,"original item51 increases current spare lives");
             s.combat.health=0;s.step();check(s.retry()&&s.retryState.lives==2,"death decrements the original entry copy as EXE4156f4");
             RetryState zero=RetryState.capture(s.combat,true,0);zero.lives=1;zero.restoreInventory(s.combat);check(zero.lives==-1&&!zero.canRetry(),"entry-copy underflow follows original decrement after a current-only life");
-            byte[] bytes=s.retryState.bytes();check(bytes.length==33,"retry payload layout");bytes[13]=127;boolean bad=false;try{RetryState.read(bytes);}catch(IOException expected){bad=true;}check(bad,"corrupt checkpoint energy rejected");
+            byte[] bytes=s.retryState.bytes();check(bytes.length==42,"retry payload layout");bytes[13]=127;boolean bad=false;try{RetryState.read(bytes);}catch(IOException expected){bad=true;}check(bad,"corrupt checkpoint energy rejected");
             System.out.println("PASS retry: native lives, map-entry inventory, score, life pickup, persisted death/game-over, v26 roundtrip and v25 fallback");
         }finally{file.delete();new File(file.getPath()+".tmp").delete();new File(file.getPath()+".bak").delete();}
     }

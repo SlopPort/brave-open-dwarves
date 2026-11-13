@@ -4,11 +4,11 @@ Sprawdzone: **2026-11-13**. Podstawa: bieżący kod i historia Git, nie tylko od
 
 ## Bieżący punkt
 
-- Manifest i `build.ps1`: **0.37**; zapis portu: **v26**.
+- Manifest i `build.ps1`: **0.37**; zapis portu: **v27**.
 - Bieżący zakres: częściowe prace nad pięcioma bossami, punkty W-23, kontakt C-31–C-33, trafienia C-34 i odrodzenia B-09. Historia kodu i szczegółowe raporty poniżej.
 - W repozytorium są nowsze prace niż wersja 0.32 opisana w starszym TODO i w historii rozmowy.
 - Bieżący plan: [TODO-1.0.md](TODO-1.0.md). [TODO.md](TODO.md) zachowano jako starszą listę.
-- Najnowszy zapisany wynik: APK **0.37-w05a-lives** (manifest0.37.0), PC **PASS /880000 kroków**, Huawei **303/303 PASS**, ReachReport **42/55**. [Raport W-05a](analysis/TESTS-W05A-LIVES-2026-11-13.md).
+- Najnowszy zapisany wynik: APK **0.37-w05b-score-lives** (manifest0.37.0), PC **PASS /880000 kroków**, Huawei **309/309 PASS**, ReachReport **42/55**. [Raport W-05b](analysis/TESTS-W05B-SCORE-LIVES-2026-11-13.md).
 - Ten przegląd dokumentacji sprawdza istniejące raporty i historię kodu; nie oznacza ponownego uruchomienia testów ani nowego wydania.
 
 ## Wykonane i objęte testami komputerowymi
@@ -246,3 +246,6 @@ Czytnik sprawdza warunki portu przed przyszłym zastosowaniem rekordu: rzeczywis
 
 ## W-05a — życia i trwały powrót po śmierci, 2026-11-13
 Dodano3 zapasowe życia, odtworzenie obsługiwanego ekwipunku wejścia na mapę, zachowanie wyniku, zbieranie przedmiotu51 oraz koniec gry bez dalszego retry. Śmierć i zużyte życia są trwałe po restarcie aplikacji; zapisv26, v1–25 mają jawny fallback3/kopia bieżącego ekwipunku. Pełny PC PASS880000, dodatkowe RetryTest/migracje, Huawei303/303 i ocena obu ekranów, Reach42/55. [Dowody i ograniczenia](analysis/TESTS-W05A-LIVES-2026-11-13.md). APK0.37-w05a-lives zachowany/zainstalowany, podpisy i brak zasobów potwierdzone. Odtwarzanie z hasła/UI, automatyczne życia od punktów, oryginalna animacja/opóźnienie śmierci i nieobsługiwane wyposażenie pozostają otwarte.
+
+## W-05b — dodatkowe życia od wyniku, 2026-11-13
+Dodano progi50000/100000/co100000, jedną premię na krok, osobny próg wejściowej kopii oraz zachowanie terminalnej śmierci mimo późnej nagrody. Błąd autosave nie powtarza premii. Zapisv27 zachowuje progi i flagę;v1–26 mają opisany fallback bez zaległych nagród. Pełny PC PASS880000, Huawei309/309, Reach42/55. [Dowód i testy](analysis/TESTS-W05B-SCORE-LIVES-2026-11-13.md). APK0.37-w05b-score-lives zachowany/zainstalowany, podpis/brak zasobów potwierdzone. Import/odtworzenie z hasła, przedmiot34, brakujące wyposażenie i pełna kampania pozostają otwarte.
