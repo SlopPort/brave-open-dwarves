@@ -14,24 +14,28 @@ public final class GogArchive implements Closeable {
     private final RandomAccessFile file;
     private final LinkedHashMap<String,Entry> entries=new LinkedHashMap<String,Entry>();
     public final String title;
-    public GogArchive(File source) throws IOException {
+    public GogArchive(File source) throws IOException {this(source,false);}
+    /** Separate profile for the observed original save container; game-data imports stay strict. */
+    GogArchive(File source,boolean savedGames) throws IOException {
         file=new RandomAccessFile(source,"r");String parsedTitle;
         try {
             long length=file.length();
             if(length<256||length>MAX_FILE)throw new IOException("Nieprawidlowy rozmiar archiwum");
             byte[] header=new byte[256];file.readFully(header);
-            if(!cstring(header,0,32).equals("GaveOverGames' Resource File"))throw new IOException("To nie jest archiwum Gnomes.dat");
+            if(!cstring(header,0,32).equals(savedGames?"GameOverGames' Resource File":"GaveOverGames' Resource File"))throw new IOException("To nie jest archiwum Gnomes.dat");
             byte[] version={3,0,0,1,0,0};
             for(int i=0;i<6;i++)if(header[32+i]!=version[i])throw new IOException("Nieobslugiwana wersja archiwum");
             int count=le32(header,38);
             if(count<1||count>8192)throw new IOException("Nieprawidlowa liczba zasobow");
-            parsedTitle=cstring(header,42,214);long position=256;
+            parsedTitle=cstring(header,42,214);
+            if(savedGames&&(count!=1||!parsedTitle.equals("Brave Dwarves save games")))throw new IOException("To nie jest oryginalna tabela hasel");
+            long position=256;
             for(int i=0;i<count;i++){
                 if(position+23>length)throw new IOException("Urwany katalog");
                 file.seek(position);byte[] record=new byte[22];file.readFully(record);
                 long start=uint(le32(record,0)),end=uint(le32(record,8));
                 int tag=le32(record,4),raw=le32(record,12),packed=le32(record,16);
-                if(start!=position+22||tag!=0x001420a0||raw<0||raw>MAX_ENTRY||packed<1||packed>MAX_ENTRY||end<=start||end>length)
+                if(start!=position+22||tag!=(savedGames?0:0x001420a0)||savedGames&&le16(record,20)!=2||raw<0||raw>MAX_ENTRY||packed<1||packed>MAX_ENTRY||end<=start||end>length)
                     throw new IOException("Nieprawidlowy rekord "+i);
                 ByteArrayOutputStream nameBytes=new ByteArrayOutputStream();int ch;
                 while((ch=file.read())!=0){

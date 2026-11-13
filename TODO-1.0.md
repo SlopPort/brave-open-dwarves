@@ -1,6 +1,6 @@
 # Brave Open Dwarves: droga do 1.0
 
-Stan sprawdzony 2026-11-13: manifest/build **0.37**; prace B-12/B-13/B-14 nadal częściowe. Najnowszy APK **0.37-w24-time-stop**, zapis **v25**: PC **PASS /880000 kroków na55 mapach**, Huawei **290/290 PASS**, ReachReport **42/55**. Raporty w STATUS.md; nie oznacza to ukończenia0.38 ani ręcznego przejścia kampanii.
+Stan sprawdzony 2026-11-13: manifest/build **0.37**; prace B-12/B-13/B-14 nadal częściowe. Najnowszy APK **0.37-w04a-password-reader**, zapis **v25**: PC **PASS /880000 kroków na55 mapach**, Huawei **293/293 PASS**, ReachReport **42/55**. Raporty w STATUS.md; nie oznacza to ukończenia0.38 ani ręcznego przejścia kampanii.
 
 Korekta podparcia B-12/B-13/B-16: wystarcza jeden punkt; szerokość tryb0 minotaura/ognistego106. Wcześniejsze opisy wymagania obu punktów są nieaktualne. Raport `analysis/TESTS-BOSS-FOOTING-2026-11-11.md`.
 
@@ -214,7 +214,8 @@ Zależy od F-02.
 - [ ] W-01 Odczyt obsługi przedmiotów `0x4162b0`
 - [ ] W-02 Przedmioty9/10/11: EXE416392 zapisuje typ do wspólnego pola+1b; trzeba ustalić użycie i zapis ekwipunku (`analysis/ITEM-DISPATCH-REMAINING-2026-11-13.md`)
 - [x] W-03 Przedmiot20: wykonane w W-24,500 kroków zatrzymania żywegoAI, PC/Huawei290 i zapisv25; dźwięk nadal otwarty
-- [ ] W-04 Przedmiot 34: hasło i punkt kontrolny
+- [ ] W-04 Przedmiot 34: hasło i punkt kontrolny — częściowo: W-04a czyta lokalną tabelę slots z dwarves.sav i wyszukuje rekord; brak UI/importu do sesji i tworzenia rekordów. Hasło zależy od tabeli, nie jest uniwersalne.
+- [x] W-04a Czytnik nagłówka/rekordów slots i osobny profil kontenera dwarves.sav, pierwszy aktywny kod, pola postaci/żyć/mapy/energii/umiejętności; prawdziwy plik PC/Huawei,293/293 na urządzeniu (`analysis/TESTS-W04A-NATIVE-PASSWORD-2026-11-13.md`). Bez odtwarzania sesji i UI.
 - [ ] W-05 Przedmioty51–54:51 zwiększa licznik żyć(+0),52–54 zapisują typ do pola ekwipunku+1a; śmierć przywraca odrębną kopię checkpointu. Analiza i zależności: `analysis/ITEM-DISPATCH-REMAINING-2026-11-13.md`
 - [ ] W-06 Przedmioty 70, 71, 79, 88
 - [ ] W-07 Przedmioty 162 i 182: czy są błędem danych
