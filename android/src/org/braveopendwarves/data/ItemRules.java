@@ -7,7 +7,7 @@ public final class ItemRules {
     private static final int[] SCORE={0,70,75,80,85,90,95,50,60,300,300,300,500,600,700,800,900,900,1000,15,20,0,0,0,0,0,0,30,1000,1100,1200,1300,1400,1500,200,200,5,10,15,1,10,150,150,150,10,10,10,150,25,10,10,50,400,450,500,50,50,50,50,700,70,0,0,0,0,0,0,500,600};
     public static int score(int type){return type>0&&type<SCORE.length?SCORE[type]:0;}
     public static boolean supported(int type){
-        return type>=1&&type<=8||type>=12&&type<=20||type>=21&&type<=33||type>=35&&type<=50||type>=55&&type<=68;
+        return type>=1&&type<=8||type>=12&&type<=20||type>=21&&type<=33||type>=35&&type<=51||type>=55&&type<=68;
     }
     public static int powerOrbChannel(int type){return type>=55&&type<=58?type-55:-1;}
     public static int energyGain(int type,int channel){

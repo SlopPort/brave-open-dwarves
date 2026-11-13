@@ -4,11 +4,11 @@ Sprawdzone: **2026-11-13**. Podstawa: bieżący kod i historia Git, nie tylko od
 
 ## Bieżący punkt
 
-- Manifest i `build.ps1`: **0.37**; zapis portu: **v25**.
+- Manifest i `build.ps1`: **0.37**; zapis portu: **v26**.
 - Bieżący zakres: częściowe prace nad pięcioma bossami, punkty W-23, kontakt C-31–C-33, trafienia C-34 i odrodzenia B-09. Historia kodu i szczegółowe raporty poniżej.
 - W repozytorium są nowsze prace niż wersja 0.32 opisana w starszym TODO i w historii rozmowy.
 - Bieżący plan: [TODO-1.0.md](TODO-1.0.md). [TODO.md](TODO.md) zachowano jako starszą listę.
-- Najnowszy zapisany wynik: APK **0.37-w04b-password-validation** (manifest0.37.0), PC **PASS /880000 kroków**, Huawei **294/294 PASS**, ReachReport **42/55**. [Raport W-04b](analysis/TESTS-W04B-PASSWORD-VALIDATION-2026-11-13.md).
+- Najnowszy zapisany wynik: APK **0.37-w05a-lives** (manifest0.37.0), PC **PASS /880000 kroków**, Huawei **303/303 PASS**, ReachReport **42/55**. [Raport W-05a](analysis/TESTS-W05A-LIVES-2026-11-13.md).
 - Ten przegląd dokumentacji sprawdza istniejące raporty i historię kodu; nie oznacza ponownego uruchomienia testów ani nowego wydania.
 
 ## Wykonane i objęte testami komputerowymi
@@ -60,7 +60,7 @@ Poniżej zachowano wyniki pierwszego audytu na `ffa4eb4`; nowsze wyniki B-10/B-1
 
 - Rozstrzygnąć B-01 i dokończyć F-02/F-03/F-04/F-24; nie zakrywać ograniczeń fizyki nowymi odhaczeniami.
 - Dokończyć B-10, B-12–B-21; części B-13/B-14 są już zaimplementowane i opisane poniżej. B-11 wykonano w opisanym zakresie. Najnowsza bramka Huawei po B-09: 271/271; wcześniejsze liczby opisują historyczne etapy.
-- Przedmioty bez obsługi według aktualnego fuzz: **9, 10, 11, 34, 51, 52, 53, 54, 70, 71, 79, 88, 162, 182**.
+- Przedmioty bez obsługi według aktualnego fuzz: **9, 10, 11, 34, 52, 53, 54, 70, 71, 79, 88, 162, 182**.
 - Punkty za przeciwników dodano w W-23; otwarte pozostają mapy bonusowe, końcowe ekrany i hasła; pełne audio, muzyka, oryginalny HUD/menu i efekty.
 - Przegląd migracji zapisu/awarii, wydajność i temperatura na urządzeniu, ręczna walidacja dotyku/animacji oraz 30 minut stabilnej gry.
 - Ręczne przejście kampanii 1–50 i porównanie z oryginałem nadal nie są wykonane. **Projekt nie jest ukończonym portem 1.0.**
@@ -243,3 +243,6 @@ Dodano czytnik lokalnych rekordów slots z dwarves.sav i oddzielny profil konten
 
 ## W-04b — walidacja i warunki odtworzenia, 2026-11-13
 Czytnik sprawdza warunki portu przed przyszłym zastosowaniem rekordu: rzeczywistą mapę, energię i podstawowy poziom ataku.65/67 aktywnych rekordów lokalnego pliku spełnia te warunki; źródło pozostaje niezmienione. Pełny PC PASS880000, Huawei294/294. [Raport i nowe ustalenia EXE](analysis/TESTS-W04B-PASSWORD-VALIDATION-2026-11-13.md). APK0.37-w04b-password-validation zachowany/zainstalowany, zapisv25. Odtwarzanie wymaga jeszcze W-05a:3 zapasowych żyć, kopii ekwipunku z początku mapy i właściwego retry. UI i przedmiot34 pozostają otwarte; walidacja nie uruchamia jeszcze rozgrywki z hasła.
+
+## W-05a — życia i trwały powrót po śmierci, 2026-11-13
+Dodano3 zapasowe życia, odtworzenie obsługiwanego ekwipunku wejścia na mapę, zachowanie wyniku, zbieranie przedmiotu51 oraz koniec gry bez dalszego retry. Śmierć i zużyte życia są trwałe po restarcie aplikacji; zapisv26, v1–25 mają jawny fallback3/kopia bieżącego ekwipunku. Pełny PC PASS880000, dodatkowe RetryTest/migracje, Huawei303/303 i ocena obu ekranów, Reach42/55. [Dowody i ograniczenia](analysis/TESTS-W05A-LIVES-2026-11-13.md). APK0.37-w05a-lives zachowany/zainstalowany, podpisy i brak zasobów potwierdzone. Odtwarzanie z hasła/UI, automatyczne życia od punktów, oryginalna animacja/opóźnienie śmierci i nieobsługiwane wyposażenie pozostają otwarte.

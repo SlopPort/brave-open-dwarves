@@ -190,13 +190,13 @@ public final class OriginalGameView extends View {
         button(c,"ATAK",645,476,110,fire);txt(c,"Pok: "+combat.kills+"  Pkt: "+session.totalScore(),770,488,12,0xffe9cd86);txt(c,"CZAR "+(combat.selectedSpell+1)+"  >",770,507,14,0xffb4dbef);txt(c,"MANA "+combat.energy[0]+" | "+combat.energy[1]+" | "+combat.energy[2]+" | "+combat.energy[3],770,527,12,0xffb4dbef);
         if(paused){fill(c,200,188,560,115,0xee101c2c);txt(c,error==null?"PAUZA — dotknij PAUZA, aby wrocic":error,220,250,22,0xfff0e5ce);}
         if(completed){fill(c,200,188,560,115,0xff101c2c);txt(c,"KONIEC WYPRAWY — PUNKTY: "+session.totalScore(),220,250,22,0xfff0e5ce);}
-        if(combat.health<=0){fill(c,210,155,540,190,0xee101c2c);txt(c,"KONIEC WYPRAWY",300,215,30,0xfff0e5ce);button(c,"PONOW",300,260,160,false);button(c,"MENU",500,260,160,false);}
+        if(combat.health<=0){fill(c,210,155,540,190,0xee101c2c);txt(c,session.retryState.canRetry()?"UTRATA ZYCIA":"KONIEC WYPRAWY",300,215,30,0xfff0e5ce);txt(c,"ZAPASOWE ZYCIA: "+Math.max(0,session.retryState.lives),300,242,18,0xffe9cd86);if(session.retryState.canRetry())button(c,"PONOW",300,260,160,false);button(c,"MENU",500,260,160,false);}
         c.restore();postInvalidateOnAnimation();
     }
     @Override public boolean onTouchEvent(MotionEvent event){
         GameSession s=session;int action=event.getActionMasked();float a=(event.getX()-ox)/scale,b=(event.getY()-oy)/scale;
         if(action==MotionEvent.ACTION_DOWN){
-            if(s.combat.health<=0){if(b>=260&&b<320){if(a>=300&&a<460)load(s.selected);else if(a>=500&&a<660)activity.showHome();}return true;}
+            if(s.combat.health<=0){if(b>=260&&b<320){if(a>=300&&a<460){s.retry();last=0;invalidate();}else if(a>=500&&a<660)activity.showHome();}return true;}
             if(b<60){s.resetInput();if(a>=880){activity.showHome();return true;}if(a>=770)s.paused=!s.paused;else if(a>=670)s.overview=!s.overview;else if(a>=614&&s.selected+1<s.levels.size())load(s.selected+1);else if(a>=560&&s.selected>0)load(s.selected-1);return true;}
             if(b>=494&&b<516&&a>=770){s.combat.cycleSpell();return true;}
             if(b>=470&&a>=374&&a<512){s.wizard=!s.wizard;return true;}

@@ -55,9 +55,11 @@ public final class TimeStopTest {
             for(int n=0;n<session.combat.foes.size();n++)check(session.combat.foes.get(n).x==positions[n*2]&&session.combat.foes.get(n).y==positions[n*2+1],"no foe moves in collection step");
             session.step();check(session.combat.foeFreezeTicks==499,"next session step decrements freeze once");
             session.save();session.combat.foeFreezeTicks=0;session.restore();
-            check(session.combat.foeFreezeTicks==499,"v25 disk checkpoint restores remaining freeze");
+            check(session.combat.foeFreezeTicks==499,"current disk checkpoint restores remaining freeze");
             byte[] modern=Files.readAllBytes(save.toPath());
-            byte[] legacy=java.util.Arrays.copyOf(modern,modern.length-4);legacy[7]=24;Files.write(save.toPath(),legacy);
+            byte[] v25=java.util.Arrays.copyOf(modern,modern.length-37);v25[7]=25;Files.write(save.toPath(),v25);
+            session.restore();check(session.combat.foeFreezeTicks==499,"v25 migration retains freeze without retry payload");
+            byte[] legacy=java.util.Arrays.copyOf(modern,modern.length-41);legacy[7]=24;Files.write(save.toPath(),legacy);
             session.restore();check(session.combat.foeFreezeTicks==0,"v24 checkpoint defaults to no freeze");
             Files.write(save.toPath(),modern);RunState invalid=RunState.read(save);
             for(float bad:new float[]{Float.NaN,Float.POSITIVE_INFINITY,-1,501}){

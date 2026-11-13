@@ -1,0 +1,1 @@
+PASS retry: native lives, map-entry inventory, score, life pickup, persisted death/game-over, v26 roundtrip and v25 fallback

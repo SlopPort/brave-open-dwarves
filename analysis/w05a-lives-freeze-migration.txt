@@ -1,0 +1,1 @@
+PASS freeze: original mapIndex=2 itemIndex=86, ten actor types, death/return, projectile/contact, expiry, v25 save and v24 migration

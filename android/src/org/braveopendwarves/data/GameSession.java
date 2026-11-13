@@ -40,6 +40,8 @@ public final class GameSession {
     public final ArrayList<String> levels = new ArrayList<String>();
     public OriginalLevel level;
     public CombatWorld combat;
+    public RetryState retryState;
+    private boolean deathSaved;
     public LiftWorld lifts;
     public ExitDoor door;
     public EnvironmentWorld environment;
@@ -113,6 +115,9 @@ public final class GameSession {
             accumulator = 0;
             hitStun = 0;
             resetInput();
+            ground=false;rise=0;deathSaved=false;
+            combat.resetChapterEnergy(1,wizard);
+            retryState=RetryState.capture(combat,wizard,3);
         } catch (IOException e) {
             error = e.getMessage();
             paused = true;
@@ -128,6 +133,7 @@ public final class GameSession {
         int score = totalScore(), health = combat.health, spell = combat.selectedSpell;
         int[] energy = combat.energy.clone(), abilities = combat.abilityLevels.clone();
         boolean character = wizard;
+        int carriedLives=retryState.lives;
         load(next);
         if (error == null) {
             bankedScore = score;
@@ -137,17 +143,29 @@ public final class GameSession {
             combat.selectedSpell = spell;
             wizard = character;
             combat.resetChapterEnergy(number + 1, wizard);
+            retryState=RetryState.capture(combat,wizard,carriedLives);
             save();
         }
     }
 
+    /** Original death return restores map-entry inventory while retaining all earned score. */
+    public boolean retry(){
+        if(combat==null||combat.health>0||retryState==null||!retryState.canRetry())return false;
+        RetryState previous=retryState;int score=totalScore();int index=selected;
+        load(index);if(error!=null)return false;
+        previous.restoreInventory(combat);retryState=previous;wizard=previous.wizard;bankedScore=score;
+        save();return true;
+    }
+    private void finishDeath(){
+        resetInput();if(!deathSaved){save();deathSaved=error==null;}
+    }
     public void save() {
-        if (level == null || combat.health <= 0) return;
+        if (level == null) return;
         RunState state = new RunState();
         state.levelName = levels.get(selected);
         state.digest = levelDigest;
-        state.x = x;
-        state.y = y;
+        state.x = combat.health>0?x:Math.max(0,Math.min(level.width*64-32,x));
+        state.y = combat.health>0?y:Math.max(0,Math.min(level.height*64,y));
         state.health = combat.health;
         state.keys = keys;
         state.treasure = treasure;
@@ -173,6 +191,7 @@ public final class GameSession {
         state.hitStun = hitStun;
         state.bankedScore = bankedScore;
         state.completed = completed;
+        state.retryState=retryState.bytes();
         try { state.write(saveFile); } catch (IOException e) { error = "Nie udalo sie zapisac: " + e.getMessage(); }
     }
 
@@ -208,6 +227,8 @@ public final class GameSession {
         combat.energyClock = state.energyClock;
         System.arraycopy(state.abilityLevels, 0, combat.abilityLevels, 0, 4);
         combat.selectedSpell = state.selectedSpell;
+        retryState=state.retryState.length==0?RetryState.capture(combat,wizard,3):RetryState.read(state.retryState);
+        deathSaved=combat.health<=0;
         paused = true;
     }
 
@@ -225,7 +246,7 @@ public final class GameSession {
         float dt = STEP;
         if (paused || overview || completed || level == null) return;
         time += dt;
-        if (combat.health <= 0) { resetInput(); return; }
+        if (combat.health <= 0) { finishDeath(); return; }
         LiftWorld.Lift passenger = null;
         if (vy >= 0) for (LiftWorld.Lift lift : lifts.lifts) if (lift.supports(centerX(), feetY())) { passenger = lift; break; }
         onLift = passenger != null;
@@ -240,7 +261,7 @@ public final class GameSession {
         int contactHealthBefore = combat.health;
         combat.beginHeroStep(dt, x, y, wizard);
         if(combat.health<contactHealthBefore&&combat.health>0)startHitReaction();
-        if(combat.health<=0){resetInput();return;}
+        if(combat.health<=0){finishDeath();return;}
         if (hitStun > 0) knockBack();
         else if (combat.webbed <= 0) move(dt);
         else { vy = 0; jump = false; }
@@ -253,7 +274,7 @@ public final class GameSession {
         combat.updateWorld(dt, x, y);
         if (combat.health < healthBefore && combat.health > 0) startHitReaction();
         environment.update(dt, x, y, combat);
-        if (combat.health <= 0) { resetInput(); return; }
+        if (combat.health <= 0) { finishDeath(); return; }
         collectItems(false);
         // EXE416fe1..41700e checks the map number, not a periodic ten-tick clock.
         if (combat.levelNumber % 10 == 0 && combat.bossHealth() <= 0 && door.progress < 0) { door.unlock(); host.doorSound(); }
@@ -372,6 +393,7 @@ public final class GameSession {
             if (item.taken || Math.abs(item.x - x - 16) >= 25 || Math.abs(item.y - y - 25) >= 35 || !ItemRules.supported(item.type)) continue;
             item.taken = true;
             treasure++;
+            if(item.type==51&&retryState.lives<Integer.MAX_VALUE)retryState.lives++;
             if (item.type >= 41 && item.type <= 43) keys |= 1 << (item.type - 41);
             if(ItemRules.freezeTicks(item.type)>0)combat.foeFreezeTicks=ItemRules.freezeTicks(item.type);
             combat.collectPowerOrb(item.type);
