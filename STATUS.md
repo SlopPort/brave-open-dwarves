@@ -8,7 +8,7 @@ Sprawdzone: **2026-11-13**. Podstawa: bieżący kod i historia Git, nie tylko od
 - Bieżący zakres: częściowe B-12/B-13/B-14 (minotaur i pająk), punkty W-23 oraz kontakt C-31–C-33. Historia kodu i szczegółowe raporty poniżej.
 - W repozytorium są nowsze prace niż wersja 0.32 opisana w starszym TODO i w historii rozmowy.
 - Bieżący plan: [TODO-1.0.md](TODO-1.0.md). [TODO.md](TODO.md) zachowano jako starszą listę.
-- Najnowszy zapisany wynik: APK **0.37-b07-emission-anchor** (manifest0.37.0), PC **PASS /880000 kroków**, Huawei **252/252 PASS**, ReachReport **42/55**. [Raport B-07](analysis/TESTS-B07-EMISSION-ANCHOR-2026-11-13.md).
+- Najnowszy zapisany wynik: APK **0.37-b08-return-init** (manifest0.37.0), PC **PASS /880000 kroków**, Huawei **258/258 PASS**, ReachReport **42/55**. [Raport B-08](analysis/TESTS-B08-RETURN-INIT-2026-11-13.md).
 - Ten przegląd dokumentacji sprawdza istniejące raporty i historię kodu; nie oznacza ponownego uruchomienia testów ani nowego wydania.
 
 ## Wykonane i objęte testami komputerowymi
@@ -211,3 +211,6 @@ Odtworzono sondy ANM/bok i podłoże±32 przed3px ruchem, natychmiastowy zwrot, 
 
 ## B-07 — wysokość emisji pocisków, 2026-11-13
 Usunięto1px przesunięcia u pająka/minotaura/ognistego/licza, licząc offset od stóp zamiast dolnej krawędzi prostokąta portu. Nowa regresja wykryła błąd przed zmianą; PC PASS880000, Huawei252/252, ReachReport42/55. APK0.37-b07-emission-anchor zachowany i zainstalowany; zapisv24 bez zmian. [Raport](analysis/TESTS-B07-EMISSION-ANCHOR-2026-11-13.md). Sople zviewportY bez zmian; ręczne porównanie i pozostałe braki nadal otwarte.
+
+## B-08 — korekta wspólnej inicjalizacji, 2026-11-13
+Ścieżka415460 wywołuje ponownie typowy initializer: robak/minotaur/licz wybieraWalkLeft, a10/12 resetują wspólne zegary. Robak zachowuje absolutny termin+32, więc czas upływa także podczas nieaktywności. To zastępuje wcześniejsze opisyDead jako nowej fazy powrotu; stare raporty oznaczono korektą. PC PASS880000, Huawei258/258 i poprawiony obraz powrotu licza, ReachReport42/55. APK0.37-b08-return-init zachowany i zainstalowany; zapisv24. [Raport](analysis/TESTS-B08-RETURN-INIT-2026-11-13.md). Pełna kolejnośćAI/RNG i pozostałe braki nadal otwarte.

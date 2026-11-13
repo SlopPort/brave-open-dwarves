@@ -458,6 +458,12 @@ public final class CombatWorld {
     // EXE4a6248/49e3dc: shared lich attack/special pair, independent of other boss types.
     private Foe lichClocks(){for(Foe f:foes)if(f.type==12)return f;return null;}
     private void mirrorLichClocks(){Foe owner=lichClocks();if(owner!=null)for(Foe f:foes)if(f.type==12&&f!=owner){f.attackCooldown=owner.attackCooldown;f.teleportCooldown=owner.teleportCooldown;}}
+    /** EXE415460 ->4150b0 calls the type initializer before choosing the return direction. */
+    private void initializeReturnedBoss(Foe f){
+        if(f.type!=9&&f.type!=10&&f.type!=12)return;
+        f.minotaurAnimation=2;f.animClock=0;
+        if(f.type==10||f.type==12){Foe owner=f.type==10?minotaurClocks():lichClocks();owner.teleportCooldown=OriginalClock.seconds(100+random.nextInt(200));owner.attackCooldown=fireDelay();if(f.type==10)mirrorMinotaurClocks();else mirrorLichClocks();}
+    }
     private void teleport(Foe f){
         // Rejection sampling in 0x407c80 is uniform over these eligible cells.
         // Reservoir selection also terminates on custom maps with no valid floor.
@@ -563,9 +569,11 @@ public final class CombatWorld {
         if(health<=0)return;
         webbed=Math.max(0,webbed-dt);cooldown=Math.max(0,cooldown-dt);swing=Math.max(0,swing-dt);
         for(Foe f:foes){f.returnedThisStep=false;if(f.hp<=0)f.contactActive=false;}
+        // Worm +0x32 is an absolute deadline, including death, hidden and cast phases.
+        for(Foe f:foes)if(f.type==9)f.attackCooldown-=dt;
         for(Foe f:foes)if((f.type==10||f.type==8||f.type==9||f.type==11||f.type==12)&&f.hp<=0)f.advanceBossAnimation(dt,f.type==9?(f.direction>0?7:8):7);
         // EXE 0x40eff7: a dead type 2 returns to its spawn cell after 750 ticks, hidden for 100 more.
-        for(Foe f:foes)if((f.type==2||f.type==3||f.type==4||f.type==5||f.type==6||f.type==8||f.type==9||f.type==10||f.type==12)&&f.hp<=0&&f.respawnTime>0){if(f.type==8||f.type==9||f.type==10||f.type==12){double elapsed=f.flapClock+(double)dt,quantum=Math.ulp(f.respawnTime);float spent=(float)(Math.floor(elapsed/quantum)*quantum);f.respawnTime=Math.max(0,f.respawnTime-spent);f.flapClock=(float)(elapsed-spent);}else f.respawnTime-=dt;if(f.respawnTime<=.0001f){f.respawnTime=0;f.contactActive=false;if(f.type!=4&&f.type!=5&&f.type!=8){f.x=f.spawnX;f.y=f.spawnY;}f.hp=f.maxHealth();f.direction=randomBelow(2)==0?1:-1;f.hiddenTime=OriginalClock.seconds(f.type==5?39:f.type==4||f.type==8?40:f.type==3?99:100);f.asleep=f.type==3;f.hung=false;if(f.type==8){f.flapClock=0;f.returnedThisStep=true;}if(f.type==10||f.type==12)f.vy=0;if(f.type==9||f.type==10||f.type==12){f.flapClock=0;f.returnedThisStep=true;}kills--;}}
+        for(Foe f:foes)if((f.type==2||f.type==3||f.type==4||f.type==5||f.type==6||f.type==8||f.type==9||f.type==10||f.type==12)&&f.hp<=0&&f.respawnTime>0){if(f.type==8||f.type==9||f.type==10||f.type==12){double elapsed=f.flapClock+(double)dt,quantum=Math.ulp(f.respawnTime);float spent=(float)(Math.floor(elapsed/quantum)*quantum);f.respawnTime=Math.max(0,f.respawnTime-spent);f.flapClock=(float)(elapsed-spent);}else f.respawnTime-=dt;if(f.respawnTime<=.0001f){f.respawnTime=0;f.contactActive=false;if(f.type!=4&&f.type!=5&&f.type!=8){f.x=f.spawnX;f.y=f.spawnY;}f.hp=f.maxHealth();initializeReturnedBoss(f);f.direction=randomBelow(2)==0?1:-1;f.hiddenTime=OriginalClock.seconds(f.type==5?39:f.type==4||f.type==8?40:f.type==3?99:100);f.asleep=f.type==3;f.hung=false;if(f.type==8){f.flapClock=0;f.returnedThisStep=true;}if(f.type==10||f.type==12)f.vy=0;if(f.type==9||f.type==10||f.type==12){f.flapClock=0;f.returnedThisStep=true;}kills--;}}
         // EXE 0x40dbc0: the blow appears when the wind-up reaches zero, at the hero's position then.
         if(meleeWindup>0){meleeWindup-=dt;if(meleeWindup<=.0001f){meleeWindup=0;releaseBlow(heroX,heroY);}}
         Foe minoClocks=minotaurClocks();
@@ -659,7 +667,7 @@ public final class CombatWorld {
             boolean fireAttackReady=fireStepped&&fireClocks.attackCooldown>0&&fireClocks.attackCooldown<=dt+.000001f;
             boolean lichStepped=f.type==12&&grounded&&f.vy==0&&f.x!=patrolStartX&&f.attackTime<=0;
             boolean lichAttackReady=lichStepped&&lichClocks.attackCooldown>0&&lichClocks.attackCooldown<=dt+.000001f;
-            if(f.type!=10&&f.type!=11&&f.type!=12)f.attackCooldown-=dt;
+            if(f.type!=9&&f.type!=10&&f.type!=11&&f.type!=12)f.attackCooldown-=dt;
             if(lichStepped){lichClocks.attackCooldown=Math.max(0,lichClocks.attackCooldown-dt);mirrorLichClocks();}
             if(fireStepped){fireClocks.attackCooldown=Math.max(0,fireClocks.attackCooldown-dt);mirrorFireClocks();}
             else if(minoStepped){minoClocks.attackCooldown=Math.max(0,minoClocks.attackCooldown-dt);mirrorMinotaurClocks();}

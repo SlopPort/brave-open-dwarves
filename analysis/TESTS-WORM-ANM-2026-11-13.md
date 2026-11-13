@@ -1,5 +1,6 @@
 # B-10a: wybrana natywna ANM dużego robaka
 
+> Korekta B-08: wspólna inicjalizacja po powrocie wybiera WalkLeft; wcześniejszy opis Dead jako natywnej fazy powrotu jest nieaktualny. Wymuszony hidden+Dead sprawdza jedynie taki stan. Dowód i zakres: [raport B-08](TESTS-B08-RETURN-INIT-2026-11-13.md).
 EXE409630/4096b0 pobiera W/H z bieżącego prostokąta ANM (bez stałej trybu0).40975b..40977d wybiera DeadLeft/Right (48e91c/48e928),40985b/409909 WalkRight/Left (48e934/48e940),4099c4..4099e9 AttackLeft/Right (48e94c/48e958). Wybór następuje przed dalszymi zmianami stanu/kierunku. Oryginalne boss_worm.anm ma m.in.174x40/170x40/138x47 w chodzie,168x56 w ataku,172x32/172x29 w śmierci.
 
 GameSession wiąże ANM z aktorem; wybrana sekwencja i własny animClock sterują sampleNative, geometrią kontaktu/trafienia i rendererem. Stałe160x40 pozostają tylko kotwicą pozycji portu. Walk zachowany na wejściu w atak, Attack do końca kroku zakończenia; nieaktywna faza powrotu zachowuje wcześniejszy kierunek Dead mimo wylosowania nowego kierunku aktora.

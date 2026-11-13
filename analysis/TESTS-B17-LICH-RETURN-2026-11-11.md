@@ -1,5 +1,6 @@
 # B-17: śmierć i powrót licza — częściowo
 
+> Korekta B-08: wspólna inicjalizacja po powrocie wybiera WalkLeft; wcześniejszy opis Dead jako natywnej fazy powrotu jest nieaktualny. Wymuszony hidden+Dead sprawdza jedynie taki stan. Dowód i zakres: [raport B-08](TESTS-B08-RETURN-INIT-2026-11-13.md).
 EXE40848f..4084ba: stan4 i licznik750000 kroków na mapach%10==0, inaczej750.407e88..407ef5: Dead, odliczenie,415460 przy zerze, losowy kierunek, stan6/licznik100 i skasowanie kontaktu.41547a..4154b7 przywraca pozycję startową i pełne HP.407f09..407f43 w stanie6 kasuje kontakt, odlicza i dopiero przy zerze przechodzi do0. Port odtwarza te fazy, przerywa poprzedni cast/pending teleport i zachowuje pełne100 kroków na wejściu.
 
 Długi licznik10000s jest odliczany z resztą precyzji w istniejącym flapClock (dla typu12 wcześniej nieużywane).75 kroków to jedna sekunda, bez systematycznego błędu float. Zapis pozostajev21, walidacja limitu długiej śmierci rozszerzona tylko na potwierdzony typ12. Starszy zapis martwego licza z respawnTime0 nie zawiera czasu i nie pozwala go odzyskać.

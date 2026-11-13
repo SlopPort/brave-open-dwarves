@@ -1,5 +1,6 @@
 # Licz: dokładne trafienia pociskami i mała klatka powrotu
 
+> Korekta B-08: wspólna inicjalizacja po powrocie wybiera WalkLeft; wcześniejszy opis Dead jako natywnej fazy powrotu jest nieaktualny. Wymuszony hidden+Dead sprawdza jedynie taki stan. Dowód i zakres: [raport B-08](TESTS-B08-RETURN-INIT-2026-11-13.md).
 EXE4168cd..41693a pobiera width/height(mode0), środek feet-H/2 i porównuje ostro odległość z sumą połówek przeciwnika/pocisku. Licz407d9c maW106; H bieżącej wybranej ANM to105 podczas życia lub2 przy Dead.416830 pomija stan4, ale nie stan6 powrotu.
 
 Dodano typ12 do istniejącego dokładnego helpera8/10/11. Usunięto dla licza przybliżenie92x105 z małymi marginesami pocisków i niewłaściwym środkiem pionowym.

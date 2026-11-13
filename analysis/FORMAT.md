@@ -776,3 +776,6 @@ B-06 otwarte:40986b..40988b sprawdza bok i podłoże+32 przed krokiem3px,4098f8 
 
 ## B-07 — pionowa kotwica emisji, 2026-11-13
 402a8c..402a9e dodaje offset do stóp+14. Pająk409482/409491:-15, minotaur408b92/408ba1:-15, ognisty4078e5/4078ec:-25, licz408200/40820f:-15 i40823f/408246:-25. Port poprawiony nafeet=y+height-1 przed offsetem. Sople viewportY bez zmian; robak wcześniejB-06. Nowa regresja wykryła1px błąd przed zmianą; pełny PC PASS880000 i pięć wzorców, Huawei252/252, Reach42/55; TESTS-B07-EMISSION-ANCHOR-2026-11-13.md. Formatv24 bez zmiany; pełna kolejność i efekty/audio nadal otwarte.
+
+## B-08 — korekta inicjalizacji powrotu, 2026-11-13
+415460->4150b0->dispatch+20(4150cf). Init9=409c30/WalkLeft48e964; init10=408e10/WalkLeft48e8c8; init12=408560/WalkLeft48e86c.10/12 resetują globalne special100..299 i atak100..499; potem ścieżka powrotu losuje kierunek i ustawia6/100. Zatem wcześniejsze „Dead podczas powrotu” dla9/10/12 było błędne: nowy powrót wybieraWalkLeft. Port poprawiono, także synchronizację zegarów.9 nie zeruje+32; globalny termin40989f..4098a7 starzeje się podczas śmierci/hidden/castu. PC PASS880000, Huawei258/258 i ocena poprawionego obrazu, Reach42/55; TESTS-B08-RETURN-INIT-2026-11-13.md. StarszehiddenDead zachowane jako zapisano; pełna kolejność grupowanych fazAI i RNG nadal nieukończone.

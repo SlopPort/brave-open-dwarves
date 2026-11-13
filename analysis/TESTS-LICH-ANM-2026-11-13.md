@@ -1,5 +1,6 @@
 # Licz: natywna ANM i brakujące sekwencje spadania
 
+> Korekta B-08: initializer wywołany po powrocie wybiera WalkLeft i ponownie ustawia wspólne zegary. Wcześniejsze twierdzenie o zachowaniu Dead w nowej fazie powrotu jest nieaktualne. [Dowody i testy](TESTS-B08-RETURN-INIT-2026-11-13.md).
 EXE401d9a..401dbb: jeżeli401380 nie znajduje sekwencji (-1), zeruje wskaźnik wybranej animacji+2c i wraca bez zmiany prostokąta bieżącej klatki+1c..28.401de0..401df1 przy ponownym wyborze istniejącej sekwencji resetuje jej interpreter. Licz4082d5/4082de żąda FallLeft/Right, których nie ma w oryginalnym lich.anm. Poprawne zachowanie to zachowanie ostatniej klatki bez dalszego odliczania jej animacji, następnie restart znalezionej sekwencji. Brakujący right_kick dotyczy KickRight, nie poprawnego CastRight/right_cast; aktualizacja licza wybiera CastRight/Left.
 
 GameSession wiąże oryginalne ANM z aktorem; renderer i geometria używają wybranej sekwencji/animClock. Czas sampleNative: FRAME15 zmienia klatkę po17 wywołaniach. Walk pozostaje na wejściu w cast, Cast do końca kroku zakończenia; równa pozycja bohatera kieruje w lewo. Missing Fall zachowuje źródło poprzedniej klatki i jej czas, także przy zmianie kierunku i lądowaniu. Martwy licz wybiera Dead2x2; faza nieaktywna zachowuje ją.
