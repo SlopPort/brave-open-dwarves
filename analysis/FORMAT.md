@@ -782,3 +782,7 @@ B-06 otwarte:40986b..40988b sprawdza bok i podłoże+32 przed krokiem3px,4098f8 
 
 ## C-34 — prostokąty pocisków zwykłych typów2..6, 2026-11-13
 Wspólny4168cd..41693a używa width/height(mode0), środka feet-H/2 i ostrych granic sum połówek. Gettery:2=64x25(40ef80/40efb0),3=44x54(406e60/406e90),4=92x105(40e7b0/40e7e0),5=96x90(40de90/40dec0),6=64x32(409c60/409c90). Usunięto przybliżenie7/8px i odmienny środek dla tych typów; wszystkie obsługiwane aktory używają wspólnego helpera. Regresja przed zmianą wykryła błąd; PC PASS880000+20 granic, Huawei263/263, Reach42/55; TESTS-REGULAR-PROJECTILE-2026-11-13.md. Nie zamyka pełnej kolejności aniF-02/F-03.
+
+## B-09 — pełna faza powrotu typów2–6, 2026-11-13
+EXE:40f04b/40f061 typ2 ustawia100 i kończy aktualizację;406fd8/406fee typ3 ustawia99;40e885/40e8ba typ4 ustawia40;40e192 typ5 ustawia39 i omija dalszą aktualizację fazy6;409d38/409d4e typ6 ustawia100. Port nie zmniejsza tych liczników w kroku powrotu. Śmierć przerywa przygotowany atak/pauzę, zgodnie z zastąpieniem stanu przez4. Regresja przed poprawką wykazała błąd. PC PASS880000/55 map, Huawei271/271, Reach42/55. Zapisv24 bez zmiany. Raport TESTS-B09-REGULAR-RETURN-2026-11-13.md.
+Dodatkowa kontrola filtra416790..4167bf/4168b0..4168c7: wyklucza typy0/1/7 i stan4, nie stan6.416a64..416a7e kończy iterację po pierwszym trafieniu także pociskiem przebijającym. Nietoperz407370..4073e0 nie budzi się od nieśmiertelnego trafienia. Obecnych reguł nie zmieniano.

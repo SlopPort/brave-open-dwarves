@@ -1,0 +1,3 @@
+Exception in thread "main" java.lang.AssertionError: ordinary return retains full native inactive phase in return tick
+	at BossTest.check(BossTest.java:3)
+	at BossTest.main(BossTest.java:209)

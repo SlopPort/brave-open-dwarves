@@ -5,10 +5,10 @@ Sprawdzone: **2026-11-13**. Podstawa: bieżący kod i historia Git, nie tylko od
 ## Bieżący punkt
 
 - Manifest i `build.ps1`: **0.37**; zapis portu: **v24**.
-- Bieżący zakres: częściowe B-12/B-13/B-14 (minotaur i pająk), punkty W-23 oraz kontakt C-31–C-33. Historia kodu i szczegółowe raporty poniżej.
+- Bieżący zakres: częściowe prace nad pięcioma bossami, punkty W-23, kontakt C-31–C-33, trafienia C-34 i odrodzenia B-09. Historia kodu i szczegółowe raporty poniżej.
 - W repozytorium są nowsze prace niż wersja 0.32 opisana w starszym TODO i w historii rozmowy.
 - Bieżący plan: [TODO-1.0.md](TODO-1.0.md). [TODO.md](TODO.md) zachowano jako starszą listę.
-- Najnowszy zapisany wynik: APK **0.37-regular-projectile** (manifest0.37.0), PC **PASS /880000 kroków**, Huawei **263/263 PASS**, ReachReport **42/55**. [Raport C-34](analysis/TESTS-REGULAR-PROJECTILE-2026-11-13.md).
+- Najnowszy zapisany wynik: APK **0.37-b09-regular-return** (manifest0.37.0), PC **PASS /880000 kroków**, Huawei **271/271 PASS**, ReachReport **42/55**. [Raport B-09](analysis/TESTS-B09-REGULAR-RETURN-2026-11-13.md).
 - Ten przegląd dokumentacji sprawdza istniejące raporty i historię kodu; nie oznacza ponownego uruchomienia testów ani nowego wydania.
 
 ## Wykonane i objęte testami komputerowymi
@@ -22,7 +22,7 @@ Sprawdzone: **2026-11-13**. Podstawa: bieżący kod i historia Git, nie tylko od
 | Energia i umiejętności | Cztery zasoby, limity, regeneracja, kule mocy 55–58, poziomy umiejętności, wybór i reset rozdziału | Wspólny wybór postaci/ekwipunek nadal wymaga dopracowania |
 | Walka bohaterów | Kod czarów maga o indeksach 0–11 i ataków wojownika 0–11, tabela pocisków 1–27, koszty, zasięg, przechwytywanie, przebijanie, osłona, głaz/odłamki, orbity i spadające pociski | Dźwięki, część efektów, drżenie ekranu i pełne animacje nie są ukończone. Implementacja nie oznacza ręcznej walidacji wszystkich ataków |
 | AI 2–6 | Stany ruchu i ataku, ukrycia/odrodzenia, kontakt, reakcje na trafienie i klatki stanów z odczytów EXE | Typ 5 nie rzuca ani nie rodzi szkieletów w odczytanych metodach — wcześniejsze nazwy zadań były błędne. Wygląd animacji wymaga oceny na ekranie |
-| Bossowie | Obecne wszystkie pięć postaci; dotychczasowe ataki, pajęczyna, teleportacje i odporności; B-10 poprawia część czasu/zwrotu robaka | Dodano teleportację minotaura oraz śmierć/powrót robaka i minotaura; dokładne sondy/ruch, pozostałe fazy bossów i warunek ostatniego wyjścia pozostają otwarte |
+| Bossowie | Obecne wszystkie pięć postaci; dotychczasowe ataki, pajęczyna, teleportacje i odporności; B-10 poprawia część czasu/zwrotu robaka | Sondy/ruch i ANM doprecyzowano w raportach poniżej, warunek ostatniego wyjścia wykonano w B-18; pełna kolejność AI/RNG, efekty/audio i ręczne walki pozostają otwarte |
 | Zapis | Pozycje, przedmioty, energia/umiejętności, kampania, windy, drzwi, środowisko, ruch i odrzut, pociski w locie, timery walki i stany AI; plik tymczasowy/rename/backup | Pełny przegląd migracji i awarii nadal wymagany; starszy zapis może nie mieć nowych liczników AI |
 | Audio | Inwentaryzacja próbek i mapowanie utworów w `MusicRules`, kontrola nagłówków WAV/IT | Nie ma kompletnego odtwarzacza muzyki ani podłączenia wszystkich dźwięków |
 
@@ -59,7 +59,7 @@ Poniżej zachowano wyniki pierwszego audytu na `ffa4eb4`; nowsze wyniki B-10/B-1
 ## Najbliższe otwarte prace
 
 - Rozstrzygnąć B-01 i dokończyć F-02/F-03/F-04/F-24; nie zakrywać ograniczeń fizyki nowymi odhaczeniami.
-- Dokończyć B-10, B-12–B-21; części B-13/B-14 są już zaimplementowane i opisane poniżej. B-11 wykonano w opisanym zakresie. Najnowsza bramka Huawei po C-33: 169/169; wcześniejsze liczby opisują historyczne etapy.
+- Dokończyć B-10, B-12–B-21; części B-13/B-14 są już zaimplementowane i opisane poniżej. B-11 wykonano w opisanym zakresie. Najnowsza bramka Huawei po B-09: 271/271; wcześniejsze liczby opisują historyczne etapy.
 - Przedmioty bez obsługi według aktualnego fuzz: **9, 10, 11, 20, 34, 51, 52, 53, 54, 70, 71, 79, 88, 162, 182**.
 - Punkty za przeciwników dodano w W-23; otwarte pozostają mapy bonusowe, końcowe ekrany i hasła; pełne audio, muzyka, oryginalny HUD/menu i efekty.
 - Przegląd migracji zapisu/awarii, wydajność i temperatura na urządzeniu, ręczna walidacja dotyku/animacji oraz 30 minut stabilnej gry.
@@ -217,3 +217,11 @@ Usunięto1px przesunięcia u pająka/minotaura/ognistego/licza, licząc offset o
 
 ## C-34 — trafienia w zwykłych przeciwników, 2026-11-13
 Typy2..6 używają pełnych połówek pocisku, natywnych wymiarów i środka od stóp, jak bossowie; usunięto stary fallback7/8px. Regresja wykryła błąd przed zmianą. PC PASS880000 i20 granic, Huawei263/263, ReachReport42/55. APK0.37-regular-projectile zachowany i zainstalowany; zapisv24 bez zmian. [Raport](analysis/TESTS-REGULAR-PROJECTILE-2026-11-13.md). Pełna kolejność walki, fizyka map i ręczna kampania nadal otwarte.
+
+## Przegląd TODO 2026-11-13 — B-09 i aktualne dowody
+
+Dopisano brakującą poprawkę B-09: przeciwnicy2–6 zachowują pełny licznik fazy powrotu, a śmierć przerywa przygotowany atak/pauzę. Nowa regresja wykryła błąd przed poprawką. Pełny PC PASS880000 kroków/55 map, Huawei271/271 bez FAIL/Exception, ReachReport42/55. [Raport i logi](analysis/TESTS-B09-REGULAR-RETURN-2026-11-13.md). Kod, testy i dowody B-09 utrwalono razem.
+
+Podczas tego przeglądu odczytano istniejące logi; nie uruchamiano ponownie całych testów. Ponownie sprawdzono podpisy v1/v2/v3 i zawartość najnowszego APK: manifest, dex i trzy wpisy podpisu, bez zasobów gry. Poprawiono nieaktualne podsumowania B-17 oraz odniesienia do ukończonego B-18. Wyniki historyczne zachowano.
+
+Nadal otwarte: 13 map niepotwierdzonych przez przybliżony ReachReport, migracja współrzędnych F-02/F-03/F-04, brakujące przedmioty, mapy bonusowe, pełne audio/menu/HUD, skryptowe zwycięstwa i ręczne walki z bossami, kampania1–50 oraz30-minutowy test wydajności na Huawei. Brak podstaw do oznaczenia0.38 lub1.0 jako ukończonych.
