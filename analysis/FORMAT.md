@@ -749,3 +749,8 @@ EXE40760b:Dead/48e7c0;4076b3/407742:WalkRight/Left48e7c8/48e7d4;40780a..40782f:C
 
 ## Licz — wspólne zegary, 2026-11-13
 40858f/4085a3: globale49e3dc/4a6248.407f64..407f88: dodatni special stanu0 przed podłożem;0 nie wyzwala.4085de..408619: dodatni zegar ataku, stan9/79 i natychmiastowa przerwa100..499; wywołania407fdd/40806c po udanym kroku.40846f..40847f: trafienie skraca globalny special do5. Port współdzieli niezależną parę typów12, także przy martwym właścicielu, zamraża atak podczas castu, resetuje przez teleport i hit oraz zachowuje w istniejących lustrach zapisuv22. Starsze rozbieżne pary normalizują się do pierwszego aktora. PC PASS880000, Huawei212/212, Reach42/55; TESTS-LICH-SHARED-CLOCKS-2026-11-13.md. Patrol/spadanie/ANM/geometria licza nadal częściowe.
+
+## Licz — stałe spadanie i patrol, 2026-11-13
+40801d/4080a9: wejście w stan3 bez ruchu;4082f6..408320:4px i sonda/lądowanie415e20.407fc2/408051: bok;407fdd/40806c: helper po udanym kroku3px.407fee..408011 /40807c..4080a0: brak podłoża±32 i random999<10 po kroku/helperze.407d9c: tryb0 szerokości106, żywe klatki92x105. Port usuwa przyspieszaną grawitację/dryf/zwłokę ściany/automatyczne unikanie luk, używa106 w podłożu/boku/kontakcie. PC PASS880000+dodatkowy BossTest pojedynczego podparcia, Huawei217/217, Reach42/55; TESTS-LICH-MOVEMENT-2026-11-13.md. Wybrana ANM/missing Fall i geometria stanów nadal otwarte.
+
+Przy przeglądzie zauważono osobny błąd ognistego (B-04):4076f6 wywołuje helper z losowaniem przerwy przy wejściu PRZED40771d (krawędź); obecny port sprawdza krawędź przed blokiem fireAttackReady/fireDelay. Nie zmieniono tego w zadaniu ruchu licza; wymaga regresji wspólnego wygaśnięcia zegara przy krawędzi.

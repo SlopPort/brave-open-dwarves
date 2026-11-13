@@ -1,6 +1,6 @@
 # Brave Open Dwarves: droga do 1.0
 
-Stan sprawdzony 2026-11-13: manifest/build **0.37**; prace B-12/B-13/B-14 nadal częściowe. Najnowszy APK **0.37-lich-shared-clocks**, zapis **v22**: PC **PASS /880000 kroków na55 mapach**, Huawei **212/212 PASS**, ReachReport **42/55**. Raporty w STATUS.md; nie oznacza to ukończenia0.38 ani ręcznego przejścia kampanii.
+Stan sprawdzony 2026-11-13: manifest/build **0.37**; prace B-12/B-13/B-14 nadal częściowe. Najnowszy APK **0.37-lich-movement**, zapis **v22**: PC **PASS /880000 kroków na55 mapach**, Huawei **217/217 PASS**, ReachReport **42/55**. Raporty w STATUS.md; nie oznacza to ukończenia0.38 ani ręcznego przejścia kampanii.
 
 Korekta podparcia B-12/B-13/B-16: wystarcza jeden punkt; szerokość tryb0 minotaura/ognistego106. Wcześniejsze opisy wymagania obu punktów są nieaktualne. Raport `analysis/TESTS-BOSS-FOOTING-2026-11-11.md`.
 
@@ -70,6 +70,7 @@ Niezależne strumienie: dźwięk (`S`), UI (`U`), analiza przedmiotów (`W`). Fi
 - [ ] B-01 **Blokada (częściowo):** raport z 2026-11-11 daje 42/55; nie potwierdza map 5, 6, 8, 9, 25, 27, 29, 33, 38, 43, 45, 1002, 1004. To przybliżony model osiągalności, nie dowód błędu tych map. Mapy 4, 35 i 1005 nie są obecnie zgłaszane.
 - [x] B-02 Tornado może nie znikać po trafieniu w oryginale
 - [x] B-03 Trzymany skok na windzie może nie mieć blokady z `0x40a8fa` (EXE: blokada opcją `Jump in lift`)
+- [ ] B-04 Ognisty boss: fireDelay przy wygaśnięciu zegara musi być losowane przed decyzją krawędzi (EXE4076f6 przed40771d); obecny blok portu ma odwróconą kolejność. Dodać regresję jednoczesnego wejścia w atak przy luce.
 
 ## 0.34: walidacja [RĘCZNIE]
 
@@ -190,6 +191,7 @@ Zależy od F-02.
 - [ ] B-16 Ognisty boss: ruch — częściowo stałe spadanie4px, wejście/lądowanie bez patrolu, brak dryfu i grawitacji podczas castu; zapisv20 (PC PASS880000, Huawei181/181, `analysis/TESTS-B16-FIRE-FALL-2026-11-11.md`). Dodano natychmiastowe ściany, losowe zwroty po kroku i poprawną szerokość boku/kontaktu106 (PC PASS880000 i BossTest klatki90 PASS, Huawei186/186, `analysis/TESTS-B16-FIRE-PATROL-2026-11-11.md`). Dodano wybraną natywną ANM, Dead2x2, zapisv21/migrację20 i kontrolowane obrazy renderera (PC PASS880000, Huawei192/192, `analysis/TESTS-B16-FIRE-ANM-2026-11-11.md`). Dodano dokładne trafienia W106/H z ANM i pełne połówki pocisku (PC PASS880000, Huawei197/197, `analysis/TESTS-B16-FIRE-PROJECTILE-2026-11-11.md`). Efekty/audio, pełny audyt stanów i ręczne porównanie nadal otwarte
 - [ ] B-17 Licz: fazy śmierci i odrodzenia — częściowo mapowy licznik750000/750, precyzja, powrót/spawn/800HP, pełne100 nieaktywnych kroków, granice kontaktu, zapisv21 i Dead w fazie powrotu (PC PASS880000, Huawei204/204 i obraz kontrolowany, `analysis/TESTS-B17-LICH-RETURN-2026-11-11.md`). Dokładna ANM/efekty/audio i ręczne porównanie nadal otwarte
 - [x] B-17a Licz: wspólne zegary ataku/special, pierwszeństwo przed podłożem, reakcja na trafienie, przerwa losowana na wejściu i zamrożenie podczas castu (PC PASS880000, Huawei212/212, zapisv22; `analysis/TESTS-LICH-SHARED-CLOCKS-2026-11-13.md`). Kryterium kroku nadal zależy od częściowego ruchu licza.
+- [x] B-17b Licz: stałe spadanie i granice lądowania, patrol3px, natychmiastowe ściany i losowe krawędzie po helperze, sondy/kontakt106 (PC PASS880000+dodatkowy BossTest, Huawei217/217, zapisv22; `analysis/TESTS-LICH-MOVEMENT-2026-11-13.md`). Wybrana ANM i geometria jej granic nadal otwarte.
 - [x] B-18 Licz: warunek ostatniego wyjścia — EXE416fc0/417e50/4167d0: mapa%10==0 i suma podpisanych HP bossów<=0, nietoperze pomijane; zapisv22 zachowuje ujemne HP (PC PASS880000, Huawei207/207, `analysis/TESTS-B18-FINAL-EXIT-2026-11-11.md`). Ręczny finał i pełne zakończenie należą do osobnych otwartych zadań
 - [ ] B-19 Testy skryptowe wygranej z każdym bossem
 - [ ] B-20 [RĘCZNIE] Walka z każdym z 5 bossów
