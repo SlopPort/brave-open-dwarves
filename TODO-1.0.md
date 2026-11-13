@@ -212,13 +212,13 @@ Zależy od F-02.
 ## 0.39: świat i kampania [PC]
 
 - [ ] W-01 Odczyt obsługi przedmiotów `0x4162b0`
-- [ ] W-02 Przedmioty 9, 10, 11
-- [ ] W-03 Przedmiot 20
+- [ ] W-02 Przedmioty9/10/11: EXE416392 zapisuje typ do wspólnego pola+1b; trzeba ustalić użycie i zapis ekwipunku (`analysis/ITEM-DISPATCH-REMAINING-2026-11-13.md`)
+- [x] W-03 Przedmiot20: wykonane w W-24,500 kroków zatrzymania żywegoAI, PC/Huawei290 i zapisv25; dźwięk nadal otwarty
 - [ ] W-04 Przedmiot 34: hasło i punkt kontrolny
-- [ ] W-05 Przedmioty 51–54
+- [ ] W-05 Przedmioty51–54:51 zwiększa licznik żyć(+0),52–54 zapisują typ do pola ekwipunku+1a; śmierć przywraca odrębną kopię checkpointu. Analiza i zależności: `analysis/ITEM-DISPATCH-REMAINING-2026-11-13.md`
 - [ ] W-06 Przedmioty 70, 71, 79, 88
 - [ ] W-07 Przedmioty 162 i 182: czy są błędem danych
-- [ ] W-08 Zegar `0x4163f1`
+- [x] W-08 Korekta adresu:4163f1 odczytuje dźwięk, zegar zatrzymania czasu to4b0d74; mechanika wykonana w W-24, podłączenie dźwięku pozostaje otwarte
 - [ ] W-09 Spis flag komórek na 55 mapach
 - [ ] W-10 Flagi bez obsługi: po jednym zadaniu na flagę
 - [ ] W-11 Głazy i pułapki

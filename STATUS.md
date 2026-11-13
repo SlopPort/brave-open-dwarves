@@ -234,3 +234,6 @@ Usunięto osobny przebieg wszystkich powrotów przed żywymAI. Powrót teraz res
 
 ## W-24 — zatrzymanie przeciwników, 2026-11-13
 Przedmiot20 uruchamia500 globalnych kroków zatrzymania żywegoAI/ANM. Martwi wracają, pociski/bohater/windy działają, kontakt nadal może ranić. Efekt działa w kroku zebrania i zachowuje pozostały czas w zapisiev25; wcześniejsze zapisy wczytują się z0. Pełny PC PASS880000, dodatkowy test500 kroków/korupcji, Huawei290/290, Reach42/55. [Dowód EXE, logi i ograniczenia](analysis/TESTS-W24-TIME-STOP-2026-11-13.md). APK0.37-w24-time-stop zainstalowany/zachowany, podpis/brak zasobów potwierdzone. Dźwięk i pełna kolejność przedmiotów pozostają otwarte.
+
+## Analiza pozostałych przedmiotów, 2026-11-13
+Ustalono dyspozytor9–11/34/51–54, dwa pola ekwipunku i powiązanie licznika żyć z kopią checkpointu. Typ34 tworzy rekord i uruchamia osobny ekran; nie jest automatycznym przejściem mapy. [Adresy i niewyjaśnione zależności](analysis/ITEM-DISPATCH-REMAINING-2026-11-13.md). Skorygowano zaległe W-03/W-08: mechanika typu20 jest już wykonana jakoW-24. Ten etap zmienia analizę/TODO, bez nowego APK i bez ponowienia testów.
