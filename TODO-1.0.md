@@ -1,6 +1,6 @@
 # Brave Open Dwarves: droga do 1.0
 
-Stan sprawdzony 2026-11-13: manifest/build **0.37**; prace B-12/B-13/B-14 nadal częściowe. Najnowszy APK **0.37-lich-anm**, zapis **v23**: PC **PASS /880000 kroków na55 mapach**, Huawei **224/224 PASS**, ReachReport **42/55**. Raporty w STATUS.md; nie oznacza to ukończenia0.38 ani ręcznego przejścia kampanii.
+Stan sprawdzony 2026-11-13: manifest/build **0.37**; prace B-12/B-13/B-14 nadal częściowe. Najnowszy APK **0.37-lich-projectile**, zapis **v23**: PC **PASS /880000 kroków na55 mapach**, Huawei **231/231 PASS**, ReachReport **42/55**. Raporty w STATUS.md; nie oznacza to ukończenia0.38 ani ręcznego przejścia kampanii.
 
 Korekta podparcia B-12/B-13/B-16: wystarcza jeden punkt; szerokość tryb0 minotaura/ognistego106. Wcześniejsze opisy wymagania obu punktów są nieaktualne. Raport `analysis/TESTS-BOSS-FOOTING-2026-11-11.md`.
 
@@ -193,6 +193,7 @@ Zależy od F-02.
 - [x] B-17a Licz: wspólne zegary ataku/special, pierwszeństwo przed podłożem, reakcja na trafienie, przerwa losowana na wejściu i zamrożenie podczas castu (PC PASS880000, Huawei212/212, zapisv22; `analysis/TESTS-LICH-SHARED-CLOCKS-2026-11-13.md`). Kryterium kroku nadal zależy od częściowego ruchu licza.
 - [x] B-17b Licz: stałe spadanie i granice lądowania, patrol3px, natychmiastowe ściany i losowe krawędzie po helperze, sondy/kontakt106 (PC PASS880000+dodatkowy BossTest, Huawei217/217, zapisv22; `analysis/TESTS-LICH-MOVEMENT-2026-11-13.md`). Wybrana ANM i geometria jej granic nadal otwarte.
 - [x] B-17c Licz: wybrana natywna ANM, zatrzymana poprzednia klatka przy brakujących FallLeft/Right, restart po znalezionej sekwencji, geometria Dead2x2 i zapisv23/migracja22 (PC PASS880000, Huawei224/224 i ocena obrazów; `analysis/TESTS-LICH-ANM-2026-11-13.md`). Pociski/efekty/audio i ręczne porównanie nadal otwarte.
+- [x] B-17d Licz: pełne granice trafieńW106/H wybranej ANM, kotwica stóp, powrót z Dead2 podatny i martwy aktor pomijany (PC PASS880000, Huawei231/231, zapisv23; `analysis/TESTS-LICH-PROJECTILE-2026-11-13.md`). Efekty/audio i ręczne porównanie nadal otwarte.
 - [x] B-18 Licz: warunek ostatniego wyjścia — EXE416fc0/417e50/4167d0: mapa%10==0 i suma podpisanych HP bossów<=0, nietoperze pomijane; zapisv22 zachowuje ujemne HP (PC PASS880000, Huawei207/207, `analysis/TESTS-B18-FINAL-EXIT-2026-11-11.md`). Ręczny finał i pełne zakończenie należą do osobnych otwartych zadań
 - [ ] B-19 Testy skryptowe wygranej z każdym bossem
 - [ ] B-20 [RĘCZNIE] Walka z każdym z 5 bossów
