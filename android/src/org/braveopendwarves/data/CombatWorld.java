@@ -422,6 +422,8 @@ public final class CombatWorld {
         if(last!=null){Foe owner=minotaurClocks();owner.attackCooldown=last.attackCooldown;owner.teleportCooldown=last.teleportCooldown;mirrorMinotaurClocks();}
         last=null;for(Foe f:foes)if(f.type==11)last=f;
         if(last!=null){Foe owner=fireClocks();owner.attackCooldown=last.attackCooldown;owner.teleportCooldown=last.teleportCooldown;mirrorFireClocks();}
+        last=null;for(Foe f:foes)if(f.type==12)last=f;
+        if(last!=null){Foe owner=lichClocks();owner.attackCooldown=last.attackCooldown;owner.teleportCooldown=last.teleportCooldown;mirrorLichClocks();}
     }
     /** EXE 0x4a624c / 0x49e3e0 are shared by all minotaurs. The first actor stores the
      * canonical pair in checkpoint v15; the other actor fields are compatibility mirrors. */
@@ -430,6 +432,9 @@ public final class CombatWorld {
     // EXE4a6244/49e3d8: independent global pair for all fire elementals, including a dead owner.
     private Foe fireClocks(){for(Foe f:foes)if(f.type==11)return f;return null;}
     private void mirrorFireClocks(){Foe owner=fireClocks();if(owner!=null)for(Foe f:foes)if(f.type==11&&f!=owner){f.attackCooldown=owner.attackCooldown;f.teleportCooldown=owner.teleportCooldown;}}
+    // EXE4a6248/49e3dc: shared lich attack/special pair, independent of other boss types.
+    private Foe lichClocks(){for(Foe f:foes)if(f.type==12)return f;return null;}
+    private void mirrorLichClocks(){Foe owner=lichClocks();if(owner!=null)for(Foe f:foes)if(f.type==12&&f!=owner){f.attackCooldown=owner.attackCooldown;f.teleportCooldown=owner.teleportCooldown;}}
     private void teleport(Foe f){
         // Rejection sampling in 0x407c80 is uniform over these eligible cells.
         // Reservoir selection also terminates on custom maps with no valid floor.
@@ -442,6 +447,7 @@ public final class CombatWorld {
         f.attackCooldown=OriginalClock.seconds(4);
         if(f.type==10){Foe owner=minotaurClocks();owner.attackCooldown=f.attackCooldown;owner.teleportCooldown=f.teleportCooldown;mirrorMinotaurClocks();}
         if(f.type==11){Foe owner=fireClocks();owner.attackCooldown=f.attackCooldown;owner.teleportCooldown=f.teleportCooldown;mirrorFireClocks();}
+        if(f.type==12){Foe owner=lichClocks();owner.attackCooldown=f.attackCooldown;owner.teleportCooldown=f.teleportCooldown;mirrorLichClocks();}
     }
     private void fireMissiles(Foe f){
         // Original indices 0,1,2 remain world directions when facing left.
@@ -464,7 +470,7 @@ public final class CombatWorld {
         if(f.type==11&&kind==24)damage*=2;
         f.hp-=damage;
         // Only the lich shortens its teleport delay when hit (0x40846f).
-        if(f.type==12)f.teleportCooldown=Math.min(f.teleportCooldown,OriginalClock.seconds(5));
+        if(f.type==12){Foe clocks=lichClocks();clocks.teleportCooldown=Math.min(clocks.teleportCooldown,OriginalClock.seconds(5));mirrorLichClocks();}
         if(f.hp<=0){f.contactActive=false;if(f.type==8){f.respawnTime=OriginalClock.seconds(11250000);f.flapClock=0;f.attackTime=0;}kills++;defeatScore=Math.min(100000000,defeatScore+VitalStats.reward(f.type));if(f.type==2)f.respawnTime=OriginalClock.seconds(750);if(f.type==3||f.type==4||f.type==5)f.respawnTime=OriginalClock.seconds(1125);if(f.type==6)f.respawnTime=OriginalClock.seconds(600);if(f.type==9||f.type==10||f.type==12){if(f.type==12)f.flapClock=0;f.respawnTime=OriginalClock.seconds(levelNumber%10==0?750000:750);f.attackTime=0;f.teleportPending=false;}if(f.type==4)burstTroll(f);}
     }
     public boolean attack(float x,float y,int direction,boolean wizard){
@@ -540,6 +546,7 @@ public final class CombatWorld {
         Foe minoClocks=minotaurClocks();
         mirrorMinotaurClocks();
         Foe fireClocks=fireClocks();mirrorFireClocks();
+        Foe lichClocks=lichClocks();mirrorLichClocks();
         for(Foe f:foes)if(f.hp>0){
             f.contactActive=f.hiddenTime<=0;
             if(f.type==8&&f.hiddenTime>0){if(!f.returnedThisStep)f.hiddenTime=Math.max(0,f.hiddenTime-dt);continue;}
@@ -563,6 +570,12 @@ public final class CombatWorld {
                 fireClocks.teleportCooldown=Math.max(0,fireClocks.teleportCooldown-dt);mirrorFireClocks();
                 if(expires){f.teleportPending=true;continue;}
             }
+            // EXE407f64..407f88: positive state0 special clock precedes floor probes.
+            if(f.type==12&&f.attackTime<=0&&f.vy<=0){
+                boolean expires=lichClocks.teleportCooldown>0&&lichClocks.teleportCooldown<=dt+.000001f;
+                lichClocks.teleportCooldown=Math.max(0,lichClocks.teleportCooldown-dt);mirrorLichClocks();
+                if(expires){f.teleportPending=true;continue;}
+            }
             if(f.type==8)f.advanceBossAnimation(dt,f.wantedSpiderAnimation());
             if(f.type==10){if(f.attackTime>0)f.direction=heroX+16>f.center()?1:-1;f.advanceBossAnimation(dt,f.wantedMinotaurAnimation());}
             if(f.type==11){if(f.attackTime>0)f.direction=heroX+16>f.center()?1:-1;f.advanceBossAnimation(dt,f.wantedMinotaurAnimation());}
@@ -571,9 +584,6 @@ public final class CombatWorld {
             boolean minoFalling=f.type==10&&f.vy>0;
             boolean fireFalling=f.type==11&&f.vy>0;
             boolean grounded=(f.type==10||f.type==11)?bossFooting(f):level.solid((int)(f.center()/64),feet);
-            if(f.type==12&&f.attackTime<=0&&grounded){
-                f.teleportCooldown=Math.max(0,f.teleportCooldown-dt);if(f.teleportCooldown==0){f.teleportPending=true;continue;}
-            }
             boolean minoPatrol=f.type==10&&grounded&&!minoFalling&&f.attackTime<=0;
             boolean firePatrol=f.type==11&&grounded&&!fireFalling&&f.attackTime<=0;
             int firePatrolDirection=f.direction;
@@ -609,7 +619,10 @@ public final class CombatWorld {
             // EXE4076f6/407785 call407c00 only after a successful grounded patrol step.
             boolean fireStepped=f.type==11&&grounded&&!fireFalling&&f.vy==0&&f.x!=patrolStartX&&f.attackTime<=0;
             boolean fireAttackReady=fireStepped&&fireClocks.attackCooldown>0&&fireClocks.attackCooldown<=dt+.000001f;
-            if(f.type!=10&&f.type!=11)f.attackCooldown-=dt;
+            boolean lichStepped=f.type==12&&grounded&&f.vy==0&&f.x!=patrolStartX&&f.attackTime<=0;
+            boolean lichAttackReady=lichStepped&&lichClocks.attackCooldown>0&&lichClocks.attackCooldown<=dt+.000001f;
+            if(f.type!=10&&f.type!=11&&f.type!=12)f.attackCooldown-=dt;
+            if(lichStepped){lichClocks.attackCooldown=Math.max(0,lichClocks.attackCooldown-dt);mirrorLichClocks();}
             if(fireStepped){fireClocks.attackCooldown=Math.max(0,fireClocks.attackCooldown-dt);mirrorFireClocks();}
             else if(minoStepped){minoClocks.attackCooldown=Math.max(0,minoClocks.attackCooldown-dt);mirrorMinotaurClocks();}
             if(f.type==8){
@@ -654,8 +667,7 @@ public final class CombatWorld {
                             shot.verticalSpeed=OriginalClock.speed(7+random.nextInt(4));bolts.add(shot);
                         }
                     }
-                    if(f.attackTime==0)f.attackCooldown=fireDelay();
-                }else if(f.attackCooldown<=0)f.attackTime=OriginalClock.seconds(79);
+                }else if(lichAttackReady){f.attackTime=OriginalClock.seconds(79);lichClocks.attackCooldown=fireDelay();mirrorLichClocks();}
             }
         }
         // EXE 0x403257 / 0x4054d0: runs before movement, friendly shots against hostile ones.

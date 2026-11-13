@@ -1,0 +1,14 @@
+Level0005.dat exit=true keys=2/3 cells=87 lifts=0
+Level0006.dat exit=true keys=2/3 cells=100 lifts=0
+Level0008.dat exit=false keys=1/3 cells=94 lifts=0
+Level0009.dat exit=true keys=2/3 cells=190 lifts=0
+Level0025.dat exit=false keys=1/3 cells=63 lifts=0
+Level0027.dat exit=false keys=0/3 cells=9 lifts=9
+Level0029.dat exit=true keys=1/3 cells=509 lifts=7
+Level0033.dat exit=false keys=3/3 cells=339 lifts=11
+Level0038.dat exit=true keys=2/3 cells=255 lifts=4
+Level0043.dat exit=false keys=1/3 cells=100 lifts=9
+Level0045.dat exit=false keys=3/3 cells=324 lifts=3
+Level1002.dat exit=true keys=2/3 cells=70 lifts=0
+Level1004.dat exit=false keys=3/3 cells=99 lifts=4
+reachable 42/55

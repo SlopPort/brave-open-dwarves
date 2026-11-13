@@ -1,6 +1,6 @@
 # Brave Open Dwarves — stan prac i testów
 
-Sprawdzone: **2026-11-11**. Podstawa: bieżący kod i historia Git, nie tylko odhaczenia w TODO.
+Sprawdzone: **2026-11-13**. Podstawa: bieżący kod i historia Git, nie tylko odhaczenia w TODO.
 
 ## Bieżący punkt
 
@@ -8,7 +8,7 @@ Sprawdzone: **2026-11-11**. Podstawa: bieżący kod i historia Git, nie tylko od
 - Bieżący zakres: częściowe B-12/B-13/B-14 (minotaur i pająk), punkty W-23 oraz kontakt C-31–C-33. Historia kodu i szczegółowe raporty poniżej.
 - W repozytorium są nowsze prace niż wersja 0.32 opisana w starszym TODO i w historii rozmowy.
 - Bieżący plan: [TODO-1.0.md](TODO-1.0.md). [TODO.md](TODO.md) zachowano jako starszą listę.
-- Najnowszy zapisany wynik: APK **0.37-b18-final-exit** (manifest0.37.0), PC **PASS /880000 kroków**, Huawei **207/207 PASS**, ReachReport **42/55**. [Raport wyjścia](analysis/TESTS-B18-FINAL-EXIT-2026-11-11.md).
+- Najnowszy zapisany wynik: APK **0.37-lich-shared-clocks** (manifest0.37.0), PC **PASS /880000 kroków**, Huawei **212/212 PASS**, ReachReport **42/55**. [Raport zegarów licza](analysis/TESTS-LICH-SHARED-CLOCKS-2026-11-13.md).
 - Ten przegląd dokumentacji sprawdza istniejące raporty i historię kodu; nie oznacza ponownego uruchomienia testów ani nowego wydania.
 
 ## Wykonane i objęte testami komputerowymi
@@ -184,3 +184,6 @@ Dodano mapowy licznik śmierci z resztą precyzji i zapisemv21, powrót na start
 
 ## B-18 — oryginalny warunek wyjścia
 Na mapach podzielnych przez10 drzwi otwiera suma podpisanych HP bossów<=0; zwykłe nietoperze nie są liczone. Poprawiono warunek sesji i zapisv22 (ujemne HP), testy pliku/fixture21 oraz granice. PC PASS880000, Huawei207/207, ReachReport42/55. APK0.37-b18-final-exit zachowany i zainstalowany. [Raport](analysis/TESTS-B18-FINAL-EXIT-2026-11-11.md). B-18 wykonane w zakresie warunku; ręczne przejście finału i pełne zakończenie nadal otwarte.
+
+## Licz — wspólne zegary, 2026-11-13
+Dokończono przerwaną poprawkę: wspólne zegary typu12, atak po udanym kroku i przerwa na wejściu, zamrożenie podczas castu, special przed podłożem i wspólna reakcja na trafienie. Zapisv22 zachowany. Pełny PC ponowiony PASS880000, Huawei212/212, ReachReport42/55. APK0.37-lich-shared-clocks zachowany i zainstalowany. [Raport](analysis/TESTS-LICH-SHARED-CLOCKS-2026-11-13.md). Dokładny ruch/ANM/geometria licza i efekty nadal otwarte.
