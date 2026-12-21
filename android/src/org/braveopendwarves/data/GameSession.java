@@ -182,8 +182,8 @@ public final class GameSession {
         RunState state = new RunState();
         state.levelName = levels.get(selected);
         state.digest = levelDigest;
-        state.x = combat.health>0?left():Math.max(0,Math.min(level.width*64-32,left()));
-        state.y = combat.health>0?top():Math.max(0,Math.min(level.height*64,top()));
+        state.heroX = combat.health>0?heroX:Math.max(16,Math.min(level.width*64-16,heroX));
+        state.heroFeet = combat.health>0?heroFeet:Math.max(49,Math.min(level.height*64+49,heroFeet));
         state.health = combat.health;
         state.keys = keys;
         state.treasure = treasure;
@@ -221,8 +221,8 @@ public final class GameSession {
         if (error != null) throw new IOException(error);
         state.validate(levels.get(selected), levelDigest, level, combat);
         state.restoreLifts(lifts);
-        heroX = state.x + 16;
-        heroFeet = state.y + 49;
+        heroX = state.heroX;
+        heroFeet = state.heroFeet;
         vy = 0;
         facing = state.facing;
         wizard = state.wizard;

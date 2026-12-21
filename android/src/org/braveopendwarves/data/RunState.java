@@ -6,7 +6,8 @@ import java.util.*;
 /** Private engine checkpoint, bound to the exact original level bytes. */
 public final class RunState {
     public String levelName,digest;
-    public float x,y;
+    /** F-04: hero centre x and feet y (v28); versions 1..27 stored the top-left of the 32x50 box and are converted on read. */
+    public float heroX,heroFeet;
     public float doorProgress=-1;
     public float immunity,webbed,energyClock;
     /** Version16: modulo-four contact shield clock. Older checkpoints start at zero. */
@@ -84,8 +85,8 @@ public final class RunState {
     public void write(File target)throws IOException{
         File temp=new File(target.getParentFile(),target.getName()+".tmp");
         try(DataOutputStream out=new DataOutputStream(new BufferedOutputStream(new FileOutputStream(temp)))){
-            out.writeInt(0x424f4431);out.writeInt(27);out.writeUTF(levelName);out.writeUTF(digest);
-            out.writeFloat(x);out.writeFloat(y);out.writeInt(health);out.writeInt(keys);out.writeInt(treasure);out.writeInt(kills);out.writeInt(facing);out.writeBoolean(wizard);
+            out.writeInt(0x424f4431);out.writeInt(28);out.writeUTF(levelName);out.writeUTF(digest);
+            out.writeFloat(heroX);out.writeFloat(heroFeet);out.writeInt(health);out.writeInt(keys);out.writeInt(treasure);out.writeInt(kills);out.writeInt(facing);out.writeBoolean(wizard);
             out.writeInt(taken.length);for(boolean t:taken)out.writeBoolean(t);
             out.writeInt(foeX.length);for(int i=0;i<foeX.length;i++){out.writeFloat(foeX[i]);out.writeFloat(foeY[i]);out.writeInt(foeHp[i]);out.writeInt(foeDirection[i]);}
             out.writeInt(liftState.length);for(float[] state:liftState)for(float v:state)out.writeFloat(v);
@@ -121,8 +122,8 @@ public final class RunState {
         if(source.length()>1000000)throw new IOException("Punkt kontrolny jest za duzy");
         try(DataInputStream in=new DataInputStream(new BufferedInputStream(new FileInputStream(source)))){
             if(in.readInt()!=0x424f4431)throw new IOException("Nieobslugiwany zapis");
-            int version=in.readInt();if(version<1||version>27)throw new IOException("Nieobslugiwany zapis");
-            RunState s=new RunState();s.legacyHealth=version<6;s.deadAllowed=version>=26;s.levelName=in.readUTF();s.digest=in.readUTF();s.x=in.readFloat();s.y=in.readFloat();s.health=in.readInt();s.keys=in.readInt();s.treasure=in.readInt();s.kills=in.readInt();s.facing=in.readInt();s.wizard=in.readBoolean();
+            int version=in.readInt();if(version<1||version>28)throw new IOException("Nieobslugiwany zapis");
+            RunState s=new RunState();s.legacyHealth=version<6;s.deadAllowed=version>=26;s.levelName=in.readUTF();s.digest=in.readUTF();s.heroX=in.readFloat();s.heroFeet=in.readFloat();if(version<28){s.heroX+=16;s.heroFeet+=49;}s.health=in.readInt();s.keys=in.readInt();s.treasure=in.readInt();s.kills=in.readInt();s.facing=in.readInt();s.wizard=in.readBoolean();
             int n=in.readInt();if(n<0||n>20000)throw new IOException("Bledny licznik przedmiotow");s.taken=new boolean[n];for(int i=0;i<n;i++)s.taken[i]=in.readBoolean();
             n=in.readInt();if(n<0||n>20000)throw new IOException("Bledny licznik przeciwnikow");s.foeX=new float[n];s.foeY=new float[n];s.foeHp=new int[n];s.foeDirection=new int[n];
             for(int i=0;i<n;i++){s.foeX[i]=in.readFloat();s.foeY[i]=in.readFloat();s.foeHp[i]=in.readInt();s.foeDirection[i]=in.readInt();}
@@ -176,7 +177,7 @@ public final class RunState {
         if(bankedScore<0||bankedScore>100000000)throw new IOException("Nieprawidlowy wynik kampanii");
         if(Float.isNaN(doorProgress)||Float.isInfinite(doorProgress)||doorProgress < -1||doorProgress>149)throw new IOException("Nieprawidlowy stan drzwi");
         if(!expectedName.equals(levelName)||!expectedDigest.equals(digest))throw new IOException("Zapis pochodzi z innej mapy lub wersji danych");
-        if(!coordinate(x,y,level)||y<0||health<(deadAllowed?0:1)||health>20||keys<0||keys>7||treasure<0||treasure>level.items.length||kills<0||kills>combat.foes.size()||(facing!=1&&facing!=-1)||taken.length!=level.items.length||foeX.length!=combat.foes.size())throw new IOException("Nieprawidlowy stan zapisu");
+        if(!coordinate(heroX-16,heroFeet-49,level)||heroFeet-49<0||health<(deadAllowed?0:1)||health>20||keys<0||keys>7||treasure<0||treasure>level.items.length||kills<0||kills>combat.foes.size()||(facing!=1&&facing!=-1)||taken.length!=level.items.length||foeX.length!=combat.foes.size())throw new IOException("Nieprawidlowy stan zapisu");
         if(foeContact!=null){if(foeContact.length!=foeX.length)throw new IOException("Nieprawidlowy licznik flag kontaktu");for(int flag:foeContact)if(flag!=0&&flag!=1)throw new IOException("Nieprawidlowa flaga kontaktu");}
         if(foeAnimation!=null){if(foeAnimation.length!=foeX.length)throw new IOException("Nieprawidlowy licznik animacji");for(int i=0;i<foeAnimation.length;i++)if(!validFoeAnimation(combat.foes.get(i).type,foeAnimation[i]))throw new IOException("Nieprawidlowa animacja przeciwnika");}
         if(foeMotion!=null){
