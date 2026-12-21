@@ -1,4 +1,4 @@
-param([string]$Sdk = "$env:LOCALAPPDATA\Android\Sdk", [string]$Jdk = 'C:\Program Files\Android\Android Studio\jbr', [string]$Version = '0.37')
+param([string]$Sdk = "$env:LOCALAPPDATA\Android\Sdk", [string]$Jdk = 'C:\Program Files\Android\Android Studio\jbr', [string]$Version = '0.38')
 $ErrorActionPreference = 'Stop'
 Set-Location $PSScriptRoot
 $env:JAVA_HOME = $Jdk

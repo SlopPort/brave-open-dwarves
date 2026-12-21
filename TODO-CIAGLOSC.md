@@ -38,7 +38,7 @@ Legenda: `[PC]` — da się zrobić automatycznie na komputerze, `[TEL]` — wym
 - [ ] P-06 W-01..W-21 świat i kampania (mapa, checkpointy, hasła, nagrody) zgodnie z kolejnością w `TODO-1.0.md`.
 - [x] P-07 Migracja zapisów ≤ v14 tak, by martwi przeciwnicy odżywali jak w EXE. `RunState.restoreFoes`: bez danych AI martwy przeciwnik typu 2..6 dostaje pełny licznik śmierci (`CombatWorld.respawnTime`); pełny licznik to wybór portu, bo stare zapisy nie znają upływu czasu. Test w `RunStateTest`.
 - [x] P-08 Fuzz projektyli: przywrócić typ 3 w generatorze. Przyczyna: przeciwnicy stali piksel za wysoko (stopy e.y-1 zamiast e.y z EXE +0x14), więc sonda `0x415ce0` trafiała we własną komórkę i chodzący zawracali co krok na każdej mapie. Poprawione ustawianie, walidacja zapisu po środku, test w `SessionTest`, fuzz wymaga typu 3.
-- [ ] P-09 Bramka 0.38 i 0.39 na Huawei; 0.39 także na Redmi.
+- [ ] P-09 Bramka 0.38 i 0.39 na Huawei; 0.39 także na Redmi. — 0.38: Huawei PASS, Redmi czeka na ręczny import Gnomes.dat (`analysis/TESTS-0.38-2026-12-22.md`).
 
 ## Faza 2 (tyg. 31–56): dźwięk, grafika, UI (0.40–0.41) [PC, TEL, RĘCZNIE]
 
