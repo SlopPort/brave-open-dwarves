@@ -32,6 +32,9 @@ public final class GameSession {
     public boolean jumpHeld;
     /** W-04: original password table (copy of dwarves.sav slots) and the code written by the last item 34; -1 when none. */
     public NativePasswordSlots passwords;
+    /** File the table came from; 0x4184a0 rewrites it after each new record. Null keeps the record in memory only. */
+    public java.io.File passwordFile;
+    private void writePasswords(){if(passwordFile!=null)try{passwords.write(passwordFile,passwordFile);}catch(IOException e){error="Nie zapisano hasla: "+e.getMessage();}}
     public int lastPassword=-1;
 
     private final GogArchive archive;
@@ -166,7 +169,7 @@ public final class GameSession {
         int code=codes.type(c);
         if(code==0)for(int i=0;i<4;i++){combat.abilityLevels[i]=3;combat.energy[i]=100;}
         if(code==1)advance();
-        if(code==2&&passwords!=null&&retryState!=null)lastPassword=passwords.create(Integer.parseInt(levels.get(selected).replaceAll("[^0-9]","")),retryState).password;
+        if(code==2&&passwords!=null&&retryState!=null){lastPassword=passwords.create(Integer.parseInt(levels.get(selected).replaceAll("[^0-9]","")),retryState).password;writePasswords();}
         if(code==3&&retryState!=null)retryState.addLife();
         return code;
     }
@@ -439,7 +442,7 @@ public final class GameSession {
             treasure++;
             if(item.type==51&&retryState.lives<Integer.MAX_VALUE)retryState.lives++;
             // W-04, 0x4162b0 case 0x22 -> 0x417ef0: item 34 writes a password record from the map-entry copy.
-            if(item.type==34&&passwords!=null&&retryState!=null){NativePasswordSlots.Slot made=passwords.create(Integer.parseInt(levels.get(selected).replaceAll("[^0-9]","")),retryState);lastPassword=made.password;}
+            if(item.type==34&&passwords!=null&&retryState!=null){NativePasswordSlots.Slot made=passwords.create(Integer.parseInt(levels.get(selected).replaceAll("[^0-9]","")),retryState);lastPassword=made.password;writePasswords();}
             if (item.type >= 41 && item.type <= 43) keys |= 1 << (item.type - 41);
             if(ItemRules.freezeTicks(item.type)>0)combat.foeFreezeTicks=ItemRules.freezeTicks(item.type);
             combat.collectPowerOrb(item.type);

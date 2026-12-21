@@ -85,11 +85,11 @@ public final class MainActivity extends Activity {
         input.requestFocus();prompt.getWindow().setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE);
     }
     /** W-04: item 34 writes into the imported copy of the original password table, when there is one. */
-    private void attachPasswords(GameSession session){File f=new File(getFilesDir(),"native-passwords.sav");if(f.isFile())try{session.passwords=NativePasswordSlots.read(f);}catch(IOException ignored){}}
+    private void attachPasswords(GameSession session){File f=new File(getFilesDir(),"native-passwords.sav");if(f.isFile())try{session.passwords=NativePasswordSlots.read(f);session.passwordFile=f;}catch(IOException ignored){}}
     private void startCampaign(boolean wizard){try{OriginalGameView view=new OriginalGameView(this,archive);view.session.startCampaign(wizard);attachPasswords(view.session);if(original!=null)original.suspend();original=view;setContentView(original);}catch(IOException e){showError(e.getMessage());}}
     private void startNativeGame(NativePasswordSlots slots,int code)throws IOException{
         NativePasswordSlots.Slot slot=slots.find(code);if(slot==null)throw new IOException("Nie ma takiego hasła w tym pliku");
-        OriginalGameView candidate=new OriginalGameView(this,archive);candidate.session.startFromPassword(slot);candidate.session.passwords=slots;
+        OriginalGameView candidate=new OriginalGameView(this,archive);candidate.session.startFromPassword(slot);candidate.session.passwords=slots;candidate.session.passwordFile=new File(getFilesDir(),"native-passwords.sav");
         if(original!=null)original.suspend();original=candidate;setContentView(original);
     }
     private void importNativeSave(Uri uri){

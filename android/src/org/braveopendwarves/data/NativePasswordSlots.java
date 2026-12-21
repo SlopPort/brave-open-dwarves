@@ -65,6 +65,21 @@ public final class NativePasswordSlots {
         int next=i+1;if(next==RECORD_COUNT)next=1;word(16,next);
         return new Slot(data,i);
     }
+    /** W-04, EXE 0x4184a0: write the table back as a saved-games resource file. Header and directory record come from the
+     * original copy; only the end offset, packed size and zlib data change. Written to a temporary file, checked by read(), then renamed. */
+    public void write(java.io.File original,java.io.File target)throws IOException{
+        read(original);byte[] old=new byte[(int)original.length()];try(java.io.DataInputStream in=new java.io.DataInputStream(new java.io.FileInputStream(original))){in.readFully(old);}
+        java.util.zip.Deflater d=new java.util.zip.Deflater();java.io.ByteArrayOutputStream z=new java.io.ByteArrayOutputStream();
+        try{d.setInput(data);d.finish();byte[] buf=new byte[8192];while(!d.finished())z.write(buf,0,d.deflate(buf));}finally{d.end();}
+        byte[] packed=z.toByteArray();int nameEnd=256+22;while(old[nameEnd]!=0)nameEnd++;nameEnd++;
+        byte[] out=new byte[nameEnd+packed.length+1];System.arraycopy(old,0,out,0,nameEnd);System.arraycopy(packed,0,out,nameEnd,packed.length);
+        put32(out,256+8,out.length);put32(out,256+12,data.length);put32(out,256+16,packed.length);
+        java.io.File tmp=new java.io.File(target.getPath()+".tmp");
+        try(java.io.FileOutputStream f=new java.io.FileOutputStream(tmp)){f.write(out);}
+        try{read(tmp);}catch(IOException e){tmp.delete();throw e;}
+        if(!tmp.renameTo(target)){target.delete();if(!tmp.renameTo(target))throw new IOException("Nie mozna zapisac tabeli hasel");}
+    }
+    private static void put32(byte[] b,int p,int v){b[p]=(byte)v;b[p+1]=(byte)(v>>8);b[p+2]=(byte)(v>>16);b[p+3]=(byte)(v>>24);}
     private void word(int p,int v){data[p]=(byte)v;data[p+1]=(byte)(v>>8);}
     /** Reserved bytes and inactive slots are retained, including the local code permutation. */
     public byte[] bytes(){return data.clone();}
