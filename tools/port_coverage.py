@@ -29,15 +29,19 @@ NAMES = {'tested': 'przetestowana', 'ported': 'w porcie', 'described': 'opisana'
 
 
 def cited(folder, exts):
-    found = set()
+    """Address -> set of repository-relative files citing it."""
+    found = {}
     base = os.path.join(ROOT, folder)
     for dirpath, _, files in os.walk(base):
         if 'local-assets' in dirpath:
             continue
         for f in files:
-            if f.endswith(exts) and os.path.join(dirpath, f) != OUT:
-                with open(os.path.join(dirpath, f), encoding='utf-8', errors='replace') as fh:
-                    found.update(int(m, 16) for m in ADDR.findall(fh.read()))
+            path = os.path.join(dirpath, f)
+            if f.endswith(exts) and path != OUT:
+                rel = os.path.relpath(path, ROOT).replace(os.sep, '/')
+                with open(path, encoding='utf-8', errors='replace') as fh:
+                    for m in ADDR.findall(fh.read()):
+                        found.setdefault(int(m, 16), set()).add(rel)
     return found
 
 
@@ -61,11 +65,23 @@ def build():
     find = containing(rows)
     gameset = {r['address'] for r in game}
     status = {a: 'unknown' for a in gameset}
+    notes = {a: set() for a in gameset}
+    region = {r['address']: r.get('region') for r in rows}
+    decomp_map.classify(rows)
+    region = {r['address']: r['region'] for r in rows}
+    stray = {}
     for st, folder, exts in PLACES:
-        for x in cited(folder, exts):
+        for x, files in cited(folder, exts).items():
             f = find(x)
-            if f in gameset and RANK[st] > RANK[status[f]]:
-                status[f] = st
+            if f in gameset:
+                if RANK[st] > RANK[status[f]]:
+                    status[f] = st
+                if st == 'described':
+                    notes[f] |= files
+            elif st == 'described':
+                # K-06: a note cites a code address that is not inside any game function.
+                stray[x] = (region.get(f) if f else 'data in .text (table)', files)
+    build.notes, build.stray = notes, stray
     return game, status
 
 
@@ -82,11 +98,25 @@ def render(game, status):
         rs = [r for r in game if s == 'RAZEM' or r['subsystem'] == s]
         c = [sum(1 for r in rs if status[r['address']] == o) for o in order]
         lines.append('| %s | %s | %d |' % (s, ' | '.join(map(str, c)), len(rs)))
-    lines += ['', '## Funkcje z co najmniej opisem', '', '| Adres | Podsystem | Status |', '|---|---|---|']
+    lines += ['', '## Funkcje z co najmniej opisem', '',
+              'Kolumna „notatki” (K-06) wskazuje pliki `analysis/`, które cytują adres funkcji lub adres z jej ciała.', '',
+              '| Adres | Podsystem | Status | Notatki |', '|---|---|---|---|']
+    notes = getattr(build, 'notes', {})
     for r in sorted(game, key=lambda r: r['address']):
         st = status[r['address']]
         if st != 'unknown':
-            lines.append('| `0x%06x` | %s | %s |' % (r['address'], r['subsystem'], NAMES[st]))
+            ns = ', '.join(sorted(n.split('/')[-1] for n in notes.get(r['address'], ())))
+            lines.append('| `0x%06x` | %s | %s | %s |' % (r['address'], r['subsystem'], NAMES[st], ns or '—'))
+    stray = getattr(build, 'stray', {})
+    lines += ['', '## Adresy z notatek poza funkcjami gry', '',
+              'Adresy kodu cytowane w `analysis/*.md`, które nie leżą w żadnej funkcji gry. „library” = funkcja biblioteczna, '
+              '„game-init” = inicjalizator statyczny, „data in .text (table)” = tablica skoków lub danych w sekcji kodu, '
+              'którą notatka opisuje jako tabelę. Sprawdzone przy K-06: 0x40c0da, 0x40de56, 0x41360f to tabele; '
+              '0x4447d0 (odtwarzanie dźwięku) i 0x448794 (fcos) leżą w kodzie bibliotecznym.', '',
+              '| Adres | Gdzie trafia | Notatki |', '|---|---|---|']
+    for x in sorted(stray):
+        where, files = stray[x]
+        lines.append('| `0x%06x` | %s | %s |' % (x, where, ', '.join(sorted(f.split('/')[-1] for f in files))))
     return '\n'.join(lines) + '\n'
 
 
@@ -97,6 +127,15 @@ def self_test(game, status):
     n = {k: sum(1 for v in status.values() if v == k) for k in RANK}
     assert n['ported'] + n['tested'] > 0 and n['described'] > 0, n
     assert len(by) == 1606
+    notes = build.notes
+    assert any('FORMAT.md' in n for n in notes[0x40def0]), 'FORMAT.md cites type 5 update 0x40def0'
+    tables = {0x40c0da, 0x40de56, 0x41360f}
+    for x, (where, _) in build.stray.items():
+        assert where == 'library' or (where.startswith('data') and x in tables), \
+            'note address 0x%x lands in %s: check the note' % (x, where)
+    linked = sum(1 for v in notes.values() if v)
+    assert linked == n['described'] + sum(1 for a, v in status.items() if v in ('ported', 'tested') and notes[a]), linked
+    print('notes linked to %d functions; %d note addresses outside game functions' % (linked, len(build.stray)))
     print('port coverage self-test passed: %s' % ', '.join('%s=%d' % (NAMES[k], n[k]) for k in RANK))
 
 
