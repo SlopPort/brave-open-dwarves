@@ -132,9 +132,11 @@ public final class GameSession {
 
     public void advance() {
         int number = Integer.parseInt(levels.get(selected).replaceAll("[^0-9]", ""));
-        if (number == 50 || number >= 1000) { completed = true; paused = true; resetInput(); save(); return; }
+        // W-16, EXE 0x415510: the exit loads number+1; next == 51 shows the end screen. Bonus maps 1001.. chain the same way; after the last one
+        // the EXE fails to load Level1006, prints "Error loading level" and closes the window (0x422a90). The port ends the run there instead.
         String nextName = String.format(Locale.ROOT, "Data/Levels/Level%04d.dat", number + 1);
         int next = levels.indexOf(nextName);
+        if (number == 50 || (number >= 1000 && next < 0)) { completed = true; paused = true; resetInput(); save(); return; }
         if (next < 0) { error = "Brak nastepnego poziomu"; paused = true; return; }
         int score = totalScore(), health = combat.health, spell = combat.selectedSpell;
         int[] energy = combat.energy.clone(), abilities = combat.abilityLevels.clone();

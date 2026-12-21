@@ -281,6 +281,9 @@ public final class SessionTest {
             next.advance();
             check(next.error!=null||(next.bankedScore==82&&next.combat.defeatScore==0&&next.totalScore()==82),"map advance banks defeat rewards exactly once");
             check(next.error != null || Integer.parseInt(next.levels.get(next.selected).replaceAll("[^0-9]", "")) == number + 1, "advance selects next numbered map");
+            GameSession bonus = new GameSession(archive, save, HOST);int first=bonus.levels.indexOf("Data/Levels/Level1001.dat"),lastBonus=-1;for(int i=0;i<bonus.levels.size();i++)if(bonus.levels.get(i).matches(".*Level10\\d\\d\\.dat"))lastBonus=i;
+            check(first>=0&&lastBonus>first,"bonus maps present");bonus.load(first);bonus.advance();check(!bonus.completed&&bonus.levels.get(bonus.selected).endsWith("Level1002.dat"),"W-16 exit from 1001 loads 1002 as in 0x415510");
+            bonus.load(lastBonus);bonus.advance();check(bonus.completed,"W-16 exit from the last bonus map ends the run (EXE closes on the missing next file)");
             GameSession walk = new GameSession(archive, save, HOST);walk.load(2);walk.paused=false;CombatWorld.Foe shooter=null;OriginalLevel.Enemy shooterSpawn=null;
             for(int i=0;i<walk.combat.foes.size()&&shooter==null;i++)if(walk.combat.foes.get(i).type==6)shooter=walk.combat.foes.get(i);
             for(OriginalLevel.Enemy e:walk.level.enemies)if(e.type==6){shooterSpawn=e;break;}
