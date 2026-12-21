@@ -7,7 +7,7 @@ import java.io.IOException;
 public final class NativePasswordSlots {
     public static final int RECORD_BYTES=20, RECORD_COUNT=9999;
     private final byte[] data;
-    public final int nextSlot;
+    public int nextSlot(){return GogArchive.le16(data,16);}
     public static final class Slot {
         public final int index,password,level,lives;
         public final boolean wizard;
@@ -41,7 +41,7 @@ public final class NativePasswordSlots {
     public NativePasswordSlots(byte[] slots)throws IOException{
         if(slots==null||slots.length!=RECORD_BYTES*RECORD_COUNT)throw new IOException("Nieprawidlowy rozmiar tabeli oryginalnych hasel");
         if(GogArchive.le16(slots,18)!=RECORD_COUNT)throw new IOException("Nieprawidlowy licznik oryginalnych hasel");
-        nextSlot=GogArchive.le16(slots,16);
+        int nextSlot=GogArchive.le16(slots,16);
         if(nextSlot<1||nextSlot>=RECORD_COUNT)throw new IOException("Nieprawidlowy nastepny slot hasla");
         // Own the bytes: callers cannot change an already checked table.
         data=slots.clone();
@@ -55,6 +55,17 @@ public final class NativePasswordSlots {
         }
         return null;
     }
+    /** W-04, EXE 0x417ef0 (item 34 and code "saveme"): fill slot nextSlot from the map-entry copy, mark it active, keep its stored password,
+     * then nextSlot+1 (9999 wraps to 1). Byte fields keep the low 8 bits like the EXE byte stores. */
+    public Slot create(int map,RetryState entry){
+        int i=GogArchive.le16(data,16),p=i*RECORD_BYTES;
+        word(p,(entry.entryLives()&0x7f)+(entry.wizard?0x80:0));word(p+2,map);
+        for(int c=0;c<4;c++){data[p+4+c]=(byte)entry.entryEnergy(c);data[p+8+c]=(byte)entry.entryAbility(c);}
+        word(p+12,1);
+        int next=i+1;if(next==RECORD_COUNT)next=1;word(16,next);
+        return new Slot(data,i);
+    }
+    private void word(int p,int v){data[p]=(byte)v;data[p+1]=(byte)(v>>8);}
     /** Reserved bytes and inactive slots are retained, including the local code permutation. */
     public byte[] bytes(){return data.clone();}
 }

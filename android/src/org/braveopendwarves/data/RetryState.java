@@ -19,6 +19,10 @@ public final class RetryState {
         RetryState s=new RetryState(wizard);s.nextLifeScore=s.checkpointLifeScore=threshold;s.lives=s.checkpointLives=lives;s.spell=world.selectedSpell;
         System.arraycopy(world.energy,0,s.energy,0,4);System.arraycopy(world.abilityLevels,0,s.abilities,0,4);return s;
     }
+    /** Map-entry copy used by 0x417ef0 when it writes a password record. */
+    public int entryLives(){return checkpointLives;}
+    public int entryEnergy(int channel){return energy[channel];}
+    public int entryAbility(int channel){return abilities[channel];}
     public boolean canRetry(){return lives>0&&!terminalDeath;}
     /** EXE4157e8..415824: at most one award per global update. */
     public boolean awardScoreLife(int score){

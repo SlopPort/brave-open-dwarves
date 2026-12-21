@@ -189,6 +189,7 @@ public final class OriginalGameView extends View {
         button(c,wizard?"MAG":"WOJOWNIK",374,476,138,false);button(c,"SKOK",530,476,100,jump);
         button(c,"ATAK",645,476,110,fire);txt(c,"Pok: "+combat.kills+"  Pkt: "+session.totalScore(),770,488,12,0xffe9cd86);txt(c,"CZAR "+(combat.selectedSpell+1)+"  >",770,507,14,0xffb4dbef);txt(c,"MANA "+combat.energy[0]+" | "+combat.energy[1]+" | "+combat.energy[2]+" | "+combat.energy[3],770,527,12,0xffb4dbef);
         if(paused){fill(c,200,188,560,115,0xee101c2c);txt(c,error==null?"PAUZA — dotknij PAUZA, aby wrocic":error,220,250,22,0xfff0e5ce);}
+        if(session.lastPassword>=0)txt(c,String.format(java.util.Locale.ROOT,"HASŁO %05d",session.lastPassword),20,90,18,0xfff0e5ce); // W-04 item 34
         if(completed){fill(c,200,188,560,115,0xff101c2c);txt(c,"KONIEC WYPRAWY — PUNKTY: "+session.totalScore(),220,250,22,0xfff0e5ce);}
         if(combat.health<=0){fill(c,210,155,540,190,0xee101c2c);txt(c,session.retryState.canRetry()?"UTRATA ZYCIA":"KONIEC WYPRAWY",300,215,30,0xfff0e5ce);txt(c,"ZAPASOWE ZYCIA: "+Math.max(0,session.retryState.lives),300,242,18,0xffe9cd86);if(session.retryState.canRetry())button(c,"PONOW",300,260,160,false);button(c,"MENU",500,260,160,false);}
         c.restore();postInvalidateOnAnimation();

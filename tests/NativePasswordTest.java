@@ -17,7 +17,7 @@ public final class NativePasswordTest {
         for(int i=0;i<4;i++)check(slot.energy(i)==25*(i+1)&&slot.ability(i)==i+1,"four native energy and ability fields");
         check(slot.levelIndex(Arrays.asList("Data/Levels/Level0001.dat","data\\levels\\level0030.dat"))==1,"validated start resolves map by number rather than assuming list index");
         boolean noMap=false;try{slot.levelIndex(java.util.Collections.<String>emptyList());}catch(IOException expected){noMap=true;}check(noMap,"unknown map rejected before session mutation");
-        check(slots.nextSlot==1&&slots.find(0)==null&&slots.find(-1)==null&&slots.find(65536)==null,"header and missing/invalid codes");
+        check(slots.nextSlot()==1&&slots.find(0)==null&&slots.find(-1)==null&&slots.find(65536)==null,"header and missing/invalid codes");
         check(Arrays.equals(slots.bytes(),table),"all reserved and disabled bytes preserved");
         table[40]=0;check(slots.find(12345).lives==5,"input mutation does not change parsed table");
         byte[] exported=slots.bytes();exported[40]=0;check(slots.find(12345).lives==5,"export mutation does not change parsed table");
@@ -51,7 +51,7 @@ public final class NativePasswordTest {
             check(Arrays.equals(before,java.nio.file.Files.readAllBytes(originalFile.toPath())),"original save bytes unchanged");
             boolean dataProfileRejected=false;try(GogArchive wrong=new GogArchive(new java.io.File(args[0]))){ }catch(IOException expected){dataProfileRejected=true;}
             check(dataProfileRejected,"save profile does not loosen original game-data import");
-            System.out.println("PASS local dwarves.sav: decoded slots="+9999+" enabled="+active+" playable="+playable+" next="+original.nextSlot+", original left unchanged");
+            System.out.println("PASS local dwarves.sav: decoded slots="+9999+" enabled="+active+" playable="+playable+" next="+original.nextSlot()+", original left unchanged");
         }
         System.out.println("PASS native passwords: record offsets, local lookup, disabled/duplicate order, unsigned fields, byte preservation, corrupt headers and bounds");
     }
