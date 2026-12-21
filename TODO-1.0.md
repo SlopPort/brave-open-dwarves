@@ -211,7 +211,7 @@ Zależy od F-02.
 
 ## 0.39: świat i kampania [PC]
 
-- [ ] W-01 Odczyt obsługi przedmiotów `0x4162b0`
+- [x] W-01 Odczyt obsługi przedmiotów `0x4162b0` — wszystkie przypadki 1..68 sprawdzone z portem 2026-12-22: 1–6 energia (+5 jednego kanału lub +3 dwóch, przycięcie do 100), 7/8/59/60/67/68 tylko dźwięk skrzyni, 9–11 i 52–54 bajt ekwipunku (W-02/W-05), 20 zatrzymanie czasu, 34 rekord hasła (W-04), 40 leczenie 100 i +0x36=500, 41–43 klucze, 44–46 leczenie 5/10/2, 51 życie, 55–58 poziom kanału +1; reszta tylko wynik. Typy > 68: W-06, W-07.
 - [x] W-02 Przedmioty 9/10/11: `0x4162b0` zapisuje typ w bajcie `0x4a89f8`+0x1b; żaden kod gry go nie czyta (przenosi go tylko 51-bajtowa kopia z wejścia na mapę), więc przedmiot daje wynik i znika. `ItemRules.equipmentSlot`, test w `ItemTest`.
 - [x] W-03 Przedmiot20: wykonane w W-24,500 kroków zatrzymania żywegoAI, PC/Huawei290 i zapisv25; dźwięk nadal otwarty
 - [x] W-04 Przedmiot 34: hasło i punkt kontrolny — W-04a odczyt tabeli, W-04c start z rekordu i UI, W-04d tworzenie rekordu jak `0x417ef0` (przedmiot 34 i kod „saveme”), W-04e zapis tabeli jak `0x4184a0` do zaimportowanej kopii (nagłówek i rekord katalogu z oryginału, nowe zlib, sprawdzenie odczytem, zamiana pliku); test round trip na lokalnym dwarves.sav w `NativePasswordTest`. Nie sprawdzono na telefonie.
