@@ -263,7 +263,7 @@ public final class CombatWorld {
         int cx=(int)f.center(),feet=(int)f.y+f.height()-1,ahead=cx+f.direction*25,ground=cx+f.direction*32;
         boolean open=true;
         for(int row:new int[]{feet,feet-25,feet-12}){int[] cell=level.cell(Math.floorDiv(ahead,64),Math.floorDiv(row,64));if(cell==null||cell[0]!=0)open=false;}
-        if(open&&footing(ground+8,feet+1)&&footing(ground-8,feet+1))f.x+=f.direction*OriginalClock.speed(1)*dt;
+        if(open&&ground(ground,8,feet))f.x+=f.direction*OriginalClock.speed(1)*dt;
         else f.direction=-f.direction;
     }
     /** EXE 0x4073f0 and state 7 of 0x406ec0: hangs at the top of its cell until the hero is near and level with it. */
@@ -297,7 +297,7 @@ public final class CombatWorld {
         int ahead=cx+f.direction*35,ground=cx+f.direction*32;
         boolean open=true;
         for(int row:new int[]{feet,feet-105,feet-52}){int[] cell=level.cell(Math.floorDiv(ahead,64),Math.floorDiv(row,64));if(cell==null||cell[0]!=0)open=false;}
-        if(!open||!footing(ground+11,feet+1)||!footing(ground-11,feet+1)){f.direction=-f.direction;return;}
+        if(!open||!ground(ground,11,feet)){f.direction=-f.direction;return;}
         f.x+=f.direction*OriginalClock.speed(1)*dt;
         float distance=(heroCx-f.center())*f.direction;
         int low=feet-64,high=feet+1,bottom=(int)heroFeet,top=bottom-75,mid=bottom-37;
@@ -328,7 +328,7 @@ public final class CombatWorld {
     private boolean bruteCanStep(Foe f,int step){
         int cx=(int)f.center(),feet=(int)f.y+f.height()-1,ahead=cx+f.direction*(step+36),ground=cx+f.direction*32;
         for(int row:new int[]{feet,feet-90,feet-45}){int[] cell=level.cell(Math.floorDiv(ahead,64),Math.floorDiv(row,64));if(cell==null||cell[0]!=0)return false;}
-        return footing(ground+12,feet+1)&&footing(ground-12,feet+1);
+        return ground(ground,12,feet);
     }
     /** EXE 0x409cc0: one pixel per tick, then a 79 tick shot at a hero 64..255 px ahead on its level. */
     private void walkShooter(Foe f,float dt,float heroCx,float heroFeet){f.animClock+=dt;
@@ -342,13 +342,15 @@ public final class CombatWorld {
         int ahead=cx+f.direction*25,ground=cx+f.direction*32;
         boolean open=true;
         for(int row:new int[]{feet,feet-32,feet-16}){int[] cell=level.cell(Math.floorDiv(ahead,64),Math.floorDiv(row,64));if(cell==null||cell[0]!=0)open=false;}
-        if(!open||!footing(ground+8,feet+1)||!footing(ground-8,feet+1)){f.direction=-f.direction;return;}
+        if(!open||!ground(ground,8,feet)){f.direction=-f.direction;return;}
         f.x+=f.direction*OriginalClock.speed(1)*dt;
         float distance=(heroCx-f.center())*f.direction;
         int low=feet-64,high=feet+1,bottom=(int)heroFeet,top=bottom-75,mid=bottom-37;
         boolean sameLevel=(top>=low&&top<high)||(mid>=low&&mid<high)||(bottom>=low&&bottom<high);
         if(f.attackCooldown<=0&&sameLevel&&distance>=64&&distance<256)f.attackTime=OriginalClock.seconds(79);
     }
+    /** EXE 0x415ce0: row (feet+1)/64 at x±width/8; ground when either point is off the map, solid or bit 0x20. */
+    private boolean ground(int x,int half,int feet){return footing(x+half,feet+1)||footing(x-half,feet+1);}
     private boolean footing(int x,int y){int[] cell=level.cell(Math.floorDiv(x,64),Math.floorDiv(y,64));return cell==null||cell[0]==1||(cell[5]&0x20)!=0;}
     /** EXE 0x405700: ground probe at both frame edges; returns true and snaps on solid ground. */
     private boolean boulderGrounded(Bolt b){
