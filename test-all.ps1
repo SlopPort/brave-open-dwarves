@@ -10,4 +10,6 @@ python -I "$PSScriptRoot\tools\decomp_map.py"
 if($LASTEXITCODE -ne 0){ throw 'decomp_map self-test failed' }
 python -I "$PSScriptRoot\tools\decomp_subsystems.py"
 if($LASTEXITCODE -ne 0){ throw 'decomp_subsystems self-test failed' }
+python -I "$PSScriptRoot\tools\port_coverage.py"
+if($LASTEXITCODE -ne 0){ throw 'port_coverage self-test failed' }
 Write-Host 'ALL DESKTOP TESTS PASSED'

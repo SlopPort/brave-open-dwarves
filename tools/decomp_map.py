@@ -29,7 +29,8 @@ def parse(path):
     own = int(entry, 16)
     callees = sorted({int(x, 16) for x in CALL.findall(code)} - {own})
     globals_ = sorted({int(x, 16) for x in GLOBAL.findall(code)})
-    return {'address': own, 'name': name, 'size': size, 'callees': callees, 'globals': globals_}
+    ranges = [(int(a, 16), int(b, 16)) for a, b in RANGE.findall(body)]
+    return {'address': own, 'name': name, 'size': size, 'ranges': ranges, 'callees': callees, 'globals': globals_}
 
 
 def load(full=FULL):
