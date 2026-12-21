@@ -281,6 +281,10 @@ public final class SessionTest {
             next.advance();
             check(next.error!=null||(next.bankedScore==82&&next.combat.defeatScore==0&&next.totalScore()==82),"map advance banks defeat rewards exactly once");
             check(next.error != null || Integer.parseInt(next.levels.get(next.selected).replaceAll("[^0-9]", "")) == number + 1, "advance selects next numbered map");
+            for(boolean hero:new boolean[]{true,false}){GameSession camp=new GameSession(archive, save, HOST);camp.load(5);camp.bankedScore=999;camp.startCampaign(hero);int ch=hero?0:1;
+                check(camp.levels.get(camp.selected).endsWith("Level0001.dat")&&camp.wizard==hero&&camp.retryState.lives==3&&camp.retryState.nextLifeScore==50000&&camp.totalScore()==0,"W-19 campaign starts on map 1 with 3 lives and score 0");
+                for(int c=0;c<4;c++)check(camp.combat.energy[c]==(c==ch?25:0)&&camp.combat.abilityLevels[c]==(c==ch?1:0),"W-19 chosen hero gets channel "+ch+" at level 1 with 25 energy");
+                check(camp.combat.selectedSpell==(hero?0:1)&&!camp.paused,"W-19 default attack and input");}
             GameSession bonus = new GameSession(archive, save, HOST);int first=bonus.levels.indexOf("Data/Levels/Level1001.dat"),lastBonus=-1;for(int i=0;i<bonus.levels.size();i++)if(bonus.levels.get(i).matches(".*Level10\\d\\d\\.dat"))lastBonus=i;
             check(first>=0&&lastBonus>first,"bonus maps present");bonus.load(first);bonus.advance();check(!bonus.completed&&bonus.levels.get(bonus.selected).endsWith("Level1002.dat"),"W-16 exit from 1001 loads 1002 as in 0x415510");
             bonus.load(lastBonus);bonus.advance();check(bonus.completed,"W-16 exit from the last bonus map ends the run (EXE closes on the missing next file)");

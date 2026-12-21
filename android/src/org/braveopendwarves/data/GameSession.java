@@ -157,6 +157,13 @@ public final class GameSession {
     }
 
     /** EXE41817c..418245: initialize map first, then apply the local password record. */
+    /** W-19, EXE 0x42f090 -> 0x411e90(type 1 or 7, map 1): 3 lives, next life at 50000, score 0; map 1 is a chapter start, so 0x412c70 gives the chosen hero one channel at level 1 with 25 energy. */
+    public void startCampaign(boolean asWizard)throws IOException{
+        int index=levels.indexOf("Data/Levels/Level0001.dat");if(index<0)throw new IOException("Brak poziomu 1");
+        wizard=asWizard;load(index);if(error!=null)throw new IOException(error);
+        wizard=asWizard;combat.selectedSpell=wizard?0:1;retryState=RetryState.capture(combat,wizard,3);
+        bankedScore=0;paused=false;resetInput();save();
+    }
     public void startFromPassword(NativePasswordSlots.Slot slot)throws IOException{
         if(slot==null)throw new IOException("Nie znaleziono hasla w wybranym pliku");
         int index=slot.levelIndex(levels); // Validate before changing the current session.

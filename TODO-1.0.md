@@ -235,7 +235,7 @@ Zależy od F-02.
 - [x] W-16 Mapy 1001–1005: warunki wejścia — w kodzie gry nie ma przejścia na 1001: nowa gra startuje od 1 (`0x42f090`), wyjście ładuje numer+1 (`0x415510`, 51 = ekran końca), a nazwa pliku to wprost numer (`0x412c70`). Wejście tylko ze startu z rekordu hasła (`0x4180b0`) wskazującego mapę 1001+; w lokalnym dwarves.sav takiego rekordu nie ma. Z 1001 EXE idzie do 1002…1005; brak Level1006 zamyka grę, port kończy wtedy wyprawę. Test w `SessionTest`.
 - [x] W-17 Format `hiscore.dat` — `0x429730`/`0x429ed0`: dokładnie 240 B, 10 × 0x18 (imię z zerem na +0, do 10 znaków, wynik int32 na +0x14); inny rozmiar daje 10 × „Noname” 100..10; nowy wynik przed pierwszym mniejszym. `HiscoreTable`, `HiscoreTest`.
 - [ ] W-18 Tabela wyników — częściowo: przycisk „TABELA WYNIKÓW”, `MainActivity.endRun` po ostatecznej śmierci i końcu kampanii (wstawienie jak `0x429730`, imię do 10 znaków, zapis `hiscore.dat` w danych aplikacji). Brak: ekran w stylu oryginału (`HiscoreScreen`), sprawdzenie na telefonie.
-- [ ] W-19 Wybór postaci i start kampanii
+- [x] W-19 Wybór postaci i start kampanii — `0x42f090` → `0x411e90(typ 1/7, mapa 1)`: 3 życia, następne przy 50000, wynik 0, kanał postaci poziom 1 i energia 25. `GameSession.startCampaign`, przyciski „NOWA GRA: CZARODZIEJ/WOJOWNIK”, test w `SessionTest`. Ekran wyboru w stylu oryginału i sprawdzenie na telefonie — nie.
 - [ ] W-20 Tryb deweloperski dla przełączania map i MAPY
 - [ ] W-21 Bot przejścia map bez wrogów, raport blokad
 - [ ] W-22 Wydanie 0.39

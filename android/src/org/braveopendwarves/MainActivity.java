@@ -49,6 +49,8 @@ public final class MainActivity extends Activity {
             if(RunState.exists(new File(getFilesDir(),"run.bod")))button(root,"KONTYNUUJ ZAPISANĄ ROZGRYWKĘ",v->{
                 try{OriginalGameView restored=new OriginalGameView(this,archive);restored.restore();original=restored;setContentView(original);}catch(IOException e){showError(e.getMessage());}
             });
+            button(root,"NOWA GRA: CZARODZIEJ",v->startCampaign(true));
+            button(root,"NOWA GRA: WOJOWNIK",v->startCampaign(false));
             button(root,"WCZYTAJ ORYGINALNE HASŁO",v->openNativePassword());
             button(root,"TABELA WYNIKÓW",v->showHiscores(-1));
             button(root,"EKSPLORUJ ORYGINALNE POZIOMY",v->{try{original=new OriginalGameView(this,archive);setContentView(original);}catch(IOException e){showError(e.getMessage());}});
@@ -82,6 +84,7 @@ public final class MainActivity extends Activity {
         });
         input.requestFocus();prompt.getWindow().setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE);
     }
+    private void startCampaign(boolean wizard){try{OriginalGameView view=new OriginalGameView(this,archive);view.session.startCampaign(wizard);if(original!=null)original.suspend();original=view;setContentView(original);}catch(IOException e){showError(e.getMessage());}}
     private void startNativeGame(NativePasswordSlots slots,int code)throws IOException{
         NativePasswordSlots.Slot slot=slots.find(code);if(slot==null)throw new IOException("Nie ma takiego hasła w tym pliku");
         OriginalGameView candidate=new OriginalGameView(this,archive);candidate.session.startFromPassword(slot);
