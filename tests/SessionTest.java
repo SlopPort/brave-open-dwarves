@@ -281,6 +281,13 @@ public final class SessionTest {
             next.advance();
             check(next.error!=null||(next.bankedScore==82&&next.combat.defeatScore==0&&next.totalScore()==82),"map advance banks defeat rewards exactly once");
             check(next.error != null || Integer.parseInt(next.levels.get(next.selected).replaceAll("[^0-9]", "")) == number + 1, "advance selects next numbered map");
+            GameSession st = new GameSession(archive, save, HOST);st.load(0);st.paused=false;st.combat.foes.clear();
+            for(int i=0;i<300&&!st.ground;i++)st.step();check(st.ground&&st.actorState()==0,"F-24 state 0 on ground");
+            st.jump=true;st.jumpHeld=true;st.step();check(st.actorState()==1,"F-24 state 1 while rising");
+            st.jumpHeld=false;st.step();check(st.actorState()==3||st.actorState()==0,"F-24 release ends rise (fall or landed)");
+            st.climbing=true;check(st.actorState()==2,"F-24 state 2 on ladder");st.climbing=false;
+            st.hitStun=3;check(st.actorState()==5,"F-24 state 5 hit");st.hitStun=0;
+            st.combat.health=0;check(st.actorState()==4,"F-24 state 4 dead");
         } finally {
             save.delete();
         }

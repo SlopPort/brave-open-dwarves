@@ -67,6 +67,8 @@ public final class GameSession {
     /** EXE actor +0x14: feet, the last pixel row above the floor tile. */
     public float feetY() { return heroFeet; }
     /** Top-left of the port hero box, for callers not yet moved to F-02 coordinates (F-03, F-04). */
+    /** F-24: EXE actor state +0x24 dispatched by 0x40a360: 0 ground 0x40a5d0, 1 rise 0x40aa00, 2 ladder 0x40ab50, 3 fall 0x40adf0, 4 dead, 5 hit 0x40b620. Derived from the port fields. */
+    public int actorState() { return combat.health <= 0 ? 4 : hitStun > 0 ? 5 : climbing ? 2 : rise > 0 ? 1 : ground ? 0 : 3; }
     public float left() { return heroX - 16; }
     public float top() { return heroFeet - 49; }
 
