@@ -6,7 +6,7 @@ public final class ItemTest {
         check(ItemRules.score(1)==70&&ItemRules.score(31)==1300&&ItemRules.score(68)==600,"original score table");
         check(ItemRules.score(-1)==0&&ItemRules.score(1000)==0,"unknown scores bounded");
         check(ItemRules.healing(31)==0&&ItemRules.healing(40)==20&&ItemRules.healing(44)==5&&ItemRules.healing(45)==10&&ItemRules.healing(46)==2,"healing IDs and scaled amounts");
-        check(!ItemRules.supported(9)&&!ItemRules.supported(34)&&!ItemRules.supported(52)&&!ItemRules.supported(182),"unimplemented equipment and effects preserved");
+        check(!ItemRules.supported(9)&&!ItemRules.supported(34)&&!ItemRules.supported(52),"unimplemented equipment and effects preserved");
         check(ItemRules.supported(28)&&ItemRules.supported(46)&&ItemRules.supported(68),"valuables and healing supported");
         try(GogArchive archive=new GogArchive(new java.io.File("Gnomes.dat"))){
             OriginalLevel map=new OriginalLevel(archive.read("Data/Levels/Level0001.dat"));int expected=0,count=0;
@@ -25,6 +25,7 @@ public final class ItemTest {
         w.collectPowerOrb(57);w.cycleSpell();w.energy[2]=2;w.cooldown=0;check(w.selectedSpell==2&&w.attack(100,206,-1,true)&&w.energy[2]==0&&w.bolts.get(1).kind==8&&w.bolts.get(1).damage==12&&w.bolts.get(1).speed==-600,"orb unlocks original lightning and direction");w.collectPowerOrb(55);check(w.abilityLevels[0]==2&&ItemRules.supported(55)&&ItemRules.powerOrbChannel(58)==3,"power orbs increase correct ability levels");w.resetChapterEnergy(11,true);check(w.selectedSpell==0&&java.util.Arrays.equals(w.abilityLevels,new int[]{1,0,0,0}),"chapter resets ability progression and selection");
         w=new CombatWorld(CombatTest.map());w.collectPowerOrb(58);w.cycleSpell();w.energy[3]=1;check(w.selectedSpell==3&&w.attack(100,206,-1,true)&&w.energy[3]==0,"fourth power orb unlocks earth cast at original cost");CombatWorld.Bolt earth=w.bolts.get(0);check(earth.kind==6&&earth.damage==7&&earth.speed==-750&&Math.abs(earth.life-44.75f/75)<.0001f&&earth.y>=217&&earth.y<=236,"earth projectile original parameters and randomized height");check(Math.abs(w.cooldown-18f/75)<.0001f,"earth cast original cadence");w.update(6f/75,0,0);check(!w.attack(100,206,-1,true),"fourth cast cannot fire when energy empty");
         earth.age=0;check(earth.width()==63&&earth.height()==17,"earth first original frame geometry");earth.age=4f/75;check(earth.width()==64&&earth.height()==16,"earth second left frame geometry");
+        if(!ItemRules.supported(162)||!ItemRules.supported(182)||ItemRules.score(162)!=4128911||ItemRules.score(182)!=983183||ItemRules.healing(162)!=0||ItemRules.powerOrbChannel(182)!=-1||ItemRules.chest(162))throw new AssertionError("W-07 stray types 162/182 are picked up with EXE out-of-table scores and no effect");
         System.out.println("Item tests passed");
     }
 }
