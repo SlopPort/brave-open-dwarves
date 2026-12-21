@@ -23,7 +23,7 @@ public final class LiftWorld {
         /** 0x415fb2: a vertical cabin stops a rising head. */
         public boolean blocksRise(float center,float feet){float d=feet-floor();return type==2&&overlaps(center)&&d>=10&&d<80;}
     }
-    public LiftWorld(OriginalLevel map){level=map;for(OriginalLevel.Marker m:map.markers)if(m.type==1||m.type==2)lifts.add(new Lift(m));}
+    public LiftWorld(OriginalLevel map){level=map;for(OriginalLevel.Marker m:map.markers)if((m.type==1||m.type==2)&&lifts.size()<20)lifts.add(new Lift(m));} // W-14/W-15: 0x414990 keeps at most 20 lifts (no map has more)
     public void update(float dt){
         if(Float.isNaN(dt)||Float.isInfinite(dt)||dt<0||dt>1)throw new IllegalArgumentException("Invalid lift interval");
         for(Lift l:lifts){

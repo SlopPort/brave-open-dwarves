@@ -230,8 +230,8 @@ Zależy od F-02.
 - [ ] W-11 Głazy i pułapki
 - [ ] W-12 Liny i mosty, `Data/Optimizer/*.ini`
 - [ ] W-13 `LevelType*.ini`: znaczenie pól
-- [ ] W-14 Wpisy Marker typu 1
-- [ ] W-15 Wpisy Marker typu 2
+- [x] W-14 Wpisy Marker typu 1 — winda pozioma: `0x414990` x = kolumna·64+32, y = (wiersz+1)·64−1, start po losowych 2000..10000 ms, najwyżej 20 wind (35 markerów na 24 mapach, żadna mapa > 20). Port `LiftWorld` zgodny, dodano limit 20.
+- [x] W-15 Wpisy Marker typu 2 — winda pionowa: jak W-14, y = (wiersz+3)·64 (144 markery na 36 mapach). Innych typów markerów na mapach brak.
 - [x] W-16 Mapy 1001–1005: warunki wejścia — w kodzie gry nie ma przejścia na 1001: nowa gra startuje od 1 (`0x42f090`), wyjście ładuje numer+1 (`0x415510`, 51 = ekran końca), a nazwa pliku to wprost numer (`0x412c70`). Wejście tylko ze startu z rekordu hasła (`0x4180b0`) wskazującego mapę 1001+; w lokalnym dwarves.sav takiego rekordu nie ma. Z 1001 EXE idzie do 1002…1005; brak Level1006 zamyka grę, port kończy wtedy wyprawę. Test w `SessionTest`.
 - [x] W-17 Format `hiscore.dat` — `0x429730`/`0x429ed0`: dokładnie 240 B, 10 × 0x18 (imię z zerem na +0, do 10 znaków, wynik int32 na +0x14); inny rozmiar daje 10 × „Noname” 100..10; nowy wynik przed pierwszym mniejszym. `HiscoreTable`, `HiscoreTest`.
 - [ ] W-18 Tabela wyników — częściowo: przycisk „TABELA WYNIKÓW”, `MainActivity.endRun` po ostatecznej śmierci i końcu kampanii (wstawienie jak `0x429730`, imię do 10 znaków, zapis `hiscore.dat` w danych aplikacji). Brak: ekran w stylu oryginału (`HiscoreScreen`), sprawdzenie na telefonie.
