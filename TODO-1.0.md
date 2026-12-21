@@ -223,7 +223,7 @@ Zależy od F-02.
 - [x] W-06 Przedmioty 70, 71, 79, 88 — jak W-07: typy > 68, bez przypadku w `0x4162b0`; podnoszone, wynik z `0x49f258`+4·typ: 0, 0, 1347374669, 2054781047. Suma wyniku w porcie nasycana (long), test w `ItemTest`.
 - [x] W-07 Przedmioty 162 i 182: czy są błędem danych — tak: mapa 15 (4× typ 182) i 19 (1× typ 162) mają typy spoza tabel EXE (69 wpisów). `0x4161b0` podnosi każdy niezerowy typ, `0x4162b0` nie ma dla nich przypadku, `0x42eba0` czyta wynik z danych za tabelą `0x49f258` (4128911 i 983183). Port robi to samo; test w `ItemTest`.
 - [x] W-08 Korekta adresu:4163f1 odczytuje dźwięk, zegar zatrzymania czasu to4b0d74; mechanika wykonana w W-24, podłączenie dźwięku pozostaje otwarte
-- [ ] W-09 Spis flag komórek na 55 mapach
+- [x] W-09 Spis flag komórek na 55 mapach — `analysis/CELL-FLAGS.md`: 13 użytych bitów pola 5, funkcje EXE czytające każdy bit. Bez kodu EXE: bity 0, 1 (1 mapa), 12, 13 (wszystkie mapy). Kandydaci do W-10: 0x100 i 0x800 (`0x41f1e0`/`0x41f210`), 0x200 i 0x40 (`0x412490`).
 - [ ] W-10 Flagi bez obsługi: po jednym zadaniu na flagę
 - [ ] W-11 Głazy i pułapki
 - [ ] W-12 Liny i mosty, `Data/Optimizer/*.ini`
