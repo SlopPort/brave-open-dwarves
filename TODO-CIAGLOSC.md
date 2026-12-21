@@ -1,0 +1,107 @@
+# Brave Open Dwarves: plan ciągłości do wydania i po nim (200 tygodni)
+
+Ten plan rozciąga `TODO-1.0.md` na długi horyzont: od dokończenia 0.37–0.42, przez 1.0, aż po utrzymanie
+i rozwój przez około 4 lata. Tygodnie są orientacyjne, liczone od tygodnia 1 = start planu.
+Zasady pracy (dowód z EXE, test, commit jako SlopPort, bez publikacji zasobów i dekompilatu) są takie
+same jak w `TODO-1.0.md` → sekcja Workflow.
+
+Legenda: `[PC]` — da się zrobić automatycznie na komputerze, `[TEL]` — wymaga urządzenia przez adb,
+`[RĘCZNIE]` — wymaga człowieka (granie, ocena, decyzja), `[DEKOMP]` — opiera się na
+`analysis/local-assets/decomp/full/` (lokalnie, nigdy w gicie).
+
+## Zasady ciągłości
+
+- Jedno zadanie = jeden commit z identyfikatorem (`K-xx`, `P-xx`…), test przed odhaczeniem.
+- Co 4 tygodnie: wydanie wersji pośredniej z bramką Huawei; co 12 tygodni dodatkowo Redmi Note 8.
+- Co 12 tygodni: przegląd planu — przesunąć terminy, oznaczyć zadania nierozstrzygnięte, dopisać nowe.
+- Dekompilat jest źródłem dowodu, nie kodu: port pisany jest od nowa w Javie, z notatką „EXE 0x…”.
+- Nic nie jest wypychane na GitHub bez prośby właściciela; numer seryjny telefonu zawsze jako `$DEVICE`.
+- Kopia zapasowa `analysis/local-assets/` (dekompilat, zasoby) co miesiąc na dysk poza repozytorium.
+
+## Faza 0 (tyg. 1–4): mapa dekompilatu [PC, DEKOMP]
+
+- [ ] K-01 Skrypt `decomp-map.py`: z `full/index.tsv` i nagłówków `.c` lista funkcji z rozmiarem, wywołaniami i odwołaniami do globali.
+- [ ] K-02 Graf wywołań (callers/callees) dla 3969 funkcji → `analysis/local-assets/decomp/callgraph.tsv`.
+- [ ] K-03 Oddzielenie CRT/MSVC od kodu gry: sygnatury `__RTC_*`, `_malloc`, x87, `operator new` → lista „biblioteka”.
+- [ ] K-04 Przypisanie funkcji gry do podsystemów: pętla, wejście, render, dźwięk, aktorzy, mapa, menu, zapisy, archiwum DAT.
+- [ ] K-05 Tabela pokrycia: dla każdej funkcji gry status `nieznana / opisana / w porcie / przetestowana` (`analysis/PORT-COVERAGE.md`, bez kodu z dekompilatu).
+- [ ] K-06 Powiązanie istniejących notatek z `analysis/FORMAT.md` (adresy 0x4…) z tabelą pokrycia.
+- [ ] K-07 Test ciągłości: skrypt sprawdza, że każdy adres „EXE 0x…” w kodzie portu istnieje w indeksie dekompilatu.
+
+## Faza 1 (tyg. 5–30): dokończenie 0.37–0.39 [PC, DEKOMP]
+
+- [ ] P-01 Zamknąć częściowe zadania z `TODO-1.0.md`: B-01, F-02..F-04, F-07, F-24, F-28, C-17, C-19, B-10.
+- [ ] P-02 B-11..B-19 (bossowie: Minotaur stan 12 i przywołanie `0x408c27`, robak, lich, ogień) — po jednym bossie na 2 tygodnie.
+- [ ] P-03 Punkty za pokonanie (tabela `0x49ec0c`) i margines kontaktu bohatera 2 (80 px, +3 px).
+- [ ] P-04 Znaczenie `0x4b046c` (zapis `0x412c9d`) i timer odrodzenia robaka-bossa.
+- [ ] P-05 Bit wrogości +0x46 aktora — potwierdzić lub oznaczyć jako nierozstrzygnięty.
+- [ ] P-06 W-01..W-21 świat i kampania (mapa, checkpointy, hasła, nagrody) zgodnie z kolejnością w `TODO-1.0.md`.
+- [ ] P-07 Migracja zapisów ≤ v14 tak, by martwi przeciwnicy odżywali jak w EXE.
+- [ ] P-08 Fuzz projektyli: przywrócić typ 3 w generatorze.
+- [ ] P-09 Bramka 0.38 i 0.39 na Huawei; 0.39 także na Redmi.
+
+## Faza 2 (tyg. 31–56): dźwięk, grafika, UI (0.40–0.41) [PC, TEL, RĘCZNIE]
+
+- [ ] P-10 Mapa funkcji dźwięku z dekompilatu (DirectSound/WINMM, kolejka kanałów, priorytety).
+- [ ] P-11 S-* dźwięk: efekty aktorów, muzyka, głośność, wyciszanie w tle Androida.
+- [ ] P-12 Cząsteczki i efekty pominięte w 0.37 (iskry, rozpad, wybuchy).
+- [ ] P-13 U-* menu, ekran ładowania, ustawienia, sterowanie dotykowe i pad.
+- [ ] P-14 Skalowanie obrazu: proporcje, letterbox, ekrany 18:9–21:9, wycięcia.
+- [ ] P-15 [RĘCZNIE] Ocena wizualna porównawcza z oryginałem: lista różnic zgłoszona przez gracza.
+- [ ] P-16 Bramki 0.40 i 0.41 (Huawei + Redmi).
+
+## Faza 3 (tyg. 57–76): niezawodność 0.42 [PC, TEL]
+
+- [ ] P-17 R-* niezawodność: cykl życia Activity, obrót ekranu, brak pamięci, zabicie procesu w tle.
+- [ ] P-18 Zapis atomowy i odzysk uszkodzonego zapisu; testy obcinania pliku na każdej pozycji.
+- [ ] P-19 Testy długie: 2 h automatycznej gry na urządzeniu bez wycieku pamięci i spadku FPS.
+- [ ] P-20 Profilowanie na Huawei P9 lite (najsłabsze urządzenie): stałe 75 Hz logiki, budżet klatki.
+- [ ] P-21 Zgodność Androida: minimalna i docelowa wersja API, uprawnienia, magazyn danych.
+- [ ] P-22 Bramka 0.42.
+
+## Faza 4 (tyg. 77–92): kandydat 0.9 [RĘCZNIE, TEL]
+
+- [ ] P-23 [RĘCZNIE] Przejście całej kampanii na urządzeniu; zgłoszenia jako zadania `Q-xx`.
+- [ ] P-24 Naprawa zgłoszeń `Q-xx` (rezerwa 10 tygodni).
+- [ ] P-25 Zamrożenie funkcji; tylko poprawki błędów.
+- [ ] P-26 Przegląd licencji i zgodności: port bez oryginalnych zasobów, użytkownik dostarcza własne `Gnomes.dat`.
+- [ ] P-27 Dokumentacja użytkownika: instalacja, skąd wziąć dane gry, znane różnice.
+
+## Faza 5 (tyg. 93–104): wydanie 1.0 [PC, RĘCZNIE]
+
+- [ ] P-28 Podpisane APK wydania (klucz poza repozytorium, kopia zapasowa klucza).
+- [ ] P-29 Notatki wydania, tabela pokrycia funkcji w dniu wydania.
+- [ ] P-30 [RĘCZNIE] Decyzja właściciela o publikacji (GitHub jako SlopPort, ewentualnie F-Droid).
+- [ ] P-31 Tag `v1.0.0`, archiwum źródeł, sumy SHA-256 artefaktów.
+
+## Faza 6 (tyg. 105–156): utrzymanie 1.x [PC, TEL]
+
+- [ ] M-01 Wydania poprawkowe 1.0.x co 4–8 tygodni według zgłoszeń.
+- [ ] M-02 Co pół roku: aktualizacja docelowego API Androida i narzędzi budowania (bez Gradle — `build.ps1`).
+- [ ] M-03 Testy regresji na każdym wydaniu: desktop + Huawei + Redmi, logi w `analysis/`.
+- [ ] M-04 Domknięcie zadań nierozstrzygniętych z fazy 1–3, gdy pojawi się nowy dowód z dekompilatu.
+- [ ] M-05 Tabela pokrycia: cel 100% funkcji gry w statusie „opisana”, ≥ 90% „w porcie”.
+- [ ] M-06 Dostępność: większe przyciski, kontrast, opcja wolniejszej gry (jako opcja, domyślnie zgodnie z EXE).
+- [ ] M-07 Lokalizacja interfejsu portu (PL/EN), bez zmiany tekstów z danych gry.
+
+## Faza 7 (tyg. 157–200): rozwój 2.0 i przekazanie [PC, RĘCZNIE]
+
+- [ ] D-01 Edytor/podgląd poziomów dla własnych map (format z `analysis/FORMAT.md`).
+- [ ] D-02 Obsługa modów: zewnętrzne poziomy i grafiki użytkownika, bez dystrybucji oryginału.
+- [ ] D-03 Zapisy w chmurze lub eksport/import zapisu (opcjonalnie, decyzja właściciela).
+- [ ] D-04 Wydanie 2.0 z bramkami jak w fazie 5.
+- [ ] D-05 Dokument przekazania: jak zbudować, jak testować, jak odtworzyć dekompilat z własnego EXE (skrypty `FullDecomp2.java`, `text2c.py`).
+- [ ] D-06 Przegląd końcowy po 200 tygodniach: co dalej (archiwizacja, kolejny opiekun, 3.0).
+
+## Kamienie milowe
+
+| Tydzień | Wersja | Bramka |
+|---|---|---|
+| 4 | mapa dekompilatu | K-01..K-07, test ciągłości adresów |
+| 30 | 0.39 | Huawei + Redmi |
+| 56 | 0.41 | Huawei + Redmi, ocena wizualna |
+| 76 | 0.42 | testy długie na urządzeniu |
+| 92 | 0.9 | pełne przejście kampanii |
+| 104 | 1.0 | decyzja o publikacji |
+| 156 | 1.x | ≥ 90% funkcji gry w porcie |
+| 200 | 2.0 | dokument przekazania |
