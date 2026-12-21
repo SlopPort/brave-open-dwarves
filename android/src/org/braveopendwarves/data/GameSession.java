@@ -24,7 +24,8 @@ public final class GameSession {
     public static final int HERO_WIDTH = 70, HERO_HEIGHT = 75;
     public static final int HIT_STEPS = 20, HIT_PUSH = 5;
     /** Gnomes.ini option read at 0x417436; the original default is off. */
-    public static final boolean JUMP_IN_LIFT = false;
+    /** W-13: LevelType<theme>.ini of the loaded map ("Jump in lift" is 1 only for theme 4). */
+    public LevelType levelType = LevelType.parse("");
     public boolean onLift;
     public int hitStun;
     private float rise;
@@ -90,6 +91,7 @@ public final class GameSession {
             OriginalLevel next = new OriginalLevel(bytes);
             host.prepareLevel(next);
             level = next;
+            levelType = LevelType.read(archive, next.theme); // W-13
             levelDigest = RunState.digest(bytes);
             combat = new CombatWorld(next, Integer.parseInt(levels.get(index).replaceAll("[^0-9]", "")));
             for(CombatWorld.Foe foe:combat.foes)if(foe.type==10){
@@ -112,7 +114,7 @@ public final class GameSession {
                 if(wormAnimations==null){PcxImage image=PcxImage.decode(archive.read("Data/Creatures/boss_worm.pcx"),true);wormAnimations=new AnmAnimations(archive.read("Data/Creatures/boss_worm.anm"),image.width,image.height);}
                 combat.setWormAnimations(wormAnimations);break;
             }
-            lifts = new LiftWorld(next);
+            lifts = new LiftWorld(next);if (levelType.lifts == 0) lifts.lifts.clear(); // W-13: 0x414750
             combat.setLifts(lifts);
             selected = index;
             bankedScore = 0;
@@ -410,7 +412,7 @@ public final class GameSession {
         if (vx != 0) facing = vx > 0 ? 1 : -1;
         // Holding the button jumps again on landing (0x40a8b0).
         // 0x40a8d9: a ladder overhead takes the button; 0x40a8fa: a lift blocks jumping unless the Jump in lift option is set.
-        if ((jump || jumpHeld) && ground && !ladderAt(ladderColumn, feet - 64) && !(onLift && !JUMP_IN_LIFT)) { rise = JUMP_HEIGHT; ground = false; }
+        if ((jump || jumpHeld) && ground && !ladderAt(ladderColumn, feet - 64) && !(onLift && !levelType.jumpInLift)) { rise = JUMP_HEIGHT; ground = false; }
         jump = false;
         if (!jumpHeld) rise = 0;
         // The second hero moves faster while rising (0x40c95e..0x40c9c4).

@@ -229,7 +229,7 @@ Zależy od F-02.
 - [ ] W-10b Bit 0x200: nakładka `DAT_004a68c8` w `0x412490` (ustalić rekord 0x56 bajtów i grafikę)
 - [ ] W-11 Głazy i pułapki
 - [ ] W-12 Liny i mosty, `Data/Optimizer/*.ini`
-- [ ] W-13 `LevelType*.ini`: znaczenie pól
+- [x] W-13 `LevelType*.ini`: znaczenie pól — `0x4172c0`: Blocks/Animate/Palette (grafika), Optimizer index (domyślnie 1, wszędzie 1), Lifts (0 → `0x414750` usuwa windy; typ 1, bez markerów), Jump in lift (1 tylko w typie 4 → skok z windy, `0x40a5d0`/`0x40c430`). Port: `LevelType`, skok z windy na 10 mapach typu 4 zamiast stałej false; test w `SessionTest`.
 - [x] W-14 Wpisy Marker typu 1 — winda pozioma: `0x414990` x = kolumna·64+32, y = (wiersz+1)·64−1, start po losowych 2000..10000 ms, najwyżej 20 wind (35 markerów na 24 mapach, żadna mapa > 20). Port `LiftWorld` zgodny, dodano limit 20.
 - [x] W-15 Wpisy Marker typu 2 — winda pionowa: jak W-14, y = (wiersz+3)·64 (144 markery na 36 mapach). Innych typów markerów na mapach brak.
 - [x] W-16 Mapy 1001–1005: warunki wejścia — w kodzie gry nie ma przejścia na 1001: nowa gra startuje od 1 (`0x42f090`), wyjście ładuje numer+1 (`0x415510`, 51 = ekran końca), a nazwa pliku to wprost numer (`0x412c70`). Wejście tylko ze startu z rekordu hasła (`0x4180b0`) wskazującego mapę 1001+; w lokalnym dwarves.sav takiego rekordu nie ma. Z 1001 EXE idzie do 1002…1005; brak Level1006 zamyka grę, port kończy wtedy wyprawę. Test w `SessionTest`.
