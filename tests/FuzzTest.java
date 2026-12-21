@@ -48,6 +48,8 @@ public final class FuzzTest {
         int steps = 0;
         for (int i = 0; i < 4000; i++) {
             if (i % 15 == 0) input(s, r);
+            // P-08: now and then put the hero 100 px from a shooter (type 6) on its feet row, so its type 3 bolt is generated.
+            if (i % 15 == 0 && r.nextInt(40) == 0) for (CombatWorld.Foe f : s.combat.foes) if (f.type == 6 && f.hp > 0) { float x = f.center() + f.direction * 100; if (x >= 16 && x <= s.level.width * 64 - 16) { s.heroX = x; s.heroFeet = f.y + f.height() - 1; s.vy = 0; } break; }
             String where = "map " + map + " seed " + seed + " step " + i;
             try { s.step(); } catch (RuntimeException e) { throw new AssertionError(where + " crashed", e); }
             steps++;
@@ -91,7 +93,7 @@ public final class FuzzTest {
             System.out.println("unsupported item types (id=count): " + items);
             System.out.println("enemy types on maps (id=count): " + foes);
             for (int map = 0; map < maps; map++) for (long seed = 1; seed <= 4; seed++) total += fuzz(archive, save, map, seed * 1000 + map);
-            for (int kind : new int[]{1, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 16, 17, 18, 19, 20, 21, 22, 23, 24}) check(kindsSeen.contains(kind), "fuzz never produced projectile type " + kind);
+            for (int kind : new int[]{1, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 16, 17, 18, 19, 20, 21, 22, 23, 24}) check(kindsSeen.contains(kind), "fuzz never produced projectile type " + kind);
             System.out.println("projectile types seen: " + kindsSeen);
         } finally {
             save.delete();

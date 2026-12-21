@@ -149,6 +149,8 @@ public final class RunState {
             if(in.read()!=-1)throw new IOException("Nadmiarowe dane zapisu");return s;
         }
     }
+    /** P-08: foes are placed by centre x (EXE +0x10), so a wide foe may overhang the map edge while its centre stays on the map. */
+    private static boolean foeCoordinate(float x,float y,int width,OriginalLevel level){float c=x+width/2f;return !Float.isNaN(x)&&!Float.isInfinite(x)&&!Float.isNaN(y)&&!Float.isInfinite(y)&&c>=0&&c<=level.width*64&&y>=-105&&y<=level.height*64;}
     private static boolean coordinate(float x,float y,OriginalLevel level){return !Float.isNaN(x)&&!Float.isInfinite(x)&&!Float.isNaN(y)&&!Float.isInfinite(y)&&x>=0&&x<=level.width*64-32&&y>=-105&&y<=level.height*64;}
     public void validate(String expectedName,String expectedDigest,OriginalLevel level,CombatWorld combat)throws IOException{
         if(retryState==null)throw new IOException("Brak danych powrotu");
@@ -198,6 +200,6 @@ public final class RunState {
                 for(int k=0;k<FOE_AI_FIELDS;k++)if(!(a[k]>=0&&a[k]<=most[k]+.001f)||(k>=2&&k<=4&&a[k]!=0&&a[k]!=1))throw new IOException("Nieprawidlowy stan AI przeciwnika");
             }
         }
-        for(int i=0;i<foeX.length;i++)if(!coordinate(foeX[i],foeY[i],level)||foeHp[i]<-65535||foeHp[i]>combat.foes.get(i).maxHealth()||(foeDirection[i]!=1&&foeDirection[i]!=-1))throw new IOException("Nieprawidlowy stan przeciwnika");
+        for(int i=0;i<foeX.length;i++)if(!foeCoordinate(foeX[i],foeY[i],combat.foes.get(i).width(),level)||foeHp[i]<-65535||foeHp[i]>combat.foes.get(i).maxHealth()||(foeDirection[i]!=1&&foeDirection[i]!=-1))throw new IOException("Nieprawidlowy stan przeciwnika");
     }
 }

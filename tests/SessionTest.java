@@ -281,6 +281,11 @@ public final class SessionTest {
             next.advance();
             check(next.error!=null||(next.bankedScore==82&&next.combat.defeatScore==0&&next.totalScore()==82),"map advance banks defeat rewards exactly once");
             check(next.error != null || Integer.parseInt(next.levels.get(next.selected).replaceAll("[^0-9]", "")) == number + 1, "advance selects next numbered map");
+            GameSession walk = new GameSession(archive, save, HOST);walk.load(2);walk.paused=false;CombatWorld.Foe shooter=null;OriginalLevel.Enemy shooterSpawn=null;
+            for(int i=0;i<walk.combat.foes.size()&&shooter==null;i++)if(walk.combat.foes.get(i).type==6)shooter=walk.combat.foes.get(i);
+            for(OriginalLevel.Enemy e:walk.level.enemies)if(e.type==6){shooterSpawn=e;break;}
+            check(shooter!=null&&shooter.y+shooter.height()-1==shooterSpawn.y,"P-08 foe feet equal the map y (EXE +0x14)");
+            float sx=shooter.x;walk.heroX=16;walk.heroFeet=49;for(int i=0;i<20;i++)walk.step();check(Math.abs(shooter.x-sx)>=10,"P-08 shooter walks on a real map instead of turning every tick");
             GameSession st = new GameSession(archive, save, HOST);st.load(0);st.paused=false;st.combat.foes.clear();
             for(int i=0;i<300&&!st.ground;i++)st.step();check(st.ground&&st.actorState()==0,"F-24 state 0 on ground");
             st.jump=true;st.jumpHeld=true;st.step();check(st.actorState()==1,"F-24 state 1 while rising");

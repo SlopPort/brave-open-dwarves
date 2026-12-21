@@ -446,7 +446,7 @@ public final class CombatWorld {
     public CombatWorld(OriginalLevel level,int levelNumber){
         this.levelNumber=levelNumber;
         this.level=level;
-        for(OriginalLevel.Enemy e:level.enemies)if(e.type>=2&&e.type<=6||e.type==8||e.type==9||e.type==10||e.type==11||e.type==12){Foe f=new Foe(e.type,e.x,e.y);f.x-=f.width()/2;f.y-=f.height();f.spawnX=f.x;f.spawnY=f.y;f.direction=e.flags==6?-1:1;foes.add(f);}
+        for(OriginalLevel.Enemy e:level.enemies)if(e.type>=2&&e.type<=6||e.type==8||e.type==9||e.type==10||e.type==11||e.type==12){Foe f=new Foe(e.type,e.x,e.y);f.x-=f.width()/2;f.y-=f.height()-1; /* P-08: map y is the EXE feet +0x14 (always y%64==63 for walkers), so feet=f.y+height-1 equals it and 0x415ce0 probes row (feet+1)/64 */f.spawnX=f.x;f.spawnY=f.y;f.direction=e.flags==6?-1:1;foes.add(f);}
         Foe last=null;for(Foe f:foes)if(f.type==10)last=f;
         if(last!=null){Foe owner=minotaurClocks();owner.attackCooldown=last.attackCooldown;owner.teleportCooldown=last.teleportCooldown;mirrorMinotaurClocks();}
         last=null;for(Foe f:foes)if(f.type==11)last=f;
