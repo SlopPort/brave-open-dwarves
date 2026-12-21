@@ -6,4 +6,6 @@ if(!$Jdk){
     if(!$Jdk){$Jdk='C:\Program Files\Android\Android Studio\jbr'}
 }
 & "$PSScriptRoot\test-readers.ps1" -Archive $Archive -Jdk $Jdk
+python -I "$PSScriptRoot\tools\decomp_map.py"
+if($LASTEXITCODE -ne 0){ throw 'decomp_map self-test failed' }
 Write-Host 'ALL DESKTOP TESTS PASSED'

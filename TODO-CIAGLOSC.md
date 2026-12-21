@@ -20,7 +20,7 @@ Legenda: `[PC]` — da się zrobić automatycznie na komputerze, `[TEL]` — wym
 
 ## Faza 0 (tyg. 1–4): mapa dekompilatu [PC, DEKOMP]
 
-- [ ] K-01 Skrypt `decomp-map.py`: z `full/index.tsv` i nagłówków `.c` lista funkcji z rozmiarem, wywołaniami i odwołaniami do globali.
+- [x] K-01 Skrypt `tools/decomp_map.py`: z `full/index.tsv` i nagłówków `.c` lista funkcji z rozmiarem, wywołaniami i odwołaniami do globali.
 - [ ] K-02 Graf wywołań (callers/callees) dla 3969 funkcji → `analysis/local-assets/decomp/callgraph.tsv`.
 - [ ] K-03 Oddzielenie CRT/MSVC od kodu gry: sygnatury `__RTC_*`, `_malloc`, x87, `operator new` → lista „biblioteka”.
 - [ ] K-04 Przypisanie funkcji gry do podsystemów: pętla, wejście, render, dźwięk, aktorzy, mapa, menu, zapisy, archiwum DAT.
