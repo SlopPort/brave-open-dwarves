@@ -79,7 +79,8 @@ public final class OriginalGameView extends View {
         int firstY=overview?0:Math.max(0,(int)camY/64),lastY=overview?level.height:Math.min(level.height,(int)(camY+420)/64+2);
         for(int r=firstY;r<lastY;r++)for(int col=firstX;col<lastX;col++){
             int[] cell=level.cell(col,r);
-            if(cell[1]!=0)tile(c,blocks,cell[1],64,col*64,r*64);
+            int background=BlinkTiles.background(cell,level.theme,col,r,level.height,(long)Math.floor(session.time*OriginalClock.HZ),blinkRandom.nextInt(2)); // W-10a
+            if(background!=0)tile(c,blocks,background,64,col*64,r*64);
             if(cell[2]!=0)tile(c,blocks,cell[2],64,col*64,r*64);
             if(cell[3]!=0)tile(c,animate,cell[3],64,col*64,r*64);
             if((cell[5]&0x800)!=0)tile(c,animate,door.tile(cell[5],time),64,col*64,r*64);
@@ -196,6 +197,7 @@ public final class OriginalGameView extends View {
     }
     /** W-20: typed developer codes from a hardware keyboard, EXE 0x417c10. */
     @Override public boolean onKeyDown(int keyCode,android.view.KeyEvent event){int ch=event.getUnicodeChar();if(ch>0x1f&&ch<128){session.typeCode((char)ch);invalidate();return true;}return super.onKeyDown(keyCode,event);}
+    private final java.util.Random blinkRandom=new java.util.Random();
     @Override public boolean onTouchEvent(MotionEvent event){
         GameSession s=session;int action=event.getActionMasked();float a=(event.getX()-ox)/scale,b=(event.getY()-oy)/scale;
         if(action==MotionEvent.ACTION_DOWN){
