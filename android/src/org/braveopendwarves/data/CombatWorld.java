@@ -351,6 +351,8 @@ public final class CombatWorld {
     }
     /** EXE 0x415ce0: row (feet+1)/64 at x±width/8; ground when either point is off the map, solid or bit 0x20. */
     private boolean ground(int x,int half,int feet){return footing(x+half,feet+1)||footing(x-half,feet+1);}
+    /** Death timers of regular foes set on the killing hit: type 2 750, types 3..5 1125, type 6 600 ticks. */
+    public static float respawnTime(int type){return OriginalClock.seconds(type==2?750:type==6?600:type>=3&&type<=5?1125:0);}
     private boolean footing(int x,int y){int[] cell=level.cell(Math.floorDiv(x,64),Math.floorDiv(y,64));return cell==null||cell[0]==1||(cell[5]&0x20)!=0;}
     /** EXE 0x405700: ground probe at both frame edges; returns true and snaps on solid ground. */
     private boolean boulderGrounded(Bolt b){
@@ -508,7 +510,7 @@ public final class CombatWorld {
         f.hp-=damage;
         // Only the lich shortens its teleport delay when hit (0x40846f).
         if(f.type==12){Foe clocks=lichClocks();clocks.teleportCooldown=Math.min(clocks.teleportCooldown,OriginalClock.seconds(5));mirrorLichClocks();}
-        if(f.hp<=0){f.contactActive=false;if(f.type>=2&&f.type<=6){f.attackTime=0;f.pauseTime=0;}if(f.type==8){f.respawnTime=OriginalClock.seconds(11250000);f.flapClock=0;f.attackTime=0;}kills++;defeatScore=Math.min(100000000,defeatScore+VitalStats.reward(f.type));if(f.type==2)f.respawnTime=OriginalClock.seconds(750);if(f.type==3||f.type==4||f.type==5)f.respawnTime=OriginalClock.seconds(1125);if(f.type==6)f.respawnTime=OriginalClock.seconds(600);if(f.type==9||f.type==10||f.type==12){f.flapClock=0;f.respawnTime=OriginalClock.seconds(levelNumber%10==0?750000:750);f.attackTime=0;f.teleportPending=false;}if(f.type==4)burstTroll(f);}
+        if(f.hp<=0){f.contactActive=false;if(f.type>=2&&f.type<=6){f.attackTime=0;f.pauseTime=0;}if(f.type==8){f.respawnTime=OriginalClock.seconds(11250000);f.flapClock=0;f.attackTime=0;}kills++;defeatScore=Math.min(100000000,defeatScore+VitalStats.reward(f.type));if(f.type>=2&&f.type<=6)f.respawnTime=respawnTime(f.type);if(f.type==9||f.type==10||f.type==12){f.flapClock=0;f.respawnTime=OriginalClock.seconds(levelNumber%10==0?750000:750);f.attackTime=0;f.teleportPending=false;}if(f.type==4)burstTroll(f);}
     }
     public boolean attack(float x,float y,int direction,boolean wizard){
         int cost=selectedSpell>=0&&selectedSpell<SPELL_COST.length?SPELL_COST[selectedSpell]:0;

@@ -36,7 +36,7 @@ Legenda: `[PC]` — da się zrobić automatycznie na komputerze, `[TEL]` — wym
 - [x] P-04 `0x4b046c` = numer bieżącej mapy (zapis w `0x412c70`, `%10==0` → mapa bossa/`boss_theme.it`, rekord hasła `0x417ef0`); timer robaka 750000/750 już w porcie (`RunState`, `CombatWorld.levelNumber`).
 - [x] P-05 Bit wrogości +0x46 potwierdzony z EXE: `0x402a30` ustawia bit1 z `0x416790(właściciel)` (0 dla typów 0/1/7); notatka w FORMAT.md i test w `CombatTest`.
 - [ ] P-06 W-01..W-21 świat i kampania (mapa, checkpointy, hasła, nagrody) zgodnie z kolejnością w `TODO-1.0.md`.
-- [ ] P-07 Migracja zapisów ≤ v14 tak, by martwi przeciwnicy odżywali jak w EXE.
+- [x] P-07 Migracja zapisów ≤ v14 tak, by martwi przeciwnicy odżywali jak w EXE. `RunState.restoreFoes`: bez danych AI martwy przeciwnik typu 2..6 dostaje pełny licznik śmierci (`CombatWorld.respawnTime`); pełny licznik to wybór portu, bo stare zapisy nie znają upływu czasu. Test w `RunStateTest`.
 - [x] P-08 Fuzz projektyli: przywrócić typ 3 w generatorze. Przyczyna: przeciwnicy stali piksel za wysoko (stopy e.y-1 zamiast e.y z EXE +0x14), więc sonda `0x415ce0` trafiała we własną komórkę i chodzący zawracali co krok na każdej mapie. Poprawione ustawianie, walidacja zapisu po środku, test w `SessionTest`, fuzz wymaga typu 3.
 - [ ] P-09 Bramka 0.38 i 0.39 na Huawei; 0.39 także na Redmi.
 

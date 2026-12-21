@@ -52,6 +52,7 @@ public final class RunStateTest {
             s.health=0;reject(()->s.validate(s.levelName,s.digest,level,combat));
             s.health=3;s.doorProgress=Float.NaN;reject(()->s.validate(s.levelName,s.digest,level,combat));
         }finally{file.delete();new File(file.getPath()+".tmp").delete();}
+        {CombatWorld old=new CombatWorld(CombatTest.map());CombatWorld.Foe troll=new CombatWorld.Foe(4,200,101);old.foes.add(troll);RunState v14=new RunState();v14.foeX=new float[]{200};v14.foeY=new float[]{101};v14.foeHp=new int[]{0};v14.foeDirection=new int[]{1};v14.restoreFoes(old);check(Math.abs(troll.respawnTime-OriginalClock.seconds(1125))<1e-4f,"P-07 v14 dead troll gets the full death timer");for(int n=0;n<1130&&troll.hp<=0;n++)old.update(1f/75,0,0);check(troll.hp>0,"P-07 v14 dead troll returns");RunState v15=new RunState();v15.foeX=v14.foeX;v15.foeY=v14.foeY;v15.foeHp=new int[]{0};v15.foeDirection=v14.foeDirection;v15.foeAi=new float[1][RunState.FOE_AI_FIELDS];CombatWorld.Foe kept=new CombatWorld.Foe(4,200,101);CombatWorld nw=new CombatWorld(CombatTest.map());nw.foes.add(kept);v15.restoreFoes(nw);check(kept.respawnTime==0,"P-07 v15 timers are taken as saved");}
         System.out.println("PASS checkpoint: round trip, data identity, nonfinite/out-of-bounds, truncation, version, death");
     }
 }

@@ -61,6 +61,8 @@ public final class RunState {
         for(int i=0;i<foeX.length;i++){
             CombatWorld.Foe f=world.foes.get(i);f.x=foeX[i];f.y=foeY[i];f.hp=foeHp[i];f.direction=foeDirection[i];f.minotaurAnimation=foeAnimation==null?0:foeAnimation[i];
             if(foeMotion!=null){float[] m=foeMotion[i];f.vy=m[0];f.turnCooldown=m[1];f.attackCooldown=m[2];f.attackTime=m[3];f.teleportCooldown=m[4];f.teleportPending=m[5]==1;}
+            // P-07: saves 1..14 have no foe timers; a dead regular foe would stay dead forever. It returns like in the EXE, after a full death timer (elapsed time is not stored: port choice).
+            if(foeAi==null&&f.hp<=0&&f.type>=2&&f.type<=6)f.respawnTime=CombatWorld.respawnTime(f.type);
             if(foeAi!=null){float[] a=foeAi[i];f.respawnTime=a[0];f.hiddenTime=a[1];f.asleep=a[2]==1;f.hung=a[3]==1;f.climbing=a[4]==1;f.flapClock=a[5];f.pauseTime=a[6];f.animClock=a[7];}
             f.contactActive=foeContact==null?f.hp>0&&f.hiddenTime<=0:foeContact[i]==1;
         }
