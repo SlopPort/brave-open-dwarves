@@ -50,6 +50,7 @@ public final class MainActivity extends Activity {
                 try{OriginalGameView restored=new OriginalGameView(this,archive);restored.restore();original=restored;setContentView(original);}catch(IOException e){showError(e.getMessage());}
             });
             button(root,"WCZYTAJ ORYGINALNE HASŁO",v->openNativePassword());
+            button(root,"TABELA WYNIKÓW",v->showHiscores(-1));
             button(root,"EKSPLORUJ ORYGINALNE POZIOMY",v->{try{original=new OriginalGameView(this,archive);setContentView(original);}catch(IOException e){showError(e.getMessage());}});
             button(root,"PRZEGLĄDAJ ORYGINALNE GRAFIKI",v->browseImages());
             button(root,"PRZEGLĄDAJ ORYGINALNE ANIMACJE",v->browseAnimations());
@@ -103,6 +104,25 @@ public final class MainActivity extends Activity {
                 });
             }catch(Exception e){incoming.delete();runOnUiThread(()->{if(isFinishing()||isDestroyed())return;importing=false;showHome();showError(e.getMessage());});}
         },"Native save import").start();
+    }
+    /** W-18: hiscore.dat in app storage, same layout as the original (HiscoreTable, EXE 0x429730/0x429ed0). */
+    private File hiscoreFile(){return new File(getFilesDir(),"hiscore.dat");}
+    private HiscoreTable loadHiscores(){File f=hiscoreFile();try{if(!f.isFile()||f.length()!=HiscoreTable.SIZE)return new HiscoreTable(null);byte[] b=new byte[HiscoreTable.SIZE];try(DataInputStream in=new DataInputStream(new FileInputStream(f))){in.readFully(b);}return new HiscoreTable(b);}catch(IOException e){return new HiscoreTable(null);}}
+    private void saveHiscores(HiscoreTable t){File tmp=new File(getFilesDir(),"hiscore.tmp");try(OutputStream out=new FileOutputStream(tmp)){out.write(t.bytes());}catch(IOException e){tmp.delete();return;}if(!tmp.renameTo(hiscoreFile())){hiscoreFile().delete();tmp.renameTo(hiscoreFile());}}
+    /** Called when a run ends (no lives left or campaign finished). */
+    void endRun(int score){
+        if(original!=null){original.suspend();original=null;}
+        HiscoreTable table=loadHiscores();int rank=table.insert(score);
+        if(rank<0){showHome();showHiscores(-1);return;}
+        EditText input=new EditText(this);input.setSingleLine(true);input.setHint("Imię");input.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(HiscoreTable.NAME_LIMIT)});
+        AlertDialog prompt=new AlertDialog.Builder(this).setTitle("Nowy wynik: "+score).setMessage("Miejsce "+(rank+1)+". Wpisz imię.").setView(input).setCancelable(false)
+            .setPositiveButton("ZAPISZ",(d,w)->{table.setName(rank,input.getText().toString());saveHiscores(table);showHome();showHiscores(rank);}).create();
+        prompt.show();
+    }
+    private void showHiscores(int highlight){
+        HiscoreTable t=loadHiscores();StringBuilder b=new StringBuilder();
+        for(int i=0;i<HiscoreTable.ENTRIES;i++)b.append(i==highlight?"▶ ":"   ").append(i+1).append(". ").append(t.name(i)).append("  —  ").append(t.score(i)).append('\n');
+        new AlertDialog.Builder(this).setTitle("Tabela wyników").setMessage(b.toString()).setPositiveButton("OK",null).show();
     }
     private void showError(String message){new AlertDialog.Builder(this).setTitle("Nie udało się odczytać danych").setMessage(message).setPositiveButton("OK",null).show();}
     private void browseImages(){

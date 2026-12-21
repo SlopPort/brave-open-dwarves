@@ -196,7 +196,8 @@ public final class OriginalGameView extends View {
     @Override public boolean onTouchEvent(MotionEvent event){
         GameSession s=session;int action=event.getActionMasked();float a=(event.getX()-ox)/scale,b=(event.getY()-oy)/scale;
         if(action==MotionEvent.ACTION_DOWN){
-            if(s.combat.health<=0){if(b>=260&&b<320){if(a>=300&&a<460){s.retry();last=0;invalidate();}else if(a>=500&&a<660)activity.showHome();}return true;}
+            if(s.combat.health<=0){if(b>=260&&b<320){if(a>=300&&a<460){s.retry();last=0;invalidate();}else if(a>=500&&a<660){if(s.retryState.terminalDeath)activity.endRun(s.totalScore());else activity.showHome();}}return true;}
+            if(s.completed){activity.endRun(s.totalScore());return true;} // W-18: campaign end goes to the hiscore table
             if(b<60){s.resetInput();if(a>=880){activity.showHome();return true;}if(a>=770)s.paused=!s.paused;else if(a>=670)s.overview=!s.overview;else if(a>=614&&s.selected+1<s.levels.size())load(s.selected+1);else if(a>=560&&s.selected>0)load(s.selected-1);return true;}
             if(b>=494&&b<516&&a>=770){s.combat.cycleSpell();return true;}
             if(b>=470&&a>=374&&a<512){s.wizard=!s.wizard;return true;}

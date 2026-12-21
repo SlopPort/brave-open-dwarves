@@ -234,7 +234,7 @@ Zależy od F-02.
 - [ ] W-15 Wpisy Marker typu 2
 - [ ] W-16 Mapy 1001–1005: warunki wejścia
 - [x] W-17 Format `hiscore.dat` — `0x429730`/`0x429ed0`: dokładnie 240 B, 10 × 0x18 (imię z zerem na +0, do 10 znaków, wynik int32 na +0x14); inny rozmiar daje 10 × „Noname” 100..10; nowy wynik przed pierwszym mniejszym. `HiscoreTable`, `HiscoreTest`.
-- [ ] W-18 Tabela wyników
+- [ ] W-18 Tabela wyników — częściowo: przycisk „TABELA WYNIKÓW”, `MainActivity.endRun` po ostatecznej śmierci i końcu kampanii (wstawienie jak `0x429730`, imię do 10 znaków, zapis `hiscore.dat` w danych aplikacji). Brak: ekran w stylu oryginału (`HiscoreScreen`), sprawdzenie na telefonie.
 - [ ] W-19 Wybór postaci i start kampanii
 - [ ] W-20 Tryb deweloperski dla przełączania map i MAPY
 - [ ] W-21 Bot przejścia map bez wrogów, raport blokad
