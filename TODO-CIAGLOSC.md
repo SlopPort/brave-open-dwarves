@@ -30,11 +30,11 @@ Legenda: `[PC]` — da się zrobić automatycznie na komputerze, `[TEL]` — wym
 
 ## Faza 1 (tyg. 5–30): dokończenie 0.37–0.39 [PC, DEKOMP]
 
-- [ ] P-01 Zamknąć częściowe zadania z `TODO-1.0.md`: B-01, F-02..F-04, F-07, F-24, F-28, C-17, C-19, B-10.
-- [ ] P-02 B-11..B-19 (bossowie: Minotaur stan 12 i przywołanie `0x408c27`, robak, lich, ogień) — po jednym bossie na 2 tygodnie.
-- [ ] P-03 Punkty za pokonanie (tabela `0x49ec0c`) i margines kontaktu bohatera 2 (80 px, +3 px).
-- [ ] P-04 Znaczenie `0x4b046c` (zapis `0x412c9d`) i timer odrodzenia robaka-bossa.
-- [ ] P-05 Bit wrogości +0x46 aktora — potwierdzić lub oznaczyć jako nierozstrzygnięty.
+- [ ] P-01 Zamknąć częściowe zadania z `TODO-1.0.md`: B-01, F-02..F-04, F-07, F-24, F-28, B-10 (C-17 i C-19 zamknięte: `952c7bf`, `d2e1427`).
+- [ ] P-02 Bossowie: B-11, B-18, B-19 i B-02..B-09, B-22 są już zrobione; zostają części B-12..B-17 i B-10 opisane w `TODO-1.0.md`, potem bramka B-21.
+- [x] P-03 Punkty za pokonanie (tabela `0x49ec0c`, `VitalStats.reward`, W-23 `ab7e596`) i margines kontaktu bohatera 2 (`wizard?17:20`, B-12 `241453a`) — już w porcie, sprawdzone przy przeglądzie.
+- [x] P-04 `0x4b046c` = numer bieżącej mapy (zapis w `0x412c70`, `%10==0` → mapa bossa/`boss_theme.it`, rekord hasła `0x417ef0`); timer robaka 750000/750 już w porcie (`RunState`, `CombatWorld.levelNumber`).
+- [x] P-05 Bit wrogości +0x46 potwierdzony z EXE: `0x402a30` ustawia bit1 z `0x416790(właściciel)` (0 dla typów 0/1/7); notatka w FORMAT.md i test w `CombatTest`.
 - [ ] P-06 W-01..W-21 świat i kampania (mapa, checkpointy, hasła, nagrody) zgodnie z kolejnością w `TODO-1.0.md`.
 - [ ] P-07 Migracja zapisów ≤ v14 tak, by martwi przeciwnicy odżywali jak w EXE.
 - [ ] P-08 Fuzz projektyli: przywrócić typ 3 w generatorze.

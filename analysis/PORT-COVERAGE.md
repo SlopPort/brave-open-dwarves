@@ -18,8 +18,8 @@ testy → przetestowana, `android/src` → w porcie, notatki `analysis/*.md` →
 | render | 2 | 8 | 8 | 68 | 86 |
 | sound | 0 | 1 | 4 | 5 | 10 |
 | ui | 0 | 0 | 0 | 2 | 2 |
-| unknown | 0 | 3 | 20 | 1287 | 1310 |
-| RAZEM | 4 | 48 | 75 | 1479 | 1606 |
+| unknown | 2 | 3 | 18 | 1287 | 1310 |
+| RAZEM | 6 | 48 | 73 | 1479 | 1606 |
 
 ## Funkcje z co najmniej opisem
 
@@ -33,7 +33,7 @@ Kolumna „notatki” (K-06) wskazuje pliki `analysis/`, które cytują adres fu
 | `0x401ea0` | unknown | opisana | FORMAT.md |
 | `0x401f70` | unknown | opisana | FORMAT.md |
 | `0x401fc0` | actors | opisana | FORMAT.md, TESTS-ANM-NATIVE-TIMING-2026-11-11.md |
-| `0x402a30` | unknown | opisana | FORMAT.md |
+| `0x402a30` | unknown | przetestowana | FORMAT.md |
 | `0x403210` | render | przetestowana | FORMAT.md |
 | `0x4054d0` | render | w porcie | FORMAT.md |
 | `0x405700` | render | w porcie | FORMAT.md |
@@ -132,7 +132,7 @@ Kolumna „notatki” (K-06) wskazuje pliki `analysis/`, które cytują adres fu
 | `0x415e60` | actors | w porcie | FORMAT.md |
 | `0x416060` | actors | w porcie | FORMAT.md, TESTS-B12-CABIN-2026-11-11.md |
 | `0x4162b0` | actors | opisana | FORMAT.md |
-| `0x416790` | unknown | opisana | FORMAT.md |
+| `0x416790` | unknown | przetestowana | FORMAT.md |
 | `0x4167d0` | unknown | opisana | FORMAT.md, TESTS-SHIELD-CONTACT-2026-11-11.md |
 | `0x416830` | render | w porcie | FORMAT.md, TESTS-B12-PROJECTILE-2026-11-11.md, TESTS-DEFEAT-SCORE-2026-11-11.md |
 | `0x416ac0` | actors | opisana | FORMAT.md, TESTS-B12-CONTACT-2026-11-11.md, TESTS-DEFEAT-SCORE-2026-11-11.md, TESTS-SHIELD-CONTACT-2026-11-11.md |

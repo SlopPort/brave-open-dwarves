@@ -81,7 +81,7 @@ public final class CombatTest {
         w=new CombatWorld(map());w.viewportWidth=960;w.abilityLevels[0]=3;w.selectedSpell=4;w.cycleSpell();check(w.selectedSpell==8,"icicles unlock at level three");
         w.energy[0]=7;check(w.attack(100,206,1,true)&&w.energy[0]==0&&w.bolts.size()==7,"icicles cost seven and spawn seven shots");
         for(CombatWorld.Bolt b:w.bolts)check(!b.hostile&&b.kind==14&&b.damage==15&&b.verticalSpeed>0,"icicle uses original shot");
-        System.out.println("PASS combat: melee, facing, cooldown, projectiles, damage, immunity, death, patrol, healing");
+        {CombatWorld h=new CombatWorld(map());h.selectedSpell=0;h.energy[0]=9;h.abilityLevels[0]=1;h.attack(100,206,1,true);check(!h.bolts.isEmpty()&&!h.bolts.get(0).hostile,"hero spell is friendly: EXE 0x416790 returns 0 for owner types 0, 1, 7");CombatWorld e=new CombatWorld(map());CombatWorld.Foe thrower=new CombatWorld.Foe(4,100,151);e.foes.add(thrower);e.immunity=100;float at=thrower.center()+1+100-16;for(int n=0;n<40&&e.bolts.isEmpty();n++)e.update(1f/75,at,206);check(!e.bolts.isEmpty()&&e.bolts.get(0).hostile,"enemy projectile is hostile: 0x402a30 sets bit 1 of +0x46 from 0x416790(owner)");}System.out.println("PASS combat: melee, facing, cooldown, projectiles, damage, immunity, death, patrol, healing");
     }
 }
 
