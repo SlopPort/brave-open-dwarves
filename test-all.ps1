@@ -8,4 +8,6 @@ if(!$Jdk){
 & "$PSScriptRoot\test-readers.ps1" -Archive $Archive -Jdk $Jdk
 python -I "$PSScriptRoot\tools\decomp_map.py"
 if($LASTEXITCODE -ne 0){ throw 'decomp_map self-test failed' }
+python -I "$PSScriptRoot\tools\decomp_subsystems.py"
+if($LASTEXITCODE -ne 0){ throw 'decomp_subsystems self-test failed' }
 Write-Host 'ALL DESKTOP TESTS PASSED'
