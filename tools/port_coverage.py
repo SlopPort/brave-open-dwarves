@@ -139,12 +139,30 @@ def self_test(game, status):
     print('port coverage self-test passed: %s' % ', '.join('%s=%d' % (NAMES[k], n[k]) for k in RANK))
 
 
+def address_continuity():
+    """K-07: every code address cited by the port or its tests lies in a decompiled function."""
+    rows = decomp_map.load()
+    find = containing(rows)
+    bad = {}
+    for folder, exts in (('android/src', ('.java',)), ('tests', ('.java', '.ps1', '.py'))):
+        for x, files in cited(folder.replace('/', os.sep), exts).items():
+            if find(x) is None:
+                bad[x] = files
+    for x in sorted(bad):
+        print('  0x%06x cited in %s is not inside any decompiled function' % (x, ', '.join(sorted(bad[x]))))
+    return bad
+
+
 if __name__ == '__main__':
     if not os.path.isdir(decomp_map.FULL) or not os.path.exists(decomp_subsystems.EXE):
         print('decompilation or Gnomes.exe not present, skipping')
         sys.exit(0)
     game, status = build()
     self_test(game, status)
+    assert containing(decomp_map.load())(0x40c0da) is None, 'continuity check must reject a table address'
+    bad = address_continuity()
+    assert not bad, '%d EXE addresses in port/tests are not inside decompiled functions' % len(bad)
+    print('address continuity passed: every EXE code address in android/src and tests is a decompiled function')
     text = render(game, status)
     with open(OUT, 'w', encoding='utf-8', newline='\n') as f:
         f.write(text)

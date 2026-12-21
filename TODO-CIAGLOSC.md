@@ -26,7 +26,7 @@ Legenda: `[PC]` — da się zrobić automatycznie na komputerze, `[TEL]` — wym
 - [x] K-04 Przypisanie funkcji gry do podsystemów (`tools/decomp_subsystems.py`): dowody z API, napisów i tablicy metod aktorów (12 typów); 296/1606 oznaczonych, 1310 „nieznane” — do zawężenia w K-05 i fazie 1.
 - [x] K-05 Tabela pokrycia `analysis/PORT-COVERAGE.md` (`tools/port_coverage.py`): stan startowy 2 przetestowane, 47 w porcie, 76 opisanych, 1481 nieznanych z 1606 funkcji gry.
 - [x] K-06 Notatki `analysis/*.md` powiązane z tabelą pokrycia (kolumna „notatki”): 123 funkcje; 5 adresów spoza funkcji gry sprawdzonych (3 tabele w kodzie, 2 w bibliotece) i pilnowanych testem.
-- [ ] K-07 Test ciągłości: skrypt sprawdza, że każdy adres „EXE 0x…” w kodzie portu istnieje w indeksie dekompilatu.
+- [x] K-07 Test ciągłości (`tools/port_coverage.py`, w `test-all.ps1`): każdy adres kodu EXE z `android/src` i `tests` leży w zdekompilowanej funkcji; test negatywny na tabeli `0x40c0da`.
 
 ## Faza 1 (tyg. 5–30): dokończenie 0.37–0.39 [PC, DEKOMP]
 
