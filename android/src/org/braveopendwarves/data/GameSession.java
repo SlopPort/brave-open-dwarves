@@ -148,6 +148,18 @@ public final class GameSession {
         }
     }
 
+    /** EXE41817c..418245: initialize map first, then apply the local password record. */
+    public void startFromPassword(NativePasswordSlots.Slot slot)throws IOException{
+        if(slot==null)throw new IOException("Nie znaleziono hasla w wybranym pliku");
+        int index=slot.levelIndex(levels); // Validate before changing the current session.
+        load(index);if(error!=null)throw new IOException(error);
+        wizard=slot.wizard;
+        for(int channel=0;channel<4;channel++){combat.energy[channel]=slot.energy(channel);combat.abilityLevels[channel]=slot.ability(channel);}
+        combat.selectedSpell=wizard?0:1;
+        retryState=RetryState.capture(combat,wizard,slot.lives);
+        bankedScore=0;paused=false;resetInput();
+    }
+
     /** Original death return restores map-entry inventory while retaining all earned score. */
     public boolean retry(){
         if(combat==null||combat.health>0||retryState==null||!retryState.canRetry())return false;

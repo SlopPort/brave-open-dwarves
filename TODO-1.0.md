@@ -214,7 +214,7 @@ Zależy od F-02.
 - [ ] W-01 Odczyt obsługi przedmiotów `0x4162b0`
 - [ ] W-02 Przedmioty9/10/11: EXE416392 zapisuje typ do wspólnego pola+1b; trzeba ustalić użycie i zapis ekwipunku (`analysis/ITEM-DISPATCH-REMAINING-2026-11-13.md`)
 - [x] W-03 Przedmiot20: wykonane w W-24,500 kroków zatrzymania żywegoAI, PC/Huawei290 i zapisv25; dźwięk nadal otwarty
-- [ ] W-04 Przedmiot 34: hasło i punkt kontrolny — częściowo: W-04a czyta lokalną tabelę slots z dwarves.sav i wyszukuje rekord; brak UI/importu do sesji i tworzenia rekordów. Hasło zależy od tabeli, nie jest uniwersalne.
+- [ ] W-04 Przedmiot 34: hasło i punkt kontrolny — częściowo: W-04a czyta lokalną tabelę slots z dwarves.sav i wyszukuje rekord; W-04c dodaje UI „WCZYTAJ ORYGINALNE HASŁO”, import kopii dwarves.sav i start sesji z rekordu (`GameSession.startFromPassword`, kolejność jak EXE41817c..418245, `PasswordStartTest`). Zostaje tworzenie rekordów przy przedmiocie 34. Hasło zależy od tabeli, nie jest uniwersalne.
 - [x] W-04a Czytnik nagłówka/rekordów slots i osobny profil kontenera dwarves.sav, pierwszy aktywny kod, pola postaci/żyć/mapy/energii/umiejętności; prawdziwy plik PC/Huawei,293/293 na urządzeniu (`analysis/TESTS-W04A-NATIVE-PASSWORD-2026-11-13.md`). Bez odtwarzania sesji i UI.
 - [x] W-04b Walidacja danych punktu kontrolnego: rzeczywista mapa, energie i podstawowy atak przed mutacją sesji; PC PASS880000, Huawei294/294 (`analysis/TESTS-W04B-PASSWORD-VALIDATION-2026-11-13.md`). Nadal bez odtwarzania sesji.
 - [ ] W-05 Przedmioty51–54:51 zwiększa licznik żyć(+0),52–54 zapisują typ do pola ekwipunku+1a; śmierć przywraca odrębną kopię checkpointu. Analiza i zależności: `analysis/ITEM-DISPATCH-REMAINING-2026-11-13.md`

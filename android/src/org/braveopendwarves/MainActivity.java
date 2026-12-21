@@ -24,6 +24,7 @@ public final class MainActivity extends Activity {
     private final Set<Integer> loadedSounds=new HashSet<Integer>();
     private TextView status;
     private boolean importing;
+    private AlertDialog passwordDialog;
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
         getWindow().getDecorView().setSystemUiVisibility(4102);
@@ -39,7 +40,8 @@ public final class MainActivity extends Activity {
         if(original!=null){original.suspend();original=null;}if(game!=null){game.suspend();game=null;}
         ScrollView scroll=new ScrollView(this);scroll.setBackgroundColor(0xff111e2e);
         LinearLayout root=new LinearLayout(this);root.setOrientation(1);root.setPadding(30,12,30,12);scroll.addView(root);
-        root.addView(label("BRAVE OPEN DWARVES  /  0.32",25));
+        String version="";try{version=getPackageManager().getPackageInfo(getPackageName(),0).versionName;}catch(Exception ignored){}
+        root.addView(label("BRAVE OPEN DWARVES  /  "+version,25));
         status=label(archive==null?"Wybierz własny plik Gnomes.dat z Brave Dwarves na Windows.":archive.title+" — "+archive.entries().size()+" zasoby",17);root.addView(status);
         root.addView(label("Pliki gry są przechowywane osobno. APK zawiera tylko nowy kod silnika.",14));
         button(root,"WYBIERZ GNOMES.DAT",v->{if(importing)return;Intent intent=new Intent(Intent.ACTION_OPEN_DOCUMENT);intent.setType("*/*");intent.addCategory(Intent.CATEGORY_OPENABLE);startActivityForResult(intent,10);});
@@ -47,6 +49,7 @@ public final class MainActivity extends Activity {
             if(RunState.exists(new File(getFilesDir(),"run.bod")))button(root,"KONTYNUUJ ZAPISANĄ ROZGRYWKĘ",v->{
                 try{OriginalGameView restored=new OriginalGameView(this,archive);restored.restore();original=restored;setContentView(original);}catch(IOException e){showError(e.getMessage());}
             });
+            button(root,"WCZYTAJ ORYGINALNE HASŁO",v->openNativePassword());
             button(root,"EKSPLORUJ ORYGINALNE POZIOMY",v->{try{original=new OriginalGameView(this,archive);setContentView(original);}catch(IOException e){showError(e.getMessage());}});
             button(root,"PRZEGLĄDAJ ORYGINALNE GRAFIKI",v->browseImages());
             button(root,"PRZEGLĄDAJ ORYGINALNE ANIMACJE",v->browseAnimations());
@@ -54,6 +57,52 @@ public final class MainActivity extends Activity {
         button(root,"URUCHOM DEMO 0.1 (WŁASNA MAPA)",v->{game=new GameView(this);setContentView(game);});
         root.addView(label("Etap: oryginalne mapy i eksperymentalna walka z pięcioma typami przeciwników. Pełna logika oryginału jest w budowie.",14));
         setContentView(scroll);
+    }
+    private void chooseNativeSave(){
+        if(importing)return;
+        Intent intent=new Intent(Intent.ACTION_OPEN_DOCUMENT);intent.setType("*/*");intent.addCategory(Intent.CATEGORY_OPENABLE);startActivityForResult(intent,11);
+    }
+    private void openNativePassword(){
+        if(importing)return;File saved=new File(getFilesDir(),"native-passwords.sav");
+        if(!saved.isFile()){chooseNativeSave();return;}
+        try{showPasswordPrompt(NativePasswordSlots.read(saved));}catch(IOException e){
+            new AlertDialog.Builder(this).setTitle("Wybierz zapis oryginalnej gry").setMessage(e.getMessage()).setPositiveButton("WYBIERZ PLIK",(d,w)->chooseNativeSave()).setNegativeButton("ANULUJ",null).show();
+        }
+    }
+    private void showPasswordPrompt(NativePasswordSlots slots){
+        EditText input=new EditText(this);input.setId(android.R.id.edit);input.setSingleLine(true);input.setHint("Pięciocyfrowe hasło");
+        input.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);input.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(5)});
+        AlertDialog prompt=new AlertDialog.Builder(this).setTitle("Oryginalne hasło").setMessage("Wpisz hasło zapisane w wybranym pliku dwarves.sav.").setView(input).setPositiveButton("WCZYTAJ",null).setNeutralButton("ZMIEŃ PLIK",(d,w)->chooseNativeSave()).setNegativeButton("ANULUJ",null).create();
+        passwordDialog=prompt;prompt.setOnDismissListener(d->{if(passwordDialog==prompt)passwordDialog=null;});prompt.show();
+        prompt.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v->{
+            String code=input.getText().toString().trim();
+            if(!code.matches("[0-9]{5}")){input.setError("Wpisz pięć cyfr");return;}
+            try{startNativeGame(slots,Integer.parseInt(code));prompt.dismiss();}catch(IOException e){input.setError(e.getMessage());}
+        });
+        input.requestFocus();prompt.getWindow().setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE);
+    }
+    private void startNativeGame(NativePasswordSlots slots,int code)throws IOException{
+        NativePasswordSlots.Slot slot=slots.find(code);if(slot==null)throw new IOException("Nie ma takiego hasła w tym pliku");
+        OriginalGameView candidate=new OriginalGameView(this,archive);candidate.session.startFromPassword(slot);
+        if(original!=null)original.suspend();original=candidate;setContentView(original);
+    }
+    private void importNativeSave(Uri uri){
+        if(importing)return;importing=true;if(status!=null)status.setText("Sprawdzanie zapisu oryginalnej gry…");
+        new Thread(()->{
+            File incoming=new File(getFilesDir(),"native-passwords.importing");
+            try{
+                try(InputStream source=getContentResolver().openInputStream(uri);OutputStream out=new FileOutputStream(incoming)){
+                    if(source==null)throw new IOException("Nie można otworzyć wybranego pliku");
+                    byte[] buffer=new byte[32768];int n;long total=0;while((n=source.read(buffer))!=-1){total+=n;if(total>GogArchive.MAX_FILE)throw new IOException("Plik jest za duży");out.write(buffer,0,n);}
+                }
+                NativePasswordSlots slots=NativePasswordSlots.read(incoming);
+                runOnUiThread(()->{
+                    if(isFinishing()||isDestroyed()){incoming.delete();return;}
+                    if(!incoming.renameTo(new File(getFilesDir(),"native-passwords.sav"))){incoming.delete();importing=false;showHome();showError("Nie można zapisać kopii pliku");return;}
+                    importing=false;showHome();showPasswordPrompt(slots);
+                });
+            }catch(Exception e){incoming.delete();runOnUiThread(()->{if(isFinishing()||isDestroyed())return;importing=false;showHome();showError(e.getMessage());});}
+        },"Native save import").start();
     }
     private void showError(String message){new AlertDialog.Builder(this).setTitle("Nie udało się odczytać danych").setMessage(message).setPositiveButton("OK",null).show();}
     private void browseImages(){
@@ -70,6 +119,7 @@ public final class MainActivity extends Activity {
     }
     @Override protected void onActivityResult(int request,int result,Intent intent){
         super.onActivityResult(request,result,intent);getWindow().getDecorView().setSystemUiVisibility(4102);
+        if(request==11&&result==RESULT_OK&&intent!=null&&intent.getData()!=null){importNativeSave(intent.getData());return;}
         if(request!=10||result!=RESULT_OK||intent==null||intent.getData()==null)return;
         final Uri uri=intent.getData();importing=true;status.setText("Sprawdzanie archiwum, obrazów i poziomów…");
         new Thread(()->{
