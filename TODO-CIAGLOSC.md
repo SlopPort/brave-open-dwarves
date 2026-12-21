@@ -22,7 +22,7 @@ Legenda: `[PC]` — da się zrobić automatycznie na komputerze, `[TEL]` — wym
 
 - [x] K-01 Skrypt `tools/decomp_map.py`: z `full/index.tsv` i nagłówków `.c` lista funkcji z rozmiarem, wywołaniami i odwołaniami do globali.
 - [x] K-02 Graf wywołań (callers/callees) dla 3969 funkcji → `analysis/local-assets/decomp/callgraph.tsv`.
-- [ ] K-03 Oddzielenie CRT/MSVC od kodu gry: sygnatury `__RTC_*`, `_malloc`, x87, `operator new` → lista „biblioteka”.
+- [x] K-03 Oddzielenie CRT/MSVC od kodu gry: granica linkowania `0x441190` (`operator_new`), globale używane tylko przez kod gry → 1606 funkcji gry, 33 inicjalizatory gry (≥ `0x480000`), 2330 bibliotecznych (CRT debug, C++ std, asembler biblioteczny `0x47xxxx`).
 - [ ] K-04 Przypisanie funkcji gry do podsystemów: pętla, wejście, render, dźwięk, aktorzy, mapa, menu, zapisy, archiwum DAT.
 - [ ] K-05 Tabela pokrycia: dla każdej funkcji gry status `nieznana / opisana / w porcie / przetestowana` (`analysis/PORT-COVERAGE.md`, bez kodu z dekompilatu).
 - [ ] K-06 Powiązanie istniejących notatek z `analysis/FORMAT.md` (adresy 0x4…) z tabelą pokrycia.

@@ -1,4 +1,4 @@
-"""K-01: map of the local Gnomes.exe decompilation.
+﻿"""K-01: map of the local Gnomes.exe decompilation.
 
 Reads analysis/local-assets/decomp/full/ (never committed) and writes
 analysis/local-assets/decomp/map.tsv with one row per function:
@@ -42,12 +42,47 @@ def load(full=FULL):
 
 def write(rows, path):
     with open(path, 'w', encoding='utf-8', newline='\n') as f:
-        f.write('address\tname\tsize\tcallees\tglobals\n')
+        f.write('address\tname\tregion\tsize\tcallees\tglobals\n')
         for r in rows:
-            f.write('0x%08x\t%s\t%d\t%s\t%s\n' % (
-                r['address'], r['name'], r['size'],
+            f.write('0x%08x\t%s\t%s\t%d\t%s\t%s\n' % (
+                r['address'], r['name'], r.get('region', ''), r['size'],
                 ','.join('0x%08x' % c for c in r['callees']),
                 ','.join('0x%08x' % g for g in r['globals'])))
+
+
+LIBRARY_START = 0x441190  # operator_new: first Function ID library match, MSVC links game objects first
+
+
+def classify(rows):
+    """K-03: game / game-init / library, from link order and global usage.
+
+    Below LIBRARY_START is game code. Above it is CRT, C++ library and hand
+    written library assembly; none of it touches globals that only game code
+    uses, except static initializers near the end of .text, which are the
+    compiler-generated constructors of game globals (game-init).
+    """
+    game_globals = {g for r in rows if r['address'] < LIBRARY_START for g in r['globals']}
+    lib_globals = {g for r in rows if LIBRARY_START <= r['address'] < 0x480000 for g in r['globals']}
+    only_game = game_globals - lib_globals
+    for r in rows:
+        if r['address'] < LIBRARY_START:
+            r['region'] = 'game'
+        elif set(r['globals']) & only_game:
+            r['region'] = 'game-init'
+        else:
+            r['region'] = 'library'
+    return only_game
+
+
+def test_classify(rows, only_game):
+    by = {r['address']: r for r in rows}
+    for a in (0x40def0, 0x416ac0, 0x416ee0, 0x409cc0):
+        assert by[a]['region'] == 'game', hex(a)
+    assert by[0x44dbf0]['region'] == 'library', 'PE entry point is CRT'
+    init = [r['address'] for r in rows if r['region'] == 'game-init']
+    assert init and min(init) >= 0x480000, 'game globals touched inside CRT range'
+    counts = {k: sum(1 for r in rows if r['region'] == k) for k in ('game', 'game-init', 'library')}
+    print('classify self-test passed: %s' % counts)
 
 
 def callgraph(rows):
@@ -102,6 +137,7 @@ if __name__ == '__main__':
         sys.exit(0)
     rows = load()
     self_test(rows)
+    test_classify(rows, classify(rows))
     write(rows, os.path.join(os.path.dirname(FULL), 'map.tsv'))
     callers = callgraph(rows)
     test_callgraph(rows, callers)
