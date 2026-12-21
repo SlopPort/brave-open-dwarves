@@ -15,11 +15,11 @@ testy → przetestowana, `android/src` → w porcie, notatki `analysis/*.md` →
 | mixed:platform+sound | 0 | 0 | 1 | 0 | 1 |
 | mixed:render+ui | 0 | 0 | 0 | 12 | 12 |
 | platform | 0 | 0 | 0 | 8 | 8 |
-| render | 1 | 9 | 8 | 68 | 86 |
+| render | 2 | 8 | 8 | 68 | 86 |
 | sound | 0 | 1 | 4 | 5 | 10 |
 | ui | 0 | 0 | 0 | 2 | 2 |
 | unknown | 0 | 3 | 20 | 1287 | 1310 |
-| RAZEM | 3 | 49 | 75 | 1479 | 1606 |
+| RAZEM | 4 | 48 | 75 | 1479 | 1606 |
 
 ## Funkcje z co najmniej opisem
 
@@ -34,7 +34,7 @@ Kolumna „notatki” (K-06) wskazuje pliki `analysis/`, które cytują adres fu
 | `0x401f70` | unknown | opisana | FORMAT.md |
 | `0x401fc0` | actors | opisana | FORMAT.md, TESTS-ANM-NATIVE-TIMING-2026-11-11.md |
 | `0x402a30` | unknown | opisana | FORMAT.md |
-| `0x403210` | render | w porcie | FORMAT.md |
+| `0x403210` | render | przetestowana | FORMAT.md |
 | `0x4054d0` | render | w porcie | FORMAT.md |
 | `0x405700` | render | w porcie | FORMAT.md |
 | `0x405830` | render | w porcie | FORMAT.md |

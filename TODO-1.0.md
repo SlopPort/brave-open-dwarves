@@ -144,7 +144,7 @@ Zależy od F-02.
 - [x] C-14 Czar 9: pole `+0x3c`, licznik i HUD osłony
 - [x] C-15 Czar 9: flaga `0x400` w podłożu i drugi tryb
 - [x] C-16 Czar 10: orbita typu 13
-- [ ] C-17 Czar 10: naprowadzanie i dźwięk (częściowo: `0x404401` nie ma naprowadzania; dźwięk czeka na podłączenie efektów)
+- [x] C-17 Czar 10: naprowadzanie i dźwięk (naprowadzania w EXE nie ma: `0x404401` liczy tylko orbitę wokół bohatera, test negatywny w `ProjectileTest`; dźwięk rzutu przeniesiony do S-23)
 - [x] C-18 Czar 11: dobór miejsc `0x40be17`
 - [x] C-19 Czar 11: licznik `0x4b0444` i obrażenia (obrażenia; drżenie ekranu: 30 ticków od czaru 11, odliczanie co tick w `0x415510`, przesunięcie kamery `(rand%6-3)*2` na obu osiach w `0x420d70`, przycięcie do mapy)
 - [x] C-20 Odczyt tabeli wojownika `0x49e4c8`
@@ -264,6 +264,7 @@ Zależy od F-02.
 - [ ] S-20 Ustawienia głośności
 - [ ] S-21 [RĘCZNIE] Odsłuch 7 utworów i trzaski
 - [ ] S-22 Wydanie 0.40
+- [ ] S-23 Dźwięki rzucania czarów przez `0x4447d0` (np. czar 10: próbka `DAT_004a671c`, głośność 100, parametr 0x32; czar 11: `DAT_004a6740`) — z C-17
 
 ## 0.41: grafika i UI [PC, RĘCZNIE]
 
