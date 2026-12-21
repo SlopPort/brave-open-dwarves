@@ -72,7 +72,7 @@ public final class GameSession {
     public float left() { return heroX - 16; }
     public float top() { return heroFeet - 49; }
 
-    public int totalScore() { return Math.min(100000000,bankedScore + ItemRules.score(level) + combat.defeatScore); }
+    public int totalScore() { return (int) Math.min(100000000L, (long) bankedScore + ItemRules.score(level) + combat.defeatScore); }
 
     public void resetInput() { left = right = up = down = jump = jumpHeld = fire = false; }
 

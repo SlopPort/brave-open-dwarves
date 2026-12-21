@@ -26,6 +26,7 @@ public final class ItemTest {
         w=new CombatWorld(CombatTest.map());w.collectPowerOrb(58);w.cycleSpell();w.energy[3]=1;check(w.selectedSpell==3&&w.attack(100,206,-1,true)&&w.energy[3]==0,"fourth power orb unlocks earth cast at original cost");CombatWorld.Bolt earth=w.bolts.get(0);check(earth.kind==6&&earth.damage==7&&earth.speed==-750&&Math.abs(earth.life-44.75f/75)<.0001f&&earth.y>=217&&earth.y<=236,"earth projectile original parameters and randomized height");check(Math.abs(w.cooldown-18f/75)<.0001f,"earth cast original cadence");w.update(6f/75,0,0);check(!w.attack(100,206,-1,true),"fourth cast cannot fire when energy empty");
         earth.age=0;check(earth.width()==63&&earth.height()==17,"earth first original frame geometry");earth.age=4f/75;check(earth.width()==64&&earth.height()==16,"earth second left frame geometry");
         if(!ItemRules.supported(162)||!ItemRules.supported(182)||ItemRules.score(162)!=4128911||ItemRules.score(182)!=983183||ItemRules.healing(162)!=0||ItemRules.powerOrbChannel(182)!=-1||ItemRules.chest(162))throw new AssertionError("W-07 stray types 162/182 are picked up with EXE out-of-table scores and no effect");
+        if(ItemRules.score(70)!=0||ItemRules.score(71)!=0||ItemRules.score(79)!=1347374669||ItemRules.score(88)!=2054781047||!ItemRules.supported(79)||ItemRules.healing(88)!=0)throw new AssertionError("W-06 types 70/71/79/88 use EXE out-of-table scores and no effect");
         System.out.println("Item tests passed");
     }
 }

@@ -8,9 +8,10 @@ public final class ItemRules {
     /** W-07: maps 15 (type 182) and 19 (type 162) hold types past every table; 0x4161b0 still picks them up, 0x4162b0 has no case for them
      * and 0x42eba0 reads the dwords 0x49f258+4*type, which lie in the data after the 69-entry table. */
     public static final int STRAY_162_SCORE=4128911, STRAY_182_SCORE=983183;
-    public static int score(int type){return type==162?STRAY_162_SCORE:type==182?STRAY_182_SCORE:type>0&&type<SCORE.length?SCORE[type]:0;}
+    /** W-06: types 70, 71, 79, 88 are also past the dispatch (case 1..68); 0x42eba0 reads 0x49f258+4*type: 0, 0, 1347374669, 2054781047. */
+    public static int score(int type){switch(type){case 70:case 71:return 0;case 79:return 1347374669;case 88:return 2054781047;case 162:return STRAY_162_SCORE;case 182:return STRAY_182_SCORE;default:return type>0&&type<SCORE.length?SCORE[type]:0;}}
     public static boolean supported(int type){
-        return type==162||type==182||type>=1&&type<=8||type>=12&&type<=20||type>=21&&type<=33||type>=35&&type<=51||type>=55&&type<=68;
+        return type==70||type==71||type==79||type==88||type==162||type==182||type>=1&&type<=8||type>=12&&type<=20||type>=21&&type<=33||type>=35&&type<=51||type>=55&&type<=68;
     }
     public static int powerOrbChannel(int type){return type>=55&&type<=58?type-55:-1;}
     public static int energyGain(int type,int channel){
@@ -23,5 +24,5 @@ public final class ItemRules {
     public static int freezeTicks(int type){return type==20?500:0;}
     public static int protectionTicks(int type){return type==40?500:0;}
     public static boolean chest(int type){return type==7||type==8||type==59||type==60||type==67||type==68;}
-    public static int score(OriginalLevel level){int total=0;for(OriginalLevel.Item item:level.items)if(item.taken)total+=score(item.type);return total;}
+    public static int score(OriginalLevel level){long total=0;for(OriginalLevel.Item item:level.items)if(item.taken)total+=score(item.type);return (int)Math.min(Integer.MAX_VALUE,total);} // W-06: saturate, stray scores can exceed int
 }

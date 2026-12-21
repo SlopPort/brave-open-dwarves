@@ -220,7 +220,7 @@ Zależy od F-02.
 - [ ] W-05 Przedmioty51–54:51 zwiększa licznik żyć(+0),52–54 zapisują typ do pola ekwipunku+1a; śmierć przywraca odrębną kopię checkpointu. Analiza i zależności: `analysis/ITEM-DISPATCH-REMAINING-2026-11-13.md`
 - [x] W-05a Zapasowe życia i kopia obsługiwanego ekwipunku początku mapy, retry zachowujący wynik, przedmiot51, trwała śmierć/koniec gry i zapisv26/migracja25. PC PASS880000+RetryTest, Huawei303/303 i dwa obrazy (`analysis/TESTS-W05A-LIVES-2026-11-13.md`). Opóźnienie/animacja śmierci i pozostałe pola nadal otwarte.
 - [x] W-05b Automatyczne dodatkowe życia:50000,100000,potem co100000, jedna nagroda na krok, próg bieżący/kopii i terminalna śmierć przed późną nagrodą; zapisv27/migracja26. PC PASS880000, Huawei309/309, Reach42/55 (`analysis/TESTS-W05B-SCORE-LIVES-2026-11-13.md`). Pełna kolejność świata nadal otwarta.
-- [ ] W-06 Przedmioty 70, 71, 79, 88
+- [x] W-06 Przedmioty 70, 71, 79, 88 — jak W-07: typy > 68, bez przypadku w `0x4162b0`; podnoszone, wynik z `0x49f258`+4·typ: 0, 0, 1347374669, 2054781047. Suma wyniku w porcie nasycana (long), test w `ItemTest`.
 - [x] W-07 Przedmioty 162 i 182: czy są błędem danych — tak: mapa 15 (4× typ 182) i 19 (1× typ 162) mają typy spoza tabel EXE (69 wpisów). `0x4161b0` podnosi każdy niezerowy typ, `0x4162b0` nie ma dla nich przypadku, `0x42eba0` czyta wynik z danych za tabelą `0x49f258` (4128911 i 983183). Port robi to samo; test w `ItemTest`.
 - [x] W-08 Korekta adresu:4163f1 odczytuje dźwięk, zegar zatrzymania czasu to4b0d74; mechanika wykonana w W-24, podłączenie dźwięku pozostaje otwarte
 - [ ] W-09 Spis flag komórek na 55 mapach
