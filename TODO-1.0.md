@@ -101,7 +101,7 @@ Wymaga B-01 przed dalszą fizyką.
 - [x] F-04 Migracja pozycji w zapisie po F-02: zapis v28 trzyma środek x i stopy y; wersje 1..27 (lewy górny róg 32x50) dostają +16/+49 przy odczycie; test `RunStateTest` z podrobionym plikiem v27.
 - [x] F-05 Ponowny odczyt `0x415980`, `0x415ae0`, `0x416060` z pełną sondą boczną (EXE; kolizja z kabiną w F-18)
 - [x] F-06 Ponowny odczyt sufitu `0x415c40`, test korytarza dwukafelkowego (EXE)
-- [ ] F-07 Rozstrzygnąć B-01 i uruchomić `ReachReport`
+- [ ] F-07 Rozstrzygnąć B-01 i uruchomić `ReachReport` — 2026-12-21 po F-02..F-04: `ReachReport` 42/55, wynik identyczny z raportem 2026-11-11 (`analysis/f07-reach.txt`, lokalny). B-01 nierozstrzygnięte: model osiągalności jest przybliżony.
 - [x] F-08 Drabina: chwytanie w górę `0x40a7f1` (EXE)
 - [x] F-09 Drabina: chwytanie w dół `0x40a956` (EXE)
 - [x] F-10 Drabina: ruch i wyjście u góry `0x40ab8b` (EXE)
