@@ -74,7 +74,7 @@ public final class OriginalGameView extends View {
         c.drawBitmap(image,new Rect(index%col*size,index/col*size,index%col*size+size,index/col*size+size),new RectF(x,y,x+size,y+size),paint);
     }
     void world(Canvas c){
-        OriginalLevel level=session.level;CombatWorld combat=session.combat;ExitDoor door=session.door;boolean overview=session.overview,left=session.left,right=session.right,up=session.up,down=session.down,ground=session.ground,climbing=session.climbing,wizard=session.wizard;float x=session.x,y=session.y,vy=session.vy,time=session.time;int facing=session.facing;
+        OriginalLevel level=session.level;CombatWorld combat=session.combat;ExitDoor door=session.door;boolean overview=session.overview,left=session.left,right=session.right,up=session.up,down=session.down,ground=session.ground,climbing=session.climbing,wizard=session.wizard;float x=session.left(),y=session.top(),vy=session.vy,time=session.time;int facing=session.facing;
         int firstX=overview?0:Math.max(0,(int)camX/64),lastX=overview?level.width:Math.min(level.width,(int)(camX+960)/64+2);
         int firstY=overview?0:Math.max(0,(int)camY/64),lastY=overview?level.height:Math.min(level.height,(int)(camY+420)/64+2);
         for(int r=firstY;r<lastY;r++)for(int col=firstX;col<lastX;col++){
@@ -173,7 +173,7 @@ public final class OriginalGameView extends View {
         if(background)return;long now=System.nanoTime();float dt=last==0?0:Math.min(.05f,(now-last)/1e9f);last=now;
         // Substeps avoid skipping thin collision boundaries when the device is busy.
         session.tick(dt);
-        OriginalLevel level=session.level;CombatWorld combat=session.combat;EnvironmentWorld environment=session.environment;ArrayList<String> levels=session.levels;int selected=session.selected;boolean overview=session.overview,paused=session.paused,completed=session.completed,left=session.left,right=session.right,up=session.up,down=session.down,jump=session.jump,fire=session.fire,wizard=session.wizard;float x=session.x,y=session.y;String error=session.error;
+        OriginalLevel level=session.level;CombatWorld combat=session.combat;EnvironmentWorld environment=session.environment;ArrayList<String> levels=session.levels;int selected=session.selected;boolean overview=session.overview,paused=session.paused,completed=session.completed,left=session.left,right=session.right,up=session.up,down=session.down,jump=session.jump,fire=session.fire,wizard=session.wizard;float x=session.left(),y=session.top();String error=session.error;
         scale=Math.min(getWidth()/960f,getHeight()/540f);ox=(getWidth()-960*scale)/2;oy=(getHeight()-540*scale)/2;
         c.drawColor(Color.BLACK);c.save();c.translate(ox,oy);c.scale(scale,scale);fill(c,0,0,960,540,0xff100e17);
         if(level!=null){c.save();c.clipRect(0,50,960,470);

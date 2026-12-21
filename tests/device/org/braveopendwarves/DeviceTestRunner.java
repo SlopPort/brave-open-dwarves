@@ -14,8 +14,10 @@ public final class DeviceTestRunner extends Instrumentation {
     Object session(Object o)throws Exception{if(o!=game)return null;Field f=o.getClass().getDeclaredField("session");f.setAccessible(true);return f.get(o);}
     Object fieldOwner(Object o,String name)throws Exception{try{o.getClass().getDeclaredField(name);return o;}catch(NoSuchFieldException e){Object s=session(o);if(s==null)throw e;return s;}}
     Object methodOwner(Object o,String name)throws Exception{try{o.getClass().getDeclaredMethod(name);return o;}catch(NoSuchMethodException e){Object s=session(o);if(s==null)throw e;return s;}}
-    Object get(Object o,String name)throws Exception{Object t=fieldOwner(o,name);Field f=t.getClass().getDeclaredField(name);f.setAccessible(true);return f.get(t);}
-    void set(Object o,String name,Object value)throws Exception{Object t=fieldOwner(o,name);Field f=t.getClass().getDeclaredField(name);f.setAccessible(true);f.set(t,value);}
+    /** F-02: the session keeps hero centre x and feet y; device tests still speak the old top-left x/y of the 32x50 box. */
+    Object heroBox(Object o,String name)throws Exception{if((!name.equals("x")&&!name.equals("y"))||session(o)==null)return null;try{o.getClass().getDeclaredField(name);return null;}catch(NoSuchFieldException e){return session(o);}}
+    Object get(Object o,String name)throws Exception{Object h=heroBox(o,name);if(h!=null){Field f=h.getClass().getDeclaredField(name.equals("x")?"heroX":"heroFeet");f.setAccessible(true);return (Float)f.get(h)-(name.equals("x")?16f:49f);}Object t=fieldOwner(o,name);Field f=t.getClass().getDeclaredField(name);f.setAccessible(true);return f.get(t);}
+    void set(Object o,String name,Object value)throws Exception{Object h=heroBox(o,name);if(h!=null){Field f=h.getClass().getDeclaredField(name.equals("x")?"heroX":"heroFeet");f.setAccessible(true);f.set(h,(Float)value+(name.equals("x")?16f:49f));return;}Object t=fieldOwner(o,name);Field f=t.getClass().getDeclaredField(name);f.setAccessible(true);f.set(t,value);}
     void call(Object o,String name)throws Exception{Object t=methodOwner(o,name);Method m=t.getClass().getDeclaredMethod(name);m.setAccessible(true);m.invoke(t);}
     void check(boolean b,String message){if(!b)throw new AssertionError(message);report.append("PASS ").append(message).append('\n');}
     interface Work{void run()throws Exception;}

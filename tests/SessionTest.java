@@ -30,7 +30,7 @@ public final class SessionTest {
 
     static String state(GameSession s) {
         StringBuilder b = new StringBuilder();
-        b.append(s.selected).append(' ').append(s.x).append(' ').append(s.y).append(' ').append(s.combat.health).append(' ').append(s.treasure).append(' ').append(s.combat.kills);
+        b.append(s.selected).append(' ').append(s.left()).append(' ').append(s.top()).append(' ').append(s.combat.health).append(' ').append(s.treasure).append(' ').append(s.combat.kills);
         for (CombatWorld.Foe foe : s.combat.foes) b.append(' ').append(foe.x).append(',').append(foe.y).append(',').append(foe.hp);
         return b.toString();
     }
@@ -65,23 +65,23 @@ public final class SessionTest {
                 p.combat.foes.clear();
                 for (int i = 0; i < 400 && !p.ground; i++) p.step();
                 if (!p.ground || p.environment.water) continue;
-                float x0 = p.x, y0 = p.y;
+                float x0 = p.left(), y0 = p.top();
                 p.right = true;
                 p.step();
                 p.right = false;
-                if (p.ground && p.x - x0 == GameSession.WALK_SPEED) walks++;
-                y0 = p.y;
+                if (p.ground && p.left() - x0 == GameSession.WALK_SPEED) walks++;
+                y0 = p.top();
                 p.jump = p.jumpHeld = true;
                 for (int i = 0; i < 2; i++) p.step();
-                if (Math.abs(y0 - p.y - 8) < .01f) {
+                if (Math.abs(y0 - p.top() - 8) < .01f) {
                     for (int i = 2; i < GameSession.JUMP_HEIGHT / GameSession.AIR_SPEED; i++) p.step();
-                    float risen = y0 - p.y;
+                    float risen = y0 - p.top();
                     check(risen <= GameSession.JUMP_HEIGHT + .5f, "jump never exceeds budget on map index " + map + ": " + risen);
                     if (Math.abs(risen - GameSession.JUMP_HEIGHT) < .5f) fullJumps++;
                     p.jumpHeld = false;
-                    float top = p.y;
+                    float top = p.top();
                     p.step();
-                    check(p.ground || Math.abs(p.y - top - GameSession.AIR_SPEED) < .01f, "constant fall speed on map index " + map);
+                    check(p.ground || Math.abs(p.top() - top - GameSession.AIR_SPEED) < .01f, "constant fall speed on map index " + map);
                     releases++;
                 }
             }
@@ -98,15 +98,15 @@ public final class SessionTest {
                 p.combat.foes.clear();
                 for (int i = 0; i < 400 && !p.ground; i++) p.step();
                 if (!p.ground) continue;
-                if (p.lifts.lifts.isEmpty()) check(p.feetY() % 64 == 63 && p.centerX() == p.x + 16, "feet rest on the last row above the floor");
-                float startX = p.x, startY = p.y;
+                if (p.lifts.lifts.isEmpty()) check(p.feetY() % 64 == 63 && p.centerX() == p.left() + 16, "feet rest on the last row above the floor");
+                float startX = p.left(), startY = p.top();
                 p.facing = 1;
                 p.left = p.right = false;
                 p.startHitReaction();
                 p.right = true;
                 p.step();
-                check(p.y == startY && p.hitStun == GameSession.HIT_STEPS - 1, "hit state ignores control and gravity");
-                if (startX - p.x == GameSession.HIT_PUSH) pushed++;
+                check(p.top() == startY && p.hitStun == GameSession.HIT_STEPS - 1, "hit state ignores control and gravity");
+                if (startX - p.left() == GameSession.HIT_PUSH) pushed++;
                 for (int i = 1; i < GameSession.HIT_STEPS; i++) p.step();
                 check(p.hitStun == 0, "hit state lasts twenty steps");
             }
@@ -118,11 +118,11 @@ public final class SessionTest {
             for (int i = 0; i < 400 && !crossed; i++) {
                 pit.combat.foes.clear();
                 pit.left = true;
-                float cx = pit.x + 16;
+                float cx = pit.left() + 16;
                 boolean edge = pit.ground && ((cx < 36 * 64 + 16 && cx > 35 * 64 + 32) || (cx < 33 * 64 + 16 && cx > 32 * 64 + 32));
                 if (edge) pit.jump = pit.jumpHeld = true; else if (pit.ground) pit.jumpHeld = false;
                 pit.step();
-                crossed = pit.x + 16 < 31 * 64 + 32 && pit.ground;
+                crossed = pit.left() + 16 < 31 * 64 + 32 && pit.ground;
             }
             check(crossed && pit.combat.health == 20, "75 px hero crosses the map 35 pit");
 
@@ -138,8 +138,8 @@ public final class SessionTest {
             GameSession rung = new GameSession(archive, save, HOST);
             rung.load(rung.levels.indexOf("Data/Levels/Level0035.dat"));
             rung.combat.foes.clear();
-            rung.x = 29 * 64 + 11;
-            rung.y = 654;
+            rung.heroX = (29 * 64 + 11) + 16;
+            rung.heroFeet = (654) + 49;
             rung.step();
             check(rung.ground, "stands below the ladder");
             rung.combat.foes.clear();
@@ -162,8 +162,8 @@ public final class SessionTest {
                 if (t.lifts.lifts.isEmpty()) continue;
                 LiftWorld.Lift lift = t.lifts.lifts.get(0);
                 t.combat.foes.clear();
-                t.x = lift.x - 16;
-                t.y = lift.floor() - 50;
+                t.heroX = (lift.x - 16) + 16;
+                t.heroFeet = (lift.floor() - 50) + 49;
                 t.ground = true;
                 t.jump = t.jumpHeld = true;
                 t.step();
@@ -175,8 +175,8 @@ public final class SessionTest {
             second.load(second.levels.indexOf("Data/Levels/Level0035.dat"));
             second.wizard = false;
             second.combat.foes.clear();
-            second.x = 29 * 64 + 11;
-            second.y = 654;
+            second.heroX = (29 * 64 + 11) + 16;
+            second.heroFeet = (654) + 49;
             second.step();
             second.combat.foes.clear();
             float startFeet = second.feetY();
@@ -195,13 +195,13 @@ public final class SessionTest {
                         cabins++;
                     } else if (carried == 0) {
                         t.combat.foes.clear();
-                        t.x = lift.x - 16;
-                        t.y = lift.floor() - 50;
+                        t.heroX = (lift.x - 16) + 16;
+                        t.heroFeet = (lift.floor() - 50) + 49;
                         for (int i = 0; i < 800; i++) {
-                            float before = t.x - lift.x;
+                            float before = t.left() - lift.x;
                             t.combat.foes.clear();
                             t.step();
-                            if (t.onLift && lift.x != lift.previousX && t.x - lift.x == before && t.feetY() == lift.floor() - 1) carried++;
+                            if (t.onLift && lift.x != lift.previousX && t.left() - lift.x == before && t.feetY() == lift.floor() - 1) carried++;
                         }
                     }
                 }
@@ -230,8 +230,8 @@ public final class SessionTest {
             GameSession air = new GameSession(archive, save, HOST);
             air.load(air.levels.indexOf("Data/Levels/Level0035.dat"));
             air.combat.foes.clear();
-            air.x = 29 * 64 + 11;
-            air.y = 620;
+            air.heroX = (29 * 64 + 11) + 16;
+            air.heroFeet = (620) + 49;
             air.ground = false;
             air.up = true;
             air.step();
@@ -255,16 +255,16 @@ public final class SessionTest {
             clock.tick(.05f);
             check(clock.jump, "input waits while simulation is suspended");
             clock.overview = false;
-            clock.x += 0;
+            clock.heroX += 0;
             clock.save();
             GameSession restored = new GameSession(archive, save, HOST);
             restored.restore();
-            check(restored.x == clock.x && restored.y == clock.y && restored.combat.health == clock.combat.health && restored.selected == clock.selected, "checkpoint round trip");
+            check(restored.heroX == clock.heroX && restored.heroFeet == clock.heroFeet && restored.combat.health == clock.combat.health && restored.selected == clock.selected, "checkpoint round trip");
             check(restored.paused, "restored session starts paused");
 
-            GameSession contactOrder = new GameSession(archive, save, HOST);contactOrder.load(0);contactOrder.x=100;contactOrder.y=206;contactOrder.facing=1;contactOrder.wizard=true;contactOrder.combat.foes.clear();contactOrder.combat.foes.add(new CombatWorld.Foe(2,133,231));contactOrder.combat.immunity=0;contactOrder.right=true;
+            GameSession contactOrder = new GameSession(archive, save, HOST);contactOrder.load(0);contactOrder.heroX = (100) + 16;contactOrder.heroFeet = (206) + 49;contactOrder.facing=1;contactOrder.wizard=true;contactOrder.combat.foes.clear();contactOrder.combat.foes.add(new CombatWorld.Foe(2,133,231));contactOrder.combat.immunity=0;contactOrder.right=true;
             for(int contactRow=1;contactRow<4;contactRow++)for(int contactCol=1;contactCol<5;contactCol++)contactOrder.level.cell(contactCol,contactRow)[0]=0;for(int contactCol=1;contactCol<5;contactCol++)contactOrder.level.cell(contactCol,4)[0]=1;
-            contactOrder.step();check(contactOrder.combat.health==20&&contactOrder.x==103,"contact uses pre-movement positions and does not hit on entry step");contactOrder.step();check(contactOrder.combat.health==15&&contactOrder.hitStun==GameSession.HIT_STEPS-1&&contactOrder.x==98,"next step contact starts knockback before normal movement");
+            contactOrder.step();check(contactOrder.combat.health==20&&contactOrder.left()==103,"contact uses pre-movement positions and does not hit on entry step");contactOrder.step();check(contactOrder.combat.health==15&&contactOrder.hitStun==GameSession.HIT_STEPS-1&&contactOrder.left()==98,"next step contact starts knockback before normal movement");
             int last = probe.levels.indexOf("Data/Levels/Level0050.dat");
             GameSession end = new GameSession(archive, save, HOST);
             end.load(last);

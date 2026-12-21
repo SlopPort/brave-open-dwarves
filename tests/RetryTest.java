@@ -34,7 +34,7 @@ public final class RetryTest {
             for(int m=0;m<s.levels.size()&&map<0;m++){OriginalLevel l=new OriginalLevel(archive.read(s.levels.get(m)));for(int n=0;n<l.items.length;n++)if(l.items[n].type==51){map=m;item=n;break;}}
             check(map>=0,"original campaign contains extra-life pickup");s.load(map);
             OriginalLevel.Item pickup=s.level.items[item];for(OriginalLevel.Item other:s.level.items)other.taken=other!=pickup;
-            s.x=pickup.x-16;s.y=pickup.y-25;s.vy=0;s.combat.immunity=2;s.step();
+            s.heroX=pickup.x;s.heroFeet=pickup.y+24;s.vy=0;s.combat.immunity=2;s.step();
             check(pickup.taken&&s.retryState.lives==4,"original item51 increases current spare lives");
             s.combat.health=0;s.step();check(s.retry()&&s.retryState.lives==2,"death decrements the original entry copy as EXE4156f4");
             RetryState zero=RetryState.capture(s.combat,true,0);zero.lives=1;zero.restoreInventory(s.combat);check(zero.lives==-1&&!zero.canRetry(),"entry-copy underflow follows original decrement after a current-only life");

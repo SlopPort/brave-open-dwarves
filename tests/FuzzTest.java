@@ -14,8 +14,8 @@ public final class FuzzTest {
 
     static void valid(GameSession s, String where) {
         check(s.error == null, where + " error " + s.error);
-        check(!Float.isNaN(s.x) && !Float.isInfinite(s.x) && !Float.isNaN(s.y) && !Float.isInfinite(s.y) && !Float.isNaN(s.vy), where + " non-finite position");
-        check(s.x >= 0 && s.x <= s.level.width * 64 - 32 && s.y >= 0 && s.y <= s.level.height * 64 - 50, where + " outside map " + s.x + "," + s.y);
+        check(!Float.isNaN(s.left()) && !Float.isInfinite(s.left()) && !Float.isNaN(s.top()) && !Float.isInfinite(s.top()) && !Float.isNaN(s.vy), where + " non-finite position");
+        check(s.left() >= 0 && s.left() <= s.level.width * 64 - 32 && s.top() >= 0 && s.top() <= s.level.height * 64 - 50, where + " outside map " + s.left() + "," + s.top());
         check(s.combat.health <= 20, where + " health above maximum " + s.combat.health);
         for (int e : s.combat.energy) check(e >= 0, where + " negative energy");
         check(s.combat.bolts.size() <= CombatWorld.MAX_SAVED_BOLTS, where + " too many bolts " + s.combat.bolts.size());
@@ -58,7 +58,7 @@ public final class FuzzTest {
                 s.save();
                 GameSession restored = new GameSession(archive, save, HOST);
                 try { restored.restore(); } catch (Exception e) { throw new AssertionError(where + " restore failed: " + e.getMessage() + " spell=" + s.combat.selectedSpell, e); }
-                check(restored.x == s.x && restored.y == s.y && restored.combat.health == s.combat.health && restored.combat.bolts.size() == s.combat.bolts.size() && restored.combat.shield == s.combat.shield, where + " checkpoint mismatch");
+                check(restored.left() == s.left() && restored.top() == s.top() && restored.combat.health == s.combat.health && restored.combat.bolts.size() == s.combat.bolts.size() && restored.combat.shield == s.combat.shield, where + " checkpoint mismatch");
                 restored.paused = false;
                 s = restored;
             }

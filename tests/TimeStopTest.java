@@ -48,7 +48,7 @@ public final class TimeStopTest {
             }
             check(mapIndex>=0,"original campaign contains freeze item");session.load(mapIndex);
             OriginalLevel.Item item=session.level.items[itemIndex];
-            session.x=item.x-16;session.y=item.y-25;session.vy=0;session.combat.immunity=2;
+            session.heroX=item.x;session.heroFeet=item.y+24;session.vy=0;session.combat.immunity=2;
             float[] positions=new float[session.combat.foes.size()*2];
             for(int n=0;n<session.combat.foes.size();n++){positions[n*2]=session.combat.foes.get(n).x;positions[n*2+1]=session.combat.foes.get(n).y;}
             session.step();check(item.taken&&session.combat.foeFreezeTicks==500,"real pickup freezes in collection step with full500 ticks");

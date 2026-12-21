@@ -48,7 +48,8 @@ public final class GameSession {
     public int selected, keys, treasure, facing = 1, bankedScore;
     public boolean wizard = true, ground, paused, overview, completed;
     public boolean left, right, up, down, jump, fire, climbing;
-    public float x, y, vy, time;
+    /** F-02: hero centre x and feet y, the EXE actor coordinates +0x10/+0x14 (feet = top + 49 in the port box). */
+    public float heroX, heroFeet, vy, time;
     public String error, levelDigest;
 
     public GameSession(GogArchive archive, File saveFile, Host host) throws IOException {
@@ -62,9 +63,12 @@ public final class GameSession {
     }
 
     /** EXE actor +0x10: horizontal centre. */
-    public float centerX() { return x + 16; }
+    public float centerX() { return heroX; }
     /** EXE actor +0x14: feet, the last pixel row above the floor tile. */
-    public float feetY() { return y + 49; }
+    public float feetY() { return heroFeet; }
+    /** Top-left of the port hero box, for callers not yet moved to F-02 coordinates (F-03, F-04). */
+    public float left() { return heroX - 16; }
+    public float top() { return heroFeet - 49; }
 
     public int totalScore() { return Math.min(100000000,bankedScore + ItemRules.score(level) + combat.defeatScore); }
 
@@ -106,8 +110,8 @@ public final class GameSession {
             environment = new EnvironmentWorld(next);
             door = new ExitDoor(next);
             climbing = false;
-            x = level.spawnX * 64 + 16;
-            y = level.spawnY * 64;
+            heroX = level.spawnX * 64 + 32;
+            heroFeet = level.spawnY * 64 + 49;
             vy = 0;
             keys = treasure = 0;
             paused = false;
@@ -178,8 +182,8 @@ public final class GameSession {
         RunState state = new RunState();
         state.levelName = levels.get(selected);
         state.digest = levelDigest;
-        state.x = combat.health>0?x:Math.max(0,Math.min(level.width*64-32,x));
-        state.y = combat.health>0?y:Math.max(0,Math.min(level.height*64,y));
+        state.x = combat.health>0?left():Math.max(0,Math.min(level.width*64-32,left()));
+        state.y = combat.health>0?top():Math.max(0,Math.min(level.height*64,top()));
         state.health = combat.health;
         state.keys = keys;
         state.treasure = treasure;
@@ -217,8 +221,8 @@ public final class GameSession {
         if (error != null) throw new IOException(error);
         state.validate(levels.get(selected), levelDigest, level, combat);
         state.restoreLifts(lifts);
-        x = state.x;
-        y = state.y;
+        heroX = state.x + 16;
+        heroFeet = state.y + 49;
         vy = 0;
         facing = state.facing;
         wizard = state.wizard;
@@ -233,7 +237,7 @@ public final class GameSession {
         bankedScore = state.bankedScore;
         completed = state.completed;
         if (state.motionSaved) { climbing = state.climbing; ground = state.ground; rise = state.rise; hitStun = state.hitStun; }
-        else climbing = level.ladder((int) (x + 16) / 64, (int) (y + 25) / 64);
+        else climbing = level.ladder((int) heroX / 64, (int) (heroFeet - 24) / 64);
         for (int i = 0; i < state.taken.length; i++) level.items[i].taken = state.taken[i];
         state.restoreFoes(combat);
         state.restoreCombat(combat);
@@ -268,27 +272,27 @@ public final class GameSession {
         lifts.update(dt);
         // 0x416002: feet snap to the deck; a horizontal lift carries x without any wall probe.
         if (passenger != null) {
-            if (passenger.type == 1) x = Math.max(0, Math.min(level.width * 64 - 32, x + passenger.x - passenger.previousX));
-            y = Math.max(0, passenger.floor() - 50);
+            if (passenger.type == 1) heroX = Math.max(16, Math.min(level.width * 64 - 16, heroX + passenger.x - passenger.previousX));
+            heroFeet = Math.max(49, passenger.floor() - 1);
             ground = true;
         }
         combat.regenerateEnergy(dt, wizard);
         int contactHealthBefore = combat.health;
-        combat.beginHeroStep(dt, x, y, wizard);
+        combat.beginHeroStep(dt, left(), top(), wizard);
         if(combat.health<contactHealthBefore&&combat.health>0)startHitReaction();
         if(combat.health<=0){finishDeath();return;}
         if (hitStun > 0) knockBack();
         else if (combat.webbed <= 0) move(dt);
         else { vy = 0; jump = false; }
-        if (fire) combat.attack(x, y, facing, wizard);
-        combat.viewportX = Math.max(0, Math.min(level.width * 64 - 960, x - 450));
-        combat.viewportY = Math.max(0, Math.min(level.height * 64 - 420, y - 180));
+        if (fire) combat.attack(left(), top(), facing, wizard);
+        combat.viewportX = Math.max(0, Math.min(level.width * 64 - 960, left() - 450));
+        combat.viewportY = Math.max(0, Math.min(level.height * 64 - 420, top() - 180));
         combat.viewportWidth = 960;
         int healthBefore = combat.health;
         collectItems(true); // Item20 must freeze foes during the collection step.
-        combat.updateWorld(dt, x, y);
+        combat.updateWorld(dt, left(), top());
         if (combat.health < healthBefore && combat.health > 0) startHitReaction();
-        environment.update(dt, x, y, combat);
+        environment.update(dt, left(), top(), combat);
         if (combat.health <= 0) { finishDeath(); return; }
         collectItems(false);
         retryState.awardScoreLife(totalScore());
@@ -328,7 +332,7 @@ public final class GameSession {
         climbing = false;
         ground = false;
         float dx = -facing * HIT_PUSH;
-        if (sideFree(dx)) x = Math.max(0, Math.min(level.width * 64 - 32, x + dx));
+        if (sideFree(dx)) heroX = Math.max(16, Math.min(level.width * 64 - 16, heroX + dx));
     }
 
     private boolean ladderAt(int column, int pixelY) { return level.ladder(column, Math.floorDiv(pixelY, 64)); }
@@ -343,14 +347,14 @@ public final class GameSession {
         rise = 0;
         ground = false;
         if (up) {
-            if (ladderAt(column, feet - CLIMB_SPEED)) { y = Math.max(0, y - CLIMB_SPEED); x = column * 64 + 16; }
-            else { climbing = false; facing = 1; y = Math.max(0, Math.floorDiv(feet + 1, 64) * 64 - 50); ground = true; } // 0x415e20
+            if (ladderAt(column, feet - CLIMB_SPEED)) { heroFeet = Math.max(49, heroFeet - CLIMB_SPEED); heroX = column * 64 + 32; }
+            else { climbing = false; facing = 1; heroFeet = Math.max(49, Math.floorDiv(feet + 1, 64) * 64 - 1); ground = true; } // 0x415e20
         } else if (down) {
-            if (ladderAt(column, feet + CLIMB_SPEED)) { y += CLIMB_SPEED; x = column * 64 + 16; }
+            if (ladderAt(column, feet + CLIMB_SPEED)) { heroFeet += CLIMB_SPEED; heroX = column * 64 + 32; }
         } else if (right || left) {
             int dx = right ? side : -side;
             facing = right ? 1 : -1;
-            if (sideFree(dx)) { x = Math.max(0, Math.min(level.width * 64 - 32, x + dx)); climbing = false; }
+            if (sideFree(dx)) { heroX = Math.max(16, Math.min(level.width * 64 - 16, heroX + dx)); climbing = false; }
         }
     }
 
@@ -361,8 +365,8 @@ public final class GameSession {
         boolean grabUp = ground && up && ladderAt(ladderColumn, feet - 64) && ladderAt(ladderColumn, feet - 2);
         boolean grabDown = ground && !grabUp && down && ladderAt(ladderColumn, feet + 2);
         if (grabUp || grabDown) {
-            y = Math.max(0, y + (grabUp ? -CLIMB_SPEED : CLIMB_SPEED));
-            x = ladderColumn * 64 + 16;
+            heroFeet = Math.max(49, heroFeet + (grabUp ? -CLIMB_SPEED : CLIMB_SPEED));
+            heroX = ladderColumn * 64 + 32;
             climbing = true;
             ground = false;
             jump = false;
@@ -382,31 +386,31 @@ public final class GameSession {
         if (!jumpHeld) rise = 0;
         // The second hero moves faster while rising (0x40c95e..0x40c9c4).
         if (!wizard && rise > 0 && vx != 0) vx = Math.signum(vx) * (water ? 3 : 4) * OriginalClock.HZ;
-        float nx = x + vx * dt;
-        if (vx != 0 && !sideFree(vx * dt)) nx = x;
+        float nx = heroX + vx * dt;
+        if (vx != 0 && !sideFree(vx * dt)) nx = heroX;
         if (rise > 0 && !free((int) Math.floor(centerX() / 64), Math.floorDiv((int) feetY() - HERO_HEIGHT, 64))) rise = 0;
         if (rise > 0) for (LiftWorld.Lift lift : lifts.lifts) if (lift.blocksRise(centerX(), feetY())) rise = 0;
-        x = Math.max(0, Math.min(level.width * 64 - 32, nx));
+        heroX = Math.max(16, Math.min(level.width * 64 - 16, nx));
         if (rise > 0) { vy = -vertical; rise -= vertical * dt; }
         else vy = vertical;
-        float ny = y + vy * dt;
+        float ny = heroFeet + vy * dt;
         ground = false;
         if (vy >= 0) {
-            int r = (int) ((ny + 50) / 64), reach = HERO_WIDTH / 8;
+            int r = (int) ((ny + 1) / 64), reach = HERO_WIDTH / 8;
             int leftColumn = (int) Math.floor((centerX() - reach) / 64), rightColumn = (int) Math.floor((centerX() + reach) / 64);
-            if (floor(leftColumn, r) || floor(rightColumn, r)) { ny = r * 64 - 50; vy = 0; ground = true; }
+            if (floor(leftColumn, r) || floor(rightColumn, r)) { ny = r * 64 - 1; vy = 0; ground = true; }
         }
         if (vy >= 0) for (LiftWorld.Lift lift : lifts.lifts) {
             float floor = lift.floor();
-            if (lift.supports(centerX(), ny + 49)) { ny = floor - 50; vy = 0; ground = true; }
+            if (lift.supports(centerX(), ny)) { ny = floor - 1; vy = 0; ground = true; }
         }
-        y = Math.max(0, Math.min(level.height * 64 - 50, ny));
+        heroFeet = Math.max(49, Math.min(level.height * 64 - 1, ny));
     }
 
     private void collectItems(boolean freezeOnly) {
         for (OriginalLevel.Item item : level.items) {
             if ((item.type==20)!=freezeOnly) continue;
-            if (item.taken || Math.abs(item.x - x - 16) >= 25 || Math.abs(item.y - y - 25) >= 35 || !ItemRules.supported(item.type)) continue;
+            if (item.taken || Math.abs(item.x - heroX) >= 25 || Math.abs(item.y - (heroFeet - 24)) >= 35 || !ItemRules.supported(item.type)) continue;
             item.taken = true;
             treasure++;
             if(item.type==51&&retryState.lives<Integer.MAX_VALUE)retryState.lives++;
