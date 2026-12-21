@@ -146,7 +146,7 @@ Zależy od F-02.
 - [x] C-16 Czar 10: orbita typu 13
 - [ ] C-17 Czar 10: naprowadzanie i dźwięk (częściowo: `0x404401` nie ma naprowadzania; dźwięk czeka na podłączenie efektów)
 - [x] C-18 Czar 11: dobór miejsc `0x40be17`
-- [ ] C-19 Czar 11: licznik `0x4b0444` i obrażenia (częściowo: obrażenia gotowe; drżenie ekranu `0x4b0444` czeka)
+- [x] C-19 Czar 11: licznik `0x4b0444` i obrażenia (obrażenia; drżenie ekranu: 30 ticków od czaru 11, odliczanie co tick w `0x415510`, przesunięcie kamery `(rand%6-3)*2` na obu osiach w `0x420d70`, przycięcie do mapy)
 - [x] C-20 Odczyt tabeli wojownika `0x49e4c8`
 - [x] C-21 Odczyt wykonania ataku `0x40dbc0`
 - [x] C-22 Zasięg ciosu z typu 4

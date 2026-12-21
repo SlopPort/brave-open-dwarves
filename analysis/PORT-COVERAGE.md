@@ -15,11 +15,11 @@ testy → przetestowana, `android/src` → w porcie, notatki `analysis/*.md` →
 | mixed:platform+sound | 0 | 0 | 1 | 0 | 1 |
 | mixed:render+ui | 0 | 0 | 0 | 12 | 12 |
 | platform | 0 | 0 | 0 | 8 | 8 |
-| render | 0 | 8 | 9 | 69 | 86 |
+| render | 1 | 9 | 8 | 68 | 86 |
 | sound | 0 | 1 | 4 | 5 | 10 |
 | ui | 0 | 0 | 0 | 2 | 2 |
-| unknown | 0 | 2 | 20 | 1288 | 1310 |
-| RAZEM | 2 | 47 | 76 | 1481 | 1606 |
+| unknown | 0 | 3 | 20 | 1287 | 1310 |
+| RAZEM | 3 | 49 | 75 | 1479 | 1606 |
 
 ## Funkcje z co najmniej opisem
 
@@ -44,6 +44,7 @@ Kolumna „notatki” (K-06) wskazuje pliki `analysis/`, które cytują adres fu
 | `0x405c20` | unknown | opisana | FORMAT.md |
 | `0x4061a0` | unknown | opisana | FORMAT.md |
 | `0x4061d0` | unknown | opisana | FORMAT.md |
+| `0x406210` | unknown | w porcie | FORMAT.md |
 | `0x406ec0` | actors | w porcie | FORMAT.md |
 | `0x407170` | actors | w porcie | FORMAT.md |
 | `0x407370` | actors | opisana | FORMAT.md |
@@ -120,7 +121,7 @@ Kolumna „notatki” (K-06) wskazuje pliki `analysis/`, które cytują adres fu
 | `0x4151b0` | unknown | opisana | FORMAT.md |
 | `0x4152e0` | actors | opisana | FORMAT.md |
 | `0x415460` | unknown | opisana | FORMAT.md |
-| `0x415510` | render | opisana | FORMAT.md |
+| `0x415510` | render | w porcie | FORMAT.md |
 | `0x415840` | render | opisana | FORMAT.md |
 | `0x4158f0` | actors | opisana | FORMAT.md |
 | `0x415980` | actors | w porcie | FORMAT.md |
@@ -147,6 +148,7 @@ Kolumna „notatki” (K-06) wskazuje pliki `analysis/`, które cytują adres fu
 | `0x420250` | render | opisana | FORMAT.md |
 | `0x420810` | unknown | opisana | FORMAT.md |
 | `0x420930` | render | w porcie | FORMAT.md |
+| `0x420d70` | render | przetestowana | FORMAT.md |
 | `0x422ad0` | mixed:platform+sound | opisana | FORMAT.md |
 | `0x424190` | sound | opisana | FORMAT.md |
 | `0x427b20` | sound | opisana | FORMAT.md |

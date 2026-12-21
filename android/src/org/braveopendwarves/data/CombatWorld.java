@@ -421,6 +421,10 @@ public final class CombatWorld {
     private int pendingAttack=1,pendingDirection=1;
     private float pendingSkyX,pendingSkyY;
     public float immunity,cooldown,swing,webbed;
+    /** EXE 0x4b0444: screen shake ticks; spell 11 (0x40b940 case 0xb) sets 30, 0x415510 counts down per tick. */
+    public float shakeTime;
+    /** EXE 0x420d70: camera offset per axis while shaking, (rand()%6-3)*2 via 0x406210(3). */
+    public static int shakeOffset(){return (randomBelow(6)-3)*2;}
     /** EXE4b0d74: item20, remaining global ticks; dead actors still update. */
     public float foeFreezeTicks;
     public float viewportX,viewportY,viewportWidth=960;
@@ -517,7 +521,7 @@ public final class CombatWorld {
         if(wizard&&selectedSpell==7){Bolt b=new Bolt(x+16+direction*35,y+14,direction*OriginalClock.speed(5),false,11);b.variant=direction;bolts.add(b);return true;}
         if(wizard&&selectedSpell==9){if(!shield){shield=true;immunity=0;}else{int ray=direction>0?2:6;Bolt b=new Bolt(x+16,y+24,DIR_X[ray]*OriginalClock.speed(4),false,9);b.variant=ray;b.verticalSpeed=DIR_Y[ray]*OriginalClock.speed(4);bolts.add(b);}return true;}
         if(wizard&&selectedSpell==10){for(int i=0;i<5;i++){Bolt b=new Bolt(x+16,y+14,0,false,13);b.angle=i*360/5;b.budget=BOLT_TABLE[13][1];bolts.add(b);}return true;}
-        if(wizard&&selectedSpell==11){castRockfall(y+49);return true;}
+        if(wizard&&selectedSpell==11){castRockfall(y+49);shakeTime=OriginalClock.seconds(30);return true;}
         if(wizard&&selectedSpell==4){float origin=x+16+direction*35,shotY=y+24;if(clear(x+16,y+24,origin,shotY)){Bolt b=new Bolt(origin,shotY,direction*OriginalClock.speed(6),false,10);bolts.add(b);}return true;}
         if(wizard){float origin=x+16+direction*24,shotY=selectedSpell==3?y+30-random.nextInt(20):y+22;if(clear(x+16,y+22,origin,shotY))bolts.add(new Bolt(origin,shotY,direction*OriginalClock.speed(selectedSpell==3?10:8),false,selectedSpell==0?1:selectedSpell==1?5:selectedSpell==2?8:6));}
         else{
@@ -563,7 +567,7 @@ public final class CombatWorld {
             }
         }
         // EXE40a3e8..40a401: immunity is decremented after the contact test.
-        immunity=Math.max(0,immunity-dt);
+        immunity=Math.max(0,immunity-dt);shakeTime=Math.max(0,shakeTime-dt);
         // EXE 0x40a4a0: every 12th tick the shield drains one point of channel 1, and ends at zero.
         if(shield){shieldClock+=dt;while(shield&&shieldClock>=12f/OriginalClock.HZ){shieldClock-=12f/OriginalClock.HZ;if(--energy[1]<=0){energy[1]=0;shield=false;}}}
     }

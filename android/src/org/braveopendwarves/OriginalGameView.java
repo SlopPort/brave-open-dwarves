@@ -178,7 +178,7 @@ public final class OriginalGameView extends View {
         c.drawColor(Color.BLACK);c.save();c.translate(ox,oy);c.scale(scale,scale);fill(c,0,0,960,540,0xff100e17);
         if(level!=null){c.save();c.clipRect(0,50,960,470);
             if(overview){float fit=Math.min(960f/(level.width*64),420f/(level.height*64));c.translate((960-level.width*64*fit)/2,50+(420-level.height*64*fit)/2);c.scale(fit,fit);}
-            else{camX=Math.max(0,Math.min(level.width*64-960,x-450));camY=Math.max(0,Math.min(level.height*64-420,y-180));c.translate(-camX,50-camY);}
+            else{camX=Math.max(0,Math.min(level.width*64-960,x-450));camY=Math.max(0,Math.min(level.height*64-420,y-180));if(combat.shakeTime>0){camX=Math.max(0,Math.min(level.width*64-960,camX+CombatWorld.shakeOffset()));camY=Math.max(0,Math.min(level.height*64-420,camY+CombatWorld.shakeOffset()));}c.translate(-camX,50-camY);}
             world(c);c.restore();
         }
         fill(c,0,0,960,50,0xff101c2c);txt(c,"ORYGINAL: "+levels.get(selected).replace("Data/Levels/", ""),14,32,19,0xffd8e4da);
