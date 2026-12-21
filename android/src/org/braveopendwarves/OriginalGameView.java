@@ -194,6 +194,8 @@ public final class OriginalGameView extends View {
         if(combat.health<=0){fill(c,210,155,540,190,0xee101c2c);txt(c,session.retryState.canRetry()?"UTRATA ZYCIA":"KONIEC WYPRAWY",300,215,30,0xfff0e5ce);txt(c,"ZAPASOWE ZYCIA: "+Math.max(0,session.retryState.lives),300,242,18,0xffe9cd86);if(session.retryState.canRetry())button(c,"PONOW",300,260,160,false);button(c,"MENU",500,260,160,false);}
         c.restore();postInvalidateOnAnimation();
     }
+    /** W-20: typed developer codes from a hardware keyboard, EXE 0x417c10. */
+    @Override public boolean onKeyDown(int keyCode,android.view.KeyEvent event){int ch=event.getUnicodeChar();if(ch>0x1f&&ch<128){session.typeCode((char)ch);invalidate();return true;}return super.onKeyDown(keyCode,event);}
     @Override public boolean onTouchEvent(MotionEvent event){
         GameSession s=session;int action=event.getActionMasked();float a=(event.getX()-ox)/scale,b=(event.getY()-oy)/scale;
         if(action==MotionEvent.ACTION_DOWN){

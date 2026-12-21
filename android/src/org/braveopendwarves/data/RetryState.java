@@ -20,6 +20,8 @@ public final class RetryState {
         System.arraycopy(world.energy,0,s.energy,0,4);System.arraycopy(world.abilityLevels,0,s.abilities,0,4);return s;
     }
     /** Map-entry copy used by 0x417ef0 when it writes a password record. */
+    /** 0x417d80 code 3: DAT_004a6a78 and DAT_004a89f8 both +1. */
+    public void addLife(){lives++;checkpointLives++;}
     public int entryLives(){return checkpointLives;}
     public int entryEnergy(int channel){return energy[channel];}
     public int entryAbility(int channel){return abilities[channel];}

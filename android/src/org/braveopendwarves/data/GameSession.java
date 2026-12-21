@@ -160,6 +160,16 @@ public final class GameSession {
     }
 
     /** EXE41817c..418245: initialize map first, then apply the local password record. */
+    private final DeveloperCodes codes=new DeveloperCodes();
+    /** W-20, EXE 0x417d80: 0 all channels level 3 energy 100, 1 next map, 2 password record (0x417ef0), 3 one more life (entry copy and current). */
+    public int typeCode(char c){
+        int code=codes.type(c);
+        if(code==0)for(int i=0;i<4;i++){combat.abilityLevels[i]=3;combat.energy[i]=100;}
+        if(code==1)advance();
+        if(code==2&&passwords!=null&&retryState!=null)lastPassword=passwords.create(Integer.parseInt(levels.get(selected).replaceAll("[^0-9]","")),retryState).password;
+        if(code==3&&retryState!=null)retryState.addLife();
+        return code;
+    }
     /** W-19, EXE 0x42f090 -> 0x411e90(type 1 or 7, map 1): 3 lives, next life at 50000, score 0; map 1 is a chapter start, so 0x412c70 gives the chosen hero one channel at level 1 with 25 energy. */
     public void startCampaign(boolean asWizard)throws IOException{
         int index=levels.indexOf("Data/Levels/Level0001.dat");if(index<0)throw new IOException("Brak poziomu 1");
