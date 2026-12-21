@@ -278,7 +278,7 @@ public final class GameSession {
         }
         combat.regenerateEnergy(dt, wizard);
         int contactHealthBefore = combat.health;
-        combat.beginHeroStep(dt, left(), top(), wizard);
+        combat.beginHeroStep(dt, heroX, heroFeet, wizard);
         if(combat.health<contactHealthBefore&&combat.health>0)startHitReaction();
         if(combat.health<=0){finishDeath();return;}
         if (hitStun > 0) knockBack();
@@ -290,7 +290,7 @@ public final class GameSession {
         combat.viewportWidth = 960;
         int healthBefore = combat.health;
         collectItems(true); // Item20 must freeze foes during the collection step.
-        combat.updateWorld(dt, left(), top());
+        combat.updateWorld(dt, heroX, heroFeet);
         if (combat.health < healthBefore && combat.health > 0) startHitReaction();
         environment.update(dt, left(), top(), combat);
         if (combat.health <= 0) { finishDeath(); return; }

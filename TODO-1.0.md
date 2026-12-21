@@ -97,7 +97,7 @@ Wymaga B-01 przed dalszą fizyką.
 
 - [x] F-01 Odczytać użycie `0x10`, `0x14` przy rysowaniu i ustalić przesunięcie względem portu (EXE, `0x420a10`)
 - [x] F-02 Przejście współrzędnych na środek x i stopy y w `GameSession`: pola `heroX`/`heroFeet` (EXE +0x10/+0x14), granice ruchu przeliczone (np. `[16, W-16]`, stopy `≥ 49`), `left()`/`top()` tylko na granicy do `CombatWorld` i zapisu (F-03, F-04); wszystkie testy PC z fuzz 880000 kroków bez zmian wyników.
-- [ ] F-03 Dostosować `CombatWorld`, drzwi i przedmioty do współrzędnych F-02
+- [x] F-03 Dostosować `CombatWorld`, drzwi i przedmioty do współrzędnych F-02: `beginHeroStep`/`updateWorld` i pomocnicze AI przyjmują środek x i stopy y; drzwi i przedmioty już liczyły od środka i stóp; `update(dt,x,y)` i `attack(x,y,...)` zostają jako przelicznik z lewego górnego rogu dla testów.
 - [x] F-04 Migracja pozycji w zapisie po F-02: zapis v28 trzyma środek x i stopy y; wersje 1..27 (lewy górny róg 32x50) dostają +16/+49 przy odczycie; test `RunStateTest` z podrobionym plikiem v27.
 - [x] F-05 Ponowny odczyt `0x415980`, `0x415ae0`, `0x416060` z pełną sondą boczną (EXE; kolizja z kabiną w F-18)
 - [x] F-06 Ponowny odczyt sufitu `0x415c40`, test korytarza dwukafelkowego (EXE)

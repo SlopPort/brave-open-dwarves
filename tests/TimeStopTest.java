@@ -36,7 +36,7 @@ public final class TimeStopTest {
         world.update(OriginalClock.seconds(1),0,0,false);
         check(world.foeFreezeTicks==0&&living.x!=frozenX,"full500 countdown resumes exactly at zero");
         world.foeFreezeTicks=500;world.immunity=0;world.health=20;
-        world.beginHeroStep(0,living.center()-16,living.y+living.height()-1-living.contactHeight()/2-12,false);
+        world.beginHeroStep(0,(living.center()-16)+16,(living.y+living.height()-1-living.contactHeight()/2-12)+49,false);
         check(world.health==15,"freeze does not disable enemy contact damage");
         File save=File.createTempFile("freeze-session", ".bod");
         try(GogArchive archive=new GogArchive(new File(args[0]))){
