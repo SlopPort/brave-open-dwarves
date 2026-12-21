@@ -50,6 +50,40 @@ def write(rows, path):
                 ','.join('0x%08x' % g for g in r['globals'])))
 
 
+def callgraph(rows):
+    """K-02: callers and callees per function, restricted to decompiled functions."""
+    known = {r['address'] for r in rows}
+    callers = {a: set() for a in known}
+    for r in rows:
+        for c in r['callees']:
+            if c in known:
+                callers[c].add(r['address'])
+    return callers
+
+
+def write_callgraph(rows, callers, path):
+    known = {r['address'] for r in rows}
+    with open(path, 'w', encoding='utf-8', newline='\n') as f:
+        f.write('address\tcallers\tcallees\n')
+        for r in rows:
+            f.write('0x%08x\t%s\t%s\n' % (
+                r['address'],
+                ','.join('0x%08x' % c for c in sorted(callers[r['address']])),
+                ','.join('0x%08x' % c for c in r['callees'] if c in known)))
+
+
+def test_callgraph(rows, callers):
+    # Contact helper 0x416ac0 and level helper 0x416ee0 are called by actor updates.
+    assert callers[0x416ac0], 'contact helper has no callers'
+    assert callers[0x416ee0], 'level helper has no callers'
+    edges = sum(len(v) for v in callers.values())
+    roots = sum(1 for v in callers.values() if not v)
+    assert edges > 4000, edges
+    # Actor updates are dispatched through the method table 0x49eab8, not by direct calls.
+    assert not callers[0x40def0], 'type 5 update should only be reached through the method table'
+    print('callgraph self-test passed: %d edges, %d functions without direct callers' % (edges, roots))
+
+
 def self_test(rows):
     by = {r['address']: r for r in rows}
     assert len(rows) == 3969, len(rows)
@@ -69,3 +103,6 @@ if __name__ == '__main__':
     rows = load()
     self_test(rows)
     write(rows, os.path.join(os.path.dirname(FULL), 'map.tsv'))
+    callers = callgraph(rows)
+    test_callgraph(rows, callers)
+    write_callgraph(rows, callers, os.path.join(os.path.dirname(FULL), 'callgraph.tsv'))
