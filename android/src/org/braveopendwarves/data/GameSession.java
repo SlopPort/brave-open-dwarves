@@ -36,6 +36,8 @@ public final class GameSession {
     public java.io.File passwordFile;
     private void writePasswords(){if(passwordFile!=null)try{passwords.write(passwordFile,passwordFile);}catch(IOException e){error="Nie zapisano hasla: "+e.getMessage();}}
     public int lastPassword=-1;
+    /** W-02/W-05: last type stored at 0x4a89f8+0x1a / +0x1b; never read by the EXE, kept for inspection only (not saved). */
+    public int equipment1a, equipment1b;
 
     private final GogArchive archive;
     private AnmAnimations minotaurAnimations,spiderAnimations,fireAnimations,lichAnimations,wormAnimations;
@@ -441,6 +443,7 @@ public final class GameSession {
             item.taken = true;
             treasure++;
             if(item.type==51&&retryState.lives<Integer.MAX_VALUE)retryState.lives++;
+            if(ItemRules.equipmentSlot(item.type)==0x1b)equipment1b=item.type;else if(ItemRules.equipmentSlot(item.type)==0x1a)equipment1a=item.type;
             // W-04, 0x4162b0 case 0x22 -> 0x417ef0: item 34 writes a password record from the map-entry copy.
             if(item.type==34&&passwords!=null&&retryState!=null){NativePasswordSlots.Slot made=passwords.create(Integer.parseInt(levels.get(selected).replaceAll("[^0-9]","")),retryState);lastPassword=made.password;writePasswords();}
             if (item.type >= 41 && item.type <= 43) keys |= 1 << (item.type - 41);

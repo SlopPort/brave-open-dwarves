@@ -10,8 +10,11 @@ public final class ItemRules {
     public static final int STRAY_162_SCORE=4128911, STRAY_182_SCORE=983183;
     /** W-06: types 70, 71, 79, 88 are also past the dispatch (case 1..68); 0x42eba0 reads 0x49f258+4*type: 0, 0, 1347374669, 2054781047. */
     public static int score(int type){switch(type){case 70:case 71:return 0;case 79:return 1347374669;case 88:return 2054781047;case 162:return STRAY_162_SCORE;case 182:return STRAY_182_SCORE;default:return type>0&&type<SCORE.length?SCORE[type]:0;}}
+    /** W-02/W-05: 0x4162b0 stores types 9..11 as a byte at 0x4a89f8+0x1b and 52..54 at +0x1a; no game code reads either byte
+     * (only the 51 byte map-entry copy moves them), so these pickups give score and vanish with no other effect. */
+    public static int equipmentSlot(int type){return type>=9&&type<=11?0x1b:type>=52&&type<=54?0x1a:-1;}
     public static boolean supported(int type){
-        return type==34||type==70||type==71||type==79||type==88||type==162||type==182||type>=1&&type<=8||type>=12&&type<=20||type>=21&&type<=33||type>=35&&type<=51||type>=55&&type<=68;
+        return type>=9&&type<=11||type>=52&&type<=54||type==34||type==70||type==71||type==79||type==88||type==162||type==182||type>=1&&type<=8||type>=12&&type<=20||type>=21&&type<=33||type>=35&&type<=51||type>=55&&type<=68;
     }
     public static int powerOrbChannel(int type){return type>=55&&type<=58?type-55:-1;}
     public static int energyGain(int type,int channel){

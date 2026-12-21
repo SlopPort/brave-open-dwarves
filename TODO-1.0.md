@@ -212,12 +212,12 @@ Zależy od F-02.
 ## 0.39: świat i kampania [PC]
 
 - [ ] W-01 Odczyt obsługi przedmiotów `0x4162b0`
-- [ ] W-02 Przedmioty9/10/11: EXE416392 zapisuje typ do wspólnego pola+1b; trzeba ustalić użycie i zapis ekwipunku (`analysis/ITEM-DISPATCH-REMAINING-2026-11-13.md`)
+- [x] W-02 Przedmioty 9/10/11: `0x4162b0` zapisuje typ w bajcie `0x4a89f8`+0x1b; żaden kod gry go nie czyta (przenosi go tylko 51-bajtowa kopia z wejścia na mapę), więc przedmiot daje wynik i znika. `ItemRules.equipmentSlot`, test w `ItemTest`.
 - [x] W-03 Przedmiot20: wykonane w W-24,500 kroków zatrzymania żywegoAI, PC/Huawei290 i zapisv25; dźwięk nadal otwarty
 - [x] W-04 Przedmiot 34: hasło i punkt kontrolny — W-04a odczyt tabeli, W-04c start z rekordu i UI, W-04d tworzenie rekordu jak `0x417ef0` (przedmiot 34 i kod „saveme”), W-04e zapis tabeli jak `0x4184a0` do zaimportowanej kopii (nagłówek i rekord katalogu z oryginału, nowe zlib, sprawdzenie odczytem, zamiana pliku); test round trip na lokalnym dwarves.sav w `NativePasswordTest`. Nie sprawdzono na telefonie.
 - [x] W-04a Czytnik nagłówka/rekordów slots i osobny profil kontenera dwarves.sav, pierwszy aktywny kod, pola postaci/żyć/mapy/energii/umiejętności; prawdziwy plik PC/Huawei,293/293 na urządzeniu (`analysis/TESTS-W04A-NATIVE-PASSWORD-2026-11-13.md`). Bez odtwarzania sesji i UI.
 - [x] W-04b Walidacja danych punktu kontrolnego: rzeczywista mapa, energie i podstawowy atak przed mutacją sesji; PC PASS880000, Huawei294/294 (`analysis/TESTS-W04B-PASSWORD-VALIDATION-2026-11-13.md`). Nadal bez odtwarzania sesji.
-- [ ] W-05 Przedmioty51–54:51 zwiększa licznik żyć(+0),52–54 zapisują typ do pola ekwipunku+1a; śmierć przywraca odrębną kopię checkpointu. Analiza i zależności: `analysis/ITEM-DISPATCH-REMAINING-2026-11-13.md`
+- [x] W-05 Przedmioty 51–54: 51 zwiększa życia (wcześniej), 52–54 zapisują typ w bajcie +0x1a — tak samo nieczytany, wynik i zniknięcie. Na mapach nie zostały nieobsługiwane typy przedmiotów.
 - [x] W-05a Zapasowe życia i kopia obsługiwanego ekwipunku początku mapy, retry zachowujący wynik, przedmiot51, trwała śmierć/koniec gry i zapisv26/migracja25. PC PASS880000+RetryTest, Huawei303/303 i dwa obrazy (`analysis/TESTS-W05A-LIVES-2026-11-13.md`). Opóźnienie/animacja śmierci i pozostałe pola nadal otwarte.
 - [x] W-05b Automatyczne dodatkowe życia:50000,100000,potem co100000, jedna nagroda na krok, próg bieżący/kopii i terminalna śmierć przed późną nagrodą; zapisv27/migracja26. PC PASS880000, Huawei309/309, Reach42/55 (`analysis/TESTS-W05B-SCORE-LIVES-2026-11-13.md`). Pełna kolejność świata nadal otwarta.
 - [x] W-06 Przedmioty 70, 71, 79, 88 — jak W-07: typy > 68, bez przypadku w `0x4162b0`; podnoszone, wynik z `0x49f258`+4·typ: 0, 0, 1347374669, 2054781047. Suma wyniku w porcie nasycana (long), test w `ItemTest`.

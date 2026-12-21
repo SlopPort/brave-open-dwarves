@@ -6,7 +6,7 @@ public final class ItemTest {
         check(ItemRules.score(1)==70&&ItemRules.score(31)==1300&&ItemRules.score(68)==600,"original score table");
         check(ItemRules.score(-1)==0&&ItemRules.score(1000)==0,"unknown scores bounded");
         check(ItemRules.healing(31)==0&&ItemRules.healing(40)==20&&ItemRules.healing(44)==5&&ItemRules.healing(45)==10&&ItemRules.healing(46)==2,"healing IDs and scaled amounts");
-        check(!ItemRules.supported(9)&&ItemRules.supported(34)&&!ItemRules.supported(52),"unimplemented equipment and effects preserved");
+        for(int t:new int[]{9,10,11,52,53,54})check(ItemRules.supported(t)&&ItemRules.healing(t)==0&&ItemRules.powerOrbChannel(t)<0&&!ItemRules.chest(t)&&ItemRules.equipmentSlot(t)==(t<20?0x1b:0x1a),"W-02/W-05 equipment byte only, score "+ItemRules.score(t));check(ItemRules.score(9)==300&&ItemRules.score(54)==500,"EXE scores");
         check(ItemRules.supported(28)&&ItemRules.supported(46)&&ItemRules.supported(68),"valuables and healing supported");
         try(GogArchive archive=new GogArchive(new java.io.File("Gnomes.dat"))){
             OriginalLevel map=new OriginalLevel(archive.read("Data/Levels/Level0001.dat"));int expected=0,count=0;
