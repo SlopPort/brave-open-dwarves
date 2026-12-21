@@ -224,7 +224,9 @@ Zależy od F-02.
 - [x] W-07 Przedmioty 162 i 182: czy są błędem danych — tak: mapa 15 (4× typ 182) i 19 (1× typ 162) mają typy spoza tabel EXE (69 wpisów). `0x4161b0` podnosi każdy niezerowy typ, `0x4162b0` nie ma dla nich przypadku, `0x42eba0` czyta wynik z danych za tabelą `0x49f258` (4128911 i 983183). Port robi to samo; test w `ItemTest`.
 - [x] W-08 Korekta adresu:4163f1 odczytuje dźwięk, zegar zatrzymania czasu to4b0d74; mechanika wykonana w W-24, podłączenie dźwięku pozostaje otwarte
 - [x] W-09 Spis flag komórek na 55 mapach — `analysis/CELL-FLAGS.md`: 13 użytych bitów pola 5, funkcje EXE czytające każdy bit. Bez kodu EXE: bity 0, 1 (1 mapa), 12, 13 (wszystkie mapy). Kandydaci do W-10: 0x100 i 0x800 (`0x41f1e0`/`0x41f210`), 0x200 i 0x40 (`0x412490`).
-- [ ] W-10 Flagi bez obsługi: po jednym zadaniu na flagę
+- [x] W-10 Flagi bez obsługi: po jednym zadaniu na flagę — znaczenia w `analysis/CELL-FLAGS.md`; wszystkie bity logiki są w porcie, brakuje dwóch bitów tylko graficznych:
+- [ ] W-10a Bit 0x100: migający kafel `DAT_0049ed60` przy `DAT_004b05e0 == 3` w `0x41f210` (ustalić, co ustawia tryb 3)
+- [ ] W-10b Bit 0x200: nakładka `DAT_004a68c8` w `0x412490` (ustalić rekord 0x56 bajtów i grafikę)
 - [ ] W-11 Głazy i pułapki
 - [ ] W-12 Liny i mosty, `Data/Optimizer/*.ini`
 - [ ] W-13 `LevelType*.ini`: znaczenie pól
