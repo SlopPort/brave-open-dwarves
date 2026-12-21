@@ -29,7 +29,7 @@ Uwaga: port może czytać bit też innym wyrażeniem (np. `OriginalLevel.ladder`
 | 0x20 | podłoże do stania (`0x415ce0`), głazy `0x405700`, pociski `0x403210` | `CombatWorld.footing` i inne |
 | 0x40 | lina w edytorze `0x412490`; nie występuje na mapach | nic |
 | 0x80 | woda: `0x40b6f0` (licznik, plusk), grafika | `EnvironmentWorld` |
-| 0x100 | tylko rysowanie mapy `0x41f210`: przy `DAT_004b05e0 == 3` kafel `DAT_0049ed60` miga z okresem zależnym od pozycji | **brak (W-10a)** |
+| 0x100 | tylko rysowanie mapy `0x41f210`: przy `DAT_004b05e0 == 3` kafel `DAT_0049ed60` miga z okresem zależnym od pozycji | `BlinkTiles` (W-10a) |
 | 0x200 | tylko `0x412490`, czyli edytor (dobór kafli „Gate”); w grze bez skutku | nic (W-10b) |
 | 0x400 | śmierć w komórce `0x40b6f0`; grafika `DAT_004a6974` | `EnvironmentWorld` |
 | 0x800 + bity 12–13 | drzwi: `0x41f210` rysuje `0x41eb40` z wariantem `(flagi >> 12) & 3` | `OriginalGameView` / `door.tile` |
