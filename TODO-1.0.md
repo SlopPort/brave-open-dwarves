@@ -226,9 +226,9 @@ Zależy od F-02.
 - [x] W-09 Spis flag komórek na 55 mapach — `analysis/CELL-FLAGS.md`: 13 użytych bitów pola 5, funkcje EXE czytające każdy bit. Bez kodu EXE: bity 0, 1 (1 mapa), 12, 13 (wszystkie mapy). Kandydaci do W-10: 0x100 i 0x800 (`0x41f1e0`/`0x41f210`), 0x200 i 0x40 (`0x412490`).
 - [x] W-10 Flagi bez obsługi: po jednym zadaniu na flagę — znaczenia w `analysis/CELL-FLAGS.md`; wszystkie bity logiki są w porcie, brakuje dwóch bitów tylko graficznych:
 - [ ] W-10a Bit 0x100: migający kafel `DAT_0049ed60` przy `DAT_004b05e0 == 3` w `0x41f210` (ustalić, co ustawia tryb 3)
-- [ ] W-10b Bit 0x200: nakładka `DAT_004a68c8` w `0x412490` (ustalić rekord 0x56 bajtów i grafikę)
+- [x] W-10b Bit 0x200 — rozstrzygnięte: `DAT_004a68c8` to rekord optymalizatora „Gate” wypełniany w `0x412010`, a `0x412490` należy do martwego kodu edytora (bez wywołującego w grze). W grze bit 0x200 nie ma skutku; nic do przeniesienia.
 - [ ] W-11 Głazy i pułapki
-- [ ] W-12 Liny i mosty, `Data/Optimizer/*.ini`
+- [x] W-12 Liny i mosty, `Data/Optimizer/*.ini` — pliki optymalizatora (Empty, Stone, Water, Ladder, Gate, Bridge, Lava, Rope, LiftH; indeks z `Optimizer index`, wszędzie 1) czyta tylko `0x412170` z `0x412010`, który ustawia tryb edytora (`DAT_004b0460 = 1`) i nie ma wywołującego w grze. To martwy kod edytora: dobiera kafle po sąsiadach, a mapy mają gotowe numery kafli. W grze most to bit 0x20 (podłoże, W-10), a lina bit 0x40 nie występuje na mapach. Port nie potrzebuje tych plików.
 - [x] W-13 `LevelType*.ini`: znaczenie pól — `0x4172c0`: Blocks/Animate/Palette (grafika), Optimizer index (domyślnie 1, wszędzie 1), Lifts (0 → `0x414750` usuwa windy; typ 1, bez markerów), Jump in lift (1 tylko w typie 4 → skok z windy, `0x40a5d0`/`0x40c430`). Port: `LevelType`, skok z windy na 10 mapach typu 4 zamiast stałej false; test w `SessionTest`.
 - [x] W-14 Wpisy Marker typu 1 — winda pozioma: `0x414990` x = kolumna·64+32, y = (wiersz+1)·64−1, start po losowych 2000..10000 ms, najwyżej 20 wind (35 markerów na 24 mapach, żadna mapa > 20). Port `LiftWorld` zgodny, dodano limit 20.
 - [x] W-15 Wpisy Marker typu 2 — winda pionowa: jak W-14, y = (wiersz+3)·64 (144 markery na 36 mapach). Innych typów markerów na mapach brak.
