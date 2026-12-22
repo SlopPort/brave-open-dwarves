@@ -298,8 +298,8 @@ Zależy od F-02.
 - [x] R-02 Nagłówki WAV i IT
 - [x] R-03 Migracje zapisów od wersji 1 — `MigrationTest`: wersje 1–28 na 8 mapach obu bohaterów (2026-12-22)
 - [x] R-04 Zapis atomowy: pełny przegląd awarii `.tmp` i `.bak` — podstawowy zapis przez plik tymczasowy, rename i kopię już istnieje; nie jest to brak implementacji — fsync przed podmianą, powrót do `.bak` przy uszkodzonym pliku, test przerwań (2026-12-22)
-- [x] R-05 Uszkodzony import, brak miejsca — komunikaty o uszkodzonym pliku i braku miejsca, stare dane zostają; brak miejsca nie był wywołany na telefonie (2026-12-22)
-- [x] R-06 Usuwanie zaimportowanych danych — OPTIONS → USUŃ ZAIMPORTOWANE PLIKI GRY; nie kliknięte na telefonie (2026-12-22)
+- [x] R-05 Uszkodzony import, brak miejsca — komunikaty o uszkodzonym pliku i braku miejsca, stare dane zostają; uszkodzony plik sprawdzony na emulatorze API 35, brak miejsca nie był wywołany na telefonie (2026-12-22)
+- [x] R-06 Usuwanie zaimportowanych danych — OPTIONS → USUŃ ZAIMPORTOWANE PLIKI GRY; sprawdzone na emulatorze API 35 (2026-12-22)
 - [x] R-07 Czytelny ekran błędu zamiast awarii — strona z komunikatem, Huawei PASS (2026-12-22)
 - [x] R-08 Pomiar alokacji w `step()` i rysowaniu — PC: średnio 952 B na krok, najwięcej 1917 B; Huawei: rysowanie około 2 kB na klatkę (2026-12-22)
 - [x] R-09 Usunięcie alokacji `new Rect` z pętli rysowania — wspólne prostokąty w `OriginalGameView` (2026-12-22)
@@ -317,7 +317,7 @@ Zależy od F-02.
 - [ ] Q-04 Rozdział 4, mapy 31–40
 - [ ] Q-05 Rozdział 5, mapy 41–50
 - [ ] Q-06 Porównanie z oryginałem: tempo, skoki, walka
-- [ ] Q-07 Emulatory API 21 i 35
+- [x] Q-07 Emulatory API 21 i 35 — API 21 i API 35 (x86_64): po 334 PASS; na API 35 także import przez systemowe okno, uszkodzony plik i usuwanie danych (2026-12-22)
 - [ ] Q-08 Poprawki blokujące z Q-01..Q-07
 
 ## 1.0: wydanie [PC]
@@ -325,7 +325,7 @@ Zależy od F-02.
 - [x] D-01 README od nowa — README od nowa (2026-12-22)
 - [x] D-02 `CHANGELOG.md` — gotowe (2026-12-22)
 - [x] D-03 Lista różnic: wszystkie oznaczenia PORT — `ROZNICE.md` (2026-12-22)
-- [ ] D-04 Licencja i ocena publikacji notatek z EXE
+- [x] D-04 Licencja i ocena publikacji notatek z EXE — `analysis/PUBLIKACJA-D04-2026-12-22.md`; trzy decyzje właściciela przed D-08 (2026-12-22)
 - [ ] D-05 Klucz wydania poza repozytorium — `build.ps1` przyjmuje klucz z `BOD_KEYSTORE`; sam klucz musi utworzyć właściciel
 - [x] D-06 Porządek w `dist/` i przenoszenie starych APK — wersje 0.1–0.39 przeniesione do `dist/archiwum`, nic nie usunięto (2026-12-22)
 - [x] D-07 Instrukcja importu `Gnomes.dat` — w README (2026-12-22)

@@ -61,7 +61,7 @@ public final class MigrationTest {
             put(bak,first);file.delete();check(RunState.exists(file)&&RunState.read(file).levelName.contains("0001"),"between the renames the copy is read");
             s.save();check(RunState.read(file).levelName.contains("0002")&&!bak.exists(),"and the next write cleans up");
             put(bak,first);put(file,second);check(RunState.read(file).levelName.contains("0002"),"a leftover copy does not win over a good file");
-            for(int n=0;n<second.length;n+=7){put(file,Arrays.copyOf(second,n));check(RunState.read(file).levelName.contains("0001"),"cut file of "+n+" bytes falls back to the copy");}
+            for(int n=0;n<second.length;n++){put(file,Arrays.copyOf(second,n));check(RunState.read(file).levelName.contains("0001"),"cut file of "+n+" bytes falls back to the copy");}
             bak.delete();try{RunState.read(file);throw new AssertionError("cut file accepted");}catch(IOException expected){}
             put(file,first);check(tmp.mkdir(),"block .tmp");s.error=null;s.save();check(s.error!=null&&Arrays.equals(first,get(file)),"a failed write reports it and keeps the old save");tmp.delete();
             s.readOnly=true;s.error=null;s.save();check(s.error==null&&Arrays.equals(first,get(file)),"exploring never touches the saved run");

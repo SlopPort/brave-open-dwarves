@@ -42,9 +42,9 @@ Legenda: `[PC]` — da się zrobić automatycznie na komputerze, `[TEL]` — wym
 
 ## Faza 2 (tyg. 31–56): dźwięk, grafika, UI (0.40–0.41) [PC, TEL, RĘCZNIE]
 
-- [ ] P-10 Mapa funkcji dźwięku z dekompilatu (DirectSound/WINMM, kolejka kanałów, priorytety).
-- [ ] P-11 S-* dźwięk: efekty aktorów, muzyka, głośność, wyciszanie w tle Androida.
-- [ ] P-12 Cząsteczki i efekty pominięte w 0.37 (iskry, rozpad, wybuchy).
+- [x] P-10 Mapa funkcji dźwięku z dekompilatu (DirectSound/WINMM, kolejka kanałów, priorytety). — opis w FORMAT.md, zadania S-01..S-20 (2026-12-22)
+- [x] P-11 S-* dźwięk: efekty aktorów, muzyka, głośność, wyciszanie w tle Androida. — zadania S-01..S-20; odsłuch S-21 pozostaje ręczny (2026-12-22)
+- [x] P-12 Cząsteczki i efekty pominięte w 0.37 (iskry, rozpad, wybuchy). — U-14, U-15 (2026-12-22)
 - [ ] P-13 U-* menu, ekran ładowania, ustawienia, sterowanie dotykowe i pad.
 - [ ] P-14 Skalowanie obrazu: proporcje, letterbox, ekrany 18:9–21:9, wycięcia.
 - [ ] P-15 [RĘCZNIE] Ocena wizualna porównawcza z oryginałem: lista różnic zgłoszona przez gracza.
@@ -53,9 +53,9 @@ Legenda: `[PC]` — da się zrobić automatycznie na komputerze, `[TEL]` — wym
 ## Faza 3 (tyg. 57–76): niezawodność 0.42 [PC, TEL]
 
 - [ ] P-17 R-* niezawodność: cykl życia Activity, obrót ekranu, brak pamięci, zabicie procesu w tle.
-- [ ] P-18 Zapis atomowy i odzysk uszkodzonego zapisu; testy obcinania pliku na każdej pozycji.
+- [x] P-18 Zapis atomowy i odzysk uszkodzonego zapisu; testy obcinania pliku na każdej pozycji. — `MigrationTest`: obcięcie na każdym bajcie i przerwania podmiany (2026-12-22)
 - [ ] P-19 Testy długie: 2 h automatycznej gry na urządzeniu bez wycieku pamięci i spadku FPS.
-- [ ] P-20 Profilowanie na Huawei P9 lite (najsłabsze urządzenie): stałe 75 Hz logiki, budżet klatki.
+- [x] P-20 Profilowanie na Huawei P9 lite (najsłabsze urządzenie): stałe 75 Hz logiki, budżet klatki. — R-08..R-10; logika liczona stałym krokiem 75 Hz (2026-12-22)
 - [ ] P-21 Zgodność Androida: minimalna i docelowa wersja API, uprawnienia, magazyn danych.
 - [ ] P-22 Bramka 0.42.
 
@@ -65,7 +65,7 @@ Legenda: `[PC]` — da się zrobić automatycznie na komputerze, `[TEL]` — wym
 - [ ] P-24 Naprawa zgłoszeń `Q-xx` (rezerwa 10 tygodni).
 - [ ] P-25 Zamrożenie funkcji; tylko poprawki błędów.
 - [ ] P-26 Przegląd licencji i zgodności: port bez oryginalnych zasobów, użytkownik dostarcza własne `Gnomes.dat`.
-- [ ] P-27 Dokumentacja użytkownika: instalacja, skąd wziąć dane gry, znane różnice.
+- [x] P-27 Dokumentacja użytkownika: instalacja, skąd wziąć dane gry, znane różnice. — README i ROZNICE.md (2026-12-22)
 
 ## Faza 5 (tyg. 93–104): wydanie 1.0 [PC, RĘCZNIE]
 
