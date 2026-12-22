@@ -18,7 +18,7 @@ Stan na 2026-12-22. Inna gra na tym samym formacie archiwum: 12 krain złożonyc
 - [x] T-04 Czytnik `.ini` i `.anm`: powierzchnie, klatki, czasy, zdarzenia, skoki `GOTO`
 - [x] T-05 453 elementy: grupa, kolejność rysowania, przeszkoda, woda, drabina, wrogość, ukryty klejnot
 - [x] T-06 Przedmioty, bronie, zdrowie stworów, sklep i mapa świata z plików tekstowych
-- [ ] T-07 Nieustalone pola ekranu: rodzaj migotania świateł, stwory (`0x100`, ostatnie pole), rekordy końcowe, wysokość ekranu przy przejściu w dół
+- [ ] T-07 Nieustalone pola ekranu: rodzaj migotania świateł, stwory (`0x100`, ostatnie pole), rekordy końcowe. Ustalone z programu: ekran ma dla zasad 800x544, a pole na pozycji 68 oznacza ekran końcowy krainy (w Gold dokładnie jeden na krainę; w polskim wydaniu ma go 6 z 7 krain)
 - [x] T-08 Układ krain: kierunek osi, ekran startowy, połączenia, pliki `.txt` przy ekranach
 - [x] T-09 Oba wydania mają ten sam format. Gold: 12 krain i 1363 ekrany. Polskie: 7 krain i 666 ekranów, a w krainie Winter nie ma kluczy. Obsługujemy oba
 
@@ -27,7 +27,7 @@ Stan na 2026-12-22. Inna gra na tym samym formacie archiwum: 12 krain złożonyc
 Program jest spakowany, więc to decyduje o dokładności portu.
 
 - [x] T-10 Program jest spakowany (sekcje bez nazw, entropia 8,0) i bez rozpakowania nie da się odczytać kodu. Jawne są: siła, zasięg, prędkość i ruch broni, zdrowie stworów, przedmioty, sklep, windy, klucze. Ukryte są: ruch bohatera i zachowanie stworów
-- [ ] T-11 [RĘCZNIE] Decyzja: czy właściciel chce pracy z rozpakowanym programem, czy tylko pomiarów z działającej gry
+- [x] T-11 [RĘCZNIE] Decyzja właściciela z 2026-12-22: zasady odczytujemy z rozpakowanego programu, tylko na jego komputerze
 - [ ] T-12 Porównanie z „Back for Treasures”: które zasady i formaty są wspólne
 - [ ] T-13 [RĘCZNIE] Nagrania z oryginału: chodzenie, skok, spadanie, schody, broń, obrażenia
 - [ ] T-14 Pomiary z nagrań zapisane jako tabela z dokładnością; każda wartość oznaczona źródłem
@@ -35,18 +35,18 @@ Program jest spakowany, więc to decyduje o dokładności portu.
 ## Etap 3: podgląd na telefonie
 
 - [x] T-15 Import `BD2.dat` i wybór gry (wspólne z X-10..X-12)
-- [ ] T-16 Rysowanie ekranu 800x600: tło, elementy, przedmioty, stwory
+- [x] T-16 Rysowanie ekranu 800x600: tło, elementy, przedmioty, stwory
 - [x] T-17 Światła i oświetlenie ekranu (sposób mieszania barw to wybór portu)
 - [x] T-18 Przechodzenie między ekranami i wczytywanie sąsiadów bez przycięć
 - [ ] T-19 Pamięć: limit grafik wczytanych naraz, pomiar na Huawei
 
 ## Etap 4: bohater i świat
 
-- [ ] T-20 Kolizje z elementów i ich masek, w tym schody i skosy
-- [ ] T-21 Chodzenie, skok, spadanie, drabiny, woda
-- [ ] T-22 Obaj krasnale i ich animacje
-- [ ] T-23 Monety, klejnoty, butelki, skrzynie, worki, klucze i strzałki
-- [ ] T-24 Teleporty, windy z punktami trasy, kopanie i ukryte przedmioty
+- [x] T-20 Kolizje: siatka 50x35 pól po 16 pikseli z prostokątów elementów; maski nie biorą udziału. Schody to ukośne drabiny
+- [x] T-21 Chodzenie, skok, spadanie, schody, woda (sama woda nie zmienia ruchu)
+- [ ] T-22 Obaj krasnale i ich animacje (Dwarf1 gotowy: stanie, chód, skok, spadanie)
+- [ ] T-23 Monety, klejnoty, butelki, skrzynie, worki, klucze (gotowe); zostają strzałki i worek z niespodzianką
+- [ ] T-24 Teleporty, windy i ukryte platformy (gotowe); zostaje rozbijanie kamieni bronią i sklep za przejściem
 - [ ] T-25 Sklep, ceny, pierścienie i automat do gry (tylko pieniądze z gry)
 - [ ] T-26 Mapa świata i przejścia między 12 krainami
 
@@ -96,6 +96,6 @@ Program jest spakowany, więc to decyduje o dokładności portu.
 
 ## Ryzyka
 
-- Bez kodu programu ruch, walka i zachowanie stworów będą przybliżone.
+- Program jest odczytany, ale każdą zasadę trzeba przenieść osobno; do tego czasu walka i stwory nie działają.
 - Gracz musi zainstalować grę na komputerze i skopiować `BD2.dat` na telefon.
 - Dużo grafik: słabsze telefony mogą wymagać mniejszej liczby obrazów w pamięci.

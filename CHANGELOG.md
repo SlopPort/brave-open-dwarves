@@ -2,6 +2,10 @@
 
 Wersje 0.1–0.6 to początkowy prototyp: czytnik `Gnomes.dat`, mapy, ruch, pierwsze walki i zapis.
 
+## 0.48.0 (niewydana)
+
+Brave Dwarves 2 dostaje bohatera. Krasnal chodzi, skacze, spada, wchodzi po schodach, jeździ windami, przechodzi między ekranami i przez przejścia, odkrywa ukryte platformy oraz zbiera monety, klejnoty, mikstury i klucze. Zasady ruchu odczytano z programu. Stwory jeszcze stoją, a broni, sklepu i zapisu nie ma.
+
 ## 0.47.0 (niewydana)
 
 Początek Brave Dwarves 2: po wybraniu własnego pliku `BD2.dat` można oglądać wszystkie ekrany jej krain, ze światłami, przedmiotami, stworami i muzyką. Gry jeszcze nie ma.

@@ -70,20 +70,23 @@ public final class MainActivity extends Activity {
         if(kind==GameKind.BD2){showLands();return;}
         leaveGame();menu=new MenuView(this,archive,titleShown?MenuView.Screen.MENU:MenuView.Screen.TITLE,RunState.exists(runFile()));titleShown=true;setContentView(menu);menu.requestFocus();music(MusicRules.menu(kind));
     }
-    /** T-15: the lands of Brave Dwarves 2; its screens can be viewed, the game itself is not ready. */
+    /** T-15: the lands of Brave Dwarves 2; the hero walks in them, creatures and weapons are still to come. */
     private Bd2View lands;
     private Bd2Catalog catalog;
-    void showLands(){
+    void showLands(){showLands(true);}
+    private void showLands(final boolean play){
         leaveGame();menu=null;ScrollView scroll=new ScrollView(this);scroll.setBackgroundColor(0xff111e2e);LinearLayout root=new LinearLayout(this);root.setOrientation(1);root.setPadding(60,20,60,20);scroll.addView(root);
-        root.addView(label(GameKind.BD2.title,25));root.addView(label(Texts.of("Na razie podgląd ekranów gry. Dotknij krawędzi albo przesuń palcem, aby iść dalej."),15));
+        root.addView(label(GameKind.BD2.title,25));root.addView(label(play?Texts.of("Wersja w budowie: działa chodzenie, windy, przejścia i zbieranie. Nie ma jeszcze walki."):Texts.of("Na razie podgląd ekranów gry. Dotknij krawędzi albo przesuń palcem, aby iść dalej."),15));
         try{
             if(catalog==null)catalog=new Bd2Catalog(archive);
-            for(final String land:catalog.episodes)button(root,new Bd2Episode(land,archive.read("Data/Levels/"+land+"/episode.ini")).name,v->showLand(land));
+            for(final String land:catalog.episodes)button(root,new Bd2Episode(land,archive.read("Data/Levels/"+land+"/episode.ini")).name,v->{if(play)playLand(land);else showLand(land);});
         }catch(IOException e){root.addView(label(Texts.error(e.getMessage()),17));}
-        button(root,Texts.of("OPCJE"),v->showOptions());setContentView(scroll);
+        button(root,play?Texts.of("PRZEGLĄDAJ EKRANY"):Texts.of("GRAJ"),v->showLands(!play));button(root,Texts.of("OPCJE"),v->showOptions());setContentView(scroll);
     }
-    void showLand(String land){
-        try{Bd2View next=new Bd2View(this,archive,catalog,land);leaveGame();menu=null;lands=next;setContentView(next);next.requestFocus();List<String> songs=catalog.songs(archive,land);if(!songs.isEmpty())music(songs.get(0));}catch(IOException e){showError(e.getMessage());}
+    void showLand(String land){openLand(land,false);}
+    void playLand(String land){openLand(land,true);}
+    private void openLand(String land,boolean play){
+        try{Bd2View next=new Bd2View(this,archive,catalog,land,play);leaveGame();menu=null;lands=next;setContentView(next);next.requestFocus();List<String> songs=catalog.songs(archive,land);if(!songs.isEmpty())music(songs.get(0));}catch(IOException e){showError(e.getMessage());}
     }
     void continueRun(){
         try{OriginalGameView restored=new OriginalGameView(this,archive);restored.restore();original=restored;menu=null;setContentView(original);original.requestFocus();}catch(IOException e){showError(e.getMessage());}

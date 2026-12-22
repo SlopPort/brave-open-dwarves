@@ -74,6 +74,9 @@ public final class Texts {
         add("ZAPASOWE ŻYCIA: ", "SPARE LIVES: ");
         add("PONÓW", "RETRY");
         add("SKOK", "JUMP");
+        add("Wersja w budowie: działa chodzenie, windy, przejścia i zbieranie. Nie ma jeszcze walki.", "Work in progress: walking, lifts, gates and collecting work. There is no fighting yet.");
+        add("PRZEGLĄDAJ EKRANY", "BROWSE SCREENS"); add("GRAJ", "PLAY"); add("Wynik ", "Score "); add("Klucze ", "Keys "); add("Zdrowie ", "Health ");
+        add("Dotknij, aby spróbować ponownie.", "Tap to try again."); add("Koniec gry. Dotknij, aby wrócić.", "Game over. Tap to go back.");
         add("ATAK", "FIRE");
         add("Graj", "Resume");
         add("dalej", "game");

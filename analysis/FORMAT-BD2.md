@@ -52,3 +52,24 @@ Postacie, bronie, przedmioty, elementy i animacje są opisane w plikach `.ini` i
 **`episode.ini`.** Ekran i miejsce startu, granice mapy, liczba kluczy głównych, obrazki bramy oraz windy z przystankami. Przystanki podają bezwzględne numery ekranów. 42 z 1511 wskazują nieistniejące ekrany: to resztki po autorach.
 
 **Literówki w plikach.** `OBTACLE` to prawdziwa nazwa polecenia. `FAME`, `OVE_EFFECT` i `MVE_EFFECT` wyglądają na polecenia wyłączone przez autorów. W `Winter machineries.ini` brakuje jednego nawiasu. `COLORKEY 0` oznacza czarne tło zamiast różowego.
+
+## Zasady z programu (2026-12-22)
+
+Odczytane z programu wydania Gold należącego do właściciela, na jego komputerze. Program rozpakowano w emulatorze procesora, bez uruchamiania gry. Adresy mają przedrostek `B0x`. Rozpakowanego programu ani jego kodu nie publikujemy.
+
+| Zasada | Wartość | Adres |
+|---|---|---|
+| Krok gry | 16 ms | `B0x429090` |
+| Wielkość ekranu dla zasad | 800x544, świat to siatka ekranów | `B0x413350`, `B0x40be10` |
+| Siatka kolizji | 50x35 pól po 16 pikseli: przeszkoda 1, schody 2, najwyższy stopień 4, do tego woda i ból | `B0x409730` |
+| Krasnal | 20x60, chodzi 3 piksele na krok, po schodach 2 | `B0x416f70`, `B0x417010` |
+| Spadanie | stałe 5 pikseli na krok | `B0x415180` |
+| Skok | siła 288, co krok mniejsza o 8; w kroku w górę o 8·siła/288, z obcięciem do całości | `B0x415180` |
+| Głowa | ściany i sufit na wysokości głowy działają tylko w krainach z `check head = 1` | `B0x413e70`, `B0x414140` |
+| Winda | 128x32, 2 piksele na krok, prosto do następnego przystanku, bez postoju | `B0x40c2b0`, `B0x40c680` |
+| Przejście | pole 64x64, 5 sekund przerwy; rodzaj 0 klawisz w dół, 1 od razu, 2 sklep, 3 wszystkie klucze | `B0x425db0` |
+| Ukryta platforma | pojawia się, gdy stopy znajdą się w jej górnej połowie | `B0x40a900` |
+| Przedmioty | łapane całym obrazem krasnala 96x80, środkiem przedmiotu | `B0x40b210` |
+| Koniec krainy | 600 kroków po śmierci ostatniego stwora na ekranie końcowym | `B0x425db0` |
+
+Prędkość `WALK_SPEED` z plików postaci nie jest używana do ruchu krasnala. Bez sąsiedniego ekranu gra tworzy pusty; port traktuje brak ekranu jak ścianę (PORT).

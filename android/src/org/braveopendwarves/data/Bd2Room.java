@@ -22,12 +22,14 @@ public final class Bd2Room {
     public final String background;
     /** Colour of the darkness, 0xAARRGGBB. */
     public final int ambient;
+    /** The land ends ten seconds after the last creature of this screen has died (B0x425db0). */
+    public final boolean last;
     public final Light[] lights; public final Ambient[] sounds; public final int[] tails;
     public final Element[] elements; public final Creature[] creatures; public final Item[] items;
 
     public Bd2Room(byte[] b) throws IOException {
         if (b.length < HEADER || b[0] != 'L' || b[1] != 'V' || b[2] != 'L' || b[3] != 0) throw new IOException("Nieprawidlowy ekran BD2");
-        lights = new Light[count(b, 4)]; ambient = GogArchive.le32(b, 8); creatures = new Creature[count(b, 16)]; elements = new Element[count(b, 20)];
+        lights = new Light[count(b, 4)]; ambient = GogArchive.le32(b, 8); last = GogArchive.le16(b, 68) == 1; creatures = new Creature[count(b, 16)]; elements = new Element[count(b, 20)];
         items = new Item[count(b, 56)]; sounds = new Ambient[count(b, 60)]; tails = new int[count(b, 64)];
         background = text(b, 24, 32);
         long size = HEADER + (long) lights.length * LIGHT + (long) elements.length * ELEMENT + (long) creatures.length * CREATURE + (long) items.length * ITEM + (long) sounds.length * SOUND + (long) tails.length * TAIL;

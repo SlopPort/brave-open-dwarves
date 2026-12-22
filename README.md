@@ -1,4 +1,4 @@
-# Brave Open Dwarves (Android) 0.47
+# Brave Open Dwarves (Android) 0.48
 
 Nowy silnik gry Brave Dwarves na Androida. Do gry potrzebny jest własny plik `Gnomes.dat` z wersji dla Windows. Ani repozytorium, ani APK nie zawierają grafik, dźwięków, poziomów i programów oryginału.
 

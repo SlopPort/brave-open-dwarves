@@ -9,10 +9,14 @@ public final class Bd2Episode {
     public static final class Stop { public final int a, b, x, y; Stop(int a, int b, int x, int y) { this.a = a; this.b = b; this.x = x; this.y = y; } }
     public static final class Lift { public final String name; public final Stop[] route; Lift(String n, Stop[] r) { name = n; route = r; } }
 
+    /** Kind 0 waits for the "down" key, 1 takes at once, 2 is a shop, 3 opens with all the main keys. */
+    public static final class Teleport { public final int id, a, b, x, y, kind, target; public final boolean disabled; Teleport(int id, int a, int b, int x, int y, int kind, int target, boolean disabled) { this.id = id; this.a = a; this.b = b; this.x = x; this.y = y; this.kind = kind; this.target = target; this.disabled = disabled; } }
+
     public final String folder, name, liftPicture, background, gateOpened, gateClosed;
     public final int startA, startB, startX, startY, left, top, right, bottom, mainKeys;
     public final boolean checkHead;
     public final List<Lift> lifts = new ArrayList<Lift>();
+    public final List<Teleport> teleports = new ArrayList<Teleport>();
 
     public Bd2Episode(String folder, byte[] bytes) throws IOException {
         this.folder = folder;
@@ -33,7 +37,13 @@ public final class Bd2Episode {
             for (int i = 1; s.containsKey("waypoint " + i); i++) { Stop t = stops.get(numbers(s, "waypoint " + i, 1)[0]); if (t == null) throw new IOException("Winda bez przystanku"); route.add(t); }
             lifts.add(new Lift(s.get("name"), route.toArray(new Stop[0])));
         }
+        for (Map.Entry<String, Map<String, String>> e : all.entrySet()) if (e.getKey().startsWith("teleport ")) {
+            Map<String, String> t = e.getValue(); int kind = number(t, "activation type", 0);
+            teleports.add(new Teleport(number(t, "uin", 0), number(t, "worldx", -1), number(t, "worldy", -1), number(t, "positionx", -1), number(t, "positiony", -1), kind, number(t, "dest", 0), kind != 3 && number(t, "disabled", 1) != 0));
+        }
     }
+    public Teleport teleport(int id) { for (Teleport t : teleports) if (t.id == id) return t; return null; }
+    private static int number(Map<String, String> m, String key, int absent) throws IOException { return m.containsKey(key) ? numbers(m, key, 1)[0] : absent; }
     public String room(int a, int b) { return String.format(Locale.ROOT, "Data/Levels/%s/Level_%03d_%03d", folder, a, b); }
 
     private static int[] numbers(Map<String, String> m, String key, int n) throws IOException {

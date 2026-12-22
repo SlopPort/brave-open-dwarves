@@ -8,6 +8,16 @@ public final class BmpImage {
     private BmpImage(int w, int h, int[] p) { width = w; height = h; argb = p; }
     /** Some ".bmp" files of Brave Dwarves 2 hold a JPEG picture. */
     public static boolean jpeg(byte[] b) { return b.length > 3 && (b[0] & 255) == 0xff && (b[1] & 255) == 0xd8; }
+    /** Width and height of a bitmap or of a JPEG under the name of one, without decoding it. */
+    public static int[] size(byte[] b) throws IOException {
+        if (b.length > 26 && b[0] == 'B' && b[1] == 'M') return new int[]{GogArchive.le32(b, 18), Math.abs(GogArchive.le32(b, 22))};
+        if (jpeg(b)) for (int p = 2; p + 9 < b.length && (b[p] & 255) == 0xff; ) {
+            int m = b[p + 1] & 255; if (m == 0xff) { p++; continue; }
+            if (m >= 0xc0 && m <= 0xcf && m != 0xc4 && m != 0xc8 && m != 0xcc) return new int[]{(b[p + 7] & 255) << 8 | b[p + 8] & 255, (b[p + 5] & 255) << 8 | b[p + 6] & 255};
+            p += 2 + ((b[p + 2] & 255) << 8 | b[p + 3] & 255);
+        }
+        throw new IOException("Nieznany rozmiar obrazu");
+    }
     /** The brightness of a second picture of the same size becomes the opacity. */
     public BmpImage withMask(BmpImage mask) throws IOException {
         if (mask.width != width || mask.height != height) throw new IOException("Maska BMP innego rozmiaru");

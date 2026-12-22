@@ -5,7 +5,7 @@ if(!$Jdk -and $env:JAVA_HOME){$Jdk=$env:JAVA_HOME}
 if(!$Jdk -or !(Test-Path "$Jdk\bin\javac.exe")){throw 'JDK 8 not found: pass -Jdk with its folder'}
 Set-Location $PSScriptRoot
 New-Item -ItemType Directory -Force build\reader-tests,analysis | Out-Null
-& "$Jdk\bin\javac.exe" -encoding UTF-8 -d build\reader-tests android\src\org\braveopendwarves\data\*.java tests\ReaderTest.java tests\CombatTest.java tests\RunStateTest.java tests\MigrationTest.java tests\AllocTest.java tests\SmoothTest.java tests\KeyControlsTest.java tests\GameRulesTest.java tests\TextsTest.java tests\Bd2RoomTest.java tests\Bd2DataTest.java tests\TreasuresDataTest.java tests\TreasuresSessionTest.java tests\Mo3Test.java tests\device\org\braveopendwarves\GameRuleChecks.java tests\AnimationTest.java tests\LiftTest.java tests\SoundTest.java tests\MusicTest.java tests\ParticlesTest.java tests\HudTest.java tests\MenuTest.java tests\DoorTest.java tests\ItemTest.java tests\TimeStopTest.java tests\NativePasswordTest.java tests\EnvironmentTest.java tests\HeroFramesTest.java tests\BossTest.java tests\BossVictoryTest.java tests\ProjectileTest.java tests\SessionTest.java tests\RetryTest.java tests\ScoreLifeTest.java tests\PasswordStartTest.java tests\HiscoreTest.java tests\DeveloperCodeTest.java tests\BlinkTilesTest.java tests\FuzzTest.java tests\ReachReport.java
+& "$Jdk\bin\javac.exe" -encoding UTF-8 -d build\reader-tests android\src\org\braveopendwarves\data\*.java tests\ReaderTest.java tests\CombatTest.java tests\RunStateTest.java tests\MigrationTest.java tests\AllocTest.java tests\SmoothTest.java tests\KeyControlsTest.java tests\GameRulesTest.java tests\TextsTest.java tests\Bd2RoomTest.java tests\Bd2DataTest.java tests\Bd2WorldTest.java tests\TreasuresDataTest.java tests\TreasuresSessionTest.java tests\Mo3Test.java tests\device\org\braveopendwarves\GameRuleChecks.java tests\AnimationTest.java tests\LiftTest.java tests\SoundTest.java tests\MusicTest.java tests\ParticlesTest.java tests\HudTest.java tests\MenuTest.java tests\DoorTest.java tests\ItemTest.java tests\TimeStopTest.java tests\NativePasswordTest.java tests\EnvironmentTest.java tests\HeroFramesTest.java tests\BossTest.java tests\BossVictoryTest.java tests\ProjectileTest.java tests\SessionTest.java tests\RetryTest.java tests\ScoreLifeTest.java tests\PasswordStartTest.java tests\HiscoreTest.java tests\DeveloperCodeTest.java tests\BlinkTilesTest.java tests\FuzzTest.java tests\ReachReport.java
 if($LASTEXITCODE -ne 0){throw 'Reader compilation failed'}
 & "$Jdk\bin\java.exe" -cp build\reader-tests ReaderTest $Archive | Out-File analysis\reader-tests.txt -Encoding utf8
 if($LASTEXITCODE -ne 0){throw 'Reader tests failed'}
@@ -31,6 +31,8 @@ foreach($v in 'gold','pl'){
     if($LASTEXITCODE -ne 0){throw 'Brave Dwarves 2 screens failed'}
 }
 & "$Jdk\bin\java.exe" -cp build\reader-tests Bd2DataTest 'analysis\local-assets\bd2\gold\out\BD2.dat' 'analysis\local-assets\bd2\pl\out\BD2.dat'
+if($LASTEXITCODE -ne 0){throw 'Brave Dwarves 2 data failed'}
+& "$Jdk\bin\java.exe" -cp build\reader-tests Bd2WorldTest 'analysis\local-assets\bd2\gold\out\BD2.dat' 'analysis\local-assets\bd2\pl\out\BD2.dat'
 if($LASTEXITCODE -ne 0){throw 'Brave Dwarves 2 data failed'}
 & "$Jdk\bin\java.exe" -cp build\reader-tests TreasuresDataTest 'analysis\local-assets\bd2\treasures\Brave Dwarves Back For Treasures\Gnomes.dat'
 if($LASTEXITCODE -ne 0){throw 'Back for Treasures data failed'}

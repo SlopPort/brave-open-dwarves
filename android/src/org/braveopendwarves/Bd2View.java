@@ -8,14 +8,14 @@ import java.util.*;
 import java.util.concurrent.*;
 import org.braveopendwarves.data.*;
 
-/** T-16..T-19: walks over the screens of a land of Brave Dwarves 2; there are no game rules here yet. */
+/** T-16..T-24: a land of Brave Dwarves 2, either only its screens or with the hero walking in it. */
 final class Bd2View extends View {
     /** PORT: share of the ambient colour; the lamps are added to it. The real blend is not settled. */
     private static final float AMBIENT=.75f;
     private static final int LIGHT_STEP=8,KEPT=6;
     /** One composed screen. */
     private static final class Screen {
-        final int a,b;Bitmap still,light;Bd2Room room;String error;
+        final int a,b;Bitmap still,light;Bd2Room room;String error;int changes;
         Screen(int a,int b){this.a=a;this.b=b;}
     }
     private final MainActivity owner;private final GogArchive archive;private final Bd2Catalog catalog;final Bd2Episode episode;
@@ -33,12 +33,24 @@ final class Bd2View extends View {
     /** The moving picture of a creature or an item. */
     private static final class Actor{SpriteScript script;SpriteScript.Animation animation;final HashMap<String,Bitmap> frames=new HashMap<String,Bitmap>();}
 
-    Bd2View(MainActivity owner,GogArchive archive,Bd2Catalog catalog,String land)throws IOException{
+    private final boolean play;volatile Bd2World world;private long last;private float rest;private boolean left,right,up,down,jump,touched;
+    private final TouchControls controls=new TouchControls();private final Path glyph=new Path();private int height=Bd2Room.HEIGHT;
+    private SpriteScript heroScript;private final HashMap<String,Bitmap> heroFrames=new HashMap<String,Bitmap>();private String heroAnimation="";private long heroSince;
+    private static final String HERO="Data/Creatures/Dwarf1/";
+    Bd2View(MainActivity owner,GogArchive archive,Bd2Catalog catalog,String land)throws IOException{this(owner,archive,catalog,land,false);}
+    Bd2View(MainActivity owner,GogArchive archive,Bd2Catalog catalog,String land,boolean play)throws IOException{
         super(owner);this.owner=owner;this.archive=archive;this.catalog=catalog;episode=new Bd2Episode(land,archive.read("Data/Levels/"+land+"/episode.ini"));
-        a=episode.startA;b=episode.startB;multiply.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.MULTIPLY));setFocusable(true);setFocusableInTouchMode(true);ask(a,b);
+        a=episode.startA;b=episode.startB;multiply.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.MULTIPLY));setFocusable(true);setFocusableInTouchMode(true);this.play=play;
+        if(play){height=Bd2World.HEIGHT;owner.loadControls(controls);heroScript=new SpriteScript(archive.read(HERO+"Creature.ini"),true);
+            worker.execute(()->{try{final Bd2World w=new Bd2World(episode,catalog,new Bd2World.Source(){public byte[] read(String n)throws IOException{return archive.read(n);}public boolean contains(String n){return archive.contains(n);}});
+                for(SpriteScript.Surface s:heroScript.surfaces.values())if(!s.name.equalsIgnoreCase("ATTACK"))for(SpriteScript.Picture p:s.pictures)heroPicture(p.file);
+                post(()->{world=w;invalidate();});}catch(IOException|RuntimeException e){final String m=String.valueOf(e.getMessage());post(()->{failure=m;invalidate();});}});}
+        ask(a,b);
     }
-    void suspend(){suspended=true;}
-    void resume(){suspended=false;invalidate();}
+    private String failure;
+    private Bitmap heroPicture(String file)throws IOException{synchronized(heroFrames){Bitmap b=heroFrames.get(file);if(b==null&&archive.contains(HERO+file+".bmp"))heroFrames.put(file,b=decode(HERO+file+".bmp",true));return b;}}
+    void suspend(){suspended=true;last=0;left=right=up=down=jump=false;}
+    void resume(){suspended=false;last=0;invalidate();}
     void close(){suspended=true;worker.shutdownNow();}
     boolean ready(){Screen s=screens.get(key(a,b));return s!=null;}
     String error(){Screen s=screens.get(key(a,b));return s==null?null:s.error;}
@@ -48,11 +60,12 @@ final class Bd2View extends View {
     boolean go(int da,int db){if(!exists(a+da,b+db))return false;a+=da;b+=db;ask(a,b);invalidate();return true;}
     void show(int a,int b){if(exists(a,b)){this.a=a;this.b=b;ask(a,b);invalidate();}}
 
-    private void ask(final int a,final int b){
-        final int k=key(a,b);if(!exists(a,b)||screens.containsKey(k)||!asked.add(k))return;
+    private void ask(int a,int b){if(!screens.containsKey(key(a,b)))compose(a,b,null);}
+    private void compose(final int a,final int b,final Bd2World.Screen now){
+        final int k=key(a,b);if(!exists(a,b)||!asked.add(k))return;final int changes=now==null?0:now.changes;
         worker.execute(()->{
-            long start=SystemClock.uptimeMillis();final Screen s=new Screen(a,b);
-            try{compose(s);}catch(IOException|RuntimeException e){s.error=String.valueOf(e.getMessage());}catch(OutOfMemoryError e){elements.clear();elementBytes=0;s.error="OutOfMemoryError";}
+            long start=SystemClock.uptimeMillis();final Screen s=new Screen(a,b);s.changes=changes;
+            try{Bd2World w=world;if(w!=null&&now==null)w.prepare(a,b);compose(s,now);}catch(IOException|RuntimeException e){s.error=String.valueOf(e.getMessage());}catch(OutOfMemoryError e){elements.clear();elementBytes=0;s.error="OutOfMemoryError";}
             final int took=(int)(SystemClock.uptimeMillis()-start);
             post(()->{asked.remove(k);screens.put(k,s);composed++;worstCompose=Math.max(worstCompose,took);
                 for(Iterator<Screen> i=screens.values().iterator();screens.size()>KEPT&&i.hasNext();){Screen old=i.next();if(old.a!=this.a||old.b!=this.b)i.remove();}
@@ -74,12 +87,12 @@ final class Bd2View extends View {
         if(elementBytes>24<<20){elements.clear();elementBytes=0;} // T-19
         elements.put(name,b);elementBytes+=b.getByteCount();return b;
     }
-    private void compose(Screen s)throws IOException{
+    private void compose(Screen s,Bd2World.Screen now)throws IOException{
         Bd2Room room=new Bd2Room(archive.read(episode.room(s.a,s.b)));
         Bitmap still=Bitmap.createBitmap(Bd2Room.WIDTH,Bd2Room.HEIGHT,Bitmap.Config.RGB_565);Canvas c=new Canvas(still);Paint p=new Paint(Paint.DITHER_FLAG);
         String ground=room.background.isEmpty()?episode.background:room.background;
         if(ground!=null&&catalog.picture(ground)!=null){Bitmap g=element(ground);for(int y=0;y<Bd2Room.HEIGHT;y+=g.getHeight())for(int x=0;x<Bd2Room.WIDTH;x+=g.getWidth())c.drawBitmap(g,x,y,p);}
-        List<Bd2Room.Element> order=new ArrayList<Bd2Room.Element>();for(Bd2Room.Element e:room.elements)if((e.flags&Bd2Room.DRAWN)!=0)order.add(e);
+        List<Bd2Room.Element> order=new ArrayList<Bd2Room.Element>();for(int i=0;i<room.elements.length;i++){Bd2Room.Element e=room.elements[i];if(now!=null?now.present(i)&&((e.flags&Bd2Room.DRAWN)!=0||now.found[i]):(e.flags&Bd2Room.DRAWN)!=0&&(!play||(e.flags&Bd2Room.HIDDEN)==0))order.add(e);}
         Collections.sort(order,(x,y)->Integer.compare(y.order,x.order)); // 100 is the furthest
         for(Bd2Room.Element e:order){
             Bitmap g=element(e.name);
@@ -121,22 +134,81 @@ final class Bd2View extends View {
         if(p.flipX!=mirrored){c.save();c.scale(-1,1,x,0);c.drawBitmap(g,left,top,paint);c.restore();}else c.drawBitmap(g,left,top,paint);
     }
     @Override protected void onDraw(Canvas c){
-        scale=Math.min(getWidth()/(float)Bd2Room.WIDTH,getHeight()/(float)Bd2Room.HEIGHT);ox=(getWidth()-Bd2Room.WIDTH*scale)/2;oy=(getHeight()-Bd2Room.HEIGHT*scale)/2;
-        c.drawColor(0xff000000);Screen s=screens.get(key(a,b));long now=SystemClock.uptimeMillis();
-        c.save();c.translate(ox,oy);c.scale(scale,scale);c.clipRect(0,0,Bd2Room.WIDTH,Bd2Room.HEIGHT);
+        scale=Math.min(getWidth()/(float)Bd2Room.WIDTH,getHeight()/(float)height);ox=(getWidth()-Bd2Room.WIDTH*scale)/2;oy=(getHeight()-height*scale)/2;
+        c.drawColor(0xff000000);advance();Bd2World w=world;if(w!=null){a=w.screen.a;b=w.screen.b;}Screen s=screens.get(key(a,b));long now=SystemClock.uptimeMillis();
+        if(w!=null&&s!=null&&s.changes!=w.screen.changes)compose(a,b,w.screen);
+        c.save();c.translate(ox,oy);c.scale(scale,scale);c.clipRect(0,0,Bd2Room.WIDTH,height);
         if(s==null)text(c,Texts.of("Wczytywanie…"),330,300);
-        else if(s.error!=null)text(c,s.error,60,300);
+        else if(s.error!=null||failure!=null)text(c,s.error!=null?s.error:failure,60,300);
         else{
             c.drawBitmap(s.still,0,0,paint);
-            for(Bd2Room.Item i:s.room.items){Bd2Catalog.Item d=catalog.item(i.name);if(d!=null)draw(c,"Data/Items/"+d.animation+".anm",i.x,i.y,false,false,now);}
+            for(int t=0;t<s.room.items.length;t++){if(w!=null&&w.screen.taken[t])continue;Bd2Room.Item i=s.room.items[t];Bd2Catalog.Item d=catalog.item(i.name);if(d!=null)draw(c,"Data/Items/"+d.animation+".anm",i.x,i.y,false,false,now);}
             for(Bd2Room.Creature k:s.room.creatures)draw(c,creature(k.kind),k.x,k.y,true,k.marked,now);
+            if(w!=null)hero(c,w,now);
             source.set(0,0,s.light.getWidth(),s.light.getHeight());target.set(0,0,Bd2Room.WIDTH,Bd2Room.HEIGHT);c.drawBitmap(s.light,source,target,multiply);
             framesDrawn++;ask(a+1,b);ask(a-1,b);ask(a,b+1);ask(a,b-1);
+        }
+        if(play){
+            if(w!=null)text(c,Texts.of("Wynik ")+w.score+"   "+Texts.of("Klucze ")+w.keys+"/"+episode.mainKeys+"   "+Texts.of("Zdrowie ")+(int)Math.ceil(w.health)+"   x"+Math.max(0,w.lives),20,28);
+            if(w!=null&&w.state==Bd2World.DEAD)text(c,w.lives<0?Texts.of("Koniec gry. Dotknij, aby wrócić."):Texts.of("Dotknij, aby spróbować ponownie."),260,270);
+            c.restore();buttons(c);if(!suspended)postInvalidateOnAnimation();return;
         }
         arrow(c,exists(a-1,b),18,300,180);arrow(c,exists(a+1,b),782,300,0);arrow(c,exists(a,b-1),400,18,270);arrow(c,exists(a,b+1),400,582,90);
         text(c,episode.name+"  "+a+","+b,40,30);c.restore();
         if(!suspended)postInvalidateOnAnimation();
     }
+    private void advance(){
+        Bd2World w=world;if(w==null||suspended){last=0;return;}long n=System.nanoTime();if(last!=0)rest+=Math.min(.08f,(n-last)/1e9f)*owner.gameSpeed()/100f;last=n;
+        try{while(rest>=Bd2World.TICK/1000f){rest-=Bd2World.TICK/1000f;w.step(left,right,up,down,jump);}}catch(IOException e){failure=e.getMessage();suspended=true;}
+        w.sounds.clear(); // T-33 will play them
+    }
+    private void hero(Canvas c,Bd2World w,long now){
+        for(Bd2World.Lift l:w.lifts){float x=l.x-w.screen.a*Bd2World.WIDTH,y=l.y-w.screen.b*Bd2World.HEIGHT;if(x<-80||x>880||y<-40||y>Bd2World.HEIGHT)continue;
+            Bitmap g=null;try{synchronized(heroFrames){g=heroFrames.get("lift");if(g==null)heroFrames.put("lift",g=decode("Data/Lifts/"+episode.liftPicture+".bmp",true));}}catch(IOException e){failure=e.getMessage();}
+            if(g!=null)c.drawBitmap(g,x-g.getWidth()/2f,y,paint);}
+        SpriteScript.Animation f=null;for(String n:w.animation())if(f==null)f=heroScript.animation(n);if(f==null||f.frames.isEmpty())return;
+        if(!f.name.equals(heroAnimation)){heroAnimation=f.name;heroSince=now;}
+        long at=f.length>0?(now-heroSince)%f.length:0;SpriteScript.Frame q=f.frames.get(0);for(SpriteScript.Frame t:f.frames){q=t;if(at<t.delay)break;at-=t.delay;}
+        SpriteScript.Picture p=SpriteScript.picture(q,w.facing);Bitmap g;try{g=heroPicture(p.file);}catch(IOException e){return;}if(g==null)return;
+        c.save();if(p.flipX)c.scale(-1,1,w.x,0);c.drawBitmap(g,w.x-g.getWidth()/2f,w.y-g.getHeight()+1,paint);c.restore();
+    }
+    private float padScale(){return Math.min(getWidth()/(float)TouchControls.WIDTH,getHeight()/(float)TouchControls.HEIGHT);}
+    private float padX(){return (getWidth()-TouchControls.WIDTH*padScale())/2;}
+    private float padY(){return (getHeight()-TouchControls.HEIGHT*padScale())/2;}
+    private boolean used(TouchControls.Button q){return q!=TouchControls.Button.SPELL&&q!=TouchControls.Button.FIRE;} // T-28 brings the weapons
+    private void buttons(Canvas c){
+        if(!touched&&getResources().getConfiguration().touchscreen==android.content.res.Configuration.TOUCHSCREEN_NOTOUCH)return;
+        int alpha=controls.contrast?255:255*controls.opacity()/100;c.save();c.translate(padX(),padY());c.scale(padScale(),padScale());
+        for(TouchControls.Button q:TouchControls.Button.values()){if(!used(q))continue;float x=controls.x(q),y=controls.y(q),r=controls.radius(q),g=r*.45f;
+            ink.setColor(alpha/2<<24|0x101c2c);c.drawCircle(x,y,r,ink);ink.setStyle(Paint.Style.STROKE);ink.setStrokeWidth(controls.contrast?4:2);ink.setColor(alpha<<24|0xf3eddb);c.drawCircle(x,y,r,ink);ink.setStyle(Paint.Style.FILL);glyph.rewind();
+            switch(q){
+                case LEFT:glyph.moveTo(x-g,y);glyph.lineTo(x+g*.7f,y-g);glyph.lineTo(x+g*.7f,y+g);break;
+                case RIGHT:glyph.moveTo(x+g,y);glyph.lineTo(x-g*.7f,y-g);glyph.lineTo(x-g*.7f,y+g);break;
+                case UP:glyph.moveTo(x,y-g);glyph.lineTo(x-g,y+g*.7f);glyph.lineTo(x+g,y+g*.7f);break;
+                case DOWN:glyph.moveTo(x,y+g);glyph.lineTo(x-g,y-g*.7f);glyph.lineTo(x+g,y-g*.7f);break;
+                case PAUSE:glyph.addRect(x-g,y-g,x-g*.25f,y+g,Path.Direction.CW);glyph.addRect(x+g*.25f,y-g,x+g,y+g,Path.Direction.CW);break;
+                default:ink.setTextAlign(Paint.Align.CENTER);ink.setTextSize(r*.42f);c.drawText(Texts.of("SKOK"),x,y+6,ink);ink.setTextAlign(Paint.Align.LEFT);continue;
+            }
+            glyph.close();c.drawPath(glyph,ink);}
+        c.restore();
+    }
+    private boolean playTouch(MotionEvent e){
+        touched=true;int action=e.getActionMasked();Bd2World w=world;
+        if(action==MotionEvent.ACTION_DOWN&&w!=null&&w.state==Bd2World.DEAD){if(!w.revive())owner.showLands();return true;}
+        left=right=up=down=jump=false;
+        if(action!=MotionEvent.ACTION_CANCEL)for(int i=0;i<e.getPointerCount();i++){
+            if((action==MotionEvent.ACTION_UP||action==MotionEvent.ACTION_POINTER_UP)&&i==e.getActionIndex())continue;
+            TouchControls.Button q=controls.at((e.getX(i)-padX())/padScale(),(e.getY(i)-padY())/padScale());if(q==null||!used(q))continue;
+            switch(q){case LEFT:left=true;break;case RIGHT:right=true;break;case UP:up=true;break;case DOWN:down=true;break;case JUMP:jump=true;break;case PAUSE:if(action==MotionEvent.ACTION_DOWN||action==MotionEvent.ACTION_POINTER_DOWN){owner.showLands();return true;}break;default:}
+        }
+        return true;
+    }
+    private boolean playKey(int code,boolean held){
+        KeyControls.Action k=KeyControls.game(code);if(k==null)return false;Bd2World w=world;if(held&&w!=null&&w.state==Bd2World.DEAD){if(!w.revive())owner.showLands();return true;}
+        switch(k){case LEFT:left=held;break;case RIGHT:right=held;break;case UP:up=held;break;case DOWN:down=held;break;case JUMP:jump=held;break;default:return false;}
+        return true;
+    }
+    @Override public boolean onKeyUp(int code,KeyEvent e){return play&&playKey(code,false)||super.onKeyUp(code,e);}
     private void text(Canvas c,String s,float x,float y){ink.setTextSize(20);ink.setColor(0xff000000);c.drawText(s,x+1,y+1,ink);ink.setColor(0xffffffff);c.drawText(s,x,y,ink);}
     private final Path head=new Path();
     private void arrow(Canvas c,boolean open,float x,float y,float turn){
@@ -144,6 +216,7 @@ final class Bd2View extends View {
     }
     /** A swipe drags the neighbouring screen in; a tap near an edge goes that way. */
     @Override public boolean onTouchEvent(MotionEvent e){
+        if(play)return playTouch(e);
         if(e.getActionMasked()==MotionEvent.ACTION_DOWN){downX=e.getX();downY=e.getY();return true;}
         if(e.getActionMasked()!=MotionEvent.ACTION_UP)return true;
         float dx=e.getX()-downX,dy=e.getY()-downY,far=getHeight()/10f;
@@ -153,6 +226,7 @@ final class Bd2View extends View {
         return true;
     }
     @Override public boolean onKeyDown(int code,KeyEvent e){
+        if(play)return playKey(code,true)||super.onKeyDown(code,e);
         if(code==KeyEvent.KEYCODE_DPAD_LEFT)go(-1,0);else if(code==KeyEvent.KEYCODE_DPAD_RIGHT)go(1,0);else if(code==KeyEvent.KEYCODE_DPAD_UP)go(0,-1);else if(code==KeyEvent.KEYCODE_DPAD_DOWN)go(0,1);else return super.onKeyDown(code,e);
         return true;
     }

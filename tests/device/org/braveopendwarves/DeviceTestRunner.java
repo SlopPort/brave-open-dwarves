@@ -67,6 +67,18 @@ public final class DeviceTestRunner extends Instrumentation {
         }
         Object view=get(activity,"lands");final int a=(Integer)get(view,"a"),b=(Integer)get(view,"b");main(()->{((View)view).dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN,KeyEvent.KEYCODE_DPAD_LEFT));((View)view).dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN,KeyEvent.KEYCODE_DPAD_RIGHT));});waitFor(view);
         check(Math.abs((Integer)get(view,"a")-a)<=1&&(Integer)get(view,"b")==b,"arrows go to neighbouring screens");
+        // T-21, T-22: the hero walks, jumps and crosses screens in every land
+        final Method start=activity.getClass().getDeclaredMethod("playLand",String.class);start.setAccessible(true);
+        for(Object land:names){
+            main(()->start.invoke(activity,land));final Object game=get(activity,"lands");long since=System.currentTimeMillis();while(get(game,"world")==null&&System.currentTimeMillis()-since<20000)Thread.sleep(30);waitFor(game);Thread.sleep(1500);
+            final Object world=get(game,"world");check(world!=null,"the hero stands in "+land);if(world==null)continue;screenshot("bd2-hero-"+land+".png");
+            final int x=(Integer)get(world,"x");final Object before=get(world,"screen");boolean moved=false;main(()->set(game,"framesDrawn",0L));long began=System.nanoTime();
+            for(int leg=0;leg<4;leg++){final int code=leg%2==0?KeyEvent.KEYCODE_DPAD_RIGHT:KeyEvent.KEYCODE_DPAD_LEFT;
+                main(()->((View)game).dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN,code)));Thread.sleep(300);main(()->((View)game).dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN,KeyEvent.KEYCODE_SPACE)));Thread.sleep(200);
+                if(leg==0)screenshot("bd2-jump-"+land+".png");if((Integer)get(world,"x")!=x||get(world,"screen")!=before)moved=true;Thread.sleep(900);
+                main(()->{((View)game).dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_UP,KeyEvent.KEYCODE_SPACE));((View)game).dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_UP,code));});}
+            check(moved,"the hero moves in "+land);final double rate=(Long)get(game,"framesDrawn")/((System.nanoTime()-began)/1e9);main(()->report.append(String.format(Locale.ROOT,"MEASURE bd2 hero %s: %.1f fps%n",land,rate)));
+        }
     }
     private void waitFor(Object view)throws Exception{
         final Method ready=view.getClass().getDeclaredMethod("ready"),error=view.getClass().getDeclaredMethod("error");ready.setAccessible(true);error.setAccessible(true);long since=System.currentTimeMillis();final boolean[] done={false};
