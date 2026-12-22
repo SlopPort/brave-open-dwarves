@@ -11,7 +11,8 @@ public final class EnvironmentWorld {
     public int splashes;
     private float lastX=Float.NaN,lastY=Float.NaN;
     public EnvironmentWorld(OriginalLevel map){level=map;}
-    public void update(float dt,float x,float y,CombatWorld combat){
+    public void update(float dt,float x,float y,CombatWorld combat){update(dt,x,y,combat,true);}
+    public void update(float dt,float x,float y,CombatWorld combat,boolean wizard){
         if(combat.health<=0)return;
         int[] cell=level.cell((int)Math.floor((x+16)/64),(int)Math.floor((y+48)/64));
         int[] previous=Float.isNaN(lastX)?null:level.cell((int)Math.floor((lastX+16)/64),(int)Math.floor((lastY+48)/64));
@@ -21,10 +22,10 @@ public final class EnvironmentWorld {
         water=cell!=null&&(cell[5]&0x80)!=0;
         if(cell!=null&&(cell[5]&0x400)!=0){combat.health=0;return;}
         if(!water){clock=0;counter=0;interval=128;return;}
-        combat.shield=false; // EXE 0x40b85a: water ends the first hero shield.
+        if(wizard)combat.shield=false; // EXE 0x40b85a: water ends the first hero shield only; the second hero keeps it and does not drown.
         clock+=dt*OriginalClock.HZ;
-        while(clock>=1&&combat.health>0){clock-=1;counter++;
-            if(counter>=interval){counter=0;interval=Math.max(0,interval-8);combat.health--;remainder=0;}
+        while(clock>=1&&combat.health>0){clock-=1;counter=Math.min(128,counter+1);
+            if((wizard||!combat.shield)&&counter>=interval){counter=0;interval=Math.max(0,interval-8);combat.health--;remainder=0;}
         }
     }
     public float[] snapshot(){return new float[]{clock,counter,interval,remainder};}

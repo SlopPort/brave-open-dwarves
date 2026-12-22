@@ -163,7 +163,7 @@ public final class RunState {
             if(foeHp.length==combat.foes.size())for(int i=0;i<foeHp.length;i++){int type=combat.foes.get(i).type;if(foeHp[i]<-65535||foeHp[i]>VitalStats.legacyHealth(type))throw new IOException("Nieprawidlowe stare zdrowie przeciwnika");foeHp[i]=(int)Math.ceil(foeHp[i]*(double)VitalStats.health(type)/VitalStats.legacyHealth(type));}
             legacyHealth=false;
         }
-        if(Float.isNaN(rise)||Float.isInfinite(rise)||rise<0||rise>GameSession.JUMP_HEIGHT||hitStun<0||hitStun>GameSession.HIT_STEPS)throw new IOException("Nieprawidlowy stan ruchu");
+        if(Float.isNaN(rise)||Float.isInfinite(rise)||rise<0||rise>3*GameSession.JUMP_HEIGHT||hitStun<0||hitStun>GameSession.HIT_STEPS)throw new IOException("Nieprawidlowy stan ruchu");
         if(Float.isNaN(energyClock)||Float.isInfinite(energyClock)||energyClock<0||energyClock>=128)throw new IOException("Nieprawidlowy licznik energii");
         if(abilityLevels==null||abilityLevels.length!=4||!CombatWorld.spellImplemented(selectedSpell))throw new IOException("Nieprawidlowy wybor czaru");
         for(int levelValue:abilityLevels)if(levelValue<0||levelValue>255)throw new IOException("Nieprawidlowy poziom umiejetnosci");

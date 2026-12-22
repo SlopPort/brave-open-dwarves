@@ -72,6 +72,7 @@ public final class SessionTest {
                 if (p.ground && p.left() - x0 == GameSession.WALK_SPEED) walks++;
                 y0 = p.top();
                 p.jump = p.jumpHeld = true;
+                p.step();check(p.top()==y0,"0x40a5d0: the jump step only changes state");
                 for (int i = 0; i < 2; i++) p.step();
                 if (Math.abs(y0 - p.top() - 8) < .01f) {
                     for (int i = 2; i < GameSession.JUMP_HEIGHT / GameSession.AIR_SPEED; i++) p.step();
@@ -80,6 +81,7 @@ public final class SessionTest {
                     if (Math.abs(risen - GameSession.JUMP_HEIGHT) < .5f) fullJumps++;
                     p.jumpHeld = false;
                     float top = p.top();
+                    if (p.actorState() == 1) { p.step(); check(p.top() == top && p.actorState() == 3, "0x40aa00: the release step only changes state"); }
                     p.step();
                     check(p.ground || Math.abs(p.top() - top - GameSession.AIR_SPEED) < .01f, "constant fall speed on map index " + map);
                     releases++;
@@ -237,6 +239,29 @@ public final class SessionTest {
             air.step();
             check(!air.climbing, "no ladder grab while airborne");
 
+            // F-24 on map 35: ladder column 29, floor under feet 703.
+            {
+                GameSession h = new GameSession(archive, save, HOST);h.load(h.levels.indexOf("Data/Levels/Level0035.dat"));h.combat.foes.clear();
+                h.heroX=29*64+32;h.heroFeet=703;h.ground=true;h.facing=-1;h.right=true;h.step();
+                check(h.facing==1&&h.heroX==29*64+32,"turning takes a step without walking");h.step();check(h.heroX==29*64+35,"second step walks 3 px");
+                h.right=false;h.heroX=29*64+32;h.up=true;h.step();h.step();h.step();h.up=false;check(h.climbing&&h.heroFeet==697,"three ladder steps");
+                h.fire=true;int bolts=h.combat.bolts.size();float cd=h.combat.cooldown=0;h.step();check(h.combat.bolts.size()==bolts&&h.combat.cooldown<=cd,"no attack on a ladder");h.fire=false;
+                h.right=true;h.step();h.right=false;check(!h.climbing&&h.actorState()==0&&h.heroX==29*64+35,"stepping off sideways returns to the ground state");
+                float feet=h.heroFeet;for(int i=0;i<20;i++)h.step();check(h.ground&&h.heroFeet==feet,"a ladder one pixel below the feet supports the hero");
+                h.up=true;h.step();h.up=false;h.facing=-1;h.startHitReaction();check(h.facing==1&&!h.climbing,"a hit on a ladder faces right");
+                h.combat.immunity=0;float hx=h.heroX;for(int i=0;i<20;i++)h.step();check(h.actorState()==3&&hx-h.heroX<=19*5&&Math.abs(h.combat.immunity-2)<.001f,"twenty hit steps: nineteen pushes, fall, 150 steps of immunity");
+                h.wizard=false;h.startHitReaction();check(h.hitStun==10,"second hero is stunned for 10 steps");h.hitStun=0;
+                h.heroX=29*64+32;h.heroFeet=703;h.ground=true;h.climbing=false;h.facing=1;h.right=h.fire=h.jumpHeld=true;for(int i=0;i<5;i++)h.step();check(h.heroX==29*64+32&&h.actorState()==0,"second hero stands still while attacking");
+                h.right=h.fire=h.jumpHeld=false;
+            }
+            // 0x40b6f0: the second hero's shield survives water and stops drowning; the first hero's ends.
+            {
+                GameSession w = new GameSession(archive, save, HOST);w.load(41);w.combat.foes.clear();
+                for(boolean first:new boolean[]{true,false}){w.wizard=first;w.combat.health=20;w.combat.shield=true;w.combat.immunity=0;w.environment.counter=0;w.environment.interval=128;w.hitStun=0;w.climbing=false;w.heroX=22*64+32;w.heroFeet=383;w.ground=true;for(int i=0;i<400;i++){w.combat.foes.clear();w.combat.energy[1]=100;w.step();}
+                    check(w.environment.water&&w.combat.shield==!first&&(w.combat.health==20)==!first,"shield under water, first hero="+first+" hp "+w.combat.health);}
+                w.jumpHeld=true;w.heroX=26*64+32;for(int i=0;i<90&&w.heroFeet>255;i++){w.combat.shield=true;w.step();}check(w.heroFeet<=255,"shielded second hero jumps out of the map 42 basin");
+            }
+
             GameSession clock = new GameSession(archive, save, HOST);
             clock.load(0);
             clock.tick(.05f);
@@ -262,7 +287,7 @@ public final class SessionTest {
             check(restored.heroX == clock.heroX && restored.heroFeet == clock.heroFeet && restored.combat.health == clock.combat.health && restored.selected == clock.selected, "checkpoint round trip");
             check(restored.paused, "restored session starts paused");
 
-            GameSession contactOrder = new GameSession(archive, save, HOST);contactOrder.load(0);contactOrder.heroX = (100) + 16;contactOrder.heroFeet = (206) + 49;contactOrder.facing=1;contactOrder.wizard=true;contactOrder.combat.foes.clear();contactOrder.combat.foes.add(new CombatWorld.Foe(2,133,231));contactOrder.combat.immunity=0;contactOrder.right=true;
+            GameSession contactOrder = new GameSession(archive, save, HOST);contactOrder.load(0);contactOrder.heroX = (100) + 16;contactOrder.heroFeet = (206) + 49;contactOrder.facing=1;contactOrder.wizard=true;contactOrder.combat.foes.clear();contactOrder.combat.foes.add(new CombatWorld.Foe(2,133,231));contactOrder.combat.immunity=0;contactOrder.ground=true;contactOrder.right=true;
             for(int contactRow=1;contactRow<4;contactRow++)for(int contactCol=1;contactCol<5;contactCol++)contactOrder.level.cell(contactCol,contactRow)[0]=0;for(int contactCol=1;contactCol<5;contactCol++)contactOrder.level.cell(contactCol,4)[0]=1;
             contactOrder.step();check(contactOrder.combat.health==20&&contactOrder.left()==103,"contact uses pre-movement positions and does not hit on entry step");contactOrder.step();check(contactOrder.combat.health==15&&contactOrder.hitStun==GameSession.HIT_STEPS-1&&contactOrder.left()==98,"next step contact starts knockback before normal movement");
             int last = probe.levels.indexOf("Data/Levels/Level0050.dat");
@@ -290,7 +315,7 @@ public final class SessionTest {
             {GameSession lt=new GameSession(archive, save, HOST);boolean seen4=false,seenOther=false;for(int m=0;m<lt.levels.size();m++){lt.load(m);if(lt.level.theme==4){seen4=true;check(lt.levelType.jumpInLift,"theme 4 map allows jump in lift");}else{seenOther=true;check(!lt.levelType.jumpInLift,"other themes block jump in lift");}if(lt.level.theme==1)check(lt.lifts.lifts.isEmpty(),"Lifts=0 maps have no lifts");}check(seen4&&seenOther,"both kinds of maps");}
             // W-13: standing on a vertical lift, the button jumps only on theme 4 (map 33), not on theme 3 (map 21).
             for(int map:new int[]{32,20}){GameSession js=new GameSession(archive, save, HOST);js.load(map);js.combat.foes.clear();LiftWorld.Lift lift=null;for(LiftWorld.Lift x:js.lifts.lifts)if(lift==null&&x.type==2)lift=x;check(lift!=null,"lift fixture on map "+(map+1));
-                js.paused=false;js.heroX=lift.x;js.heroFeet=lift.floor();for(int i=0;i<5;i++)js.step();check(js.onLift,"hero stands on lift, map "+(map+1));float liftFeet=js.heroFeet;js.jumpHeld=true;for(int i=0;i<8;i++)js.step();
+                js.paused=false;js.ground=true;js.heroX=lift.x;js.heroFeet=lift.floor();for(int i=0;i<5;i++)js.step();check(js.onLift,"hero stands on lift, map "+(map+1));float liftFeet=js.heroFeet;js.jumpHeld=true;for(int i=0;i<8;i++)js.step();
                 check((js.heroFeet<liftFeet-10)==(map==32),"jump from lift on map "+(map+1)+" moved "+(liftFeet-js.heroFeet));}
             GameSession bonus = new GameSession(archive, save, HOST);int first=bonus.levels.indexOf("Data/Levels/Level1001.dat"),lastBonus=-1;for(int i=0;i<bonus.levels.size();i++)if(bonus.levels.get(i).matches(".*Level10\\d\\d\\.dat"))lastBonus=i;
             check(first>=0&&lastBonus>first,"bonus maps present");bonus.load(first);bonus.advance();check(!bonus.completed&&bonus.levels.get(bonus.selected).endsWith("Level1002.dat"),"W-16 exit from 1001 loads 1002 as in 0x415510");

@@ -19,7 +19,8 @@ public final class MapBot {
         int done = 0, total = 0;
         try (GogArchive archive = new GogArchive(new File(a[0]))) {
             GameSession s = new GameSession(archive, save, HOST);
-            for (int map = 0; map < s.levels.size(); map++) {
+            int part = a.length > 2 ? Integer.parseInt(a[2]) : 0, parts = a.length > 3 ? Integer.parseInt(a[3]) : 1; // args: archive rounds part parts
+            for (int map = part; map < s.levels.size(); map += parts) {
                 Random r = new Random(map * 7919L); CombatWorld.seed(map);
                 current = map; s.load(map); calm(s); s.paused = false;
                 LinkedHashMap<Long, int[]> cells = new LinkedHashMap<>(); HashMap<Long,Integer> tries = new HashMap<>();

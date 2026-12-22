@@ -297,25 +297,15 @@ public final class GameSession {
         if (paused || overview || completed || level == null) return;
         time += dt;
         if (combat.health <= 0) { finishDeath(); return; }
-        LiftWorld.Lift passenger = null;
-        if (vy >= 0) for (LiftWorld.Lift lift : lifts.lifts) if (lift.supports(centerX(), feetY())) { passenger = lift; break; }
-        onLift = passenger != null;
         lifts.update(dt, heroX, heroFeet);
-        // 0x416002: feet snap to the deck; a horizontal lift carries x without any wall probe.
-        if (passenger != null) {
-            if (passenger.type == 1) heroX = Math.max(16, Math.min(level.width * 64 - 16, heroX + passenger.x - passenger.previousX));
-            heroFeet = Math.max(49, passenger.floor() - 1);
-            ground = true;
-        }
         combat.regenerateEnergy(dt, wizard);
         int contactHealthBefore = combat.health;
         combat.beginHeroStep(dt, heroX, heroFeet, wizard);
         if(combat.health<contactHealthBefore&&combat.health>0)startHitReaction();
         if(combat.health<=0){finishDeath();return;}
-        if (hitStun > 0) knockBack();
-        else if (combat.webbed <= 0) move(dt);
-        else { vy = 0; jump = false; }
-        if (fire) combat.attack(left(), top(), facing, wizard);
+        // 0x40a360: a web (+0x48) skips the state update altogether.
+        if (combat.webbed <= 0) act(); else vy = 0;
+        jump = false;
         combat.viewportX = Math.max(0, Math.min(level.width * 64 - 960, left() - 450));
         combat.viewportY = Math.max(0, Math.min(level.height * 64 - 420, top() - 180));
         combat.viewportWidth = 960;
@@ -323,7 +313,7 @@ public final class GameSession {
         collectItems(true); // Item20 must freeze foes during the collection step.
         combat.updateWorld(dt, heroX, heroFeet);
         if (combat.health < healthBefore && combat.health > 0) startHitReaction();
-        environment.update(dt, left(), top(), combat);
+        environment.update(dt, left(), top(), combat, wizard);
         if (combat.health <= 0) { finishDeath(); return; }
         collectItems(false);
         retryState.awardScoreLife(totalScore());
@@ -337,7 +327,7 @@ public final class GameSession {
     private boolean floor(int column, int row) {
         if (column < 0 || row < 0 || column >= level.width || row >= level.height) return true;
         int[] cell = level.cell(column, row);
-        return cell[0] == 1 || (cell[5] & 0x20) != 0;
+        return cell[0] == 1 || (cell[5] & 0x20) != 0 || (wizard && combat.shield && (cell[5] & 0x400) != 0); // 0x415ce0: the first hero's shield walks on lava
     }
 
     private boolean free(int column, int row) {
@@ -351,19 +341,25 @@ public final class GameSession {
         return free(column, Math.floorDiv(feet, 64)) && free(column, Math.floorDiv(feet - HERO_HEIGHT / 2, 64)) && free(column, Math.floorDiv(feet - HERO_HEIGHT, 64));
     }
 
-    /** Enters the original hit state 5 (0x40b545): no control for 20 steps. */
-    public void startHitReaction() { hitStun = HIT_STEPS; }
-
-    /** Hit state update from 0x40b620: pushed 5 px per step against the facing direction. */
-    private void knockBack() {
-        hitStun--;
-        vy = 0;
+    /** Hit state 5: 20 steps for the first hero (0x40b490, 0x40b5b0), 10 for the second (0x40d420, 0x40d610). Off a ladder the hero faces right. */
+    public void startHitReaction() {
+        hitStun = wizard ? HIT_STEPS : HIT_STEPS / 2;
+        if (climbing) facing = 1;
+        climbing = ground = false;
         rise = 0;
-        jump = false;
-        climbing = false;
-        ground = false;
-        float dx = -facing * HIT_PUSH;
-        if (sideFree(dx)) heroX = Math.max(16, Math.min(level.width * 64 - 16, heroX + dx));
+    }
+
+    /** Hit state 0x40b620: pushed 5 px per step against the facing direction; the last step only starts the fall and 150 steps of immunity. */
+    private void knockBack() {
+        vy = 0;
+        if (--hitStun == 0) { combat.immunity = OriginalClock.seconds(150); return; }
+        sideStep(-facing * HIT_PUSH);
+    }
+
+    private boolean sideStep(int dx) {
+        if (!sideFree(dx)) return false;
+        heroX = Math.max(16, Math.min(level.width * 64 - 16, heroX + dx));
+        return true;
     }
 
     private boolean ladderAt(int column, int pixelY) { return level.ladder(column, Math.floorDiv(pixelY, 64)); }
@@ -373,10 +369,7 @@ public final class GameSession {
         int column = (int) Math.floor(centerX() / 64), feet = (int) feetY();
         boolean water = environment.water;
         int side = water ? WATER_SPEED : WALK_SPEED;
-        jump = false;
         vy = 0;
-        rise = 0;
-        ground = false;
         if (up) {
             if (ladderAt(column, feet - CLIMB_SPEED)) { heroFeet = Math.max(49, heroFeet - CLIMB_SPEED); heroX = column * 64 + 32; }
             else { climbing = false; facing = 1; heroFeet = Math.max(49, Math.floorDiv(feet + 1, 64) * 64 - 1); ground = true; } // 0x415e20
@@ -384,58 +377,105 @@ public final class GameSession {
             if (ladderAt(column, feet + CLIMB_SPEED)) { heroFeet += CLIMB_SPEED; heroX = column * 64 + 32; }
         } else if (right || left) {
             int dx = right ? side : -side;
-            facing = right ? 1 : -1;
-            if (sideFree(dx)) { heroX = Math.max(16, Math.min(level.width * 64 - 16, heroX + dx)); climbing = false; }
+            if (sideFree(dx)) { facing = right ? 1 : -1; sideStep(dx); climbing = false; ground = true; } // state 0
         }
     }
 
-    private void move(float dt) {
-        if (climbing) { climbStep(); return; }
-        // Grabbing happens only from the ground state: up needs the ladder at feet-64 and feet-2 (0x40a7f1), down at feet+2 (0x40a956).
-        int ladderColumn = (int) Math.floor(centerX() / 64), feet = (int) feetY();
-        boolean grabUp = ground && up && ladderAt(ladderColumn, feet - 64) && ladderAt(ladderColumn, feet - 2);
-        boolean grabDown = ground && !grabUp && down && ladderAt(ladderColumn, feet + 2);
-        if (grabUp || grabDown) {
-            heroFeet = Math.max(49, heroFeet + (grabUp ? -CLIMB_SPEED : CLIMB_SPEED));
-            heroX = ladderColumn * 64 + 32;
-            climbing = true;
-            ground = false;
-            jump = false;
-            vy = 0;
-            rise = 0;
-            return;
-        }
-        // Original movement is constant pixels per step: 0x40a6ed walk, 0x40aa56 rise, 0x40ae12 fall.
-        boolean water = environment.water;
-        float walk = (water ? WATER_SPEED : WALK_SPEED) * OriginalClock.HZ, vertical = (water ? WATER_SPEED : AIR_SPEED) * OriginalClock.HZ;
-        float vx = right ? walk : left ? -walk : 0;
-        if (vx != 0) facing = vx > 0 ? 1 : -1;
-        // Holding the button jumps again on landing (0x40a8b0).
-        // 0x40a8d9: a ladder overhead takes the button; 0x40a8fa: a lift blocks jumping unless the Jump in lift option is set.
-        if ((jump || jumpHeld) && ground && !ladderAt(ladderColumn, feet - 64) && !(onLift && !levelType.jumpInLift)) { rise = JUMP_HEIGHT; ground = false; }
-        jump = false;
-        if (!jumpHeld) rise = 0;
-        // The second hero moves faster while rising (0x40c95e..0x40c9c4).
-        if (!wizard && rise > 0 && vx != 0) vx = Math.signum(vx) * (water ? 3 : 4) * OriginalClock.HZ;
-        float nx = heroX + vx * dt;
-        if (vx != 0 && !sideFree(vx * dt)) nx = heroX;
-        if (rise > 0 && !free((int) Math.floor(centerX() / 64), Math.floorDiv((int) feetY() - HERO_HEIGHT, 64))) rise = 0;
-        if (rise > 0) for (LiftWorld.Lift lift : lifts.lifts) if (lift.blocksRise(centerX(), feetY())) rise = 0;
-        heroX = Math.max(16, Math.min(level.width * 64 - 16, nx));
-        if (rise > 0) { vy = -vertical; rise -= vertical * dt; }
-        else vy = vertical;
-        float ny = heroFeet + vy * dt;
+    /** Hero state switch 0x40a360 / 0x40c170. The state is held in hitStun (5), climbing (2), ground (0), rise (1); none of them means falling (3). */
+    private void act() {
+        if (hitStun > 0) knockBack();
+        else if (climbing) climbStep();
+        else if (ground) groundStep();
+        else if (rise > 0) riseStep();
+        else fallStep();
+    }
+
+    /** 0x40af10 / 0x40d680, called by the ground, rise and fall states only. Returns true while the button is down. */
+    private boolean cast() {
+        if (fire) combat.attack(left(), top(), facing, wizard);
+        return fire;
+    }
+
+    /** 0x415e60 with argument 0: within 4 px of a deck the feet snap to it and a horizontal lift carries the hero without a wall probe. */
+    private boolean board(LiftWorld.Lift lift) {
+        heroFeet = Math.max(49, lift.floor() - 1);
+        if (lift.type == 1) heroX = Math.max(16, Math.min(level.width * 64 - 16, heroX + lift.x - lift.previousX));
+        return true;
+    }
+    private boolean onDeck() {
+        onLift = false;
+        for (LiftWorld.Lift lift : lifts.lifts) if (lift.supports(centerX(), feetY())) return onLift = board(lift);
+        return false;
+    }
+
+    /** 0x415ce0: either point at centre +/- width/8 one pixel below the feet. */
+    private boolean onFloor() {
+        int row = Math.floorDiv((int) feetY() + 1, 64), reach = HERO_WIDTH / 8;
+        return floor((int) Math.floor((centerX() + reach) / 64), row) || floor((int) Math.floor((centerX() - reach) / 64), row);
+    }
+
+    /** 0x4158f0. */
+    private boolean ladder(int offset) { return ladderAt((int) Math.floor(centerX() / 64), (int) feetY() + offset); }
+
+    private void grabLadder(int dy) {
+        heroX = (int) Math.floor(centerX() / 64) * 64 + 32;
+        heroFeet = Math.max(49, heroFeet + dy);
+        climbing = true;
         ground = false;
-        if (vy >= 0) {
-            int r = (int) ((ny + 1) / 64), reach = HERO_WIDTH / 8;
-            int leftColumn = (int) Math.floor((centerX() - reach) / 64), rightColumn = (int) Math.floor((centerX() + reach) / 64);
-            if (floor(leftColumn, r) || floor(rightColumn, r)) { ny = r * 64 - 1; vy = 0; ground = true; }
+    }
+
+    /** State 0, 0x40a5d0 / 0x40c430: a ladder one pixel below the feet also supports the hero. */
+    private void groundStep() {
+        vy = 0;
+        boolean deck = onDeck(), solid = onFloor();
+        if (!deck && !solid && !ladder(1)) { ground = false; return; }
+        boolean attacking = cast(), water = environment.water;
+        if (attacking && !wizard) return; // 0x40c430: the second hero stands still while the attack button is down
+        if (right || left) {
+            int before = facing;
+            facing = right ? 1 : -1;
+            if (facing == before) sideStep(facing * (water ? WATER_SPEED : WALK_SPEED)); // turning takes a step of its own
         }
-        if (vy >= 0) for (LiftWorld.Lift lift : lifts.lifts) {
-            float floor = lift.floor();
-            if (lift.supports(centerX(), ny)) { ny = floor - 1; vy = 0; ground = true; }
+        if (up && ladder(-64) && ladder(-CLIMB_SPEED)) grabLadder(-CLIMB_SPEED);
+        // Holding the button jumps again on landing; a ladder overhead takes it, a lift blocks it unless "Jump in lift" is set.
+        if ((jump || jumpHeld) && !ladder(-64) && (solid || deck || ladder(1)) && !(onLift && !levelType.jumpInLift)) {
+            climbing = ground = false;
+            rise = !wizard && water && combat.shield ? JUMP_HEIGHT * 3 : JUMP_HEIGHT; // 0x40c430
         }
-        heroFeet = Math.max(49, Math.min(level.height * 64 - 1, ny));
+        if (down && ladder(CLIMB_SPEED)) { rise = 0; grabLadder(CLIMB_SPEED); }
+    }
+
+    /** State 1, 0x40aa00 / 0x40c8b0. */
+    private void riseStep() {
+        cast();
+        boolean water = environment.water;
+        int vertical = water ? WATER_SPEED : AIR_SPEED, side = (wizard ? 3 : 4) - (water ? 1 : 0);
+        boolean blocked = !jumpHeld || !free((int) Math.floor(centerX() / 64), Math.floorDiv((int) feetY() - HERO_HEIGHT, 64));
+        // 0x415e60 with argument 1: a vertical cabin stops the head, a horizontal deck takes the feet.
+        if (!blocked) for (LiftWorld.Lift lift : lifts.lifts) {
+            if (lift.type == 2 ? lift.blocksRise(centerX(), feetY()) : lift.supports(centerX(), feetY()) && board(lift)) { blocked = true; break; }
+        }
+        if (blocked) { rise = 0; vy = 0; return; }
+        vy = -vertical * OriginalClock.HZ;
+        heroFeet = Math.max(49, heroFeet - vertical);
+        rise = Math.max(0, rise - vertical);
+        if ((right || left) && sideStep(right ? side : -side)) facing = right ? 1 : -1;
+    }
+
+    /** State 3, 0x40adf0 / 0x40cca0: the landing step has no sideways movement. */
+    private void fallStep() {
+        cast();
+        boolean water = environment.water;
+        int vertical = water ? WATER_SPEED : AIR_SPEED;
+        vy = vertical * OriginalClock.HZ;
+        heroFeet += vertical;
+        if (onFloor()) { heroFeet = Math.floorDiv((int) heroFeet + 1, 64) * 64 - 1; ground = true; vy = 0; }
+        else if (onDeck()) { ground = true; vy = 0; }
+        else if (right || left) {
+            facing = right ? 1 : -1;
+            sideStep(facing * (water ? WATER_SPEED : WALK_SPEED));
+        }
+        heroFeet = Math.max(49, Math.min(level.height * 64 - 1, heroFeet));
     }
 
     private void collectItems(boolean freezeOnly) {

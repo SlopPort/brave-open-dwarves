@@ -118,7 +118,7 @@ Wymaga B-01 przed dalszą fizyką.
 - [x] F-21 Odpychanie: implementacja i blokada sterowania (EXE, `0x40b620`)
 - [x] F-22 Woda: plusk `0x40b7bb` jako zdarzenie (EXE; licznik zdarzeń, bez dźwięku)
 - [x] F-23 Woda: utrata osłony — implementacja `combat.shield=false` w `EnvironmentWorld`, commit `73aaf71`, komentarz EXE `0x40b85a`. Brak osobnej asercji tej reakcji w `EnvironmentTest`; zgodność dla drugiego bohatera wymaga sprawdzenia.
-- [ ] F-24 Stany aktora 0–4 w `GameSession` zamiast `climbing` i `rise` — częściowo: EXE `0x40a360` przełącza +0x24 (0 ziemia `0x40a5d0`, 1 wznoszenie `0x40aa00`, 2 drabina `0x40ab50`, 3 spadanie `0x40adf0`, 4 śmierć, 5 trafienie `0x40b620`); `GameSession.actorState()` wylicza ten stan z pól portu, test w `SessionTest`. Zostaje zastąpienie pól jednym stanem i zapis.
+- [x] F-24 Stany aktora 0–5 — ruch bohatera przepisany na funkcje stanów EXE (`groundStep`, `riseStep`, `climbStep`, `fallStep`, `knockBack`; oba bohaterowie). Stan trzymają pola `hitStun`/`climbing`/`ground`/`rise`, więc zapis v28 bez zmian; opis różnic w `analysis/FORMAT.md`. Testy w `SessionTest`, Huawei 312 PASS (0.39.1).
 - [x] F-25 Stan skoku w zapisie (zapis v13)
 - [x] F-26 `ReachReport`: windy jako połączenia (41/55, model przybliżony)
 - [x] F-27 `ReachReport`: drzwi i klucze w kolejności (42/55; drzwi wyjścia to jedyna blokada kluczami)

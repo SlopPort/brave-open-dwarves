@@ -827,3 +827,17 @@ W-04d / W-20: `0x417ef0` (przedmiot 34 przez `0x4162b0` przypadek 0x22 oraz kod 
 ## Winda pionowa nad bohaterem (`0x417aa0`)
 
 `0x414b40` przed krokiem w dół woła `0x417aa0`: jeśli bohater (środek ± szerokość/4 w kabinie ± 32 px) ma stopy 0..69 px poniżej pokładu, winda zawraca i czeka 2000 ms. Krok w górę tego nie sprawdza. Port: `LiftWorld.update(dt, heroX, heroFeet)`, test w `LiftTest`.
+
+## F-24: maszyna stanów bohatera (0.39.1)
+
+`0x40a360` (pierwszy) i `0x40c170` (drugi bohater) wołają co takt jedną funkcję według +0x24; pajęczyna (+0x48) pomija ją całkowicie. Różnice usunięte w porcie:
+
+- Ziemia (`0x40a5d0`, `0x40c430`): podparciem jest też drabina 1 px pod stopami. Zmiana kierunku zajmuje takt bez kroku. Takt skoku tylko zmienia stan (budżet 0x78).
+- Wznoszenie (`0x40aa00`, `0x40c8b0`): puszczenie przycisku, sufit lub kabina tylko zmieniają stan na spadanie. Pozioma winda łapie stopy także przy wznoszeniu.
+- Spadanie (`0x40adf0`, `0x40cca0`): takt lądowania bez ruchu w bok.
+- Atak (`0x40af10`, `0x40d680`) tylko z ziemi, wznoszenia i spadania; nie na drabinie ani po trafieniu. Drugi bohater nie rusza się po ziemi, gdy trzyma atak.
+- Trafienie: 20 taktów u pierwszego, 10 u drugiego bohatera; ostatni bez pchnięcia, potem 0x96 taktów nietykalności. Trafiony na drabinie patrzy w prawo.
+- Winda przenosi bohatera tylko w stanach ziemia i spadanie, nie na drabinie ani po trafieniu.
+- `0x415ce0`: tarcza pierwszego bohatera daje oparcie na polach 0x400. `0x40b6f0`: woda kończy tarczę tylko pierwszego; drugi z tarczą nie traci zdrowia, a jego skok w wodzie ma budżet ×3.
+
+Nieprzeniesione: `0x40a5d0` sprawdza śmierć dopiero w stanie ziemi, port kończy próbę od razu przy zdrowiu 0.
