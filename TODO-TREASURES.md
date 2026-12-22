@@ -14,10 +14,10 @@ Stan na 2026-12-22. Gra bliska części pierwszej: 100 map i 5 dodatkowych w tym
 
 - [x] X-01 Archiwum otwiera się obecnym czytnikiem, 724 pliki
 - [x] X-02 Wszystkie 105 map czyta `OriginalLevel` bez zmian (sprawdzone jednorazowo)
-- [ ] X-03 Stały test: wszystkie mapy, grafiki i opisy z `Gnomes.dat` tej gry
-- [ ] X-04 Porównanie map z częścią pierwszą: nowe kafle, przedmioty, znaczniki i typy stworów
-- [ ] X-05 Obrazy BMP i JPG, przezroczystość, odbicie w poziomie
-- [ ] X-06 Czytnik `creature.ini` i 27 plików `Bullets/*.ini`: klatki, czasy, rozmiary
+- [x] X-03 Stały test: wszystkie mapy, grafiki BMP i PCX oraz opisy animacji (`TreasuresDataTest`)
+- [x] X-04 Porównanie map z częścią pierwszą: te same stwory, motywy i znaczniki. Nowe: rodzaje kafli 6 i 54, bity 26 i 28 w polu 4 komórki, przedmioty 12, 14, 17, 18, 19, 143, 174, 188. Znaczenie do ustalenia w X-09
+- [ ] X-05 Obrazy: BMP z przezroczystością gotowe (`BmpImage`); zostaje JPG na telefonie i odbicie w poziomie
+- [x] X-06 Czytnik `creature.ini`, 27 plików `Bullets/*.ini` i `Items/*.anm`: klatki, czasy, rozmiary (`SpriteScript`). `bt_boss_worm.ini` i `bt_flamethrower.ini` wskazują nieistniejące obrazy, ale program nie wymienia tych plików
 - [ ] X-07 Czcionki `.fnt`, teksty `str_eng.txt`, `LevelType` z nowymi polami `Lift animation frames` i `Light freq`
 - [ ] X-08 Dekompilacja programu i tabela pokrycia funkcji, jak w części pierwszej
 - [ ] X-09 Lista różnic zasad względem części pierwszej, każda z adresem w programie
