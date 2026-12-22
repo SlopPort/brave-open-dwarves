@@ -5,7 +5,7 @@ import java.io.IOException;
 public final class OriginalLevel {
     public final int width,height,spawnX,spawnY,exitX,exitY,theme;
     public final int[][] cells; public final Item[] items; public final Marker[] markers; public final Enemy[] enemies; public final byte[] trailer;
-    public static final class Item {public final int type,x,y,unknown; public boolean taken; Item(byte[] b,int p){type=GogArchive.le16(b,p);x=GogArchive.le16(b,p+2);y=GogArchive.le16(b,p+4);unknown=GogArchive.le32(b,p+6);}}
+    public static final class Item {public final int type,x,y,unknown; public boolean taken; Item(byte[] b,int p){type=ItemRules.loadedType(GogArchive.le16(b,p));x=GogArchive.le16(b,p+2);y=GogArchive.le16(b,p+4);unknown=GogArchive.le32(b,p+6);}}
     public static final class Enemy {public final int type,flags,x,y;Enemy(byte[] b,int p){type=GogArchive.le16(b,p);flags=GogArchive.le16(b,p+2);x=GogArchive.le16(b,p+4);y=GogArchive.le16(b,p+6);}}
     public static final class Marker {public final int type,x,y;Marker(byte[] b,int p){type=GogArchive.le16(b,p);x=GogArchive.le16(b,p+2);y=GogArchive.le16(b,p+4);}}
     public OriginalLevel(byte[] b) throws IOException {

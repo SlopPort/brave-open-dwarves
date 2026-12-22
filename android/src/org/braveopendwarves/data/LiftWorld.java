@@ -9,16 +9,16 @@ public final class LiftWorld {
     public static final class Lift {
         public final int type,column,row;
         public float x,y,previousX,previousY,wait=(2000+CombatWorld.randomBelow(8000))/1000f,clock;
-        public int direction=1,phase;
+        public int direction=1,phase,heroWidth=GameSession.HERO_WIDTH;
         Lift(OriginalLevel.Marker m){type=m.type;column=m.x;row=m.y;x=column*64+32;y=type==1?(row+1)*64-1:(row+3)*64;previousX=x;previousY=y;}
         public float floor(){return y+(type==1?32:0);}
         public int halfWidth(){return type==1?48:32;}
         /** 0x415f75: either point at centre +/- width/4 inside the cabin. */
-        public boolean overlaps(float center){int reach=GameSession.HERO_WIDTH/4;float a=center-reach,b=center+reach;return (a>=x-halfWidth()&&a<x+halfWidth())||(b>=x-halfWidth()&&b<x+halfWidth());}
+        public boolean overlaps(float center){int reach=heroWidth/4;float a=center-reach,b=center+reach;return (a>=x-halfWidth()&&a<x+halfWidth())||(b>=x-halfWidth()&&b<x+halfWidth());}
         /** 0x415fdc: feet within 4 px of the deck. */
         public boolean supports(float center,float feet){return overlaps(center)&&Math.abs(floor()-feet)<4;}
         /** 0x416060: a vertical cabin ahead of the hero blocks sideways movement. */
-        public boolean blocksSide(float center,float feet,int facing){return blocksSide(center,feet,facing,GameSession.HERO_WIDTH,GameSession.HERO_HEIGHT);}
+        public boolean blocksSide(float center,float feet,int facing){return blocksSide(center,feet,facing,heroWidth,GameSession.HERO_HEIGHT);}
         public boolean blocksSide(float center,float feet,int facing,int width,int height){float d=(facing>0?x-center:center-x);return type==2&&y>=feet-height&&y<feet-5&&d>=0&&d<width/2+32;}
         /** 0x415fb2: a vertical cabin stops a rising head. */
         public boolean blocksRise(float center,float feet){float d=feet-floor();return type==2&&overlaps(center)&&d>=10&&d<80;}

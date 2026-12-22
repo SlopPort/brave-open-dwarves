@@ -86,7 +86,7 @@ public final class OriginalGameView extends View {
             if((cell[5]&0x800)!=0)tile(c,animate,door.tile(cell[5],time),64,col*64,r*64);
         }
         drawLifts(c,false);
-        for(OriginalLevel.Item item:level.items)if(!item.taken&&item.type>=1&&item.type<=100)tile(c,items,item.type-1,32,item.x-16,item.y-16);
+        for(OriginalLevel.Item item:level.items)if(!item.taken&&item.type>=1&&item.type<=100)tile(c,items,ItemRules.sheetIndex(item.type,(long)Math.floor(session.time*OriginalClock.HZ),blinkRandom.nextInt(3)),32,item.x,item.y-10); // 0x41fe60
         for(CombatWorld.Foe enemy:combat.foes)if(enemy.hp>0||enemy.type==4||enemy.type==5||enemy.type==8||enemy.type==9||enemy.type==10||enemy.type==11||enemy.type==12){
             if(enemy.type==8||enemy.type==9||enemy.type==10||enemy.type==11||enemy.type==12){
                 String sequence=(enemy.hp<=0?"Dead":enemy.attackTime>0?(enemy.type==10?"Kick":"Attack"):(enemy.type==10&&enemy.vy>1?"Fall":"Walk"))+(enemy.direction>0?"Right":"Left");

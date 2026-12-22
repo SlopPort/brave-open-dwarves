@@ -841,3 +841,10 @@ W-04d / W-20: `0x417ef0` (przedmiot 34 przez `0x4162b0` przypadek 0x22 oraz kod 
 - `0x415ce0`: tarcza pierwszego bohatera daje oparcie na polach 0x400. `0x40b6f0`: woda kończy tarczę tylko pierwszego; drugi z tarczą nie traci zdrowia, a jego skok w wodzie ma budżet ×3.
 
 Nieprzeniesione: `0x40a5d0` sprawdza śmierć dopiero w stanie ziemi, port kończy próbę od razu przy zdrowiu 0.
+
+## Przedmioty: nazwy z mapy, zasięg i rysowanie (0.39.2)
+
+- `0x412c70` zamienia typ przed utworzeniem przedmiotu: 69..74 i 84..89 → 1..6, 75..78 i 95..98 → 55..58, 27 → brak przedmiotu (31 sztuk w mapach). Dotyczy to typów 70, 71 i 88, które wcześniej opisano błędnie jako „poza tabelą”; poza tabelą zostają 79, 162 i 182.
+- Współrzędne przedmiotu to lewy górny róg, nie środek. `0x4161b0` podnosi, gdy |bohater x − (x+16)| < szerokość/2 − 4 oraz 0 ≤ stopy − (y+16) < wysokość + 6. Port traktował (x, y) jako środek, przez co klucz na mapie 3 był nieosiągalny.
+- Rozmiar bohatera (argument 0): pierwszy 70×75 (`0x40a300`, `0x40a330`), drugi 80×75 (`0x40c110`, `0x40c140`). Port używał 70 dla obu.
+- `0x41fe60` rysuje w (x, y−10) z arkusza po 20 komórek w wierszu. Kule 55..58 zmieniają wiersz co 8 jednostek licznika według 0,1,2,1 (`0x49ee68`); klucze 41..43 losują wiersz 0..2 przy każdym rysowaniu. Jednostka licznika nie jest potwierdzona; port używa taktów 75 Hz. Wariant dla typów 1..6 z polem +0x0c == 1 (`0x49ee60`) nie jest przeniesiony: przedmioty z mapy mają tam 0.

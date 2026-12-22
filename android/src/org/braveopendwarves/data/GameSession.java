@@ -21,7 +21,7 @@ public final class GameSession {
     /** Pixels per original step; jump height is a pixel budget set at 0x40a920. */
     public static final int WALK_SPEED = 3, AIR_SPEED = 4, WATER_SPEED = 2, CLIMB_SPEED = 2, JUMP_HEIGHT = 120;
     /** Hero collision size from 0x40a300/0x40a330. */
-    public static final int HERO_WIDTH = 70, HERO_HEIGHT = 75;
+    public static final int HERO_WIDTH = 70, SECOND_HERO_WIDTH = 80, HERO_HEIGHT = 75; // 0x40a300, 0x40c110; 0x40a330, 0x40c140
     public static final int HIT_STEPS = 20, HIT_PUSH = 5;
     /** Gnomes.ini option read at 0x417436; the original default is off. */
     /** W-13: LevelType<theme>.ini of the loaded map ("Jump in lift" is 1 only for theme 4). */
@@ -78,6 +78,7 @@ public final class GameSession {
     /** Top-left of the port hero box, for callers not yet moved to F-02 coordinates (F-03, F-04). */
     /** F-24: EXE actor state +0x24 dispatched by 0x40a360: 0 ground 0x40a5d0, 1 rise 0x40aa00, 2 ladder 0x40ab50, 3 fall 0x40adf0, 4 dead, 5 hit 0x40b620. Derived from the port fields. */
     public int actorState() { return combat.health <= 0 ? 4 : hitStun > 0 ? 5 : climbing ? 2 : rise > 0 ? 1 : ground ? 0 : 3; }
+    public int heroWidth() { return wizard ? HERO_WIDTH : SECOND_HERO_WIDTH; }
     public float left() { return heroX - 16; }
     public float top() { return heroFeet - 49; }
 
@@ -297,6 +298,7 @@ public final class GameSession {
         if (paused || overview || completed || level == null) return;
         time += dt;
         if (combat.health <= 0) { finishDeath(); return; }
+        for (LiftWorld.Lift lift : lifts.lifts) lift.heroWidth = heroWidth();
         lifts.update(dt, heroX, heroFeet);
         combat.regenerateEnergy(dt, wizard);
         int contactHealthBefore = combat.health;
@@ -337,7 +339,7 @@ public final class GameSession {
     /** Side probe from 0x415980/0x415ae0: feet, middle and head at 3/8 of the width from the center. */
     private boolean sideFree(float dx) {
         for (LiftWorld.Lift lift : lifts.lifts) if (lift.blocksSide(centerX(), feetY(), facing)) return false;
-        int column = (int) Math.floor((centerX() + dx + Math.signum(dx) * (HERO_WIDTH * 3 / 8)) / 64), feet = (int) feetY();
+        int column = (int) Math.floor((centerX() + dx + Math.signum(dx) * (heroWidth() * 3 / 8)) / 64), feet = (int) feetY();
         return free(column, Math.floorDiv(feet, 64)) && free(column, Math.floorDiv(feet - HERO_HEIGHT / 2, 64)) && free(column, Math.floorDiv(feet - HERO_HEIGHT, 64));
     }
 
@@ -410,7 +412,7 @@ public final class GameSession {
 
     /** 0x415ce0: either point at centre +/- width/8 one pixel below the feet. */
     private boolean onFloor() {
-        int row = Math.floorDiv((int) feetY() + 1, 64), reach = HERO_WIDTH / 8;
+        int row = Math.floorDiv((int) feetY() + 1, 64), reach = heroWidth() / 8;
         return floor((int) Math.floor((centerX() + reach) / 64), row) || floor((int) Math.floor((centerX() - reach) / 64), row);
     }
 
@@ -481,7 +483,7 @@ public final class GameSession {
     private void collectItems(boolean freezeOnly) {
         for (OriginalLevel.Item item : level.items) {
             if ((item.type==20)!=freezeOnly) continue;
-            if (item.taken || Math.abs(item.x - heroX) >= 25 || Math.abs(item.y - (heroFeet - 24)) >= 35 || !ItemRules.supported(item.type)) continue;
+            if (item.taken || !ItemRules.inReach(item.x, item.y, heroX, heroFeet, heroWidth()) || !ItemRules.supported(item.type)) continue;
             item.taken = true;
             treasure++;
             if(item.type==51&&retryState.lives<Integer.MAX_VALUE)retryState.lives++;
