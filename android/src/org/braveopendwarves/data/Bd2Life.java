@@ -30,14 +30,14 @@ public final class Bd2Life {
 
     public static final class Shot {
         public final Bd2Catalog.Weapon weapon; public final Clip clip; public float x, y; public boolean invisible;
-        final int side, width, height; boolean solid, through; float angle, speed, range, strength, vx, vy, base, first; int count, life, turn, state, mode, kind, way; long hit = -1; String effect; Shot core;
+        final int side, width, height; boolean solid, through; float angle, speed, range, strength, vx, vy, base, first; int count, life, turn, state, mode, kind, way; long hit = -1; String effect; Shot core; boolean caught;
         Shot(Bd2Catalog.Weapon w, Clip c, int side, float x, float y, int angle) {
             weapon = w; clip = c; this.side = side; this.x = x; this.y = y; this.angle = (angle % 360 + 360) % 360; width = c.script.width; height = c.script.height; solid = w.solid; through = w.throughWalls; invisible = w.invisible;
             speed = (w.speed == 0 ? 1 : w.speed) * .5f; range = w.range; strength = w.strength; turn = w.movementValues[0]; life = (int) (range / (speed + speed)); effect = w.hitEffect == null ? "" : w.hitEffect.split(",")[0].trim();
         }
     }
     public static final class Beast {
-        public final int type; public int x, y, facing; public float health; public final Clip clip; final Belt belt; public boolean gone;
+        public final int type; public int x, y, facing; public float health; public final Clip clip; final Belt belt; public boolean gone; int side = 1;
         final int width, height, startX, startY, startFacing; final float most; final boolean boss, summoned; long until, back, toggle, lastTurn = -1000000;
         int state, saved, home, slot, reach, falling, alert, tx, ty, fx, fy, lastX, lastY, stairsWay = 4, stairsSlope = 4, anchorX, anchorY; float speed = 2, kept, fast, base = 2, lift; final float jump = 160;
         boolean alive = true, go = true, striking, ready = true;
@@ -72,7 +72,7 @@ public final class Bd2Life {
         Belt b = belts.get(type); if (b != null) return b; b = new Belt(); String n = folder(type) + "Defweapon.ini";
         if (source.contains(n)) for (Bd2Script.Block k : new Bd2Script(source.read(n)).all("DEFAULT_WEAPON")) {
             b.x = k.number("OFFSETX", 0); b.y = k.number("OFFSETY", 0);
-            for (int i = 0; i < 6; i++) { String s = k.text("SLOT" + (i + 1)); if (s == null) continue; b.slots[i] = catalog.weapons.get(s.split(",")[0].trim().toLowerCase(Locale.ROOT) + (k.number("SLOT" + (i + 1), 1, 1) - 1)); }
+            for (int i = 0; i < 6; i++) { String s = k.text("SLOT" + (i + 1)); if (s == null) continue; b.slots[i] = catalog.weapons.get(s.split(",")[0].trim().toLowerCase(Locale.ROOT) + (Math.max(0, k.number("SLOT" + (i + 1), 1, 1) - 1))); }
         }
         belts.put(type, b); return b;
     }
@@ -167,28 +167,36 @@ public final class Bd2Life {
     private void turn(Beast b) { if (b.lastTurn + 500 < now() && b.facing < 2) { b.facing ^= 1; b.lastTurn = now(); } }
     /** B0x413800 */
     private boolean blocked(int x, int y, int tx, int ty) { int n = (int) Math.sqrt((tx - x) * (tx - x) + (ty - y) * (ty - y)); for (int i = 0; i < n; i += 4) { int py = y + (ty - y) * i / n; if (py < 0 || solid(x + (tx - x) * i / n, py)) return true; } return false; }
-    private int distance(Beast b) { int dx = world.x - b.x, dy = world.y - b.y; return (int) Math.sqrt(dx * dx + dy * dy); }
+    private int distance(Beast b) { int dx = px - b.x, dy = py - b.y; return (int) Math.sqrt(dx * dx + dy * dy); }
     /** B0x4138c0, B0x416ae0 */
     private boolean sees(Beast b) {
-        if (world.state == Bd2World.DEAD) return false; int middle = world.y - Bd2World.BODY_HEIGHT / 2;
+        if (!seen) return false; int middle = py - ph / 2;
         if (b.type == 20) { b.moving = b.go; int a = angle(b, 0, -b.height / 2, 0, -b.height); if (!(b.facing == 1 ? a >= 15 && a < 45 : a >= 135 && a < 165)) return distance(b) < 50; }
-        if (b.aims) return !blocked(b.x, Math.max(0, b.y - b.height / 2), world.x, Math.max(0, middle));
+        if (b.aims) return !blocked(b.x, Math.max(0, b.y - b.height / 2), px, Math.max(0, middle));
         int top = b.y - b.height, bottom = b.y, left = b.x, right = b.x; if (b.facing == 0) left -= WIDTH; else if (b.facing == 1) right += WIDTH; else if (b.facing == 3) { top = b.y; bottom = b.y + HEIGHT; left -= b.width; right += b.width; } else return false;
-        if (Math.min(right, world.x + Bd2World.BODY_WIDTH / 2) < Math.max(left, world.x - Bd2World.BODY_WIDTH / 2) || Math.min(bottom, world.y) < Math.max(top, world.y - Bd2World.BODY_HEIGHT)) return false;
-        return !b.walks || !blocked(b.x, b.y - b.height / 2, world.x, middle) && !blocked(b.x, b.y, world.x, middle);
+        if (Math.min(right, px + pw / 2) < Math.max(left, px - pw / 2) || Math.min(bottom, py) < Math.max(top, py - ph)) return false;
+        return !b.walks || !blocked(b.x, b.y - b.height / 2, px, middle) && !blocked(b.x, b.y, px, middle);
     }
-    private int angle(Beast b, int fx, int fy, int tx, int ty) { return ((int) Math.toDegrees(Math.atan2(world.y + ty - b.y - fy, world.x + tx - b.x - fx)) + 360) % 360; }
-    private int toward(Beast b) { return b.x < world.x ? 1 : 0; }
+    private int angle(Beast b, int fx, int fy, int tx, int ty) { return ((int) Math.toDegrees(Math.atan2(py + ty - b.y - fy, px + tx - b.x - fx)) + 360) % 360; }
+    private int toward(Beast b) { return b.x < px ? 1 : 0; }
 
     // ---- creatures ----
-    private boolean alarmed(int type) { for (Beast b : beasts) if (b.alive && b.type == type && b.alert == 2) return true; return false; }
+    /** B0x409c30, B0x409f30: whom the creature is after; the hero's helpers and the others hunt each other. */
+    private int px, py, ph, pw; private boolean seen;
+    private void look(Beast b) {
+        Beast best = null; float d = 1e12f; seen = b.side != 0 && world.state != Bd2World.DEAD; px = world.x; py = world.y; ph = Bd2World.BODY_HEIGHT; pw = Bd2World.BODY_WIDTH; if (seen) d = square(world.x - b.x, world.y - b.y);
+        for (Beast o : beasts) if (o.alive && o.side != b.side && square(o.x - b.x, o.y - b.y) < d) { d = square(o.x - b.x, o.y - b.y); best = o; }
+        if (best != null) { seen = true; px = best.x; py = best.y; ph = best.height; pw = best.width; }
+    }
+    private static float square(float x, float y) { return x * x + y * y; }
+    private boolean alarmed(int type, int side) { if (world.silence) return false; for (Beast b : beasts) if (b.alive && b.side == side && b.type == type && b.alert == 2) return true; return false; }
     /** B0x412d90: one which has seen the hero wakes the others of its kind. */
-    private void alarm(Beast by) { for (Beast b : beasts) if (b.alive && b.type == by.type && b != by && b.alert < 1) { b.alert = 1; b.speed = by.fast; aim(b); } }
+    private void alarm(Beast by) { if (world.silence) return; for (Beast b : beasts) if (b.alive && b.side == by.side && b.type == by.type && b != by && b.alert < 1) { b.alert = 1; b.speed = by.fast; aim(b); } }
     /** B0x412df0: the next point of a flight; near the hero when somebody of the kind sees the hero. */
     private void aim(Beast b) {
-        boolean hunt = b.alert > 0 && world.state != Bd2World.DEAD && alarmed(b.type); int left = 1000;
+        boolean hunt = b.alert > 0 && seen && alarmed(b.type, b.side); int left = 1000;
         while (left-- > 0) {
-            if (hunt) { b.tx = Math.max(50, Math.min(750, world.x - 100 + roll(200))); b.ty = Math.max(50, Math.min(494, world.y - Bd2World.BODY_HEIGHT / 2 - 100 + roll(200))); if (b.tx != b.x && b.ty != b.y && !wet(b.tx, b.ty) && !solid(b.tx, b.ty)) break; continue; }
+            if (hunt) { b.tx = Math.max(50, Math.min(750, px - 100 + roll(200))); b.ty = Math.max(50, Math.min(494, py - ph / 2 - 100 + roll(200))); if (b.tx != b.x && b.ty != b.y && !wet(b.tx, b.ty) && !solid(b.tx, b.ty)) break; continue; }
             b.tx = roll(700) + 50; b.ty = roll(444) + 50; if (solid(b.tx, b.ty) || wet(b.tx, b.ty)) continue; if (b.tx == b.x || b.ty == b.y) continue;
             if (!b.perches || b.alert == 0) break; // bats look for a ceiling to hang from
             while (b.ty >= 0 && !solid(b.tx, b.ty)) b.ty -= CELL; if (b.ty < 0) continue; while (b.ty < HEIGHT && solid(b.tx, b.ty)) b.ty++; if (b.ty < HEIGHT) { b.ty += b.height; break; }
@@ -205,11 +213,11 @@ public final class Bd2Life {
     }
     /** What each kind does before the common part. */
     private void before(Beast b) throws IOException {
-        boolean hero = world.state != Bd2World.DEAD; if (b.state == DEAD) return;
+        if (b.state == DEAD) return; look(b); boolean hero = seen;
         switch (b.type) {
             case 6: // B0x415be0
                 if (b.alive) {
-                    boolean alarm = alarmed(6);
+                    boolean alarm = alarmed(6, b.side);
                     if (b.alert > 0 && arrived(b)) { aim(b); if (!alarm && (b.y <= b.height || solid(b.x, b.y - b.height) || solid(b.x, b.y - b.height - 1))) { b.alert = -1; b.speed = 0; } }
                     if (hero && distance(b) < 200) { if (b.alert < 1) world.sounds.add("Creatures.Bat"); if (b.alert < 2) { b.alert = 2; aim(b); } b.speed = b.fast; b.alert = 2; alarm(b); } else if (b.alert == 2) b.alert = 1;
                 }
@@ -225,7 +233,7 @@ public final class Bd2Life {
             case 11: // B0x418120
                 if (b.state == IDLE) b.state = b.saved;
                 if (b.state == GROUND) { if (grounded(b, 0) || b.y >= HEIGHT - 1) b.facing = 2; if (b.y < b.anchorY) { b.y = b.anchorY; b.state = THREAD; b.facing = 3; } }
-                else if (b.state == THREAD) { b.anchorX = b.x; b.anchorY = b.y; b.facing = 3; if (hero && sees(b) && !blocked(b.x, b.y, world.x, world.y - Bd2World.BODY_HEIGHT / 2)) { b.state = GROUND; world.sounds.add("Creatures.Spider"); } }
+                else if (b.state == THREAD) { b.anchorX = b.x; b.anchorY = b.y; b.facing = 3; if (hero && sees(b) && !blocked(b.x, b.y, px, py - ph / 2)) { b.state = GROUND; world.sounds.add("Creatures.Spider"); } }
                 straight(b); break;
             case 12: if (hero) b.speed = b.go && !b.striking ? 2 : 0; break; // B0x418070
             case 13: // B0x4163b0
@@ -238,17 +246,19 @@ public final class Bd2Life {
             case 15: if (hero && b.facing != toward(b) && !b.striking) turn(b); break; // B0x416130
             case 16: // B0x415e40
                 if (b.alive) {
-                    boolean alarm = alarmed(16);
+                    boolean alarm = alarmed(16, b.side);
                     if (b.alert > 0 && arrived(b)) { aim(b); if (alarm) b.speed = b.fast; else { if (b.speed != 0) b.go = false; b.speed = b.go ? b.base : 0; } }
                     if (hero && distance(b) < 200) { if (b.alert < 2) { b.alert = 2; aim(b); } b.speed = b.fast; alarm(b); } else if (b.alert == 2) b.alert = 1;
                 }
-                if (hero && b.speed == 0) b.facing = b.x <= world.x ? 1 : 0; straight(b); break;
+                if (hero && b.speed == 0) b.facing = b.x <= px ? 1 : 0; straight(b); break;
             case 17: ghost(b, hero); return;
             case 18: if (arrived(b)) { aim(b); if (b.speed != 0) b.go = false; b.speed = b.go ? b.base : 0; } break; // B0x4162a0
             case 19: gribarus(b, hero); return;
             case 20: // B0x416cd0
-                if (!sees(b)) b.ready = false; if (hero && b.speed == 0) b.facing = b.x <= world.x ? 1 : 0;
-                if (arrived(b)) { b.fx = b.x; b.fy = b.y; for (int n = 0; n < 1000; n++) { b.tx = roll(700) + 50; b.ty = roll(444) + 50; if (!wet(b.tx, b.ty) && !solid(b.tx, b.ty) && b.tx != b.fx && b.ty != b.fy) break; } b.speed = 0; b.go = false; }
+                if (!sees(b)) b.ready = false; if (hero && b.speed == 0) b.facing = b.x <= px ? 1 : 0;
+                if (arrived(b) && b.side == 0) { // follows the hero
+                    b.fx = b.x; b.fy = b.y; for (int n = 0; n < 1000; n++) { b.tx = Math.max(12, Math.min(788, world.x - 25 + roll(50))); b.ty = Math.max(12, Math.min(532, 25 + roll(494))); if (!wet(b.tx, b.ty) && !solid(b.tx, b.ty) && b.tx != b.fx && b.ty != b.fy) break; } b.speed = b.base;
+                } else if (arrived(b)) { b.fx = b.x; b.fy = b.y; for (int n = 0; n < 1000; n++) { b.tx = roll(700) + 50; b.ty = roll(444) + 50; if (!wet(b.tx, b.ty) && !solid(b.tx, b.ty) && b.tx != b.fx && b.ty != b.fy) break; } b.speed = 0; b.go = false; }
                 if (b.go) b.speed = b.base; if (b.speed != 0) b.facing = b.x <= b.tx ? 1 : 0; break;
             case 22: knight(b, hero); break;
             default:
@@ -262,11 +272,11 @@ public final class Bd2Life {
             case HIDDEN: b.clip.play("EMPTY", now()); if (b.go) b.state = EYE_RISE; break;
             case FLY: common(b, true); fire(b, b.facing != 0 ? 0 : 180); if (arrived(b)) { b.state = SINK; b.speed = 0; } break;
             case RISE: b.clip.play("RISE", now());
-                if (b.clip.at("END_RISE")) { world.sounds.add("Creatures.Ghost"); b.fx = b.x; b.fy = b.y; b.tx = Math.max(1, Math.min(799, world.x - 5 + roll(10))); b.ty = Math.max(1, Math.min(543, world.y - 5 + roll(10))); if (b.fx != b.tx && b.fy != b.ty) { b.state = FLY; b.speed = b.base; } b.facing = b.x <= b.tx ? 1 : 0; } break;
+                if (b.clip.at("END_RISE")) { world.sounds.add("Creatures.Ghost"); b.fx = b.x; b.fy = b.y; b.tx = Math.max(1, Math.min(799, px - 5 + roll(10))); b.ty = Math.max(1, Math.min(543, py - 5 + roll(10))); if (b.fx != b.tx && b.fy != b.ty) { b.state = FLY; b.speed = b.base; } b.facing = b.x <= b.tx ? 1 : 0; } break;
             case SINK: b.clip.play("DOWN", now()); if (b.clip.at("END_DOWN")) hide(b); break;
             case EYE_RISE: b.clip.play("EYE_RISE", now()); if (b.clip.at("END_EYE_RISE")) { b.ready = false; b.facing = roll(2); b.state = EYE_LOOK; } break;
             case EYE_LOOK: b.clip.play("EYE_LOOK", now()); if (b.clip.at("END_EYE_LOOK")) b.ready = true; if (b.clip.at("BEGIN_EYE_LOOK") && b.ready) { b.state = EYE_AWAY; turn(b); }
-                if (b.clip.at("SEEK") && !blocked(b.x, b.y + b.belt.y, world.x, world.y - Bd2World.BODY_HEIGHT / 2)) b.state = RISE; break;
+                if (b.clip.at("SEEK") && !world.silence && !blocked(b.x, b.y + b.belt.y, px, py - ph / 2)) b.state = RISE; break;
             case EYE_AWAY: b.clip.play("EYE_LOOK", now()); if (b.clip.at("END_EYE_LOOK")) b.state = EYE_DOWN; break;
             case EYE_DOWN: b.clip.play("EYE_DOWN", now()); if (b.clip.at("END_EYE_DOWN")) { hide(b); b.go = false; } break;
             default: b.state = HIDDEN;
@@ -278,13 +288,17 @@ public final class Bd2Life {
         if (hero) {
             if (b.clip.at("End")) b.choice = roll(3); int held = 0; if (b.choice == 2) for (Shot s : shots) if (s.weapon.name.startsWith("bt_gribarus") && s.mode == 100) held++;
             if (b.choice == 2 && held >= b.limit) {
-                int what = roll(4); for (Iterator<Shot> i = shots.iterator(); i.hasNext();) { Shot s = i.next(); if (!s.weapon.name.startsWith("bt_gribarus") || s.mode != 100) continue; s.mode = 101 + what; if (what == 0) s.turn = roll(3) + 1; else if (what != 2) { i.remove(); summon(what == 1 ? 16 : 6, (int) s.x, (int) s.y); } }
+                int what = roll(4); for (Iterator<Shot> i = shots.iterator(); i.hasNext();) { Shot s = i.next(); if (!s.weapon.name.startsWith("bt_gribarus") || s.mode != 100) continue; s.mode = 101 + what; if (what == 0) s.turn = roll(3) + 1; else if (what != 2) { i.remove(); summon(what == 1 ? 16 : 6, (int) s.x, (int) s.y, 1); } }
                 b.limit = roll(5) + 3;
             }
         }
         common(b, hero); b.clip.play(b.choice == 0 ? "Stay1" : b.choice == 1 ? "Stay2" : "Explode", now());
     }
-    private void summon(int type, int x, int y) throws IOException { if (beasts.size() >= MOST) return; Beast s = make(type, Math.max(0, Math.min(799, x)), Math.max(0, Math.min(543, y)), 0, catalog.life(type), false, true); s.until = now() + 5000 + roll(10000); s.speed = s.fast; beasts.add(s); }
+    /** B0x40f6d0: helpers stay for a short time. */
+    void summon(int type, int x, int y, int side) throws IOException {
+        if (beasts.size() >= MOST || catalog.creature(type) == null) return; Beast s = make(type, Math.max(0, Math.min(799, x)), Math.max(0, Math.min(543, y)), 0, catalog.life(type), false, true); s.side = side;
+        if (type == 20) { s.until = now() + 25000 + roll(10000); s.speed = s.base; } else { s.until = now() + 5000 + roll(10000); s.speed = s.fast; world.sounds.add("Creatures.Bat"); } beasts.add(s);
+    }
     /** B0x4123d0: the knight jumps at the hero and blocks when it has landed. */
     private void knight(Beast b, boolean hero) throws IOException {
         if (b.state == IDLE) b.state = b.saved;
@@ -369,9 +383,9 @@ public final class Bd2Life {
 
     // ---- shots ----
     /** B0x411810 */
-    private void fire(Beast b, int angle) throws IOException { Bd2Catalog.Weapon w = b.belt.slots[b.slot]; if (w == null || b.next[b.slot] > now()) return; b.next[b.slot] = now() + w.reload; launch(w, b.x + (b.facing == 0 ? -b.belt.x : b.belt.x), b.y + b.belt.y, angle, 1); }
+    private void fire(Beast b, int angle) throws IOException { Bd2Catalog.Weapon w = b.belt.slots[b.slot]; if (w == null || b.next[b.slot] > now()) return; b.next[b.slot] = now() + w.reload; launch(w, b.x + (b.facing == 0 ? -b.belt.x : b.belt.x), b.y + b.belt.y, angle, b.side); }
     private Shot add(Bd2Catalog.Weapon w, int x, int y, int angle, int side) throws IOException { if (shots.size() >= SHOTS) return null; Shot s = new Shot(w, picture(w), side, x, y, angle); s.way = angle < 90 || angle > 270 ? 1 : 0; shots.add(s); return s; }
-    void launch(Bd2Catalog.Weapon w, int x, int y, int angle, int side) throws IOException {
+    public void launch(Bd2Catalog.Weapon w, int x, int y, int angle, int side) throws IOException {
         if (w.sound != null) world.sounds.add(w.sound); String k = w.start.toUpperCase(Locale.ROOT); int p = w.startValues[0], q = w.startValues[1]; boolean left = angle >= 90 && angle < 270; Shot s;
         if (k.equals("MULTI")) for (int i = 0; i < p; i++) add(w, x, y, angle - (p - 1) * q / 2 + i * q, side);
         else if (k.equals("BALLISTIC")) { if (p == 0) p = roll(10); s = add(w, x, y, left ? 180 + p : 360 - p, side); if (s != null) { s.state = 2; s.way = left ? 0 : 1; } }
@@ -382,13 +396,12 @@ public final class Bd2Life {
         else if (k.equals("ROLLER") || k.equals("GOLEM")) { s = add(w, x, y, angle, side); if (s != null) { if (k.equals("GOLEM")) { s.state = 3; s.mode = 1; } raise(s); } }
         else if (k.equals("GRIBARUS")) { s = add(w, x, y, angle, side); if (s != null) { s.mode = 100; s.angle = p; s.base = s.first = y; } }
         else if (k.equals("HELICOPTER")) { int a = roll(q * 2) + p - q; if (a == 0) a = roll(10); add(w, x, y, left ? 180 - a : a, side); }
-        else if (k.equals("SUMMON")) { if (side != 0) summon(p, x, y); } // the hero's own helpers come with the shop, T-28
+        else if (k.equals("SUMMON")) { summon(p, x, y, side); }
         else if (k.equals("RAIN")) for (int i = 0; i < p; i++) add(w, roll(1200) - 200, -10, 90 + (angle == 0 ? -q : q), side);
         else if (k.equals("STONE_RAIN")) for (int i = 1; i <= p; i++) { s = add(w, 800 * i / p, -roll(100), 90 + (angle == 0 ? -q : q), side); if (s != null) { s.kind = -1; s.through = s.invisible = true; } }
         else if (k.equals("ICE")) for (int i = 0; i < 20; i++) { boolean hangs = false; for (Shot o : shots) hangs |= o.weapon == w && (int) o.x / 40 == i; if (hangs || roll(100) >= p * i * 2 / 20) continue;
             s = add(w, i * 40 + 20, -50, 90, side); if (s != null) { s.kind = s.life; s.life = 1000000; s.mode = 1; s.solid = s.through = true; s.strength = 0; } }
         else if (k.startsWith("STORM")) storm(w, x, y, angle, side);
-        else if (k.equals("HAMMER")) return; // only the hero can buy it; comes with the shop, T-28
         else add(w, x, y, angle, side);
     }
     /** B0x40fe30, B0x40fc90: an unseen core and thirty pieces which circle over it; a new storm ends the one before. */
@@ -406,6 +419,12 @@ public final class Bd2Life {
         if (s.core != null) { circling(s); return; } float x = s.x, y = s.y; if (s.side == 0 || world.state != Bd2World.DEAD) seek(s);
         for (Shot o : shots) if (o.core == s) { o.x += s.x - x; o.base += s.y - y; o.first += s.y - y; }
     }
+    /** B0x40ed60: flies to a wall and comes back to the hand; there is no other throw before that. */
+    private void hammer(Shot s) {
+        world.hold(s.weapon); if (s.state == 0) { forward(s); if (s.x <= 0 || s.x >= WIDTH || ahead(s)) s.state = 1; return; }
+        double a = Math.toRadians(s.angle); float tx = world.x, ty = world.y - world.reachHeight / 2; s.angle = (int) circle(s.angle + (Math.cos(a) * (ty - s.y) - Math.sin(a) * (tx - s.x) > 0 ? 10 : -10)) % 360; forward(s);
+        if (s.x >= world.x - Bd2World.BODY_WIDTH / 2 && s.x < world.x + Bd2World.BODY_WIDTH / 2 && s.y >= world.y - Bd2World.BODY_HEIGHT && s.y < world.y) s.caught = true;
+    }
     /** B0x411ba0 */
     private boolean under(Shot s) { int r = Math.max(0, Math.min(ROWS - 1, (int) ((s.y + s.height / 2 + 1) * .0625f))); return columns(r, (int) s.x, s.width, 1); }
     /** B0x411d80 */
@@ -420,11 +439,11 @@ public final class Bd2Life {
     /** B0x40e440 */
     private void seek(Shot s) {
         float tx, ty;
-        if (s.side != 0) { if (world.state == Bd2World.DEAD) { forward(s); return; } tx = world.x; ty = world.y - Bd2World.REACH_HEIGHT / 2; }
+        if (s.side != 0) { if (world.state == Bd2World.DEAD) { forward(s); return; } tx = world.x; ty = world.y - world.reachHeight / 2; }
         else { Beast best = nearest(s.x, s.y); if (best == null) { forward(s); return; } tx = best.x; ty = best.y - best.clip.script.height / 2; }
         double a = Math.toRadians(s.angle); int turn = s.turn == 0 ? 10 : s.turn; s.angle = (int) circle(s.angle + (Math.cos(a) * (ty - s.y) - Math.sin(a) * (tx - s.x) > 0 ? turn : -turn)) % 360; forward(s);
     }
-    private Beast nearest(float x, float y) { Beast r = null; float d = 1e12f; for (Beast b : beasts) if (b.alive) { float k = (b.x - x) * (b.x - x) + (b.y - y) * (b.y - y); if (k < d) { d = k; r = b; } } return r; }
+    private Beast nearest(float x, float y) { Beast r = null; float d = 1e12f; for (Beast b : beasts) if (b.alive && b.side != 0) { float k = (b.x - x) * (b.x - x) + (b.y - y) * (b.y - y); if (k < d) { d = k; r = b; } } return r; }
     /** B0x40e5a0 */
     private void ballistic(Shot s) {
         boolean left = s.angle >= 90 && s.angle < 270; if (s.count == 0) s.angle = circle(s.angle + (left ? 1 : -1) * (roll(5) + 5));
@@ -447,7 +466,7 @@ public final class Bd2Life {
         else if (k.equals("AROUND")) { s.angle += s.turn; double a = Math.toRadians(s.angle); float r = Math.min(150, (s.count + 10) * 5); s.x = (float) (r * Math.cos(a) + world.x); s.y = (float) (world.y - 20 - r * Math.sin(a)); }
         else if (k.equals("GRIBARUS")) { if (s.mode == 100) { s.angle = circle(s.angle + s.turn); s.y = s.base; forward(s); s.base = s.y; s.y = s.first - (s.first - s.y) * .5f; } else if (s.mode == 101) ball(s); else if (s.mode == 103) seek(s); }
         else if (k.equals("ICE")) { if (s.mode == 1) { s.y += .25f; if (s.y > 10) { s.solid = s.through = false; s.mode = 0; s.life = s.kind + s.count; s.strength = 30; } } else forward(s); }
-        else if (k.startsWith("STORM")) storm(s); else if (k.equals("STONE_RAIN")) stoneRain(s); else forward(s);
+        else if (k.startsWith("STORM")) storm(s); else if (k.equals("HAMMER")) hammer(s); else if (k.equals("STONE_RAIN")) stoneRain(s); else forward(s);
     }
     /** B0x40ef80: a stone which lands lies, bursts, rolls or bounces. */
     private void stoneRain(Shot s) {
@@ -459,11 +478,11 @@ public final class Bd2Life {
     private void flight(int pass) throws IOException {
         for (int i = 0; i < shots.size();) { if (strikes(shots.get(i))) burst(i); else i++; }
         for (int i = 0; i < shots.size();) {
-            Shot s = shots.get(i); if (!s.invisible) picture(s); if (s.speed * 2 != s.range) move(s); boolean end = false;
+            Shot s = shots.get(i); if (!s.invisible) picture(s); if (s.speed * 2 != s.range) move(s); boolean end = false; if (s.weapon.showsHidden) world.free(s.x, s.y, Math.max(s.width, s.height));
             if (s.side == 0 && stone(s)) end = !s.through; else if (!s.through && s.x >= 0 && s.x < WIDTH && s.y >= 0 && s.y < HEIGHT && solid((int) s.x, (int) s.y)) end = true;
             if (!end) if (pass == 1) end = s.through ? s.x < -800 || s.x >= 1600 || s.y < -600 || s.y >= 1200 : s.x < 0 || s.x >= 800 || s.y < 0 || s.y >= 600;
             else { if (s.count != 0) { s.range -= Math.max(1, (int) s.speed); end = s.life <= s.count; } if (!end) s.count++; }
-            if (end) burst(i); else i++;
+            if (end || s.caught) burst(i); else i++;
         }
     }
     private void picture(Shot s) { int n = s.clip.script.animations.size(); s.clip.play("GO" + (n < 1 ? 0 : (360 / n / 2 + (int) s.angle) % 360 * n / 360), now()); }
@@ -484,11 +503,11 @@ public final class Bd2Life {
     private boolean strikes(Shot s) throws IOException {
         if (s.count <= 1 && !s.invisible) return false;
         if (s.side != 0) {
-            if (world.state == Bd2World.DEAD) return false; float hw = Bd2World.REACH_WIDTH / 2 * 80 / 100, hh = Bd2World.REACH_HEIGHT / 2 * 80 / 100, x = world.x, y = world.y - Bd2World.REACH_HEIGHT / 2; boolean hit = touch(x - hw, y - hh, x + hw, y + hh, (int) s.x, (int) s.y);
-            for (int i = 0; i < 4 && !hit; i++) hit = touch(x - hw, y - hh, x + hw, y + hh, (int) s.x + ((i & 1) == 0 ? -1 : 1) * (s.width / 2), (int) s.y + ((i & 2) == 0 ? -1 : 1) * (s.height / 2));
-            if (hit) { world.hit(s.strength); if (s.effect.equalsIgnoreCase("SLOW")) world.slow(); } return hit && !s.solid;
+            float hw = Bd2World.REACH_WIDTH / 2 * 80 / 100, hh = world.reachHeight / 2 * 80 / 100, x = world.x, y = world.y - world.reachHeight / 2; boolean hit = world.state != Bd2World.DEAD && touch(x - hw, y - hh, x + hw, y + hh, (int) s.x, (int) s.y);
+            for (int i = 0; i < 4 && !hit && world.state != Bd2World.DEAD; i++) hit = touch(x - hw, y - hh, x + hw, y + hh, (int) s.x + ((i & 1) == 0 ? -1 : 1) * (s.width / 2), (int) s.y + ((i & 2) == 0 ? -1 : 1) * (s.height / 2));
+            if (hit) { world.hit(s.strength); if (s.effect.equalsIgnoreCase("SLOW")) world.slow(); if (!s.solid) return true; }
         }
-        for (Beast b : beasts) if (b.alive && s.hit != world.tick && touch(s, b.x, b.y, b.clip.script.width, b.clip.script.height)) { s.hit = world.tick; hurt(b, s.strength); if (!s.solid) return true; }
+        for (Beast b : beasts) if (b.alive && (b.side == 0) != (s.side == 0) && s.hit != world.tick && touch(s, b.x, b.y, b.clip.script.width, b.clip.script.height)) { s.hit = world.tick; hurt(b, s.strength); if (!s.solid) return true; }
         return false;
     }
     /** B0x40a080: a stone takes five blows. PORT: the corners are tested once, the game also tries points nearer the middle. */

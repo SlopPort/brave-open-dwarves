@@ -81,7 +81,17 @@ Odczytane z programu wydania Gold należącego do właściciela, na jego kompute
 | Śmierć stwora | punkty to połowa pełnego zdrowia; wraca po 180 s, gdy krasnal jest gdzie indziej | `B0x4157b0`, `B0x417610` |
 | Nietoperz i pszczoła | widzą krasnala z 200 pikseli i budzą resztę swojego rodzaju | `B0x415be0`, `B0x415e40`, `B0x412d90` |
 | Burza | niewidoczny środek goni cel, nad nim krąży 30 kawałków | `B0x40fe30`, `B0x40ec20` |
+| Początek krainy | wynik 0 i jedno zapasowe życie | `B0x425960` |
+| Sklep | 6 różnych losowych towarów dla tego krasnala, bez posiadanej mapy, kompasu i młota dróg; pieniędzmi jest wynik; zakup leczy do pełna | `B0x423d80`, `B0x4245c0` |
+| Pas | 6 miejsc: broń liczy strzały, rzecz liczy kroki (`TIME`·60); ta sama rzecz odnawia czas | `B0x4245c0`, `B0x425db0` |
+| Rzeczy | misa +1 zdrowia co 64 kroki; pierścienie: 1 nietykalność, 2 skarby +20%, 3 bez ran od wody i kolców, 4 zdrowie do 200, 5 stale krążące gwiazdy; szpila wyłącza nawoływanie się stworów | `B0x425db0`, `B0x412d90` |
+| Młot | leci do ściany lub krawędzi, wraca skręcając po 10 stopni; do tego czasu nie ma następnego rzutu | `B0x40ed60` |
+| Pomocnicy | nietoperz 5–15 s, maszyna 25–35 s; gonią najbliższego wroga | `B0x40f6d0`, `B0x409f30` |
+| Klejnot w skale | jeden w każdej widocznej przeszkodzie grupy `GEM_INSIDE` większej niż 16x16; wyrzuca go pocisk z `SHOW_HIDDEN_ITEMS`; leży 30 s | `B0x408d90`, `B0x40ad00`, `B0x40bbf0`, `B0x4086a0` |
+| Automat | bez obrazka 0: trójka 1–5 płaci 5, 8, 10, 12, 20 stawek; obrazek 0 raz, dwa lub trzy razy płaci 1, 2 lub 4 stawki | `B0x41f970` |
+| Dźwięk | `Grupa.Nazwa` z `Sound/<Grupa>.ini`; gdy gra już `MAX_SOURCES` kopii, następna się nie zaczyna; położenie x daje stronę | `B0x419380`, `B0x4193b0` |
+| Mapa | odwiedzone ekrany, wszystkie z mapą, klucze z kompasem, przejścia z młotem dróg | `B0x41cdf0` |
 
-Wybory portu, nie z programu: stwory ruszają się tylko na ekranie krasnala, a na innych liczy się sam czas; brakujący ekran jest ścianą, a upadek w niego oddaje krasnala na ostatni grunt; wybuch to okrąg zamiast cząsteczek; pasek zdrowia bossa i miganie krasnala. Nieustalone: czy program rusza też stwory na sąsiednich, zapamiętanych ekranach.
+Wybory portu, nie z programu: układ stron sklepu, automatu i mapy, liczby na pasie rysowane zwykłą czcionką, równe szanse obrazków automatu, głośność strony dźwięku. Format zapisu jest własny; w odróżnieniu od programu trzyma też rozbite kamienie i odkryte platformy. Stwory ruszają się tylko na ekranie krasnala, a na innych liczy się sam czas; brakujący ekran jest ścianą, a upadek w niego oddaje krasnala na ostatni grunt; wybuch to okrąg zamiast cząsteczek; pasek zdrowia bossa i miganie krasnala. Nieustalone: czy program rusza też stwory na sąsiednich, zapamiętanych ekranach.
 
 Prędkość `WALK_SPEED` z plików postaci nie jest używana do ruchu krasnala. Bez sąsiedniego ekranu gra tworzy pusty; port traktuje brak ekranu jak ścianę (PORT).

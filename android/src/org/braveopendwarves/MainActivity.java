@@ -46,7 +46,7 @@ public final class MainActivity extends Activity {
         if(data.isFile())try{archive=new GogArchive(data);prepareSound();}catch(IOException e){archive=null;}
     }
     private void closeArchive(){
-        leaveGame();menu=null;catalog=null;if(musicPlayer!=null){musicPlayer.stop();musicPlayer=null;}if(sounds!=null){sounds.release();sounds=null;}loadedSounds.clear();
+        leaveGame();menu=null;catalog=null;if(landSounds!=null){landSounds.close();landSounds=null;}if(musicPlayer!=null){musicPlayer.stop();musicPlayer=null;}if(sounds!=null){sounds.release();sounds=null;}loadedSounds.clear();
         if(archive!=null)try{archive.close();}catch(IOException ignored){}archive=null;titleShown=false;
     }
     void playGame(GameKind next){
@@ -70,23 +70,37 @@ public final class MainActivity extends Activity {
         if(kind==GameKind.BD2){showLands();return;}
         leaveGame();menu=new MenuView(this,archive,titleShown?MenuView.Screen.MENU:MenuView.Screen.TITLE,RunState.exists(runFile()));titleShown=true;setContentView(menu);menu.requestFocus();music(MusicRules.menu(kind));
     }
-    /** T-15: the lands of Brave Dwarves 2; the hero walks in them, creatures and weapons are still to come. */
+    /** T-15: the lands of Brave Dwarves 2; the hero walks and fights in them. */
     private Bd2View lands;
     private Bd2Catalog catalog;
     void showLands(){showLands(true);}
     private void showLands(final boolean play){
         leaveGame();menu=null;ScrollView scroll=new ScrollView(this);scroll.setBackgroundColor(0xff111e2e);LinearLayout root=new LinearLayout(this);root.setOrientation(1);root.setPadding(60,20,60,20);scroll.addView(root);
-        root.addView(label(GameKind.BD2.title,25));root.addView(label(play?Texts.of("Wersja w budowie: działa chodzenie, windy, przejścia i zbieranie. Nie ma jeszcze walki."):Texts.of("Na razie podgląd ekranów gry. Dotknij krawędzi albo przesuń palcem, aby iść dalej."),15));
+        root.addView(label(GameKind.BD2.title,25));root.addView(label(play?Texts.of("Wersja w budowie: działa walka, sklep, mapa i zapis. Nie ma jeszcze pomocy, wyników i zakończenia."):Texts.of("Na razie podgląd ekranów gry. Dotknij krawędzi albo przesuń palcem, aby iść dalej."),15));
         try{
             if(catalog==null)catalog=new Bd2Catalog(archive);
+            if(play){
+                final byte[] save=landSave();if(save!=null)try{final String[] s=Bd2World.peek(new DataInputStream(new ByteArrayInputStream(save)));final int with=Integer.parseInt(s[1]);if(catalog.episodes.contains(s[0])&&(with==1||with==2))button(root,Texts.of("GRAJ DALEJ")+": "+new Bd2Episode(s[0],archive.read("Data/Levels/"+s[0]+"/episode.ini")).name,v->openLand(s[0],true,with,save));}catch(IOException e){android.util.Log.w("BraveOpenDwarves","Zapis Dwojki: "+e.getMessage());}
+                button(root,Texts.of("KRASNAL: ")+(landHero()==1?Texts.of("Z KOSTUREM"):Texts.of("Z TOPOREM")),v->{getSharedPreferences("bd2",MODE_PRIVATE).edit().putInt("hero",3-landHero()).apply();showLands(true);});
+            }
             for(final String land:catalog.episodes)button(root,new Bd2Episode(land,archive.read("Data/Levels/"+land+"/episode.ini")).name,v->{if(play)playLand(land);else showLand(land);});
         }catch(IOException e){root.addView(label(Texts.error(e.getMessage()),17));}
         button(root,play?Texts.of("PRZEGLĄDAJ EKRANY"):Texts.of("GRAJ"),v->showLands(!play));button(root,Texts.of("OPCJE"),v->showOptions());setContentView(scroll);
     }
-    void showLand(String land){openLand(land,false);}
-    void playLand(String land){openLand(land,true);}
-    private void openLand(String land,boolean play){
-        try{Bd2View next=new Bd2View(this,archive,catalog,land,play);leaveGame();menu=null;lands=next;setContentView(next);next.requestFocus();List<String> songs=catalog.songs(archive,land);if(!songs.isEmpty())music(songs.get(0));}catch(IOException e){showError(e.getMessage());}
+    void showLand(String land){openLand(land,false,1,null);}
+    void playLand(String land){openLand(land,true,landHero(),null);}
+    File landFile(){return saved("bd2-run.bod");}
+    private int landHero(){return getSharedPreferences("bd2",MODE_PRIVATE).getInt("hero",1)==2?2:1;}
+    private byte[] landSave(){
+        File f=landFile();if(!f.isFile())f=new File(f.getPath()+".bak");if(!f.isFile()||f.length()>8<<20)return null;byte[] b=new byte[(int)f.length()];
+        try(DataInputStream in=new DataInputStream(new FileInputStream(f))){in.readFully(b);return b;}catch(IOException e){return null;}
+    }
+    private Bd2Sounds landSounds;
+    /** Sounds of Brave Dwarves 2 by name. */
+    void play(String name,float volume,float place){if(landSounds!=null)landSounds.play(name,volume*effectVolume,place);}
+    private void openLand(String land,boolean play,int hero,byte[] save){
+        if(play&&landSounds==null){final Bd2Sounds s=landSounds=new Bd2Sounds();final GogArchive from=archive;new Thread(()->{try{s.load(from,getCacheDir());}catch(IOException|RuntimeException e){android.util.Log.w("BraveOpenDwarves","Dzwieki Dwojki: "+e.getMessage());}},"BD2 sounds").start();}
+        try{Bd2View next=new Bd2View(this,archive,catalog,land,play,hero,save);leaveGame();menu=null;lands=next;setContentView(next);next.requestFocus();List<String> songs=catalog.songs(archive,land);if(!songs.isEmpty())music(songs.get(0));}catch(IOException e){showError(e.getMessage());}
     }
     void continueRun(){
         try{OriginalGameView restored=new OriginalGameView(this,archive);restored.restore();original=restored;menu=null;setContentView(original);original.requestFocus();}catch(IOException e){showError(e.getMessage());}
@@ -324,9 +338,10 @@ public final class MainActivity extends Activity {
     @Override protected void onResume(){super.onResume();stopped=false;if(musicPlayer!=null)musicPlayer.setPaused(false);getWindow().getDecorView().setSystemUiVisibility(4102);if(original!=null)original.resume();if(preview!=null)preview.resume();if(lands!=null)lands.resume();}
     @Override public void onBackPressed(){
         if(menu!=null){if(!menu.back())super.onBackPressed();}
+        else if(lands!=null&&lands.back())return;
         else if(archive!=null)showHome();else super.onBackPressed();
     }
-    @Override protected void onDestroy(){if(musicPlayer!=null)musicPlayer.stop();if(sounds!=null)sounds.release();if(archive!=null)try{archive.close();}catch(IOException ignored){}super.onDestroy();}
+    @Override protected void onDestroy(){if(musicPlayer!=null)musicPlayer.stop();if(sounds!=null)sounds.release();if(landSounds!=null)landSounds.close();if(archive!=null)try{archive.close();}catch(IOException ignored){}super.onDestroy();}
 }
 
 

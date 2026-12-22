@@ -16,44 +16,57 @@ public final class Bd2World {
     /** B0x416f70, B0x415180: pixels in a tick; the jump starts with 288 and loses 8, a tick lifts by 8*v/288. */
     private static final int WALK_SPEED = 3, CLIMB_SPEED = 2, FALL_SPEED = 5, JUMP_START = 288, JUMP_LOSS = 8, LADDER_REACH = 32;
     /** Body from Dwarf1/Creature.ini; items are caught with the size of the picture (B0x40b210). */
-    public static final int BODY_WIDTH = 20, BODY_HEIGHT = 60, REACH_WIDTH = 96, REACH_HEIGHT = 80;
+    public static final int BODY_WIDTH = 20, BODY_HEIGHT = 60, REACH_WIDTH = 96;
     private static final int LIFT_WIDTH = 128, LIFT_HEIGHT = 32, LIFT_SPEED = 2, TELEPORT = 64;
 
     /** One screen with what has changed on it. */
     public static final class Screen {
         public final int a, b; public final Bd2Room room; public final boolean[] taken; public final long[] returns;
         /** Hidden elements which have been found, and stones which have been broken. */
-        public final boolean[] found, broken; final byte[] blows; public int changes;
+        public final boolean[] found, broken; final byte[] blows; public int changes; public final List<Gem> gems = new ArrayList<Gem>(); public boolean visited; long[] calls;
         final byte[] cells = new byte[COLUMNS * ROWS], water = new byte[COLUMNS * ROWS]; final int[] hostile = new int[COLUMNS * ROWS];
         Screen(int a, int b, Bd2Room r) { this.a = a; this.b = b; room = r; int n = r == null ? 0 : r.items.length, e = r == null ? 0 : r.elements.length; taken = new boolean[n]; returns = new long[n]; found = new boolean[e]; broken = new boolean[e]; blows = new byte[e]; }
         public boolean present(int element) { int f = room.elements[element].flags; return !broken[element] && ((f & Bd2Room.HIDDEN) == 0 || found[element]); }
     }
+    /** A gem inside a rock (B0x40ad00); a shot which shows hidden things throws it out for half a minute (B0x40bbf0, B0x4086a0). */
+    public static final class Gem { public final String name; public float x, y; public boolean free; int vx, vy; long until; boolean moves, inside; Gem(String n, float x, float y) { name = n; this.x = x; this.y = y; } }
+    /** One of the six places of the belt. A thing counts down its time, a weapon its shots. */
+    public static final class Place { public String name; public boolean thing; public int amount; }
     public static final class Lift { public final Bd2Episode.Lift route; public float x, y; int next = 1; Lift(Bd2Episode.Lift r) { route = r; x = worldX(r.route[0]); y = worldY(r.route[0]); if (r.route.length < 2) next = 0; } }
 
     public final Bd2Episode episode; private final Bd2Catalog catalog; private final Source source;
-    private final Map<Integer, Screen> screens = new HashMap<Integer, Screen>(); private final Map<String, int[]> sizes = new java.util.concurrent.ConcurrentHashMap<String, int[]>();
+    private final Map<Integer, Screen> screens = new TreeMap<Integer, Screen>(); private final Map<String, int[]> sizes = new java.util.concurrent.ConcurrentHashMap<String, int[]>();
     /** Screens read ahead by another thread, so that crossing an edge does not wait for the file. */
     private final Map<Integer, Bd2Room> read = new java.util.concurrent.ConcurrentHashMap<Integer, Bd2Room>();
     public final List<Lift> lifts = new ArrayList<Lift>();
     /** Names of sounds and events since the last look. */
     public final List<String> sounds = new ArrayList<String>();
-    public Screen screen; public int x, y, state = WALK, facing = 1, score, keys, lives = 3; public float health = 100, mostHealth = 100;
+    public Screen screen; public int x, y, state = WALK, facing = 1, score, keys, lives = 1; public float health = 100, mostHealth = 100;
     public boolean inWater, shopAsked; public long tick;
     private int safeA, safeB, safeX, safeY, saved = WALK, lastX, lastY, stairsWay = 4, stairsSlope = 4, anchorX, anchorY, offsetX, offsetY, lastOffsetX, lastOffsetY, falling; private float lift; private Lift riding;
     private long teleportReady, safeUntil, slowUntil; private boolean striking, ended;
-    public final Bd2Life life; public final Bd2Life.Clip clip; private final Bd2Life.Belt belt; private final long[] next = new long[6]; private int slot;
+    public final Bd2Life life; public final Bd2Life.Clip clip; private final Bd2Life.Belt belt; private final long[] next = new long[7]; public int slot;
+    public final int hero, reachHeight; public final Place[] places = new Place[6]; public final Bd2Catalog.Product[] offers = new Bd2Catalog.Product[6]; public boolean compass, pendant, map; public int bet, won;
+    /** Things worn now: pin, greed, brave, water and fire rings (B0x425db0). */
+    boolean silence, greed, brave, dry, fiery; private final Random dice = new Random(); private int gemKind = dice.nextInt(5);
+    private static final String[] GEMS = {"GemWhite", "GemRed", "GemGreen", "GemBlue", "GemPurple"};
+    /** Sounds of the place which are due. */
+    public final List<Bd2Room.Ambient> ambient = new ArrayList<Bd2Room.Ambient>();
 
-    public Bd2World(Bd2Episode episode, Bd2Catalog catalog, Source source) throws IOException {
+    public Bd2World(Bd2Episode episode, Bd2Catalog catalog, Source source) throws IOException { this(episode, catalog, source, 1); }
+    /** Hero 1 has the staff, 2 the axe. */
+    public Bd2World(Bd2Episode episode, Bd2Catalog catalog, Source source, int hero) throws IOException {
         this.episode = episode; this.catalog = catalog; this.source = source;
         for (Bd2Episode.Lift l : episode.lifts) if (l.route.length > 0) lifts.add(new Lift(l));
-        life = new Bd2Life(this, catalog, source); clip = life.creature(1); belt = life.belt(1);
-        enter(episode.startA, episode.startB, episode.startX, episode.startY);
+        life = new Bd2Life(this, catalog, source); this.hero = hero; clip = life.creature(hero); reachHeight = clip.script.height; belt = life.belt(hero);
+        for (int i = 0; i < 6; i++) places[i] = new Place(); if (belt.slots[0] == null) throw new IOException("Brak broni krasnala"); places[0].name = belt.slots[0].name; places[0].amount = 500; // B0x416f70
+        enter(episode.startA, episode.startB, episode.startX, episode.startY); safeA = screen.a; safeB = screen.b; safeX = x; safeY = y;
     }
     private static float worldX(Bd2Episode.Stop s) { return s.a * WIDTH + s.x; }
     private static float worldY(Bd2Episode.Stop s) { return s.b * HEIGHT + s.y; }
     public Screen screen(int a, int b) throws IOException {
         int k = a * 1000 + b; Screen s = screens.get(k); if (s != null) return s;
-        String n = episode.room(a, b); s = new Screen(a, b, a >= 0 && b >= 0 && source.contains(n) ? room(k, n) : null); if (s.room != null) grid(s);
+        String n = episode.room(a, b); s = new Screen(a, b, a >= 0 && b >= 0 && source.contains(n) ? room(k, n) : null); if (s.room != null) { grid(s); gems(s); }
         screens.put(k, s); return s;
     }
     private Bd2Room room(int k, String n) throws IOException { Bd2Room r = read.remove(k); return r != null ? r : new Bd2Room(source.read(n)); }
@@ -62,7 +75,7 @@ public final class Bd2World {
         String n = episode.room(a, b); if (a < 0 || b < 0 || !source.contains(n)) return; Bd2Room r = new Bd2Room(source.read(n));
         for (Bd2Room.Element e : r.elements) if (catalog.element(e.name) != null) size(e.name); life.prepare(r); read.put(a * 1000 + b, r);
     }
-    public void enter(int a, int b, int px, int py) throws IOException { screen = screen(a, b); if (screen.room == null) throw new IOException("Brak ekranu " + a + "," + b); x = px; y = py; anchorX = x; anchorY = y; life.enter(screen); cleared = 0; }
+    public void enter(int a, int b, int px, int py) throws IOException { screen = screen(a, b); if (screen.room == null) throw new IOException("Brak ekranu " + a + "," + b); x = px; y = py; anchorX = x; anchorY = y; life.enter(screen); cleared = 0; screen.visited = true; }
 
     /** B0x409730: whole pictures of solid, ladder, wet and harmful elements fill cells of 16 pixels; masks play no part. */
     private void grid(Screen s) throws IOException {
@@ -77,6 +90,23 @@ public final class Bd2World {
                 int at = r * COLUMNS + c; if (solid) s.cells[at] |= SOLID; if (k.ladder) s.cells[at] |= STAIRS; s.water[at] = (byte) k.water; s.hostile[at] = k.hostile;
             }
         }
+    }
+    /** B0x408d90 */
+    private void gems(Screen s) throws IOException {
+        for (Bd2Room.Element e : s.room.elements) { Bd2Catalog.Element k = catalog.element(e.name); if (k == null || !k.gem || s.gems.size() >= 256) continue; int[] z = size(e.name); if (z[0] <= CELL || z[1] <= CELL) continue;
+            s.gems.add(new Gem(GEMS[gemKind++ % 5], e.x + 8 + dice.nextInt(Math.max(1, z[0] - 24)), e.y + 8 + dice.nextInt(Math.max(1, z[1] - 24)))); }
+    }
+    /** B0x40bbf0: a gem comes out only over a floor with air above it, otherwise it is lost. */
+    void free(float x, float y, int radius) {
+        for (Iterator<Gem> i = screen.gems.iterator(); i.hasNext();) { Gem g = i.next(); if (g.free || (int) Math.hypot(g.x - x, g.y - y) > radius) continue;
+            int c = (int) g.x / CELL; boolean rock = true, out = false; for (int r = Math.max(0, (int) g.y / CELL); r < ROWS && !out; r++) if (!cell(r, c, SOLID)) rock = false; else if (!rock) out = true;
+            if (!out) { i.remove(); continue; } g.free = g.moves = g.inside = true; g.until = tick + 30000 / TICK; g.vy = -10 - dice.nextInt(5); g.vx = (g.x > 400 ? -1 : 1) * (1 + dice.nextInt(5)); Bd2Catalog.Item k = catalog.item(g.name); if (k != null && k.sound != null) sounds.add(k.sound); }
+    }
+    /** B0x4086a0 */
+    private void moveGems() {
+        for (Iterator<Gem> i = screen.gems.iterator(); i.hasNext();) { Gem g = i.next(); if (!g.free) continue; if (g.until <= tick || g.x < 0 || g.x >= WIDTH || g.y >= HEIGHT) { i.remove(); continue; } if (!g.moves) continue;
+            int v = g.vy; g.vy = Math.min(15, v + 1); g.x += g.vx; g.y += v; if (g.vy <= 10) continue; int c = (int) g.x / CELL, r = (int) g.y / CELL; if (r < 0 || r >= ROWS || c < 0 || c >= COLUMNS) continue;
+            if (!cell(r, c, SOLID)) g.inside = false; else if (!g.inside) { g.moves = false; g.y = r * CELL - CELL; } }
     }
     int[] size(String name) throws IOException { int[] r = sizes.get(name); if (r == null) { String p = catalog.picture(name); if (p == null) throw new IOException("Brak obrazu " + name); sizes.put(name, r = BmpImage.size(source.read(p))); } return r; }
     boolean cell(int row, int column, int bit) { return row >= 0 && row < ROWS && column >= 0 && column < COLUMNS && (screen.cells[row * COLUMNS + column] & bit) != 0; }
@@ -157,10 +187,85 @@ public final class Bd2World {
     /** One tick. "up" and "down" take the stairs, "down" also enters a gate. */
     public void step(boolean left, boolean right, boolean up, boolean down, boolean jump) throws IOException { step(left, right, up, down, jump, false); }
     public void step(boolean left, boolean right, boolean up, boolean down, boolean jump, boolean fire) throws IOException {
-        tick++; if (ended) return; hero(left, right, up, down, jump, fire); life.step();
+        tick++; if (ended) return; places(); moveGems(); ambient(); hero(left, right, up, down, jump, fire); life.step();
         if (screen.room.last && life.cleared()) { if (++cleared >= 600) ended = true; } else cleared = 0; // B0x425db0
     }
     private int cleared;
+    /** B0x425db0: things of the belt work and run out. */
+    private void places() {
+        silence = greed = brave = dry = fiery = false; mostHealth = 100; if (state == DEAD) return;
+        for (int i = 0; i < 6; i++) { Place p = places[i]; if (p.name == null) continue;
+            if (p.thing) {
+                p.amount--; String n = p.name.toLowerCase(Locale.ROOT);
+                if (n.equals("itembowl")) { if ((tick & 63) == 0 && health < 100) { health = Math.min(100, health + 1); p.amount--; } } else if (n.equals("itempin")) silence = true; else if (n.equals("ring1")) brave = true;
+                else if (n.equals("ring2")) greed = true; else if (n.equals("ring3")) dry = true; else if (n.equals("ring4")) mostHealth = 200; else if (n.equals("ring5")) fiery = true;
+            }
+            if (p.amount <= 0) { if (slot == i) slot = 0; p.name = null; p.thing = false; p.amount = 0; } }
+        health = Math.min(health, mostHealth);
+    }
+    private void ambient() {
+        Bd2Room.Ambient[] all = screen.room.sounds; if (screen.calls == null) { screen.calls = new long[all.length]; for (int i = 0; i < all.length; i++) screen.calls[i] = due(all[i]); }
+        for (int i = 0; i < all.length; i++) if (screen.calls[i] <= tick) { if (tick - screen.calls[i] < 1000 / TICK) ambient.add(all[i]); screen.calls[i] = due(all[i]); }
+    }
+    private long due(Bd2Room.Ambient s) { return tick + (Math.max(0, s.least) + dice.nextInt(Math.max(1, s.most - s.least + 1))) / TICK + 1; }
+    private Bd2Catalog.Weapon weapon() { Place p = places[slot]; return p.name == null || p.thing ? null : catalog.weapons.get(p.name); }
+    /** B0x413440 */
+    public void nextWeapon() { for (int i = 1; i <= 6; i++) { Place p = places[(slot + i) % 6]; if (p.name != null && !p.thing) { slot = (slot + i) % 6; return; } } }
+    /** A hammer in the air keeps the hand empty. */
+    void hold(Bd2Catalog.Weapon w) { for (int i = 0; i < 6; i++) if (w.name.equals(places[i].name)) next[i] = tick * TICK + 100; }
+    /** B0x423d80: six different goods for this hero. */
+    public void openShop() {
+        List<Bd2Catalog.Product> all = new ArrayList<Bd2Catalog.Product>(); for (Bd2Catalog.Product p : catalog.products) { String n = p.name.toLowerCase(Locale.ROOT); if ((p.buyer == 0 || p.buyer == hero) && !(map && n.equals("itemmap")) && !(compass && n.equals("itemcompass")) && !(pendant && n.equals("itempendant"))) all.add(p); }
+        Collections.shuffle(all, dice); for (int i = 0; i < 6; i++) offers[i] = i < all.size() ? all.get(i) : null; shopAsked = false;
+    }
+    /** B0x4245c0: the score is the money. Health is made full even when the belt has no place left. */
+    public boolean buy(int offer) {
+        Bd2Catalog.Product p = offers[offer]; if (p == null || score < p.price) return false; String n = p.name.toLowerCase(Locale.ROOT); boolean done = true;
+        if ("AddWeapon".equalsIgnoreCase(p.event)) done = put(p.argument.toLowerCase(Locale.ROOT) + "0", false, p.quantity);
+        else if (n.equals("itemlife")) lives++; else if (n.equals("itemcompass")) compass = true; else if (n.equals("itemmap")) map = true; else if (n.equals("itempendant")) pendant = true; else done = put(p.name, true, p.seconds * 60);
+        health = mostHealth; if (done) { offers[offer] = null; score -= p.price; sounds.add("Shop.Cash"); } return done;
+    }
+    private boolean put(String name, boolean thing, int amount) {
+        Place free = null; for (Place p : places) { if (name.equalsIgnoreCase(p.name)) { p.amount = thing ? amount : p.amount + amount; return true; } if (p.name == null && free == null) free = p; }
+        if (free == null) return false; free.name = name; free.thing = thing; free.amount = amount; return true;
+    }
+    /** B0x41f970: three reels of six pictures. PORT: every picture is equally likely. Null without the money. */
+    public int[] spin(int stake) {
+        if (stake <= 0 || score < stake) return null; bet += stake; score -= stake; int[] r = {dice.nextInt(6), dice.nextInt(6), dice.nextInt(6)}; int gain = prize(r) * stake; won += gain; score += gain; return r;
+    }
+    public static int prize(int[] r) {
+        int zeros = 0; for (int v : r) if (v == 0) zeros++; if (zeros > 0) return zeros == 3 ? 4 : zeros; return r[0] == r[1] && r[1] == r[2] ? new int[]{0, 5, 8, 10, 12, 20}[r[0]] : 0;
+    }
+
+    private static final int SAVE = 0x42443253;
+    /** T-36. As in the game the creatures are not kept (B0x427770); PORT: broken stones and found platforms are. */
+    public void save(java.io.DataOutputStream o) throws IOException {
+        o.writeInt(SAVE); o.writeInt(1); o.writeUTF(episode.folder); o.writeInt(hero); o.writeInt(screen.a); o.writeInt(screen.b); o.writeInt(safeA); o.writeInt(safeB); o.writeInt(safeX); o.writeInt(safeY); o.writeInt(facing);
+        o.writeInt(score); o.writeInt(lives); o.writeFloat(health); o.writeInt(keys); o.writeBoolean(compass); o.writeBoolean(pendant); o.writeBoolean(map); o.writeInt(bet); o.writeInt(won); o.writeLong(tick); o.writeInt(slot);
+        for (Place p : places) { o.writeUTF(p.name == null ? "" : p.name); o.writeBoolean(p.thing); o.writeInt(p.amount); }
+        o.writeInt(lifts.size()); for (Lift l : lifts) { o.writeFloat(l.x); o.writeFloat(l.y); o.writeInt(l.next); }
+        int n = 0; for (Screen s : screens.values()) if (s.room != null) n++; o.writeInt(n);
+        for (Screen s : screens.values()) if (s.room != null) { o.writeInt(s.a); o.writeInt(s.b); o.writeBoolean(s.visited); o.writeInt(s.taken.length); for (int i = 0; i < s.taken.length; i++) { o.writeBoolean(s.taken[i]); o.writeLong(s.returns[i]); } o.writeInt(s.found.length); for (int i = 0; i < s.found.length; i++) o.writeByte((s.found[i] ? 1 : 0) | (s.broken[i] ? 2 : 0) | s.blows[i] << 2); }
+        o.writeInt(SAVE);
+    }
+    /** Land and hero of a save, without the rest. */
+    public static String[] peek(java.io.DataInputStream i) throws IOException { if (i.readInt() != SAVE || i.readInt() != 1) throw new IOException("Nieznany zapis"); return new String[]{i.readUTF(), String.valueOf(i.readInt())}; }
+    /** Continues after peek() on a fresh world of the same land and hero. */
+    public void load(java.io.DataInputStream i) throws IOException {
+        int a = i.readInt(), b = i.readInt(), sa = i.readInt(), sb = i.readInt(), sx = i.readInt(), sy = i.readInt(); facing = i.readInt() == 0 ? 0 : 1; score = i.readInt(); lives = i.readInt(); float h = i.readFloat(); keys = i.readInt();
+        compass = i.readBoolean(); pendant = i.readBoolean(); map = i.readBoolean(); bet = i.readInt(); won = i.readInt(); tick = i.readLong(); int s = i.readInt(); if (s < 0 || s > 5 || tick < 0 || lives < 0 || lives > 9999 || !(h >= 0 && h <= 200)) throw new IOException("Uszkodzony zapis"); slot = s;
+        for (Place p : places) { String n = i.readUTF(); p.thing = i.readBoolean(); p.amount = i.readInt(); p.name = n.isEmpty() ? null : n; if (p.name != null && !p.thing && !catalog.weapons.containsKey(n)) throw new IOException("Uszkodzony zapis"); }
+        if (i.readInt() != lifts.size()) throw new IOException("Uszkodzony zapis"); for (Lift l : lifts) { l.x = i.readFloat(); l.y = i.readFloat(); l.next = i.readInt(); if (l.next < 0 || l.next >= l.route.route.length) throw new IOException("Uszkodzony zapis"); }
+        for (int n = i.readInt(); n > 0; n--) { Screen q = screen(i.readInt(), i.readInt()); if (q.room == null) throw new IOException("Uszkodzony zapis"); q.visited = i.readBoolean(); if (i.readInt() != q.taken.length) throw new IOException("Uszkodzony zapis");
+            for (int k = 0; k < q.taken.length; k++) { q.taken[k] = i.readBoolean(); q.returns[k] = i.readLong(); } if (i.readInt() != q.found.length) throw new IOException("Uszkodzony zapis"); for (int k = 0; k < q.found.length; k++) { int v = i.readUnsignedByte(); q.found[k] = (v & 1) != 0; q.broken[k] = (v & 2) != 0; q.blows[k] = (byte) (v >> 2); } q.changes++; grid(q); }
+        if (i.readInt() != SAVE || screen(sa, sb).room == null || sx < 0 || sx >= WIDTH || sy < 0 || sy >= HEIGHT) throw new IOException("Uszkodzony zapis");
+        enter(safeA = sa, safeB = sb, safeX = sx, safeY = sy); state = WALK; health = h > 0 ? h : 100; lastX = lastY = -1;
+    }
+    public boolean visited(int a, int b) { Screen s = screens.get(a * 1000 + b); return s != null && s.visited; }
+    /** Main keys of a room which are still there. */
+    public boolean hasKey(int a, int b, Bd2Room r) {
+        Screen s = screens.get(a * 1000 + b); for (int i = 0; i < r.items.length; i++) { Bd2Catalog.Item k = catalog.item(r.items[i].name); if (k != null && "ADD_EPISODE_KEY".equals(k.effect) && (s == null || !s.taken[i])) return true; } return false;
+    }
     /** Milliseconds of play. */
     public long time() { return tick * TICK; }
     /** Ten seconds have passed since the last creature of the last screen died. */
@@ -169,12 +274,13 @@ public final class Bd2World {
     public boolean safe() { return tick * TICK < safeUntil; }
     /** B0x411240: a second of slow walking. */
     void slow() { if (tick * TICK >= slowUntil) slowUntil = tick * TICK + 1000; }
-    void hit(float v) { if (state == DEAD || safe() || v <= 0) return; safeUntil = tick * TICK + 1000; hurt(v); }
+    void hit(float v) { if (state == DEAD || safe() || brave || v <= 0) return; safeUntil = tick * TICK + 1000; hurt(v); }
     /** B0x417010: a blow starts when the weapon is ready and lasts as long as its animation. */
     private void strike(boolean fire) throws IOException {
-        long now = tick * TICK; Bd2Catalog.Weapon w = belt.slots[slot]; if (w == null) { striking = false; return; } boolean ready = next[slot] < now;
+        long now = tick * TICK; if (fiery && next[6] <= now) { Bd2Catalog.Weapon f = catalog.weapons.get("bt_stardance0"); if (f != null) { next[6] = now + f.reload; life.launch(f, x + (facing == 0 ? -belt.x : belt.x), y + belt.y, 0, 0); } }
+        Bd2Catalog.Weapon w = weapon(); if (w == null) { striking = false; return; } boolean ready = next[slot] < now;
         if (fire && ready) striking = true; if (!striking) return;
-        if (ready) { next[slot] = now + w.reload; life.launch(w, x + (facing == 0 ? -belt.x : belt.x), y + belt.y, facing != 0 ? 0 : 180, 0); }
+        if (ready) { next[slot] = now + w.reload; if (!w.unlimited) places[slot].amount--; life.launch(w, x + (facing == 0 ? -belt.x : belt.x), y + belt.y, facing != 0 ? 0 : 180, 0); }
         if (clip.at("StrikeEnd")) striking = false;
     }
     private void hero(boolean left, boolean right, boolean up, boolean down, boolean jump, boolean fire) throws IOException {
@@ -239,6 +345,7 @@ public final class Bd2World {
     private void hold() { offsetX = (int) (riding.x - (screen.a * WIDTH + x)); offsetY = (int) (riding.y - (screen.b * HEIGHT + y)); }
     /** Harmful cells add up column after column as in the game; ten points take one of health, once in a second. */
     private void harm() {
+        if (dry) return;
         int sum = 0, bottom = Math.min(ROWS - 1, y / CELL);
         for (int c = Math.max(0, (x - BODY_WIDTH / 2) / CELL); c < Math.min(COLUMNS - 1, (x + BODY_WIDTH / 2) / CELL); c++) { for (int r = Math.max(0, (y - BODY_HEIGHT) / CELL); r < bottom; r++) sum += screen.hostile[r * COLUMNS + c]; if (sum != 0) hit(sum * .1f); }
     }
@@ -265,11 +372,13 @@ public final class Bd2World {
         for (int i = 0; i < screen.room.items.length; i++) {
             if (screen.taken[i]) { if (screen.returns[i] != 0 && screen.returns[i] <= tick) { screen.taken[i] = false; screen.returns[i] = 0; } continue; }
             Bd2Room.Item t = screen.room.items[i]; Bd2Catalog.Item k = catalog.item(t.name); if (k == null || k.untouchable) continue;
-            if (t.x < x - REACH_WIDTH / 2 || t.x >= x + REACH_WIDTH / 2 || t.y < y - REACH_HEIGHT || t.y >= y) continue;
+            if (t.x < x - REACH_WIDTH / 2 || t.x >= x + REACH_WIDTH / 2 || t.y < y - reachHeight || t.y >= y) continue;
             if ("HEALTH".equals(k.effect)) { if (health == mostHealth) continue; health = Math.min(mostHealth, health + k.effectValue); }
             else if ("ADD_EPISODE_KEY".equals(k.effect)) { keys += k.effectValue; sounds.add(keys >= episode.mainKeys ? "all keys" : "key"); }
-            screen.taken[i] = true; if (k.respawn != 0) screen.returns[i] = tick + k.respawn * 1000L / TICK; score += t.value; if (k.sound != null) sounds.add(k.sound);
+            else if ("SURPRISE".equals(k.effect)) for (int n = 1 + dice.nextInt(4); n > 0; n--) life.summon(6, t.x, t.y, 1); // bats
+            screen.taken[i] = true; if (k.respawn != 0) screen.returns[i] = tick + k.respawn * 1000L / TICK; score += t.value + (greed ? t.value * 20 / 100 : 0); if (k.sound != null) sounds.add(k.sound);
         }
+        for (Iterator<Gem> i = screen.gems.iterator(); i.hasNext();) { Gem g = i.next(); if (!g.free || g.x < x - REACH_WIDTH / 2 || g.x >= x + REACH_WIDTH / 2 || g.y < y - reachHeight || g.y >= y) continue; Bd2Catalog.Item k = catalog.item(g.name); if (k != null) { score += k.score + (greed ? k.score * 20 / 100 : 0); if (k.sound != null) sounds.add(k.sound); } i.remove(); }
     }
     /** B0x425db0: gates open for five seconds apart; kind 0 waits for "down", 1 takes at once, 2 is a shop, 3 needs all keys. */
     private boolean teleport(boolean down) throws IOException {

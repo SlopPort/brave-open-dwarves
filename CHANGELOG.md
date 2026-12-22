@@ -2,6 +2,14 @@
 
 Wersje 0.1–0.6 to początkowy prototyp: czytnik `Gnomes.dat`, mapy, ruch, pierwsze walki i zapis.
 
+## 0.50.0 (niewydana)
+
+W Brave Dwarves 2 działa sklep, pas z sześcioma miejscami, wszystkie bronie i przedmioty krasnala, automat do gry (tylko za pieniądze z gry), mapa krainy, dźwięki i zapis. Można grać krasnalem z kosturem albo z toporem. Pociski, które odkrywają skarby, wyrzucają klejnoty ukryte w skale. Panel na dole ekranu jest taki jak w oryginale: zdrowie, życia, okolica, pas i wynik.
+
+- Kraina zaczyna się z jednym zapasowym życiem, jak w programie, a nie z trzema.
+- Zapis powstaje przy wyjściu, przejściu aplikacji w tło i co jakiś czas po drodze. Jest jeden, a nowa kraina go zastępuje.
+- Nie ma jeszcze pomocy, tabeli wyników, zakończenia ani cząsteczek.
+
 ## 0.49.0 (niewydana)
 
 W Brave Dwarves 2 zaczyna się walka. Krasnal strzela, a stwory chodzą, latają, pływają, skaczą, atakują i giną. Czterech bossów ma własne zachowanie: Golem ciska głazami, Golem 2 przywołuje sople i spowalniającą burzę, Gribarus trzyma pociski wokół siebie, a Rycerz skacze na krasnala i zasłania się tarczą. Kamienie pękają po pięciu trafieniach, po ciosie krasnal jest przez sekundę nietykalny, a kraina kończy się po pokonaniu wszystkich na ostatnim ekranie. Zasady odczytano z programu. Nie ma jeszcze sklepu, zmiany broni, dźwięków i zapisu.

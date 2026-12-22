@@ -67,6 +67,8 @@ public final class DeviceTestRunner extends Instrumentation {
         }
         Object view=get(activity,"lands");final int a=(Integer)get(view,"a"),b=(Integer)get(view,"b");main(()->{((View)view).dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN,KeyEvent.KEYCODE_DPAD_LEFT));((View)view).dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN,KeyEvent.KEYCODE_DPAD_RIGHT));});waitFor(view);
         check(Math.abs((Integer)get(view,"a")-a)<=1&&(Integer)get(view,"b")==b,"arrows go to neighbouring screens");
+        final File runs=new File(activity.getFilesDir(),"bd2-run.bod");byte[] kept=null;if(runs.isFile()){kept=new byte[(int)runs.length()];try(DataInputStream in=new DataInputStream(new FileInputStream(runs))){in.readFully(kept);}}
+        try{ // the player's own save is put back at the end
         // T-21, T-22: the hero walks, jumps and crosses screens in every land
         final Method start=activity.getClass().getDeclaredMethod("playLand",String.class);start.setAccessible(true);
         for(Object land:names){
@@ -81,6 +83,26 @@ public final class DeviceTestRunner extends Instrumentation {
             main(()->((View)game).dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_UP,KeyEvent.KEYCODE_CTRL_LEFT)));check(fired>0,"the hero shoots in "+land+": "+fired);
             check(moved,"the hero moves in "+land);final double rate=(Long)get(game,"framesDrawn")/((System.nanoTime()-began)/1e9);main(()->report.append(String.format(Locale.ROOT,"MEASURE bd2 hero %s: %.1f fps%n",land,rate)));
         }
+        shop(names.get(0));
+        } finally { final Method list=activity.getClass().getDeclaredMethod("showLands");list.setAccessible(true);main(()->list.invoke(activity));runs.delete();new File(runs.getPath()+".bak").delete();if(kept!=null)try(OutputStream o=new FileOutputStream(runs)){o.write(kept);} }
+    }
+    private void press(final Object view,final int code)throws Exception{main(()->{((View)view).dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN,code));((View)view).dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_UP,code));});}
+    private void tap(final Object view,final float x,final float y)throws Exception{final float s=((Number)get(view,"scale")).floatValue(),ox=((Number)get(view,"ox")).floatValue(),oy=((Number)get(view,"oy")).floatValue();main(()->{long t=SystemClock.uptimeMillis();for(int action=0;action<2;action++){MotionEvent e=MotionEvent.obtain(t,t,action,ox+x*s,oy+y*s,0);((View)view).dispatchTouchEvent(e);e.recycle();}});}
+    /** T-25, T-26, T-33, T-36: sounds, the shop, the slot machine, the map and a save after leaving the land. */
+    private void shop(final Object land)throws Exception{
+        final Method start=activity.getClass().getDeclaredMethod("playLand",String.class);start.setAccessible(true);main(()->start.invoke(activity,land));final Object game=get(activity,"lands");
+        long since=System.currentTimeMillis();while(get(game,"world")==null&&System.currentTimeMillis()-since<20000)Thread.sleep(30);waitFor(game);final Object world=get(game,"world"),pages=get(game,"pages");Thread.sleep(1200);
+        final Object sounds=get(activity,"landSounds");final Method loaded=sounds.getClass().getDeclaredMethod("loaded");loaded.setAccessible(true);final int[] n={0};since=System.currentTimeMillis();while(n[0]<61&&System.currentTimeMillis()-since<30000){main(()->n[0]=(Integer)loaded.invoke(sounds));Thread.sleep(100);}check(n[0]>=61,"sounds of the lands are loaded: "+n[0]);check((Integer)get(sounds,"played")>0,"sounds were played: "+get(sounds,"played"));
+        main(()->{set(world,"score",100000);set(world,"shopAsked",true);});Thread.sleep(500);check("SHOP".equals(String.valueOf(get(pages,"page"))),"the shop opens");screenshot("bd2-shop.png");
+        for(int i=0;i<6;i++){tap(game,70+i%3*225+100,95+i/3*190+60);Thread.sleep(120);}screenshot("bd2-shop-bought.png");check((Integer)get(world,"score")<100000,"goods are paid for: "+get(world,"score"));
+        tap(game,260,545);Thread.sleep(200);check("SLOTS".equals(String.valueOf(get(pages,"page"))),"the slot machine opens");for(int i=0;i<8;i++)tap(game,260,545);Thread.sleep(200);check((Integer)get(world,"bet")==800,"eight stakes: "+get(world,"bet"));screenshot("bd2-slots.png");
+        main(()->activity.onBackPressed());Thread.sleep(150);check("SHOP".equals(String.valueOf(get(pages,"page"))),"back to the shop");main(()->activity.onBackPressed());Thread.sleep(700);check("NONE".equals(String.valueOf(get(pages,"page"))),"back to the game");screenshot("bd2-panel.png");
+        main(()->{set(world,"map",true);set(world,"compass",true);set(world,"pendant",true);});main(()->activity.onBackPressed());Thread.sleep(400);check("PAUSE".equals(String.valueOf(get(pages,"page"))),"the pause opens");screenshot("bd2-map.png");
+        final long t=(Long)get(world,"tick");Thread.sleep(500);check(t==(Long)get(world,"tick"),"the game waits in the pause");final int money=(Integer)get(world,"score");
+        tap(game,540,545);Thread.sleep(400);check(get(activity,"lands")==null,"back to the list of lands");screenshot("bd2-continue.png");
+        final Method read=activity.getClass().getDeclaredMethod("landSave"),open=activity.getClass().getDeclaredMethod("openLand",String.class,boolean.class,int.class,byte[].class);read.setAccessible(true);open.setAccessible(true);final Object save=read.invoke(activity);check(save!=null,"the land is saved");
+        main(()->open.invoke(activity,land,true,1,save));final Object again=get(activity,"lands");since=System.currentTimeMillis();while(get(again,"world")==null&&System.currentTimeMillis()-since<20000)Thread.sleep(30);waitFor(again);Thread.sleep(500);
+        check((Integer)get(get(again,"world"),"score")>=money&&(Boolean)get(get(again,"world"),"map"),"the save brings back the score and the map");press(again,KeyEvent.KEYCODE_BACK);Thread.sleep(200);
     }
     private void waitFor(Object view)throws Exception{
         final Method ready=view.getClass().getDeclaredMethod("ready"),error=view.getClass().getDeclaredMethod("error");ready.setAccessible(true);error.setAccessible(true);long since=System.currentTimeMillis();final boolean[] done={false};

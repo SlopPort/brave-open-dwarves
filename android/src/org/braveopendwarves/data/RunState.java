@@ -87,6 +87,15 @@ public final class RunState {
     public void write(File target)throws IOException{
         File temp=new File(target.getParentFile(),target.getName()+".tmp");
         try{writeTo(temp);}catch(IOException e){temp.delete();throw e;}
+        replace(temp,target);
+    }
+    /** The same safe way for the bytes of another save. */
+    public static void store(File target,byte[] bytes)throws IOException{
+        File temp=new File(target.getParentFile(),target.getName()+".tmp");
+        try(FileOutputStream f=new FileOutputStream(temp)){f.write(bytes);f.getFD().sync();}catch(IOException e){temp.delete();throw e;}
+        replace(temp,target);
+    }
+    private static void replace(File temp,File target)throws IOException{
         File backup=new File(target.getPath()+".bak");
         if(target.exists()){
             if(backup.exists()&&!backup.delete())throw new IOException("Nie mozna odswiezyc kopii zapisu");

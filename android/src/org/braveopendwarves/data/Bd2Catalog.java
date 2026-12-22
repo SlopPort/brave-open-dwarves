@@ -76,6 +76,11 @@ public final class Bd2Catalog {
     public Element element(String name) { return elements.get(key(name)); }
     public Item item(String name) { return items.get(key(name)); }
     public String picture(String name) { return pictures.get(key(name)); }
+    /** Icon of a weapon or a thing in the panel, or null. */
+    public static String icon(boolean thing, String name) {
+        if (!thing) return "Data/Weapon/Icons/" + name + ".bmp"; String k = key(name); if (k.startsWith("ring")) return "Data/Shop/Icons/" + k.substring(0, 4) + "00" + k.charAt(4) + k.charAt(4) + ".bmp";
+        return "Data/Shop/Icons/" + (k.equals("itembowl") ? "bowl" : k.equals("itempin") ? "pin" : "hammer") + ".bmp";
+    }
     public String mask(String name) { return pictures.get(key(name) + "a"); }
     /** Health from CreaturesHP.ini. */
     public int life(int type) { String n = creature(type); Integer v = n == null ? null : health.get(key(n)); return v == null ? 100 : v; }

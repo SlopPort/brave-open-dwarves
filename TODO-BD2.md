@@ -44,33 +44,33 @@ Program jest spakowany, więc to decyduje o dokładności portu.
 
 - [x] T-20 Kolizje: siatka 50x35 pól po 16 pikseli z prostokątów elementów; maski nie biorą udziału. Schody to ukośne drabiny
 - [x] T-21 Chodzenie, skok, spadanie, schody, woda (sama woda nie zmienia ruchu)
-- [ ] T-22 Obaj krasnale i ich animacje (Dwarf1 gotowy: stanie, chód, skok, spadanie)
-- [ ] T-23 Monety, klejnoty, butelki, skrzynie, worki, klucze (gotowe); zostają strzałki i worek z niespodzianką
-- [ ] T-24 Teleporty, windy i ukryte platformy (gotowe); zostaje rozbijanie kamieni bronią i sklep za przejściem
-- [ ] T-25 Sklep, ceny, pierścienie i automat do gry (tylko pieniądze z gry)
-- [ ] T-26 Mapa świata i przejścia między 12 krainami
+- [x] T-22 Obaj krasnale i ich animacje: z kosturem i z toporem (0.50.0)
+- [ ] T-23 Monety, klejnoty, butelki, skrzynie, worki, klucze, worek z niespodzianką i klejnoty ukryte w skale (gotowe); zostają strzałki
+- [x] T-24 Teleporty, windy, ukryte platformy, rozbijanie kamieni i sklep za przejściem
+- [x] T-25 Sklep, ceny, pierścienie i automat do gry (tylko pieniądze z gry). Wybór portu: układ strony sklepu i równe szanse obrazków automatu
+- [ ] T-26 Mapa krainy gotowa (0.50.0); zostaje mapa świata i przejścia między 12 krainami
 
 ## Etap 5: walka
 
-- [ ] T-27 Rodzaje ruchu pocisków: prosty, balistyczny, śledzący, toczący, burza, wokół postaci i pozostałe. Zrobione wszystkie używane przez stwory i zwykłą broń krasnala (0.49.0); brakuje młota
-- [ ] T-28 Wszystkie 33 pliki broni: siła, zasięg, prędkość, przeładowanie, efekty. Bronie stworów działają (0.49.0); bronie krasnala ze sklepu, pomocnicy i zmiana broni czekają na sklep
+- [x] T-27 Rodzaje ruchu pocisków: prosty, balistyczny, śledzący, toczący, burza, wokół postaci, młot i pozostałe
+- [x] T-28 Wszystkie 33 pliki broni: siła, zasięg, prędkość, przeładowanie, efekty, pomocnicy i zmiana broni
 - [x] T-29 Stwory chodzące, latające i pływające; zachowanie każdego typu
 - [x] T-30 Bossowie: Golem, Golem2, Gribarus, Knight
-- [ ] T-31 Efekty trafień, cząsteczki, dźwięki. Wybuch jest na razie zwykłym okręgiem, a nazwy dźwięków są już podawane, ale nieodtwarzane
+- [ ] T-31 Efekty trafień i cząsteczki. Wybuch jest na razie zwykłym okręgiem
 
 ## Etap 6: dźwięk i ekrany
 
 - [ ] T-32 Odtwarzacz MO3 (wspólny z X-29)
-- [ ] T-33 Dźwięki OGG i odgłosy otoczenia z ekranów
+- [x] T-33 Dźwięki OGG i odgłosy otoczenia z ekranów
 - [ ] T-34 Menu, 16 epizodów z ustawień gry (krain w danych jest 12, różnicę trzeba wyjaśnić), pomoc, wyniki, napisy końcowe
-- [ ] T-35 Panel gry, wybór broni, podgląd mapy
-- [ ] T-36 Zapis odporny na przerwanie, wznowienie po ubiciu aplikacji
+- [x] T-35 Panel gry, wybór broni, podgląd mapy
+- [x] T-36 Zapis odporny na przerwanie, wznowienie po ubiciu aplikacji
 - [ ] T-37 Bez rejestracji, reklam i łączenia z siecią
 
 ## Etap 7: jakość
 
 - [ ] T-38 Automat sprawdza, że z ekranu startowego da się dojść do końca każdej krainy
-- [ ] T-39 Dotyk dla skoku, broni i sklepu; pad i klawiatura
+- [ ] T-39 Dotyk dla skoku, broni i sklepu oraz klawiatura (gotowe); zostaje sprawdzenie z prawdziwym padem
 - [ ] T-40 Język polski i angielski interfejsu portu
 - [ ] T-41 60 kl./s na Huawei na najbogatszych ekranach
 - [ ] T-42 Dwie godziny automatycznej gry bez błędu i wzrostu pamięci
