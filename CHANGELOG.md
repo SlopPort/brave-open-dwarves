@@ -4,7 +4,7 @@ Wersje 0.1–0.6 to początkowy prototyp: czytnik `Gnomes.dat`, mapy, ruch, pier
 
 ## 0.42.0 (w przygotowaniu)
 
-- `release.ps1` tworzy klucz właściciela i buduje podpisane nim APK z sumą SHA-256.
+- Klucz podpisu może leżeć poza projektem (`keystore.local`).
 - Silnik bez zmian względem 0.41.0.
 
 ## 0.41.0 (2026-12-22)

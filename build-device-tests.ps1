@@ -20,5 +20,11 @@ Push-Location build\device-test-dex
 try{& "$Jdk\bin\jar.exe" uf $testApk classes.dex;Check}finally{Pop-Location}
 & "$bt\zipalign.exe" -f 4 build\device-tests-unsigned.apk build\device-tests-aligned.apk
 Check
-& "$bt\apksigner.bat" sign --ks build\debug.keystore --ks-pass pass:android --key-pass pass:android --out build\Brave-Open-Dwarves-tests.apk build\device-tests-aligned.apk
+# The key lives outside the project; the ignored file keystore.local holds its path. A fresh clone makes its own key in build.
+$key = 'build\debug.keystore'
+if (Test-Path keystore.local) {
+    $key = (Get-Content keystore.local -Raw).Trim()
+    if (!(Test-Path $key)) { throw "Signing key not found: $key" }
+}
+& "$bt\apksigner.bat" sign --ks $key --ks-pass pass:android --key-pass pass:android --out build\Brave-Open-Dwarves-tests.apk build\device-tests-aligned.apk
 Check

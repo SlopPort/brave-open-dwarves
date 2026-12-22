@@ -326,7 +326,7 @@ Zależy od F-02.
 - [x] D-02 `CHANGELOG.md` — gotowe (2026-12-22)
 - [x] D-03 Lista różnic: wszystkie oznaczenia PORT — `ROZNICE.md` (2026-12-22)
 - [x] D-04 Licencja i ocena publikacji notatek z EXE — `analysis/PUBLIKACJA-D04-2026-12-22.md`; trzy decyzje właściciela przed D-08 (2026-12-22)
-- [ ] D-05 Klucz wydania poza repozytorium — `build.ps1` przyjmuje klucz z `BOD_KEYSTORE`; sam klucz musi utworzyć właściciel
+- [x] D-05 Klucz wydania poza repozytorium — klucz przeniesiony poza projekt, ścieżka w ignorowanym `keystore.local` (2026-12-22)
 - [x] D-06 Porządek w `dist/` i przenoszenie starych APK — wersje 0.1–0.39 przeniesione do `dist/archiwum`, nic nie usunięto (2026-12-22)
 - [x] D-07 Instrukcja importu `Gnomes.dat` — w README (2026-12-22)
 - [ ] D-08 Bramka publikacji i wydanie GitHub z APK i SHA256

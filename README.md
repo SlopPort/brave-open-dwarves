@@ -62,7 +62,7 @@ adb shell am instrument -w org.braveopendwarves.tests/org.braveopendwarves.Devic
 
 Nie przerywaj testu na telefonie, bo dopiero na końcu przywraca on zapis gry.
 
-`build.ps1` podpisuje APK lokalnym kluczem deweloperskim. `release.ps1` buduje wydanie podpisane własnym kluczem i tworzy go przy pierwszym użyciu. Trzymaj klucz poza repozytorium i zrób kopię: bez niego nie wydasz aktualizacji.
+Pierwsze budowanie tworzy klucz podpisu w `build`. Możesz przenieść go poza projekt i wpisać jego ścieżkę do pliku `keystore.local`. Zrób kopię klucza: bez niego nie wydasz aktualizacji.
 
 ## Pochodzenie i licencja
 
