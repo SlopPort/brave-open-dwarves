@@ -80,7 +80,7 @@ public final class OriginalGameView extends View {
         for(int r=firstY;r<lastY;r++)for(int col=firstX;col<lastX;col++){
             int[] cell=level.cell(col,r);
             int background=BlinkTiles.background(cell,level.theme,col,r,level.height,(long)Math.floor(session.time*OriginalClock.HZ),blinkRandom.nextInt(2)); // W-10a
-            if(background!=0)tile(c,blocks,background,64,col*64,r*64);
+            tile(c,blocks,background,64,col*64,r*64); // 0x41f210 draws tile 0 (cave wall) too; only the second layer skips 0
             if(cell[2]!=0)tile(c,blocks,cell[2],64,col*64,r*64);
             if(cell[3]!=0)tile(c,animate,cell[3],64,col*64,r*64);
             if((cell[5]&0x800)!=0)tile(c,animate,door.tile(cell[5],time),64,col*64,r*64);
