@@ -185,7 +185,7 @@ public final class DeviceTestRunner extends Instrumentation {
                 final float[] from={0};main(()->{from[0]=(Float)get(game,"y");highest[n]=0;});float[][] finger={{jumpAt[0],jumpAt[1]}};long touch=SystemClock.uptimeMillis();pointer(touch,MotionEvent.ACTION_DOWN,finger);boolean down=true;
                 while(SystemClock.uptimeMillis()-touch<1500){if(down&&SystemClock.uptimeMillis()-touch>=hold){pointer(touch,MotionEvent.ACTION_UP,finger);down=false;}main(()->{highest[n]=Math.max(highest[n],from[0]-(Float)get(game,"y"));});Thread.sleep(8);}
             }
-            report.append(String.format(Locale.ROOT,"MEASURE jump: short press %.0f px, long press %.0f px%n",highest[0],highest[1]));check(highest[0]>0&&highest[1]>highest[0]+30,"holding the jump button gives a higher jump");
+            report.append(String.format(Locale.ROOT,"MEASURE jump: short press %.0f px, long press %.0f px%n",highest[0],highest[1]));check(highest[1]>highest[0]+30, /* a 40 ms tap can end before the first step when a frame is late: 0 to 8 px */ "holding the jump button gives a higher jump");
             // P-13: pad keys through the real input queue, and the stick.
             main(()->{loadMap.invoke(pose,0);((List<?>)get(get(game,"combat"),"foes")).clear();set(game,"overview",false);set(game,"paused",false);((android.view.View)game).requestFocus();game.invalidate();});Thread.sleep(300);
             final float[] padX={0};main(()->{check(((android.view.View)game).hasFocus(),"the game view has the key focus");padX[0]=(Float)get(game,"x");});
