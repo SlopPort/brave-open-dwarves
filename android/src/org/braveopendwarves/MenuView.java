@@ -12,6 +12,7 @@ final class MenuView extends View {
     private static final int W=640,H=480,WHITE=0xffffffff,BLACK=0xff000000,RED=0xffff0000,GREEN=0xff00ff00,YELLOW=0xffffff00;
     private final MainActivity activity;
     private final GogArchive archive;
+    private final GameKind kind;
     private final HashMap<String,Bitmap> images=new HashMap<String,Bitmap>();
     private final Paint paint=new Paint(Paint.FILTER_BITMAP_FLAG|Paint.ANTI_ALIAS_FLAG);
     private final Rect source=new Rect(),target=new Rect();
@@ -25,13 +26,13 @@ final class MenuView extends View {
     private long last;private float rest,scale=1,ox,oy;
     private String error;
 
-    MenuView(MainActivity activity,GogArchive archive,Screen first,boolean canContinue){
+    MenuView(MainActivity activity,GogArchive archive,Screen start,boolean canContinue){
         super(activity);setFocusableInTouchMode(true);this.activity=activity;this.archive=archive;this.canContinue=canContinue;setFocusable(true);setBackgroundColor(BLACK);
-        viking=font("Data/VIKINGN.TTF",Typeface.SERIF);plain=font("Data/AVGARDM.TTF",Typeface.SANS_SERIF);show(first);
+        kind=GameKind.of(archive);boolean first=kind==GameKind.ONE;viking=font(first?"Data/VIKINGN.TTF":"Data/Fonts/zepplin.ttf",Typeface.SERIF);plain=font(first?"Data/AVGARDM.TTF":"Data/Fonts/tahoma.ttf",Typeface.SANS_SERIF);show(start);
     }
     /** The fonts come from the player's own archive; Android reads them only from a file. */
     private Typeface font(String name,Typeface spare){
-        File copy=new File(activity.getCacheDir(),name.substring(5).toLowerCase(Locale.ROOT));
+        File copy=new File(activity.getCacheDir(),name.substring(name.lastIndexOf('/')+1).toLowerCase(Locale.ROOT));
         try{byte[] bytes=archive.read(name);if(copy.length()!=bytes.length)try(OutputStream out=new FileOutputStream(copy)){out.write(bytes);}return Typeface.createFromFile(copy);}
         catch(IOException|RuntimeException e){return spare;}
     }
@@ -42,7 +43,7 @@ final class MenuView extends View {
     }
     void scores(HiscoreTable table,int rank){this.table=table;this.rank=rank;show(Screen.SCORES);}
     void ending(int score){
-        endScore=score;ending=new HappyEnd(System.nanoTime());
+        endScore=score;if(kind!=GameKind.ONE){show(Screen.ENDING);return;}ending=new HappyEnd(System.nanoTime());
         try{
             byte[] text=archive.read("Data/HappyEnd/HAPPYT.TXT");int lines=1;for(byte b:text)if(b==10)lines++;
             BitmapFont cool=new BitmapFont(archive.read("Data/cool.fnt"),false,1,0);int w=W-HappyEnd.TEXT_X,h=lines*cool.lineHeight()+2;
@@ -60,7 +61,9 @@ final class MenuView extends View {
     private Bitmap image(String name)throws IOException{
         Bitmap b=images.get(name);if(b!=null)return b;
         byte[] bytes=archive.read(name);int w,h;int[] pixels;
+        if(name.endsWith(".jpg")){b=BitmapFactory.decodeByteArray(bytes,0,bytes.length);if(b==null)throw new IOException("Nieobslugiwany JPG");images.put(name,b);return b;}
         if(name.endsWith(".tga")){TgaImage t=TgaImage.decode(bytes);w=t.width;h=t.height;pixels=t.argb;}
+        else if(name.endsWith(".bmp")){BmpImage m=BmpImage.decode(bytes,true);w=m.width;h=m.height;pixels=m.argb;}
         else{PcxImage p=PcxImage.decode(bytes,true);w=p.width;h=p.height;pixels=p.argb;}
         b=Bitmap.createBitmap(pixels,w,h,Bitmap.Config.ARGB_8888);images.put(name,b);return b;
     }
@@ -90,7 +93,32 @@ final class MenuView extends View {
         if(android.os.Build.VERSION.SDK_INT<28||getRootWindowInsets()==null)return 8;
         android.view.DisplayCutout hole=getRootWindowInsets().getDisplayCutout();return hole==null?8:8+hole.getSafeInsetLeft();
     }
+    /** Whole picture stretched to a rectangle of the 640x480 page. */
+    private void fit(Canvas c,String name,int x,int y,int w,int h)throws IOException{Bitmap b=image(name);paint.setColor(WHITE);source.set(0,0,b.getWidth(),b.getHeight());target.set(x,y,x+w,y+h);c.drawBitmap(b,source,target,paint);}
+    private void middle(Canvas c,int size,int y,int color,String s){paint.setTextAlign(Paint.Align.CENTER);text(c,viking,size,W/2,y,color,s);paint.setTextAlign(Paint.Align.LEFT);}
+    private static final String[] LINES={"New game","Password","Options","High scores","Help","Exit"};
+    private static final int INK=0xff4a2a10,CHOSEN=0xffb01818;
+    /** X-30, PORT: the pictures are those of Back for Treasures, the places follow the menu of the first game until its own menu code is read. */
+    private void treasures(Canvas c)throws IOException{
+        switch(screen){
+            case TITLE:fit(c,"Data/Pics/title.jpg",0,0,W,480);break;
+            case MENU:
+                fit(c,"Data/Pics/menu.jpg",0,0,W,480);fit(c,"Data/Pics/helpscroll.bmp",150,50,350,390);
+                for(int i=0;i<LINES.length;i++)middle(c,28,MenuLayout.MENU_Y+i*MenuLayout.ROW+34,i==item?CHOSEN:INK,LINES[i]);break;
+            case HERO:
+                fit(c,"Data/Pics/menu.jpg",0,0,W,480);fit(c,hero==1?"Data/Pics/select1.bmp":"Data/Pics/select2.bmp",70,90,500,375);middle(c,28,70,YELLOW,"Choose your dwarf");break;
+            case HELP:
+                fit(c,"Data/Pics/menu.jpg",0,0,W,480);fit(c,"Data/Pics/helpscroll.bmp",40,0,560,480);
+                text(c,plain,14,105,70,INK,new String(archive.read("Data/Help/help"+page+".txt"),"UTF-16"));middle(c,14,462,CHOSEN,"Page "+(page+1)+"/"+helpPages());break;
+            case SCORES:
+                fit(c,"Data/Pics/menu.jpg",0,0,W,480);fit(c,"Data/Pics/Scores.jpg",120,90,400,300);middle(c,20,120,INK,"High scores");
+                for(int i=0;i<HiscoreTable.ENTRIES;i++){int y=150+i*24,color=i==rank?CHOSEN:BLACK;text(c,viking,14,170,y,color,(i+1)+".");text(c,viking,14,194,y,color,table.name(i));text(c,viking,14,370,y,color,Integer.toString(table.score(i)));}break;
+            case ENDING:fit(c,"Data/Pics/end1.jpg",0,0,W,480);break;
+        }
+    }
+    private int helpPages(){return kind==GameKind.ONE?MenuLayout.HELP_PAGES:5;}
     private void picture(Canvas c)throws IOException{
+        if(kind!=GameKind.ONE){treasures(c);return;}
         switch(screen){
             case TITLE:put(c,"Data/Front.tga",0,0);break;
             case MENU:case HERO:
@@ -135,7 +163,7 @@ final class MenuView extends View {
             if(up&&canContinue&&e.getX()<continueLeft()+continueWidth()&&Math.abs(e.getY()-getHeight()/2f)<continueWidth()*.35f){activity.continueRun();return true;}
             int line=MenuLayout.item(x,y);if(line<0)return true;item=line;invalidate();if(up)choose();
         }else if(screen==Screen.HERO){
-            int side=MenuLayout.hero(x,y);if(side!=0)hero=side;invalidate();if(up&&side!=0)activity.startCampaign(side==1);
+            int side=MenuLayout.hero(x,y);if(side!=0)hero=side;invalidate();if(up&&side!=0)activity.startCampaign(wizard(side));
         }else if(up)press(x<W/2f?-1:1);
         return true;
     }
@@ -148,7 +176,7 @@ final class MenuView extends View {
         if(screen==Screen.MENU){
             if(ok){if(item<0)activity.continueRun();else choose();}
             else{int first=canContinue?-1:0,count=MenuLayout.EXIT-first+1;item=first+((item-first+step)%count+count)%count;}
-        }else if(screen==Screen.HERO){if(ok)activity.startCampaign(hero==1);else hero=step<0?1:2;}
+        }else if(screen==Screen.HERO){if(ok)activity.startCampaign(wizard(hero));else hero=step<0?1:2;}
         else press(ok?1:step);
         invalidate();return true;
     }
@@ -162,12 +190,14 @@ final class MenuView extends View {
     private void press(int side){
         switch(screen){
             case TITLE:show(Screen.MENU);break;
-            case HELP:if(page+side<0||page+side>=MenuLayout.HELP_PAGES)show(Screen.MENU);else{page+=side;for(Bitmap b:images.values())b.recycle();images.clear();invalidate();}break;
+            case HELP:if(page+side<0||page+side>=helpPages())show(Screen.MENU);else{page+=side;for(Bitmap b:images.values())b.recycle();images.clear();invalidate();}break;
             case SCORES:show(Screen.MENU);break;
-            case ENDING:if(ending.tick>20)activity.endRun(endScore);break;
+            case ENDING:if(ending==null||ending.tick>20)activity.endRun(endScore);break;
             default:
         }
     }
+    /** The wizard stands on the left in the first game and on the right in Back for Treasures. */
+    private boolean wizard(int side){return side==(kind==GameKind.ONE?1:2);}
     private void choose(){
         switch(item){
             case MenuLayout.NEW_GAME:show(Screen.HERO);break;

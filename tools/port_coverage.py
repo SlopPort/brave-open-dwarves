@@ -37,7 +37,7 @@ def cited(folder, exts):
             continue
         for f in files:
             path = os.path.join(dirpath, f)
-            if f.endswith(exts) and path != OUT:
+            if f.endswith(exts) and path != OUT and 'TREASURES' not in f:  # addresses of another program; Java marks them T0x
                 rel = os.path.relpath(path, ROOT).replace(os.sep, '/')
                 with open(path, encoding='utf-8', errors='replace') as fh:
                     for m in ADDR.findall(fh.read()):

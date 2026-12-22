@@ -62,7 +62,7 @@ public final class RunState {
             CombatWorld.Foe f=world.foes.get(i);f.x=foeX[i];f.y=foeY[i];f.hp=foeHp[i];f.direction=foeDirection[i];f.minotaurAnimation=foeAnimation==null?0:foeAnimation[i];
             if(foeMotion!=null){float[] m=foeMotion[i];f.vy=m[0];f.turnCooldown=m[1];f.attackCooldown=m[2];f.attackTime=m[3];f.teleportCooldown=m[4];f.teleportPending=m[5]==1;}
             // P-07: saves 1..14 have no foe timers; a dead regular foe would stay dead forever. It returns like in the EXE, after a full death timer (elapsed time is not stored: port choice).
-            if(foeAi==null&&f.hp<=0&&f.type>=2&&f.type<=6)f.respawnTime=CombatWorld.respawnTime(f.type);
+            if(foeAi==null&&f.hp<=0&&f.type>=2&&f.type<=6)f.respawnTime=OriginalClock.seconds(world.game.respawnTicks(f.type,world.levelNumber));
             if(foeAi!=null){float[] a=foeAi[i];f.respawnTime=a[0];f.hiddenTime=a[1];f.asleep=a[2]==1;f.hung=a[3]==1;f.climbing=a[4]==1;f.flapClock=a[5];f.pauseTime=a[6];f.animClock=a[7];}
             f.contactActive=foeContact==null?f.hp>0&&f.hiddenTime<=0:foeContact[i]==1;
         }
@@ -204,10 +204,10 @@ public final class RunState {
         }
         if(foeAi!=null){
             if(foeAi.length!=foeX.length)throw new IOException("Nieprawidlowy licznik AI przeciwnikow");
-            float[] most={OriginalClock.seconds(1125),OriginalClock.seconds(100),1,1,1,OriginalClock.seconds(20),OriginalClock.seconds(75),1e7f};
+            float[] most={0,OriginalClock.seconds(100),1,1,1,OriginalClock.seconds(20),OriginalClock.seconds(combat.game.pauseTicks()),1e7f};
             for(int aiIndex=0;aiIndex<foeAi.length;aiIndex++){
                 float[] a=foeAi[aiIndex];
-                most[0]=OriginalClock.seconds(combat.foes.get(aiIndex).type==8?11250000:(combat.foes.get(aiIndex).type==9||combat.foes.get(aiIndex).type==10||combat.foes.get(aiIndex).type==12)?(combat.levelNumber%10==0?750000:750):1125);
+                {int type=combat.foes.get(aiIndex).type;most[0]=OriginalClock.seconds(type==11?1125:combat.game.respawnTicks(type,combat.levelNumber));}
                 if(a==null||a.length!=FOE_AI_FIELDS)throw new IOException("Nieprawidlowy stan AI przeciwnika");
                 for(int k=0;k<FOE_AI_FIELDS;k++)if(!(a[k]>=0&&a[k]<=most[k]+.001f)||(k>=2&&k<=4&&a[k]!=0&&a[k]!=1))throw new IOException("Nieprawidlowy stan AI przeciwnika");
             }

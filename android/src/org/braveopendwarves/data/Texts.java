@@ -8,11 +8,11 @@ public final class Texts {
     private static final Map<String,String> ENGLISH = new HashMap<String,String>();
     private static void add(String polish, String text) { ENGLISH.put(polish, text); }
     static {
-        add("Wybierz własny plik Gnomes.dat z Brave Dwarves na Windows.", "Choose your own Gnomes.dat from Brave Dwarves for Windows.");
+        add("Wybierz własny plik Gnomes.dat z Brave Dwarves albo Back for Treasures na Windows.", "Choose your own Gnomes.dat from Brave Dwarves or Back for Treasures for Windows.");
         add(" zasoby", " resources");
         add("Pliki gry są przechowywane osobno. APK zawiera tylko nowy kod silnika.", "Game files are kept separately. The APK contains only new engine code.");
         add("WYBIERZ GNOMES.DAT", "CHOOSE GNOMES.DAT");
-        add("MENU GŁÓWNE", "MAIN MENU");
+        add("MENU GŁÓWNE", "MAIN MENU"); add("Wybierz grę", "Choose a game"); add("OPCJE", "OPTIONS"); add("ZMIEŃ GRĘ", "CHANGE GAME"); add("PAUZA", "PAUSE"); add("KONIEC GRY", "GAME OVER");
         add("DŹWIĘK", "SOUND");
         add("STEROWANIE", "CONTROLS");
         add("EKSPLORUJ ORYGINALNE POZIOMY", "EXPLORE THE ORIGINAL LEVELS");
@@ -22,7 +22,7 @@ public final class Texts {
         add("Etap: oryginalne mapy i walka, dźwięk i muzyka odtworzone z gry. Prace trwają.", "Status: original maps and combat, sound and music recreated from the game. Work in progress.");
         add("Gra zatrzymała się przez błąd. Ostatni zapis został zachowany.\n\n", "The game stopped because of an error. Your last save was kept.\n\n");
         add("Usunąć pliki gry?", "Remove the game files?");
-        add("Aplikacja usunie swoją kopię Gnomes.dat. Zapis gry i wyniki zostaną. Aby grać dalej, trzeba będzie ponownie wybrać plik.", "The app will delete its copy of Gnomes.dat. Your save and scores stay. To play again you will have to choose the file again.");
+        add("Aplikacja usunie swoją kopię pliku tej gry. Zapis gry i wyniki zostaną. Aby grać dalej, trzeba będzie ponownie wybrać plik.", "The app will delete its copy of Gnomes.dat. Your save and scores stay. To play again you will have to choose the file again.");
         add("USUŃ", "REMOVE");
         add("ANULUJ", "CANCEL");
         add("Nie można usunąć pliku gry", "The game file cannot be removed");

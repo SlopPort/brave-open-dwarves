@@ -30,7 +30,7 @@ public final class DeviceTestRunner extends Instrumentation {
         try{game.draw(new android.graphics.Canvas(frame));try(OutputStream output=new FileOutputStream(new File(pictures(),name))){check(frame.compress(android.graphics.Bitmap.CompressFormat.PNG,100,output),"saved controlled renderer frame "+name);}}
         finally{set(game,"paused",true);frame.recycle();}
     }
-    @Override public void onCreate(Bundle args){String minutes=args==null?null:args.getString("soak");if(minutes!=null)soak=Integer.parseInt(minutes);super.onCreate(args);start();}
+    @Override public void onCreate(Bundle args){String minutes=args==null?null:args.getString("soak");if(minutes!=null)soak=Integer.parseInt(minutes);only=args!=null&&"treasures".equals(args.getString("game"));super.onCreate(args);start();}
     float[] point(float x,float y){int[] loc=new int[2];game.getLocationOnScreen(loc);float scale=Math.min(game.getWidth()/960f,game.getHeight()/540f);return new float[]{loc[0]+(game.getWidth()-960*scale)/2+x*scale,loc[1]+(game.getHeight()-540*scale)/2+y*scale};}
     void pointer(long start,int action,float[][] positions){
         MotionEvent.PointerProperties[] props=new MotionEvent.PointerProperties[positions.length];MotionEvent.PointerCoords[] coords=new MotionEvent.PointerCoords[positions.length];
@@ -48,6 +48,28 @@ public final class DeviceTestRunner extends Instrumentation {
     void screenshot(String name)throws Exception{Thread.sleep(150);android.graphics.Bitmap b=getUiAutomation().takeScreenshot();if(b!=null)try(OutputStream o=new FileOutputStream(new File(pictures(),name))){b.compress(android.graphics.Bitmap.CompressFormat.PNG,100,o);}finally{b.recycle();}}
     void tap(float x,float y)throws Exception{float[] p=point(x,y);long time=SystemClock.uptimeMillis();pointer(time,MotionEvent.ACTION_DOWN,new float[][]{p});pointer(time,MotionEvent.ACTION_UP,new float[][]{p});Thread.sleep(100);}
     int soak;
+    /** "-e game treasures" runs only the checks of the second game. */
+    boolean only;
+    SharedPreferences library;String chosen="";
+    /** X-14: Back for Treasures in the live view: menu, both heroes, every boss, frame rate. */
+    void treasures()throws Exception{
+        Class<?> kinds=activity.getClassLoader().loadClass("org.braveopendwarves.data.GameKind");final Object second=kinds.getField("TREASURES").get(null);
+        screenshot("treasures-choice.png");
+        final Method play=activity.getClass().getDeclaredMethod("playGame",kinds);play.setAccessible(true);main(()->play.invoke(activity,second));Thread.sleep(700);screenshot("treasures-title.png");
+        Object menu=get(activity,"menu");final Method show=menu.getClass().getDeclaredMethod("show",menu.getClass().getClassLoader().loadClass("org.braveopendwarves.MenuView$Screen"));show.setAccessible(true);
+        for(Object page:menu.getClass().getClassLoader().loadClass("org.braveopendwarves.MenuView$Screen").getEnumConstants()){String n=page.toString();if(n.equals("TITLE")||n.equals("SCORES"))continue;main(()->{show.invoke(menu,page);((View)menu).invalidate();});Thread.sleep(300);screenshot("treasures-"+n.toLowerCase(Locale.ROOT)+".png");main(()->check(get(menu,"error")==null,"page "+page+" loads: "+get(menu,"error")));}
+        int silent=0;int[] ids=(int[])get(activity,"soundIds");for(int id:ids)if(id==0)silent++;check(silent==0,"every sample loads, silent: "+silent);Thread.sleep(1500);check(((Set<?>)get(activity,"loadedSounds")).size()==ids.length,"every OGG is decoded: "+((Set<?>)get(activity,"loadedSounds")).size()+" of "+ids.length);
+        final Method start=activity.getClass().getDeclaredMethod("startCampaign",boolean.class);start.setAccessible(true);
+        for(int hero=0;hero<2;hero++){final boolean wizard=hero==0;main(()->{start.invoke(activity,wizard);game=(View)get(activity,"original");});Thread.sleep(900);
+            screenshot("treasures-map1-"+(wizard?"wizard":"warrior")+".png");Object s=get(game,"session");
+            main(()->{((List<?>)get(get(s,"combat"),"foes")).clear();set(s,"right",true);});Thread.sleep(500);screenshot("treasures-walk-"+hero+".png");main(()->{set(s,"right",false);set(s,"jumpHeld",true);set(s,"jump",true);});Thread.sleep(220);main(()->set(get(get(game,"session"),"combat"),"immunity",0f));screenshot("treasures-jump-"+hero+".png");
+            main(()->{set(s,"jumpHeld",false);set(s,"fire",true);});Thread.sleep(700);main(()->set(get(get(game,"session"),"combat"),"immunity",0f));screenshot("treasures-fire-"+hero+".png");main(()->{set(s,"fire",false);int[] powers=(int[])get(get(s,"combat"),"abilityLevels");for(int i=0;i<4;i++)powers[i]=i;set(s,"choosing",true);});Thread.sleep(200);screenshot("treasures-book-"+hero+".png");main(()->{set(s,"choosing",false);check(get(s,"error")==null,"no error: "+get(s,"error"));check(!(Boolean)get(game,"broken"),"the view works");});}
+        Object s=get(game,"session");set(s,"readOnly",true);final Method load=s.getClass().getMethod("load",int.class);
+        for(int map:new int[]{4,20,29,45,62,20,40,60,80,100}){final int m=map-1;main(()->{load.invoke(s,m);Object w=get(s,"combat");set(w,"immunity",60f);if((m+1)%20==0)for(Object f:(List<?>)get(w,"foes"))if((Integer)get(f,"type")>=8){float width=((Number)f.getClass().getMethod("width").invoke(f)).floatValue();set(s,"heroX",Math.max(60f,(Float)get(f,"x")-160));set(s,"heroFeet",(Float)get(f,"y")+((Number)f.getClass().getMethod("height").invoke(f)).floatValue()-1);}
+                set(game,"framesDrawn",0L);set(game,"workNanos",0L);game.invalidate();});long began=System.nanoTime();Thread.sleep(2500);
+            screenshot("treasures-map"+map+".png");main(()->{long drawn=(Long)get(game,"framesDrawn");report.append(String.format(Locale.ROOT,"MEASURE treasures map %d: %.1f fps, work %.1f ms%n",m+1,drawn/((System.nanoTime()-began)/1e9),(Long)get(game,"workNanos")/1e6/Math.max(1,drawn)));check(get(s,"error")==null&&!(Boolean)get(game,"broken"),"map "+(m+1)+" plays: "+get(s,"error"));});}
+        final Method back=activity.getClass().getDeclaredMethod("playGame",kinds);back.setAccessible(true);main(()->back.invoke(activity,kinds.getField("ONE").get(null)));check(new File(getTargetContext().getFilesDir(),"treasures-run.bod").isFile(),"the second game has its own save");
+    }
     /** P-19: "-e soak 60" plays random input on changing maps in the live view and reports memory and frame rate every minute. */
     void soak(Object session)throws Exception{
         Method load=session.getClass().getMethod("load",int.class);Random random=new Random(5);int maps=((List<?>)get(session,"levels")).size();set(session,"readOnly",true);
@@ -64,7 +86,11 @@ public final class DeviceTestRunner extends Instrumentation {
         try{
             for(int i=0;i<files.length;i++)backup[i]=read(files[i]);backed=true;
             Intent intent=new Intent().setClassName("org.braveopendwarves","org.braveopendwarves.MainActivity").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            library=getTargetContext().getSharedPreferences("library",Context.MODE_PRIVATE);chosen=library.getString("game","");library.edit().putString("game","").commit();
+            File handed=new File(pictures(),"Treasures.dat"),second=new File(folder,"Treasures.dat"); // put there by adb; the app keeps its copy
+            if(handed.isFile()&&!second.isFile()){try(InputStream in=new FileInputStream(handed);OutputStream out=new FileOutputStream(second)){byte[] part=new byte[65536];int n;while((n=in.read(part))>0)out.write(part,0,n);}}
             activity=startActivitySync(intent);
+            if(only&&second.isFile()){treasures();throw new InterruptedIOException("treasures done");}
             main(()->{
                 Object archive=get(activity,"archive");check(archive!=null,"original archive remains imported");
                 Class<?> cls=activity.getClassLoader().loadClass("org.braveopendwarves.OriginalGameView");Constructor<?> constructor=cls.getDeclaredConstructors()[0];constructor.setAccessible(true);
@@ -168,10 +194,11 @@ public final class DeviceTestRunner extends Instrumentation {
             main(()->{set(pose,"level",null);game.invalidate();});Thread.sleep(600);main(()->{check((Boolean)get(game,"broken")&&get(activity,"original")==null,"a defect while drawing leads to the options page");});screenshot("crash.png");
             Method showEnding=activity.getClass().getDeclaredMethod("showEnding",int.class);showEnding.setAccessible(true);main(()->showEnding.invoke(activity,1234));Thread.sleep(9000);screenshot("ending.png");
             Object menuView=get(activity,"menu");main(()->{check((Integer)get(get(menuView,"ending"),"tick")>300,"the ending runs on device");check(get(menuView,"error")==null,"ending pictures and text load");});
-        }catch(InterruptedIOException done){report.append("SOAK PASS\n");
+        }catch(InterruptedIOException done){report.append(done.getMessage()==null?"SOAK PASS\n":done.getMessage()+"\n");
         }catch(Throwable failure){code=Activity.RESULT_CANCELED;report.append("FAIL ").append(failure.toString()).append('\n');StringWriter s=new StringWriter();failure.printStackTrace(new PrintWriter(s));report.append(s);}
         finally{
             try{if(activity!=null)main(()->call(activity,"showHome"));}catch(Exception e){code=Activity.RESULT_CANCELED;report.append(e);}
+            if(library!=null)library.edit().putString("game",chosen).commit();
             if(backed)try{for(int i=0;i<files.length;i++)restore(files[i],backup[i]);}catch(IOException e){code=Activity.RESULT_CANCELED;report.append("Checkpoint restore failed: ").append(e);}
         }
         result.putString("stream",report.toString());result.putString("result",code==Activity.RESULT_OK?"PASS":"FAIL");finish(code,result);

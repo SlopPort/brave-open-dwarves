@@ -42,6 +42,20 @@ public enum Sound {
         throw new java.io.IOException("Nieprawidlowy plik WAV");
     }
 
+    /** File of this sample in an archive: WAV in the first game, OGG in Back for Treasures, where the gems have other names. */
+    public String fileIn(GogArchive archive){
+        if(archive.contains(file))return file;
+        return this==GEM?"Data/Sound/BlueGem.ogg":file.substring(0,file.length()-3)+"ogg";
+    }
+    /** Length of a WAV or OGG Vorbis file in milliseconds: the last page counts all samples of the stream. */
+    public static int length(byte[] b)throws java.io.IOException{
+        if(b.length<4||b[0]!='O'||b[1]!='g'||b[2]!='g'||b[3]!='S')return millis(b);
+        int rate=0;for(int p=28;p+16<=b.length&&p<400;p++)if(b[p]==1&&b[p+1]=='v'&&b[p+2]=='o'&&b[p+3]=='r'&&b[p+4]=='b'&&b[p+5]=='i'&&b[p+6]=='s'){rate=GogArchive.le32(b,p+12);break;}
+        for(int p=b.length-14;p>=0&&rate>0;p--)if(b[p]=='O'&&b[p+1]=='g'&&b[p+2]=='g'&&b[p+3]=='S'){
+            long samples=(GogArchive.le32(b,p+6)&0xffffffffL)|(long)GogArchive.le32(b,p+10)<<32;if(samples>0&&samples<rate*600L)return (int)(samples*1000/rate);break;}
+        throw new java.io.IOException("Nieprawidlowy plik OGG");
+    }
+
     /** 0x4447d0: a sample whose copies are all still playing is not started again; this alone makes Walk and Climb loop. */
     public static final class Limiter {
         private final long[][] ends=new long[Sound.values().length][];

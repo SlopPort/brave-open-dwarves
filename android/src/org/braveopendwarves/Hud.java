@@ -42,7 +42,7 @@ final class Hud {
         frame(c,frames,panel,"Money",190,12);number(c,s.totalScore(),264,44);
         int level=w.levelNumber>1000?w.levelNumber-1000:w.levelNumber;
         frame(c,frames,panel,s.wizard?"Head1":"Head2",right-150,12);number(c,level,right-160-width(level),44);
-        if(w.levelNumber%10==0){
+        if(s.game.bossMap(w.levelNumber)){
             SpriteFrames.Frame bar=frames.get("Boss_Panel"),life=frames.get("Boss_Life");int x=(W-bar.width)/2,total=0;
             for(CombatWorld.Foe f:w.foes)if(f.type>=8&&f.type<=12)total+=f.maxHealth();
             frame(c,frames,panel,"Boss_Panel",x,20);
@@ -51,6 +51,11 @@ final class Hud {
         }
     }
     void drawSpells(Canvas c,GameSession s)throws IOException{
+        if(s.game!=GameKind.ONE){ // T0x40e590
+            frame(c,weaponFrames,weaponPanel,"panel",TouchControls.BOOK_X,TouchControls.BOOK_Y);
+            for(int i=0;i<12;i++)part(c,weapons,i*40,((s.wizard?2:4)+(s.combat.spellUnlocked(i)?1:0))*40,40,40,TouchControls.bookX(i%4),TouchControls.bookY(i/4));
+            int chosen=s.combat.selectedSpell;frame(c,weaponFrames,weaponPanel,"cursor",TouchControls.bookX(chosen%4)-20,TouchControls.bookY(chosen/4)-20);return;
+        }
         int x=TouchControls.PANEL_X,y=TouchControls.PANEL_Y;
         frame(c,weaponFrames,weaponPanel,"panel",x,y);
         for(int i=0;i<12;i++)part(c,weapons,i*40,((s.wizard?2:4)+(s.combat.spellUnlocked(i)?1:0))*40,40,40,x+31+i%4*96,y+109+i/4*60);

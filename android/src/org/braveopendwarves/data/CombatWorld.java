@@ -107,15 +107,17 @@ public final class CombatWorld {
         public int bodyWidth(){AnmAnimations.Frame frame=type==10?minotaurFrame():type==8?spiderFrame():type==11?fireFrame():type==12?lichFrame():type==9?wormFrame():null;return frame==null?width():frame.width;}
         public int bodyHeight(){AnmAnimations.Frame frame=type==10?minotaurFrame():type==8?spiderFrame():type==11?fireFrame():type==12?lichFrame():type==9?wormFrame():null;return frame==null?height():frame.height;}
         /** EXE contact calls width(arg0): types10/11/12 return106; bound actors use ANM height. */
-        public int contactWidth(){return type==10||type==11||type==12?106:type==8||type==9?bodyWidth():width();}
+        public int contactWidth(){return game==GameKind.TREASURES?width():type==10||type==11||type==12?106:type==8||type==9?bodyWidth():width();}
         public int contactHeight(){return type==10||type==8||type==9||type==11||type==12?bodyHeight():height();}
         public int direction=1,hp=2;
         public final int type;
-        public int height(){return type==12?105:type==11?80:type==8?122:type==10?118:type==9?40:type==2?25:type==3?54:type==4?105:type==5?90:type==6?32:50;}
-        public int width(){return type==12?92:type==11?80:type==8?186:type==10?90:type==9?160:type==2?64:type==3?44:type==4?92:type==5?96:type==6?64:32;}
+        public final GameKind game;
+        public int height(){return game.foeHeight(type);}
+        public int width(){return game.foeWidth(type);}
         public float center(){return x+width()/2f;}
         public int maxHealth(){return VitalStats.health(type);}
-        public Foe(int type,float x,float y){this.type=type;this.x=x;this.y=y;spawnX=x;spawnY=y;hp=maxHealth();asleep=type==3;attackCooldown=(type==10||type==11||type==12)?fireDelay():type==4||type==5||type==6||type==9?0:.8f;if(type==10||type==11||type==12)teleportCooldown=OriginalClock.seconds(100+random.nextInt(200));}
+        public Foe(int type,float x,float y){this(type,x,y,GameKind.ONE);}
+        public Foe(int type,float x,float y,GameKind game){this.type=type;this.game=game;this.x=x;this.y=y;spawnX=x;spawnY=y;hp=maxHealth();asleep=type==3;attackCooldown=(type==10||type==11||type==12)?fireDelay():type==4||type==5||type==6||type==9?0:.8f;if(type==10||type==11||type==12)teleportCooldown=OriginalClock.seconds(100+random.nextInt(200));}
     }
     /** EXE table 0x49e0e8, index = projectile type: damage, range budget, speed per tick. */
     public static final int[][] BOLT_TABLE={{0,0,0},{10,256,8},{5,512,4},{4,512,10},{35,16,0},{13,384,8},{7,448,10},{2,32,4},{12,384,8},{5,512,4},{1,1920,6},{3,960,5},{10,320,5},{1,3200,5},{15,640,7},{2,64,2},{5,960,5},{1,384,8},{1,256,8},{1,6400,5},{1,512,8},{10,512,5},{1,256,1},{3,128,4},{5,512,8},{5,512,10},{1,1280,10},{3,512,4}};
@@ -161,7 +163,7 @@ public final class CombatWorld {
     /** EXE 0x40dc15: creates the projectile of the attack whose wind-up just ended. */
     private void releaseBlow(float heroCx,float heroFeet){
         int[] a=WARRIOR_ATTACK[pendingAttack];int kind=a[0];
-        float x=heroCx+(kind==4?0:pendingDirection*40),y=heroFeet+a[1];
+        float x=heroCx+(kind==4?0:pendingDirection*(game.heroWidth(false)/2)),y=heroFeet+a[1];
         if(kind==23){x=heroCx+pendingSkyX;y=heroFeet+pendingSkyY;}
         Bolt b=new Bolt(x,y,pendingDirection*OriginalClock.speed(BOLT_TABLE[kind][2]),false,kind);
         if(kind==19||kind==22||kind==23){b.speed=0;b.angle=pendingDirection;b.budget=BOLT_TABLE[kind][1];b.variant=kind==22?12:kind==23?5:0;}
@@ -274,7 +276,7 @@ public final class CombatWorld {
     /** EXE 0x4073f0 and state 7 of 0x406ec0: hangs at the top of its cell until the hero is near and level with it. */
     private void hangBat(Foe f,float heroCx,float heroFeet){
         if(!f.hung){f.hung=true;int feet=Math.floorDiv((int)f.y+f.height()-1,64)*64+f.height();f.y=feet-f.height()+1;}
-        int feet=(int)f.y+f.height()-1,low=feet-64,high=feet+1,bottom=(int)heroFeet,top=bottom-75,mid=bottom-37;
+        int feet=(int)f.y+f.height()-1,low=feet-64,high=feet+1,bottom=(int)heroFeet,top=bottom-game.heroHeight,mid=bottom-game.heroHeight/2;
         boolean level=(top>=low&&top<high)||(mid>=low&&mid<high)||(bottom>=low&&bottom<high);
         if(!level||Math.abs(f.center()-heroCx)>=256)return;
         f.asleep=false;f.direction=randomBelow(2)==0?1:-1;f.y+=32;f.flapClock=OriginalClock.seconds(20);f.climbing=false;
@@ -295,17 +297,17 @@ public final class CombatWorld {
         int cx=(int)f.center(),feet=(int)f.y+f.height()-1;
         if(f.attackTime>0){
             float before=f.attackTime,one=OriginalClock.seconds(1);f.attackTime=Math.max(0,f.attackTime-dt);
-            if(before>one+.0001f&&f.attackTime<=one+.0001f){bolts.add(new Bolt(cx+f.direction*23,feet-52,f.direction*OriginalClock.speed(4),true,2));sounds.sound(Sound.THROW);}
+            if(before>one+.0001f&&f.attackTime<=one+.0001f){bolts.add(new Bolt(cx+f.direction*(f.width()/4),feet-52,f.direction*OriginalClock.speed(4),true,2));sounds.sound(Sound.THROW);}
             if(f.attackTime<=.0001f){f.attackTime=0;f.attackCooldown=OriginalClock.seconds(100+randomBelow(40)-20);}
             return;
         }
-        int ahead=cx+f.direction*35,ground=cx+f.direction*32;
+        int ahead=cx+f.direction*(1+f.width()*3/8),ground=cx+f.direction*32;
         boolean open=true;
         for(int row:new int[]{feet,feet-105,feet-52}){int[] cell=level.cell(Math.floorDiv(ahead,64),Math.floorDiv(row,64));if(cell==null||cell[0]!=0)open=false;}
-        if(!open||!ground(ground,11,feet)){f.direction=-f.direction;return;}
+        if(!open||!ground(ground,f.width()/8,feet)){f.direction=-f.direction;return;}
         f.x+=f.direction*OriginalClock.speed(1)*dt;
         float distance=(heroCx-f.center())*f.direction;
-        int low=feet-64,high=feet+1,bottom=(int)heroFeet,top=bottom-75,mid=bottom-37;
+        int low=feet-64,high=feet+1,bottom=(int)heroFeet,top=bottom-game.heroHeight,mid=bottom-game.heroHeight/2;
         boolean sameLevel=(top>=low&&top<high)||(mid>=low&&mid<high)||(bottom>=low&&bottom<high);
         if(f.attackCooldown<=0&&sameLevel&&distance>=64&&distance<320)f.attackTime=OriginalClock.seconds(29);
     }
@@ -324,17 +326,17 @@ public final class CombatWorld {
             if(bruteCanStep(f,4))f.x+=f.direction*OriginalClock.speed(4)*dt;else{f.direction=-f.direction;f.attackTime=OriginalClock.seconds(.5f);}
             return;
         }
-        if(!bruteCanStep(f,2)){f.pauseTime=OriginalClock.seconds(75);return;}
+        if(!bruteCanStep(f,2)){f.pauseTime=OriginalClock.seconds(game.pauseTicks());return;}
         f.x+=f.direction*OriginalClock.speed(2)*dt;
-        int feet=(int)f.y+f.height()-1,low=feet-64,high=feet+1,bottom=(int)heroFeet,top=bottom-75,mid=bottom-37;
+        int feet=(int)f.y+f.height()-1,low=feet-64,high=feet+1,bottom=(int)heroFeet,top=bottom-game.heroHeight,mid=bottom-game.heroHeight/2;
         boolean sameLevel=(top>=low&&top<high)||(mid>=low&&mid<high)||(bottom>=low&&bottom<high);
         float distance=(heroCx-f.center())*f.direction;
         if(f.attackCooldown<=0&&sameLevel&&distance>=64&&distance<256)f.attackTime=OriginalClock.seconds(48);
     }
     private boolean bruteCanStep(Foe f,int step){
-        int cx=(int)f.center(),feet=(int)f.y+f.height()-1,ahead=cx+f.direction*(step+36),ground=cx+f.direction*32;
-        for(int row:new int[]{feet,feet-90,feet-45}){int[] cell=level.cell(Math.floorDiv(ahead,64),Math.floorDiv(row,64));if(cell==null||cell[0]!=0)return false;}
-        return ground(ground,12,feet);
+        int half=f.height()/2,cx=(int)f.center(),feet=(int)f.y+f.height()-1,ahead=cx+f.direction*(step+f.width()*3/8),ground=cx+f.direction*32;
+        for(int row:new int[]{feet,feet-f.height(),feet-half}){int[] cell=level.cell(Math.floorDiv(ahead,64),Math.floorDiv(row,64));if(cell==null||cell[0]!=0)return false;}
+        return ground(ground,f.width()/8,feet);
     }
     /** EXE 0x409cc0: one pixel per tick, then a 79 tick shot at a hero 64..255 px ahead on its level. */
     private void walkShooter(Foe f,float dt,float heroCx,float heroFeet){f.animClock+=dt;
@@ -351,14 +353,14 @@ public final class CombatWorld {
         if(!open||!ground(ground,8,feet)){f.direction=-f.direction;return;}
         f.x+=f.direction*OriginalClock.speed(1)*dt;
         float distance=(heroCx-f.center())*f.direction;
-        int low=feet-64,high=feet+1,bottom=(int)heroFeet,top=bottom-75,mid=bottom-37;
+        int low=feet-64,high=feet+1,bottom=(int)heroFeet,top=bottom-game.heroHeight,mid=bottom-game.heroHeight/2;
         boolean sameLevel=(top>=low&&top<high)||(mid>=low&&mid<high)||(bottom>=low&&bottom<high);
-        if(f.attackCooldown<=0&&sameLevel&&distance>=64&&distance<256)f.attackTime=OriginalClock.seconds(79);
+        if(f.attackCooldown<=0&&sameLevel&&distance>=64&&distance<256)f.attackTime=OriginalClock.seconds(game.attackTicks(6));
     }
     /** EXE 0x415ce0: row (feet+1)/64 at x±width/8; ground when either point is off the map, solid or bit 0x20. */
     private boolean ground(int x,int half,int feet){return footing(x+half,feet+1)||footing(x-half,feet+1);}
     /** Death timers of regular foes set on the killing hit: type 2 750, types 3..5 1125, type 6 600 ticks. */
-    public static float respawnTime(int type){return OriginalClock.seconds(type==2?750:type==6?600:type>=3&&type<=5?1125:0);}
+    public static float respawnTime(int type){return OriginalClock.seconds(GameKind.ONE.respawnTicks(type,1));}
     private boolean footing(int x,int y){int[] cell=level.cell(Math.floorDiv(x,64),Math.floorDiv(y,64));return cell==null||cell[0]==1||(cell[5]&0x20)!=0;}
     /** EXE 0x405700: ground probe at both frame edges; returns true and snaps on solid ground. */
     private boolean boulderGrounded(Bolt b){
@@ -388,8 +390,10 @@ public final class CombatWorld {
         public int damage,variant,generation,angle,radius,budget,frame;
         /** EXE flag +0x46 bit 2 set on one shot, independent of the type table. */
         public boolean pierce;
-        public int width(){return kind==23?new int[]{23,35,29}[((int)(age*OriginalClock.HZ)/4)%3]:kind==22?32:kind==19?27:kind==20?99:kind==18?34:kind==17||kind==21?31:kind==4?100:kind==16?27:kind==13?31:kind==11?57:kind==12?27:kind==6?((((int)(age*OriginalClock.HZ)/4)&1)==0?63:64):kind==5?(speed>0&&((int)(age*OriginalClock.HZ)/4)%3==2?57:58):kind==8||kind==7?62:kind==14?15:kind==9?MISSILE_W[variant]:kind==26?120:kind==3?30:kind==27?38:65;}
-        public int height(){return kind==23?122:kind==22?29:kind==19?25:kind==20?65:kind==18?62*(budget>128?256-budget:budget)/128:kind==24?34:kind==17||kind==21?31:kind==4?90:kind==16?25:kind==13?31:kind==11?59:kind==12?25:kind==6?(speed<0&&(((int)(age*OriginalClock.HZ)/4)&1)==1?16:17):kind==5?56:kind==8||kind==7?30:kind==14?36:kind==9?MISSILE_H[variant]:kind==26?106:kind==3?12:kind==27?((((int)(age*OriginalClock.HZ)/16)&1)==0?31:33):34;}
+        /** The game whose picture sizes apply; set when the shot joins a world. */
+        GameKind game=GameKind.ONE;
+        public int width(){int[] own=game.shotSize(kind);return own!=null?own[0]:kind==23?new int[]{23,35,29}[((int)(age*OriginalClock.HZ)/4)%3]:kind==22?32:kind==19?27:kind==20?99:kind==18?34:kind==17||kind==21?31:kind==4?100:kind==16?27:kind==13?31:kind==11?57:kind==12?27:kind==6?((((int)(age*OriginalClock.HZ)/4)&1)==0?63:64):kind==5?(speed>0&&((int)(age*OriginalClock.HZ)/4)%3==2?57:58):kind==8||kind==7?62:kind==14?15:kind==9?MISSILE_W[variant]:kind==26?120:kind==3?30:kind==27?38:65;}
+        public int height(){int[] own=game.shotSize(kind);return own!=null?own[1]:kind==23?122:kind==22?29:kind==19?25:kind==20?65:kind==18?62*(budget>128?256-budget:budget)/128:kind==24?34:kind==17||kind==21?31:kind==4?90:kind==16?25:kind==13?31:kind==11?59:kind==12?25:kind==6?(speed<0&&(((int)(age*OriginalClock.HZ)/4)&1)==1?16:17):kind==5?56:kind==8||kind==7?30:kind==14?36:kind==9?MISSILE_H[variant]:kind==26?106:kind==3?12:kind==27?((((int)(age*OriginalClock.HZ)/16)&1)==0?31:33):34;}
         public float speed;
         public final boolean hostile;
         public final int kind;
@@ -428,7 +432,7 @@ public final class CombatWorld {
         while(energyClock+.0001f>=128){energyClock=Math.max(0,energyClock-128);int channel=wizard?0:1;if(energy[channel]<25)energy[channel]++;}
     }
     public void resetChapterEnergy(int levelNumber,boolean wizard){
-        if(levelNumber>0&&levelNumber%10==1){Arrays.fill(energy,0);Arrays.fill(abilityLevels,0);selectedSpell=wizard?0:1;energy[selectedSpell]=25;abilityLevels[selectedSpell]=1;}
+        if(game.chapterStart(levelNumber)){Arrays.fill(energy,0);Arrays.fill(abilityLevels,0);selectedSpell=wizard?0:1;energy[selectedSpell]=25;abilityLevels[selectedSpell]=1;}
     }
     public void replenishEnergy(int itemType){for(int i=0;i<4;i++)energy[i]=Math.min(100,energy[i]+ItemRules.energyGain(itemType,i));}
     /** EXE actor +0x38: seconds until the pending type 4 blow appears. */
@@ -466,11 +470,13 @@ public final class CombatWorld {
     /** EXE417e50 sums signed HP of boss types8..12, ignoring ordinary enemies. */
     public int bossHealth(){int total=0;for(Foe f:foes)if(f.type>=8&&f.type<=12)total+=f.hp;return total;}
     public final int levelNumber;
+    public final GameKind game;
     public CombatWorld(OriginalLevel level){this(level,1);}
     public CombatWorld(OriginalLevel level,int levelNumber){
         this.levelNumber=levelNumber;
+        game=level.game;
         this.level=level;
-        for(OriginalLevel.Enemy e:level.enemies)if(e.type>=2&&e.type<=6||e.type==8||e.type==9||e.type==10||e.type==11||e.type==12){Foe f=new Foe(e.type,e.x,e.y);f.x-=f.width()/2;f.y-=f.height()-1; /* P-08: map y is the EXE feet +0x14 (always y%64==63 for walkers), so feet=f.y+height-1 equals it and 0x415ce0 probes row (feet+1)/64 */f.spawnX=f.x;f.spawnY=f.y;f.direction=e.flags==6?-1:1;foes.add(f);}
+        for(OriginalLevel.Enemy e:level.enemies)if(e.type>=2&&e.type<=6||e.type==8||e.type==9||e.type==10||e.type==11||e.type==12){Foe f=new Foe(e.type,e.x,e.y,game);f.x-=f.width()/2;f.y-=f.height()-1; /* P-08: map y is the EXE feet +0x14 (always y%64==63 for walkers), so feet=f.y+height-1 equals it and 0x415ce0 probes row (feet+1)/64 */f.spawnX=f.x;f.spawnY=f.y;f.direction=e.flags==6?-1:1;foes.add(f);}
         Foe last=null;for(Foe f:foes)if(f.type==10)last=f;
         if(last!=null){Foe owner=minotaurClocks();owner.attackCooldown=last.attackCooldown;owner.teleportCooldown=last.teleportCooldown;mirrorMinotaurClocks();}
         last=null;for(Foe f:foes)if(f.type==11)last=f;
@@ -532,9 +538,10 @@ public final class CombatWorld {
         f.hp-=damage;
         // Only the lich shortens its teleport delay when hit (0x40846f).
         if(f.type==12){Foe clocks=lichClocks();clocks.teleportCooldown=Math.min(clocks.teleportCooldown,OriginalClock.seconds(5));mirrorLichClocks();}
-        if(f.hp<=0){particles.foeDeath(f.type,f.center(),f.y+f.height()-1);f.contactActive=false;if(f.type>=2&&f.type<=6){f.attackTime=0;f.pauseTime=0;}if(f.type==8){f.respawnTime=OriginalClock.seconds(11250000);f.flapClock=0;f.attackTime=0;}kills++;defeatScore=Math.min(100000000,defeatScore+VitalStats.reward(f.type));if(f.type>=2&&f.type<=6)f.respawnTime=respawnTime(f.type);if(f.type==9||f.type==10||f.type==12){f.flapClock=0;f.respawnTime=OriginalClock.seconds(levelNumber%10==0?750000:750);f.attackTime=0;f.teleportPending=false;}if(f.type==4)burstTroll(f);}
+        if(f.hp<=0){particles.foeDeath(f.type,f.center(),f.y+f.height()-1);f.contactActive=false;if(f.type>=2&&f.type<=6){f.attackTime=0;f.pauseTime=0;}if(f.type==8){f.respawnTime=OriginalClock.seconds(11250000);f.flapClock=0;f.attackTime=0;}kills++;defeatScore=Math.min(100000000,defeatScore+VitalStats.reward(f.type));if(f.type>=2&&f.type<=6)f.respawnTime=OriginalClock.seconds(game.respawnTicks(f.type,levelNumber));if(f.type==9||f.type==10||f.type==12){f.flapClock=0;f.respawnTime=OriginalClock.seconds(game.respawnTicks(f.type,levelNumber));f.attackTime=0;f.teleportPending=false;}if(f.type==4)burstTroll(f);}
     }
     public boolean attack(float x,float y,int direction,boolean wizard){
+        if(game==GameKind.TREASURES)return attackTreasures(x+16,y+49,direction,wizard);
         int cost=selectedSpell>=0&&selectedSpell<SPELL_COST.length?SPELL_COST[selectedSpell]:0;
         int attackId=selectedSpell>=0&&selectedSpell<=11?selectedSpell:1,warriorCost=attackId==1?0:WARRIOR_TABLE[attackId][0];
         if(cooldown>0||health<=0||webbed>0||(wizard&&(!spellUnlocked(selectedSpell)||energy[selectedSpell%4]<cost))||(!wizard&&(meleeWindup>0||energy[attackId%4]<warriorCost)))return false;
@@ -561,6 +568,37 @@ public final class CombatWorld {
         }
         return true;
     }
+    /** Steps an attack holds the hero in place: T0x41db90 clears flag 2 after 15, T0x41eb20 after 25. */
+    public static int poseTicks(boolean wizard){return wizard?16:26;}
+    /** Heights of T0x41d630 above the feet by spell; spells 0 and 3 add a random part, 8 and 11 fall from above. */
+    private static final int[] CAST_HEIGHT={-30,-25,-25,-20,-45,-25,-25,-35,0,-25,-35,0},CAST_KIND={1,5,8,6,10,9,7,11,14,9,13,16};
+    /** T0x41d630 and T0x41e7b0: the same spells and blows as in the first game from the hand of a hero 40 px wide. */
+    private boolean attackTreasures(float cx,float feet,int direction,boolean wizard){
+        int id=selectedSpell>=0&&selectedSpell<12?selectedSpell:wizard?0:1;
+        if(cooldown>0||health<=0||webbed>0)return false;
+        if(!wizard){
+            int price=id==1?0:WARRIOR_TABLE[id][0];if(meleeWindup>0||energy[id%4]<price)return false;
+            energy[id%4]-=price;attacks++;swing=.16f;pendingAttack=id;pendingDirection=direction;
+            cooldown=OriginalClock.seconds(poseTicks(false)+WARRIOR_TABLE[id][1]+1);
+            if(Sound.windUp(id)!=null)sounds.sound(Sound.windUp(id));
+            if(id==8){if(!shield){shield=true;immunity=0;}else bolts.add(new Bolt(cx,feet-25,direction*OriginalClock.speed(BOLT_TABLE[1][2]),false,1));}
+            else if(id==5)releaseBlow(cx,feet);
+            else{if(id==10)aimFromSky(cx-16,feet-49);meleeWindup=OriginalClock.seconds(WARRIOR_ATTACK[id][2]==19?24:WARRIOR_ATTACK[id][2]);} // 0x18 replaces 0x13
+            return true;
+        }
+        if(!spellUnlocked(id)||energy[id%4]<SPELL_COST[id])return false;
+        energy[id%4]-=SPELL_COST[id];attacks++;cooldown=OriginalClock.seconds(castTicks(id));
+        Sound start=id==9&&!shield?null:Sound.spell(id);if(start!=null)sounds.sound(start);
+        int kind=CAST_KIND[id];float hand=cx+direction*(game.heroWidth(true)/2),height=feet+CAST_HEIGHT[id]+(id==0?randomBelow(10):id==3?-randomBelow(20):0);
+        if(id==8){for(int i=0;i<7;i++){Bolt b=new Bolt(viewportX+10+random.nextInt(Math.max(1,(int)viewportWidth-20)),viewportY,0,false,14);b.damage=15;b.verticalSpeed=OriginalClock.speed(7+random.nextInt(4));bolts.add(b);}}
+        else if(id==11){castRockfall(feet);shakeTime=OriginalClock.seconds(30);}
+        else if(id==10)for(int i=0;i<5;i++){Bolt b=new Bolt(cx,height,0,false,13);b.angle=i*360/5;b.budget=BOLT_TABLE[13][1];bolts.add(b);}
+        else if(id==5){spellFiveFlip=!spellFiveFlip;for(int ray:spellFiveFlip?new int[]{0,3,5}:new int[]{1,4,7})ray(cx,height,ray);}
+        else if(id==9){if(!shield){shield=true;immunity=0;}else ray(cx,height,direction>0?2:6);}
+        else{Bolt b=new Bolt(hand,height,direction*OriginalClock.speed(BOLT_TABLE[kind][2]),false,kind);if(kind==7)b.generation=7;if(kind==11)b.variant=direction;bolts.add(b);}
+        return true;
+    }
+    private void ray(float x,float y,int ray){Bolt b=new Bolt(x,y,DIR_X[ray]*OriginalClock.speed(4),false,9);b.variant=ray;b.verticalSpeed=DIR_Y[ray]*OriginalClock.speed(4);bolts.add(b);}
     /** Bind user-owned animation data without changing the fixed coordinate anchor or checkpoint layout. */
     public void setSpiderAnimations(AnmAnimations animations){for(Foe f:foes)if(f.type==8)f.spiderAnimations=animations;}
     public void setFireAnimations(AnmAnimations animations){for(Foe f:foes)if(f.type==11)f.fireAnimations=animations;}
@@ -573,7 +611,7 @@ public final class CombatWorld {
     private boolean bossFooting(Foe f){return bossFooting(f,0,f.bodyWidth());}
     private boolean bossFooting(Foe f,int offset,int width){
         // EXE415d09 uses width mode0;415d98..415dc8 accepts either supporting probe.
-        int cx=(int)f.center()+offset,y=(int)f.y+f.height(),spread=(f.type==10||f.type==11||f.type==12?106:width)/8;
+        int cx=(int)f.center()+offset,y=(int)f.y+f.height(),spread=(f.type==10||f.type==11||f.type==12?f.contactWidth():width)/8;
         return footing(cx-spread,y)||footing(cx+spread,y);
     }
     private boolean projectileHits(Foe f,Bolt b){
@@ -585,13 +623,13 @@ public final class CombatWorld {
     public void update(float dt,float heroX,float heroY,boolean wizard){beginHeroStep(dt,heroX+16,heroY+49,wizard);updateWorld(dt,heroX+16,heroY+49);} // F-03: top-left adapter; the world takes hero centre x and feet y
     /** EXE40a3e3 /40c201: contact is part of the hero update, before movement and foe updates. */
     public void beginHeroStep(float dt,float heroCx,float heroFeet,boolean wizard){
-        heroHalfWidth=wizard?35:40;
+        heroHalfWidth=game.heroWidth(wizard)/2;
         if(health<=0)return;
         foeFreezeTicks=Math.max(0,foeFreezeTicks-dt*OriginalClock.HZ);
         contactClock=(contactClock+dt*OriginalClock.HZ)%4;
         for(Foe f:foes)if(f.hp>0&&f.hiddenTime<=0&&f.contactActive&&immunity<=0){
             int w=f.contactWidth(),h=f.contactHeight();
-            if(Math.abs(f.center()-heroCx)<w/2+(wizard?17:20)&&Math.abs(f.y+f.height()-1-h/2-heroFeet+37)<h/2+18){
+            if(Math.abs(f.center()-heroCx)<w/2+game.heroWidth(wizard)/4&&Math.abs(f.y+f.height()-1-h/2-heroFeet+game.heroHeight/2)<h/2+game.heroHeight/4){
                 if(shield){if((int)(contactClock+.00001f)%4==0)sounds.sound(wizard?Sound.FIREBALL:Sound.WATER_ARROW);int damage=f.type>=8&&f.type<=12?((int)(contactClock+.00001f)&1):5;hitFoe(f,damage,wizard?5:1);}
                 else{health=Math.max(0,health-5);immunity=OriginalClock.seconds(170);break;}
             }
@@ -604,6 +642,7 @@ public final class CombatWorld {
     /** Called once after hero movement; beginHeroStep must already have run for this step. */
     public void updateWorld(float dt,float heroCx,float heroFeet){
         if(health<=0)return;
+        for(Bolt b:bolts)b.game=game;
         webbed=Math.max(0,webbed-dt);cooldown=Math.max(0,cooldown-dt);swing=Math.max(0,swing-dt);
         for(Foe f:foes){f.returnedThisStep=false;if(f.hp<=0)f.contactActive=false;}
         // Worm +0x32 is an absolute deadline, including death, hidden and cast phases.
@@ -619,7 +658,7 @@ public final class CombatWorld {
             if(foeFreezeTicks>0&&f.hp>0)continue;
             if(f.type==11)particles.aura(f.center(),f.y+f.height()-1);
             if((f.type==10||f.type==8||f.type==9||f.type==11||f.type==12)&&f.hp<=0)f.advanceBossAnimation(dt,f.type==9?(f.direction>0?7:8):7);
-            if((f.type==2||f.type==3||f.type==4||f.type==5||f.type==6||f.type==8||f.type==9||f.type==10||f.type==12)&&f.hp<=0&&f.respawnTime>0){if(f.type==8||f.type==9||f.type==10||f.type==12){double elapsed=f.flapClock+(double)dt,quantum=Math.ulp(f.respawnTime);float spent=(float)(Math.floor(elapsed/quantum)*quantum);f.respawnTime=Math.max(0,f.respawnTime-spent);f.flapClock=(float)(elapsed-spent);}else f.respawnTime-=dt;if(f.respawnTime<=.0001f){f.respawnTime=0;f.returnedThisStep=true;f.contactActive=false;if(f.type!=4&&f.type!=5&&f.type!=8){f.x=f.spawnX;f.y=f.spawnY;}f.hp=f.maxHealth();initializeReturnedBoss(f);f.direction=randomBelow(2)==0?1:-1;f.hiddenTime=OriginalClock.seconds(f.type==5?39:f.type==4||f.type==8?40:f.type==3?99:100);f.asleep=f.type==3;f.hung=false;if(f.type==8){f.flapClock=0;f.returnedThisStep=true;}if(f.type==10||f.type==12)f.vy=0;if(f.type==9||f.type==10||f.type==12){f.flapClock=0;f.returnedThisStep=true;}kills--;if((f.type==4||f.type==5||f.type==8)&&visible(f))sounds.sound(Sound.BORN);}}
+            if((f.type==2||f.type==3||f.type==4||f.type==5||f.type==6||f.type==8||f.type==9||f.type==10||f.type==12)&&f.hp<=0&&f.respawnTime>0){if(f.type==8||f.type==9||f.type==10||f.type==12){double elapsed=f.flapClock+(double)dt,quantum=Math.ulp(f.respawnTime);float spent=(float)(Math.floor(elapsed/quantum)*quantum);f.respawnTime=Math.max(0,f.respawnTime-spent);f.flapClock=(float)(elapsed-spent);}else f.respawnTime-=dt;if(f.respawnTime<=.0001f){f.respawnTime=0;f.returnedThisStep=true;f.contactActive=false;if(f.type!=4&&f.type!=5&&f.type!=8){f.x=f.spawnX;f.y=f.spawnY;}f.hp=f.maxHealth();initializeReturnedBoss(f);f.direction=randomBelow(2)==0?1:-1;f.hiddenTime=OriginalClock.seconds(game.hiddenTicks(f.type));f.asleep=f.type==3;f.hung=false;if(f.type==8){f.flapClock=0;f.returnedThisStep=true;}if(f.type==10||f.type==12)f.vy=0;if(f.type==9||f.type==10||f.type==12){f.flapClock=0;f.returnedThisStep=true;}kills--;if((f.type==4||f.type==5||f.type==8)&&visible(f))sounds.sound(Sound.BORN);}}
             if(f.hp<=0)continue;
             f.contactActive=f.hiddenTime<=0;
             if(f.type==8&&f.hiddenTime>0){if(!f.returnedThisStep)f.hiddenTime=Math.max(0,f.hiddenTime-dt);continue;}
@@ -667,10 +706,10 @@ public final class CombatWorld {
             int lichPatrolDirection=f.direction;
             int minoPatrolDirection=f.direction,minoProbeWidth=f.type==10?f.bodyWidth():0;
             float patrolStartX=f.x;
-            boolean wall=(f.type==9||f.type==10||f.type==11||f.type==12)?bossWall(f,3):f.type==8?bossWall(f,4):level.solid(front,(int)((f.y+height/2)/64));
+            boolean wall=(f.type==9||f.type==10||f.type==11||f.type==12)?bossWall(f,3):f.type==8?bossWall(f,game.spiderSpeed()):level.solid(front,(int)((f.y+height/2)/64));
             boolean ledge=f.type==8?!bossFooting(f,f.direction*32,f.bodyWidth()):f.type!=3&&grounded&&!level.solid(front,feet);
             // EXE409244..40927a /40930f..409345:4px only after side and paired +/-32 floor probes.
-            if(f.type==8){f.vy=0;if(f.attackTime<=0){if(wall||ledge)f.direction=-f.direction;else f.x+=f.direction*OriginalClock.speed(4)*dt;}}
+            if(f.type==8){f.vy=0;if(f.attackTime<=0){if(wall||ledge)f.direction=-f.direction;else f.x+=f.direction*OriginalClock.speed(game.spiderSpeed())*dt;}}
             // EXE40986b..409899 /409919..409947: no gravity; side and forward floor before3px step.
             if(f.type==9){f.vy=0;if(f.attackTime<=0){if(wall||!bossFooting(f,f.direction*32,f.bodyWidth()))f.direction=-f.direction;else f.x+=f.direction*OriginalClock.speed(3)*dt;}}
             if(minoPatrol){if(wall)f.direction=-f.direction;else f.x+=f.direction*OriginalClock.speed(3)*dt;}
@@ -713,11 +752,11 @@ public final class CombatWorld {
             else if(minoStepped){minoClocks.attackCooldown=Math.max(0,minoClocks.attackCooldown-dt);mirrorMinotaurClocks();}
             if(f.type==8){
                 if(f.attackTime>0){float before=f.attackTime;f.attackTime=Math.max(0,f.attackTime-dt);if(before>OriginalClock.seconds(1)&&f.attackTime<=OriginalClock.seconds(1)){bolts.add(new Bolt(f.center()+f.direction*(f.bodyWidth()/2),f.y+height-1-15,f.direction*OriginalClock.speed(10),true,26));sounds.sound(Sound.CRAWLER_FIRE);}if(f.attackTime==0)f.attackCooldown=OriginalClock.seconds(10);}
-                else{float distance=(heroCx-f.center())*f.direction;int spiderFeet=(int)f.y+height-1,heroBottom=(int)heroFeet;boolean sameLevel=(heroBottom>=spiderFeet-64&&heroBottom<=spiderFeet)||(heroBottom-37>=spiderFeet-64&&heroBottom-37<=spiderFeet)||(heroBottom-75>=spiderFeet-64&&heroBottom-75<=spiderFeet);if(f.x!=patrolStartX&&webbed<=0&&f.attackCooldown<-.000001f&&distance>=32&&distance<384&&sameLevel)f.attackTime=OriginalClock.seconds(29);}
+                else{float distance=(heroCx-f.center())*f.direction;int spiderFeet=(int)f.y+height-1,heroBottom=(int)heroFeet;boolean sameLevel=(heroBottom>=spiderFeet-64&&heroBottom<=spiderFeet)||(heroBottom-game.heroHeight/2>=spiderFeet-64&&heroBottom-game.heroHeight/2<=spiderFeet)||(heroBottom-game.heroHeight>=spiderFeet-64&&heroBottom-game.heroHeight<=spiderFeet);if(f.x!=patrolStartX&&webbed<=0&&f.attackCooldown<-.000001f&&distance>=32&&distance<384&&sameLevel)f.attackTime=OriginalClock.seconds(29);}
             }
             if(f.type==9){
-                if(f.attackTime>0){float before=f.attackTime;f.attackTime=Math.max(0,f.attackTime-dt);if(before>OriginalClock.seconds(60)&&f.attackTime<=OriginalClock.seconds(60)){bolts.add(new Bolt(f.center()+f.direction*(f.bodyWidth()/2),f.y+height-1-15,f.direction*OriginalClock.speed(10),true,25));sounds.sound(Sound.CRAWLER_FIRE);}if(f.attackTime==0)f.attackCooldown=OriginalClock.seconds(50+randomBelow(40)-20);}
-                else{float distance=(heroCx-f.center())*f.direction;int bossFeet=(int)f.y+height-1,heroBottom=(int)heroFeet;boolean level9=(heroBottom>=bossFeet-64&&heroBottom<=bossFeet)||(heroBottom-37>=bossFeet-64&&heroBottom-37<=bossFeet)||(heroBottom-75>=bossFeet-64&&heroBottom-75<=bossFeet);if(f.x!=patrolStartX&&f.attackCooldown<-.000001f&&distance>=128&&distance<384&&level9)f.attackTime=OriginalClock.seconds(79);}
+                if(f.attackTime>0){float before=f.attackTime;f.attackTime=Math.max(0,f.attackTime-dt);float shotAt=OriginalClock.seconds(game==GameKind.ONE?60:1);if(before>shotAt&&f.attackTime<=shotAt){if(game==GameKind.ONE)bolts.add(new Bolt(f.center()+f.direction*(f.bodyWidth()/2),f.y+height-1-15,f.direction*OriginalClock.speed(10),true,25));else{Bolt boulder=new Bolt(f.center()+f.direction*(f.width()/2),f.y+height-1-15,f.direction*OriginalClock.speed(5),true,11);boulder.variant=f.direction;bolts.add(boulder);} /* T0x41cd62 */sounds.sound(Sound.CRAWLER_FIRE);}if(f.attackTime==0)f.attackCooldown=OriginalClock.seconds(50+randomBelow(40)-20);}
+                else{float distance=(heroCx-f.center())*f.direction;int bossFeet=(int)f.y+height-1,heroBottom=(int)heroFeet;boolean level9=(heroBottom>=bossFeet-64&&heroBottom<=bossFeet)||(heroBottom-game.heroHeight/2>=bossFeet-64&&heroBottom-game.heroHeight/2<=bossFeet)||(heroBottom-game.heroHeight>=bossFeet-64&&heroBottom-game.heroHeight<=bossFeet);if(f.x!=patrolStartX&&f.attackCooldown<-.000001f&&distance>=128&&distance<384&&level9)f.attackTime=OriginalClock.seconds(game.attackTicks(9));}
             }
             if(f.type==10){
                 // EXE 0x408a85..0x408aae: face the current hero on every state-9 tick.
@@ -789,11 +828,11 @@ public final class CombatWorld {
             // EXE 0x404dd9: when the budget reaches 28 a type 7 shot copies itself one frame ahead.
             if(b.kind==7&&b.generation>0&&b.life>0&&b.life<=7.85f/OriginalClock.HZ){int gap=b.speed>0?62-8:4-62;Bolt copy=new Bolt(b.x+gap,b.y,b.speed,b.hostile,7);copy.damage=b.damage;copy.age=b.age;copy.generation=b.generation-1;b.generation=0;born.add(copy);}
         }
-        bolts.addAll(born);bolts.addAll(foeShards);foeShards.clear();
+        bolts.addAll(born);bolts.addAll(foeShards);foeShards.clear();for(Bolt b:bolts)b.game=game;
         for(int i=bolts.size()-1;i>=0;i--){
             Bolt b=bolts.get(i);
             // EXE 0x405197..0x40533c: a protected or webbed hero is skipped and the shot flies on.
-            if(b.hostile&&b.life>0&&health>0&&immunity<=0&&webbed<=0&&Math.abs((int)heroCx-b.x)<heroHalfWidth+b.width()/2&&Math.abs((int)heroFeet-37-b.y)<37+b.height()/2){
+            if(b.hostile&&b.life>0&&health>0&&immunity<=0&&webbed<=0&&Math.abs((int)heroCx-b.x)<heroHalfWidth+b.width()/2&&Math.abs((int)heroFeet-game.heroHeight/2-b.y)<game.heroHeight/2+b.height()/2){
                 if(shield)energy[1]=Math.max(1,energy[1]-b.damage);
                 else if(b.kind==26){webbed=OriginalClock.seconds(100);b.damage=0;b.speed=b.verticalSpeed=0;b.x=(int)heroCx;b.y=(int)heroFeet-40;} // 0x40b490: the web stays on the hero
                 else{health=Math.max(0,health-b.damage);immunity=OriginalClock.seconds(170);}

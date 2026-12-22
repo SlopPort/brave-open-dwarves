@@ -16,24 +16,24 @@ Stan na 2026-12-22. Gra bliska części pierwszej: 100 map i 5 dodatkowych w tym
 - [x] X-02 Wszystkie 105 map czyta `OriginalLevel` bez zmian (sprawdzone jednorazowo)
 - [x] X-03 Stały test: wszystkie mapy, grafiki BMP i PCX oraz opisy animacji (`TreasuresDataTest`)
 - [x] X-04 Porównanie map z częścią pierwszą: te same stwory, motywy i znaczniki. Nowe: rodzaje kafli 6 i 54, bity 26 i 28 w polu 4 komórki, przedmioty 12, 14, 17, 18, 19, 143, 174, 188. Znaczenie do ustalenia w X-09
-- [ ] X-05 Obrazy: BMP z przezroczystością gotowe (`BmpImage`); zostaje JPG na telefonie i odbicie w poziomie
+- [x] X-05 Obrazy: BMP z przezroczystością (`BmpImage`), JPG na telefonie, odbicie w poziomie
 - [x] X-06 Czytnik `creature.ini`, 27 plików `Bullets/*.ini` i `Items/*.anm`: klatki, czasy, rozmiary (`SpriteScript`). `bt_boss_worm.ini` i `bt_flamethrower.ini` wskazują nieistniejące obrazy, ale program nie wymienia tych plików
 - [ ] X-07 Czcionki `.fnt`, teksty `str_eng.txt`, `LevelType` z nowymi polami `Lift animation frames` i `Light freq`
 - [ ] X-08 Dekompilacja programu gotowa (2391 funkcji); zostaje tabela pokrycia funkcji, jak w części pierwszej
-- [ ] X-09 Lista różnic zasad względem części pierwszej: tabele, przedmioty i mapy gotowe (`analysis/ROZNICE-TREASURES.md`); zostają ruch, stwory, bossowie i mapy 1001–1005
+- [ ] X-09 Lista różnic zasad względem części pierwszej: tabele, przedmioty i mapy gotowe (`analysis/ROZNICE-TREASURES.md`); ruch, stwory i bossowie też; zostają mapy 1001–1005 i lista „Do ustalenia”
 
 ## Etap 2: jeden silnik, dwie gry
 
-- [ ] X-10 Rozpoznanie gry po tytule archiwum przy imporcie
-- [ ] X-11 Osobny katalog danych, zapis i wyniki dla każdej gry; stare zapisy części pierwszej bez zmian
-- [ ] X-12 Wybór gry na starcie, gdy zaimportowano więcej niż jedną
-- [ ] X-13 Zasady zależne od gry wydzielone z `GameSession` i `CombatWorld`; testy części pierwszej bez zmian wyników
+- [x] X-10 Rozpoznanie gry po plikach w archiwum przy imporcie (`GameKind.of`)
+- [x] X-11 Osobny katalog danych, zapis i wyniki dla każdej gry; stare zapisy części pierwszej bez zmian
+- [x] X-12 Wybór gry na starcie, gdy zaimportowano więcej niż jedną
+- [x] X-13 Zasady zależne od gry w `GameKind`; testy części pierwszej bez zmian, `TreasuresSessionTest` na 105 mapach
 
 ## Etap 3: świat i bohater
 
-- [ ] X-14 Mapy, tła, animowane kafle i windy z nowych grafik; obrazy porównane z oryginałem
+- [ ] X-14 Mapy, tła, animowane kafle i windy z nowych grafik widać na telefonie; zostaje porównanie z oryginałem
 - [ ] X-15 Migotanie świateł (`Light freq`)
-- [ ] X-16 Ruch, skok, drabiny, woda i oddech według programu tej gry
+- [x] X-16 Ruch, skok, drabiny, woda i oddech według programu tej gry
 - [ ] X-17 Obaj bohaterowie i ich warianty `Gnome1Bonus` i `Gnome2Bonus`: kiedy się pojawiają i co zmieniają
 - [ ] X-18 Przedmioty, klucze, drzwi, punkty i dodatkowe życia
 - [ ] X-19 Runy i napisy na kamieniach
@@ -51,10 +51,10 @@ Stan na 2026-12-22. Gra bliska części pierwszej: 100 map i 5 dodatkowych w tym
 
 ## Etap 5: dźwięk i ekrany
 
-- [ ] X-28 Dźwięki OGG z `Sound.ini`
+- [ ] X-28 Dźwięki OGG działają; zostaje odczyt `Sound.ini`
 - [ ] X-29 Muzyka MO3: sprawdzić kompresję próbek, napisać odtwarzacz i test (wspólny z Brave Dwarves 2, T-32)
-- [ ] X-30 Menu, wybór bohatera, pomoc, wyniki i zakończenie
-- [ ] X-31 Panel gry i wybór broni
+- [ ] X-30 Menu, wybór bohatera, pomoc, wyniki i zakończenie działają; zostaje układ napisów według programu i animacja zakończenia
+- [ ] X-31 Panel gry i księga broni działają; zostaje porównanie panelu z oryginałem
 - [ ] X-32 Zapis, hasła i wznowienie po ubiciu aplikacji
 - [ ] X-33 Bez rejestracji, reklam i łączenia z siecią
 

@@ -2,6 +2,11 @@
 
 Wersje 0.1–0.6 to początkowy prototyp: czytnik `Gnomes.dat`, mapy, ruch, pierwsze walki i zapis.
 
+## 0.45.0 (niewydana)
+
+- Próbna obsługa gry Back for Treasures: import jej pliku, wybór gry na starcie, 100 map, obaj bohaterowie, stwory, bossowie, dźwięki, menu i osobny zapis. Bez muzyki.
+- Usunięte pojedyncze różowe piksele na brzegach animowanych kafli w motywach 2–5.
+
 ## 0.44.0 (2026-12-22)
 
 - Interfejs po polsku i angielsku. Język wybiera się sam według telefonu, można go zmienić w OPTIONS.

@@ -40,6 +40,8 @@ public final class GameSession {
     public int equipment1a, equipment1b;
 
     private final GogArchive archive;
+    /** Rules of the game in the archive. */
+    public final GameKind game;
     private AnmAnimations minotaurAnimations,spiderAnimations,fireAnimations,lichAnimations,wormAnimations;
     private final File saveFile;
     private final Host host;
@@ -66,6 +68,7 @@ public final class GameSession {
 
     public GameSession(GogArchive archive, File saveFile, Host host) throws IOException {
         this.archive = archive;
+        GameKind kind = GameKind.of(archive); game = kind == null ? GameKind.ONE : kind;
         this.saveFile = saveFile;
         this.host = host;
         for (GogArchive.Entry entry : archive.entries())
@@ -83,7 +86,7 @@ public final class GameSession {
     public int actorState() { return combat.health <= 0 ? 4 : hitStun > 0 ? 5 : climbing ? 2 : rise > 0 ? 1 : ground ? 0 : 3; }
     /** 0x49ebd8 types 1 and 7. */
     public int maxHealth() { return VitalStats.health(wizard ? 1 : 7); }
-    public int heroWidth() { return wizard ? HERO_WIDTH : SECOND_HERO_WIDTH; }
+    public int heroWidth() { return game.heroWidth(wizard); }
     public float left() { return heroX - 16; }
     public float top() { return heroFeet - 49; }
 
@@ -95,28 +98,29 @@ public final class GameSession {
         try {
             byte[] bytes = archive.read(levels.get(index));
             OriginalLevel next = new OriginalLevel(bytes);
+            next.game = game;
             host.prepareLevel(next);
             level = next;
             levelType = LevelType.read(archive, next.theme); // W-13
             levelDigest = RunState.digest(bytes);
             combat = new CombatWorld(next, Integer.parseInt(levels.get(index).replaceAll("[^0-9]", "")));
-            for(CombatWorld.Foe foe:combat.foes)if(foe.type==10){
+            if(game==GameKind.ONE)for(CombatWorld.Foe foe:combat.foes)if(foe.type==10){
                 if(minotaurAnimations==null){PcxImage image=PcxImage.decode(archive.read("Data/Creatures/boss_mino.pcx"),true);minotaurAnimations=new AnmAnimations(archive.read("Data/Creatures/boss_mino.anm"),image.width,image.height);}
                 combat.setMinotaurAnimations(minotaurAnimations);break;
             }
-            for(CombatWorld.Foe foe:combat.foes)if(foe.type==8){
+            if(game==GameKind.ONE)for(CombatWorld.Foe foe:combat.foes)if(foe.type==8){
                 if(spiderAnimations==null){PcxImage image=PcxImage.decode(archive.read("Data/Creatures/boss_spider.pcx"),true);spiderAnimations=new AnmAnimations(archive.read("Data/Creatures/boss_spider.anm"),image.width,image.height);}
                 combat.setSpiderAnimations(spiderAnimations);break;
             }
-            for(CombatWorld.Foe f:combat.foes)if(f.type==11){
+            if(game==GameKind.ONE)for(CombatWorld.Foe f:combat.foes)if(f.type==11){
                 if(fireAnimations==null){PcxImage image=PcxImage.decode(archive.read("Data/Creatures/fire_elemental.pcx"),true);fireAnimations=new AnmAnimations(archive.read("Data/Creatures/fire_elemental.anm"),image.width,image.height);}
                 combat.setFireAnimations(fireAnimations);break;
             }
-            for(CombatWorld.Foe f:combat.foes)if(f.type==12){
+            if(game==GameKind.ONE)for(CombatWorld.Foe f:combat.foes)if(f.type==12){
                 if(lichAnimations==null){PcxImage image=PcxImage.decode(archive.read("Data/Creatures/lich.pcx"),true);lichAnimations=new AnmAnimations(archive.read("Data/Creatures/lich.anm"),image.width,image.height);}
                 combat.setLichAnimations(lichAnimations);break;
             }
-            for(CombatWorld.Foe f:combat.foes)if(f.type==9){
+            if(game==GameKind.ONE)for(CombatWorld.Foe f:combat.foes)if(f.type==9){
                 if(wormAnimations==null){PcxImage image=PcxImage.decode(archive.read("Data/Creatures/boss_worm.pcx"),true);wormAnimations=new AnmAnimations(archive.read("Data/Creatures/boss_worm.anm"),image.width,image.height);}
                 combat.setWormAnimations(wormAnimations);break;
             }
@@ -139,6 +143,7 @@ public final class GameSession {
             accumulator = 0;
             hitStun = 0;
             frames = new HeroFrames();
+            if (game == GameKind.TREASURES) frames.warriorPose = CombatWorld.poseTicks(false) - 1;
             resetInput();
             ground=false;rise=0;deathSaved=deathProcessed=false;
             combat.resetChapterEnergy(1,wizard);
@@ -155,7 +160,7 @@ public final class GameSession {
         // the EXE fails to load Level1006, prints "Error loading level" and closes the window (0x422a90). The port ends the run there instead.
         String nextName = String.format(Locale.ROOT, "Data/Levels/Level%04d.dat", number + 1);
         int next = levels.indexOf(nextName);
-        if (number == 50 || (number >= 1000 && next < 0)) { completed = true; paused = true; resetInput(); save(); return; }
+        if (number == game.lastMap || (number >= 1000 && next < 0)) { completed = true; paused = true; resetInput(); save(); return; }
         if (next < 0) { error = "Brak nastepnego poziomu"; paused = true; return; }
         int score = totalScore(), health = combat.health, spell = combat.selectedSpell;
         int[] energy = combat.energy.clone(), abilities = combat.abilityLevels.clone();
@@ -335,7 +340,7 @@ public final class GameSession {
         float startX = heroX, startFeet = heroFeet;
         int attacksBefore = combat.attacks;
         if (combat.health <= 0) { finishDeath(); return; }
-        for (LiftWorld.Lift lift : lifts.lifts) lift.heroWidth = heroWidth();
+        for (LiftWorld.Lift lift : lifts.lifts) { lift.heroWidth = heroWidth(); lift.heroHeight = game.heroHeight; }
         lifts.view(combat.viewportX, combat.viewportY, combat.viewportWidth, combat.viewportHeight);
         lifts.update(dt, heroX, heroFeet);
         lifts.smoke(combat.particles);
@@ -346,7 +351,7 @@ public final class GameSession {
         if(combat.health<=0){finishDeath();return;}
         // 0x40a360: a web (+0x48) skips the state update altogether.
         if (combat.webbed <= 0) act(); else vy = 0;
-        frames.step(wizard, climbing ? heroX != startX || heroFeet != startFeet : (left || right) && (wizard || !fire), combat.attacks != attacksBefore);
+        frames.step(wizard, climbing ? heroX != startX || heroFeet != startFeet : (left || right) && (game == GameKind.TREASURES ? !frames.attacking() : wizard || !fire), combat.attacks != attacksBefore);
         jump = false;
         combat.viewportX = Math.max(0, Math.min(level.width * 64 - 960, left() - 450));
         combat.viewportY = Math.max(0, Math.min(level.height * 64 - 540, top() - 240));
@@ -363,7 +368,7 @@ public final class GameSession {
         collectItems(false);
         retryState.awardScoreLife(totalScore());
         // EXE416fe1..41700e checks the map number, not a periodic ten-tick clock.
-        if (combat.levelNumber % 10 == 0 && combat.bossHealth() <= 0 && door.progress < 0) { door.unlock(); host.sound(Sound.DOOR); }
+        if (game.bossMap(combat.levelNumber) && combat.bossHealth() <= 0 && door.progress < 0) { door.unlock(); host.sound(Sound.DOOR); }
         if (door.update(dt, keys, centerX(), feetY(), ground)) advance();
         else if (door.started) host.sound(Sound.DOOR);
     }
@@ -383,7 +388,7 @@ public final class GameSession {
     private boolean sideFree(float dx) {
         for (LiftWorld.Lift lift : lifts.lifts) if (lift.blocksSide(centerX(), feetY(), facing)) return false;
         int column = (int) Math.floor((centerX() + dx + Math.signum(dx) * (heroWidth() * 3 / 8)) / 64), feet = (int) feetY();
-        return free(column, Math.floorDiv(feet, 64)) && free(column, Math.floorDiv(feet - HERO_HEIGHT / 2, 64)) && free(column, Math.floorDiv(feet - HERO_HEIGHT, 64));
+        return free(column, Math.floorDiv(feet, 64)) && free(column, Math.floorDiv(feet - game.heroHeight / 2, 64)) && free(column, Math.floorDiv(feet - game.heroHeight, 64));
     }
 
     /** Hit state 5: 20 steps for the first hero (0x40b490, 0x40b5b0), 10 for the second (0x40d420, 0x40d610). Off a ladder the hero faces right. */
@@ -475,11 +480,12 @@ public final class GameSession {
         boolean deck = onDeck(), solid = onFloor();
         if (!deck && !solid && !ladder(1)) { ground = false; return; }
         boolean attacking = cast(), water = environment.water;
-        if (attacking && !wizard) return; // 0x40c430: the second hero stands still while the attack button is down
+        boolean held = game == GameKind.TREASURES && frames.attacking(); // T0x41dc30, T0x41ede0: flag 2 stops both heroes, not the button
+        if (attacking && !wizard && game == GameKind.ONE) return; // 0x40c430: the second hero stands still while the attack button is down
         if (right || left) {
             int before = facing;
             facing = right ? 1 : -1;
-            if (facing == before && sideStep(facing * (water ? WATER_SPEED : WALK_SPEED))) host.sound(Sound.WALK); // turning takes a step of its own
+            if (facing == before && !held && sideStep(facing * (water ? WATER_SPEED : WALK_SPEED))) host.sound(Sound.WALK); // turning takes a step of its own
         }
         if (up && ladder(-64) && ladder(-CLIMB_SPEED)) grabLadder(-CLIMB_SPEED);
         // Holding the button jumps again on landing; a ladder overhead takes it, a lift blocks it unless "Jump in lift" is set.
@@ -494,8 +500,8 @@ public final class GameSession {
     private void riseStep() {
         cast();
         boolean water = environment.water;
-        int vertical = water ? WATER_SPEED : AIR_SPEED, side = (wizard ? 3 : 4) - (water ? 1 : 0);
-        boolean blocked = !jumpHeld || !free((int) Math.floor(centerX() / 64), Math.floorDiv((int) feetY() - HERO_HEIGHT, 64));
+        int vertical = game.airSpeed(wizard, water), side = game.riseSide(wizard, water), probe = game.riseProbe(wizard, water);
+        boolean blocked = !jumpHeld || !free((int) Math.floor(centerX() / 64), Math.floorDiv((int) feetY() - game.heroHeight, 64));
         // 0x415e60 with argument 1: a vertical cabin stops the head, a horizontal deck takes the feet.
         if (!blocked) for (LiftWorld.Lift lift : lifts.lifts) {
             if (lift.type == 2 ? lift.blocksRise(centerX(), feetY()) : lift.supports(centerX(), feetY()) && board(lift)) { blocked = true; break; }
@@ -504,14 +510,14 @@ public final class GameSession {
         vy = -vertical * OriginalClock.HZ;
         heroFeet = Math.max(49, heroFeet - vertical);
         rise = Math.max(0, rise - vertical);
-        if ((right || left) && sideStep(right ? side : -side)) facing = right ? 1 : -1;
+        if ((right || left) && sideFree(right ? probe : -probe)) { heroX = Math.max(16, Math.min(level.width * 64 - 16, heroX + (right ? side : -side))); facing = right ? 1 : -1; }
     }
 
     /** State 3, 0x40adf0 / 0x40cca0: the landing step has no sideways movement. */
     private void fallStep() {
         cast();
         boolean water = environment.water;
-        int vertical = water ? WATER_SPEED : AIR_SPEED;
+        int vertical = game.airSpeed(wizard, water);
         vy = vertical * OriginalClock.HZ;
         heroFeet += vertical;
         if (onFloor()) { heroFeet = Math.floorDiv((int) heroFeet + 1, 64) * 64 - 1; ground = true; vy = 0; }
@@ -526,10 +532,11 @@ public final class GameSession {
     private void collectItems(boolean freezeOnly) {
         for (OriginalLevel.Item item : level.items) {
             if ((item.type==20)!=freezeOnly) continue;
-            if (item.taken || !ItemRules.inReach(item.x, item.y, heroX, heroFeet, heroWidth()) || !ItemRules.supported(item.type)) continue;
+            if (item.taken || !ItemRules.inReach(item.x, item.y, heroX, heroFeet, heroWidth(), game.heroHeight) || !game.itemSupported(item.type)) continue;
             item.taken = true;
             treasure++;
             if(item.type==51&&retryState.lives<Integer.MAX_VALUE)retryState.lives++;
+            if(item.type==51&&game==GameKind.TREASURES)combat.health=maxHealth(); // T0x40ba60
             if(ItemRules.equipmentSlot(item.type)==0x1b)equipment1b=item.type;else if(ItemRules.equipmentSlot(item.type)==0x1a)equipment1a=item.type;
             // W-04, 0x4162b0 case 0x22 -> 0x417ef0: item 34 writes a password record from the map-entry copy.
             if(item.type==34&&passwords!=null&&retryState!=null){NativePasswordSlots.Slot made=passwords.create(Integer.parseInt(levels.get(selected).replaceAll("[^0-9]","")),retryState);lastPassword=made.password;writePasswords();}

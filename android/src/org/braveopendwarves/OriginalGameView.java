@@ -11,6 +11,8 @@ public final class OriginalGameView extends View {
     final GogArchive archive;
     final GameSession session;
     final MainActivity activity;
+    /** Pictures of Back for Treasures; the first game uses the sheets below. */
+    private final ScriptSprites sprites;
     final Paint paint=new Paint(3);
     final HashMap<String,Bitmap> images=new HashMap<String,Bitmap>();
     Bitmap particles,explode,blocks,animate,items,skeleton,worm,bat,minoskel,crawler,shots;
@@ -29,11 +31,13 @@ public final class OriginalGameView extends View {
     OriginalGameView(MainActivity owner,GogArchive data) throws IOException {
         super(owner);activity=owner;archive=data;
         setFocusableInTouchMode(true);requestFocus();paint.setFilterBitmap(false);
-        session=new GameSession(data,new File(owner.getFilesDir(),"run.bod"),new GameSession.Host(){
-            @Override public void prepareLevel(OriginalLevel next)throws IOException{Bitmap nextBlocks=bitmap("Data/Blocks"+next.theme+".pcx"),nextAnimate=bitmap("Data/Animate"+next.theme+".pcx");blocks=nextBlocks;animate=nextAnimate;}
+        sprites=new ScriptSprites(data);GameKind kind=GameKind.of(data);
+        session=new GameSession(data,new File(owner.getFilesDir(),(kind==null?"":kind.prefix)+"run.bod"),new GameSession.Host(){
+            @Override public void prepareLevel(OriginalLevel next)throws IOException{Bitmap nextBlocks=bitmap("Data/Blocks"+next.theme+".pcx"),nextAnimate=bitmap("Data/Animate"+next.theme+".pcx");if(next.game!=GameKind.ONE){boolean[] seen=new boolean[13];for(OriginalLevel.Enemy e:next.enemies)if(e.type>1&&e.type<13&&!seen[e.type]){seen[e.type]=true;sprites.prepare(GameKind.actorFolder(e.type)+"creature.ini");}}blocks=nextBlocks;animate=nextAnimate;}
             @Override public void sound(Sound sound){activity.play(sound);}
         });
-        particles=bitmap("Data/Particles.pcx");explode=bitmap("Data/explode.pcx");items=bitmap("Data/Items.pcx");skeleton=bitmap("Data/Creatures/SKEL.PCX");
+        particles=bitmap("Data/Particles.pcx");explode=bitmap("Data/explode.pcx");items=bitmap("Data/Items.pcx");
+        if(session.game==GameKind.ONE){skeleton=bitmap("Data/Creatures/SKEL.PCX");
         shots=bitmap("Data/Shots.pcx");SpriteFrames frames=new SpriteFrames(archive.read("Data/SHOTS.FRM"),shots.getWidth(),shots.getHeight());
         worm=bitmap("Data/Creatures/WORM.PCX");bat=bitmap("Data/Creatures/Bat.pcx");
         minoskel=bitmap("Data/Creatures/Minoskel.pcx");crawler=bitmap("Data/Creatures/Crawler.pcx");
@@ -49,7 +53,9 @@ public final class OriginalGameView extends View {
         fireMissiles=new SpriteFrames.Frame[]{frames.get("mis_8"),frames.get("mis_9"),frames.get("mis_6"),frames.get("mis_3"),frames.get("mis_2"),frames.get("mis_1"),frames.get("mis_4"),frames.get("mis_7")};rocks=new SpriteFrames.Frame[]{frames.get("rock_4"),frames.get("rock_3"),frames.get("rock_2"),frames.get("rock_1")};shard=frames.get("l_rock");for(int n=0;n<3;n++){flames[n]=frames.get("fla_"+(n+1)+"r");bigBolts[n]=frames.get("big_bolt"+(n+1));}for(int n=0;n<10;n++)vRocks[n]=frames.get("v_rock"+(10-n));rockFinger=frames.get("rock_finger");for(int n=0;n<4;n++){flameAxeLeft[n]=frames.get("flameaxe"+(n+1)+"_l");flameAxeRight[n]=frames.get("flameaxe"+(n+1)+"_r");}zelmanRight=frames.get("zelman_r");zelmanLeft=frames.get("zelman_l");stars=new SpriteFrames.Frame[]{frames.get("star_1"),frames.get("star_2"),frames.get("star_3"),frames.get("star_4")};
         enemyBoltRight=frames.get("crawler_right");enemyBoltLeft=frames.get("crawler_left");
         bossBoltRight=frames.get("zelman_r");bossBoltLeft=frames.get("zelman_l");
-        boltRight=frames.get("bt_right");boltLeft=frames.get("bt_left");hud=new Hud(this);activity.loadControls(controls);session.speed=activity.gameSpeed()/100f;load(0);if(session.level==null)throw new IOException(session.error);
+        boltRight=frames.get("bt_right");boltLeft=frames.get("bt_left");}
+        else{sprites.prepare(GameKind.actorFolder(1)+"creature.ini");sprites.prepare(GameKind.actorFolder(7)+"creature.ini");for(int shot=1;shot<28;shot++)if(GameKind.shotScript(shot)!=null)sprites.prepare(GameKind.shotScript(shot));}
+        hud=new Hud(this);activity.loadControls(controls);session.speed=activity.gameSpeed()/100f;load(0);if(session.level==null)throw new IOException(session.error);
     }
     Bitmap bitmap(String name) throws IOException {
         Bitmap cached=images.get(name);if(cached!=null)return cached;
@@ -92,6 +98,8 @@ public final class OriginalGameView extends View {
         for(OriginalLevel.Item item:level.items)if(!item.taken&&item.type>=1&&item.type<=100)tile(c,items,ItemRules.sheetIndex(item.type,(long)Math.floor(session.time*OriginalClock.HZ),blinkRandom.nextInt(3)),32,item.x,item.y-10); // 0x41fe60
         for(int i=0;i<combat.foes.size();i++){CombatWorld.Foe f=combat.foes.get(i);c.save();c.translate(session.between(f.shownX,f.x),Float.isNaN(f.shownX)?0:session.between(f.shownY,f.y));drawFoe(c,f);c.restore();}
         for(int i=0;i<combat.bolts.size();i++){CombatWorld.Bolt b=combat.bolts.get(i);c.save();c.translate(session.between(b.shownX,b.x),Float.isNaN(b.shownX)?0:session.between(b.shownY,b.y));drawBolt(c,b);c.restore();}
+        if(session.game!=GameKind.ONE){if(HeroFrames.visible(combat.immunity,time))try{sprites.hero(c,session,x+16,y+49);}catch(IOException e){session.error=e.getMessage();}}
+        else{
         if(sheetsOf!=(wizard?1:7))try{for(int k=0;k<(wizard?1:4);k++)bitmap("Data/Creatures/"+HeroFrames.sheet(wizard,k,false,false));bitmap("Data/Creatures/"+HeroFrames.sheet(wizard,0,true,false));bitmap("Data/Creatures/"+HeroFrames.sheet(wizard,0,false,true));sheetsOf=wizard?1:7;last=0;}catch(IOException e){session.error=e.getMessage();}
         int state=session.actorState();
         if(!(state==4&&session.frames.dead())&&HeroFrames.visible(combat.immunity,time))try{
@@ -99,6 +107,7 @@ public final class OriginalGameView extends View {
             float left0=HeroFrames.drawLeft(x,wizard),top0=HeroFrames.drawTop(y,wizard);paint.setColor(Color.WHITE);
             c.drawBitmap(sheet,cut(f[0],f[1],f[0]+f[2],f[1]+f[3]),place(left0,top0,left0+f[2],top0+f[3]),paint);
         }catch(IOException e){session.error=e.getMessage();}
+        }
         drawLifts(c,true);
         paint.setColor(Color.WHITE); // 0x41f8d0: after every actor and shot
         for(Particles.Particle p:combat.particles.slots){
@@ -112,13 +121,15 @@ public final class OriginalGameView extends View {
     /** R-09: the drawing loop reuses one pair of rectangles. */
     Rect cut(int left,int top,int right,int bottom){source.set(left,top,right,bottom);return source;}
     RectF place(float left,float top,float right,float bottom){area.set(left,top,right,bottom);return area;}
+    private void bossLife(Canvas c,CombatWorld.Foe enemy){if(enemy.hp>0){fill(c,enemy.x,enemy.y-12,enemy.width(),5,0xff421f28);fill(c,enemy.x,enemy.y-12,enemy.width()*enemy.hp/enemy.maxHealth(),5,0xffd65c51);}}
     private void drawFoe(Canvas c,CombatWorld.Foe enemy){
+        if(session.game!=GameKind.ONE){try{sprites.foe(c,enemy);}catch(IOException e){session.error=e.getMessage();}if(enemy.type>=8)bossLife(c,enemy);return;}
         if(!(enemy.hp>0||enemy.type==4||enemy.type==5||enemy.type==8||enemy.type==9||enemy.type==10||enemy.type==11||enemy.type==12))return;
             if(enemy.type==8||enemy.type==9||enemy.type==10||enemy.type==11||enemy.type==12){
                 Bitmap sheet=enemy.type==12?lich:enemy.type==11?fireElemental:enemy.type==8?bossSpider:enemy.type==10?bossMino:bossWorm;
                 AnmAnimations.Frame f=enemy.type==12?enemy.lichFrame():enemy.type==11?enemy.fireFrame():enemy.type==10?enemy.minotaurFrame():enemy.type==9?enemy.wormFrame():enemy.spiderFrame();
                 if(f!=null){paint.setColor(Color.WHITE);c.drawBitmap(sheet,cut(f.x,f.y,f.x+f.width,f.y+f.height),place(enemy.center()-f.width/2f,enemy.y+enemy.height()-f.height,enemy.center()+f.width/2f,enemy.y+enemy.height()),paint);}
-                if(enemy.hp>0){fill(c,enemy.x,enemy.y-12,enemy.width(),5,0xff421f28);fill(c,enemy.x,enemy.y-12,enemy.width()*enemy.hp/enemy.maxHealth(),5,0xffd65c51);}return;
+                bossLife(c,enemy);return;
             }
             if(enemy.type==5){
                 int[] frame=enemy.bruteFrame();int column=frame[0],row=frame[1];
@@ -143,6 +154,7 @@ public final class OriginalGameView extends View {
             c.drawBitmap(skeleton,cut(cell[0],cell[1],cell[0]+92,cell[1]+105),place(enemy.x,enemy.y,enemy.x+92,enemy.y+105),paint);
     }
     private void drawBolt(Canvas c,CombatWorld.Bolt bolt){
+            if(session.game!=GameKind.ONE){try{sprites.shot(c,bolt);}catch(IOException e){session.error=e.getMessage();}return;}
             SpriteFrames.Frame f=bolt.hostile?(bolt.speed>0?enemyBoltRight:enemyBoltLeft):(bolt.speed>0?boltRight:boltLeft);paint.setColor(Color.WHITE);
             if(bolt.kind==6)f=(bolt.speed>0?earthRight:earthLeft)[((int)(bolt.age*OriginalClock.HZ)/4)&1];
             if(bolt.kind==5)f=(bolt.speed>0?fireballRight:fireballLeft)[((int)(bolt.age*OriginalClock.HZ)/4)%3];
@@ -192,7 +204,7 @@ public final class OriginalGameView extends View {
         if(background)return;long now=System.nanoTime();float dt=last==0?0:Math.min(.05f,(now-last)/1e9f);last=now;
         // Substeps avoid skipping thin collision boundaries when the device is busy.
         session.tick(dt);
-        if(musicLevel!=session.level||musicEnding!=session.completed){musicLevel=session.level;musicEnding=session.completed;activity.music(musicEnding?MusicRules.ENDING:MusicRules.track(session.combat.levelNumber,session.level.theme));}
+        if(musicLevel!=session.level||musicEnding!=session.completed){musicLevel=session.level;musicEnding=session.completed;activity.music(musicEnding?MusicRules.ENDING:MusicRules.track(session.game,session.combat.levelNumber,session.level.theme));}
         OriginalLevel level=session.level;CombatWorld combat=session.combat;EnvironmentWorld environment=session.environment;ArrayList<String> levels=session.levels;int selected=session.selected;boolean overview=session.overview,paused=session.paused,completed=session.completed,left=session.left,right=session.right,up=session.up,down=session.down,jump=session.jump,fire=session.fire,wizard=session.wizard;float x=session.left()+session.shiftX(),y=session.top()+session.shiftY();String error=session.error;
         scale=Math.min(getWidth()/960f,getHeight()/540f);ox=(getWidth()-960*scale)/2;oy=(getHeight()-540*scale)/2;
         c.drawColor(Color.BLACK);c.save();c.translate(ox,oy);c.scale(scale,scale);fill(c,0,0,960,540,0xff100e17);
@@ -206,14 +218,14 @@ public final class OriginalGameView extends View {
         if(!session.choosing&&!paused&&!completed&&combat.health>0)drawControls(c);
         if(session.lastPassword>=0)txt(c,String.format(java.util.Locale.ROOT,Texts.of("HASŁO %05d"),session.lastPassword),400,60,22,0xfff0e5ce); // W-04 item 34
         if(paused&&!completed&&combat.health>0){
-            picture(c,"Data/pause.pcx",110);if(error!=null)txt(c,Texts.error(error),200,230,22,0xfff0e5ce);
+            if(session.game==GameKind.ONE)picture(c,"Data/pause.pcx",110);else notice(c,Texts.of("PAUZA"));if(error!=null)txt(c,Texts.error(error),200,230,22,0xfff0e5ce);
             button(c,Texts.of("GRAJ DALEJ"),322,250,150,false);button(c,"MENU",488,250,150,false);
             if(explore){button(c,"<",242,330,70,false);button(c,">",322,330,70,false);button(c,Texts.of("MAPA"),402,330,100,false);button(c,wizard?Texts.of("MAG"):Texts.of("WOJOWNIK"),512,330,206,false);}
         }
         if(!completed)completedAt=0;else if(completedAt==0)completedAt=now;else if(now-completedAt>1000000000L){completedAt=now;post(()->{if(session.completed)activity.showEnding(session.totalScore());});}
         if(combat.health<=0&&session.frames.dead()){
             if(session.retryState.canRetry()){fill(c,280,120,400,100,0xcc101c2c);txt(c,Texts.of("UTRATA ŻYCIA"),380,165,30,0xfff0e5ce);txt(c,Texts.of("ZAPASOWE ŻYCIA: ")+Math.max(0,session.retryState.lives),392,200,18,0xffe9cd86);button(c,Texts.of("PONÓW"),300,260,160,false);}
-            else picture(c,"Data/GameOver.pcx",130);
+            else if(session.game==GameKind.ONE)picture(c,"Data/GameOver.pcx",130);else notice(c,Texts.of("KONIEC GRY"));
             button(c,"MENU",500,260,160,false);
         }
         c.restore();postInvalidateOnAnimation();
@@ -266,6 +278,8 @@ public final class OriginalGameView extends View {
     private void stick(int code,boolean used,boolean down){if(used){KeyEvent k=new KeyEvent(down?KeyEvent.ACTION_DOWN:KeyEvent.ACTION_UP,code);if(down)onKeyDown(code,k);else onKeyUp(code,k);}}
     static int direction(float stick,float hat){float v=Math.abs(hat)>.5f?hat:stick;return v>KeyControls.DEAD_ZONE?1:v<-KeyControls.DEAD_ZONE?-1:0;}
     private final java.util.Random blinkRandom=new java.util.Random();
+    /** PORT: Back for Treasures draws these words with a system font instead of a picture. */
+    private void notice(Canvas c,String s){fill(c,280,120,400,100,0xcc101c2c);paint.setTextAlign(Paint.Align.CENTER);txt(c,s,480,182,34,0xfff0e5ce);paint.setTextAlign(Paint.Align.LEFT);}
     private void picture(Canvas c,String name,float y){try{Bitmap b=bitmap(name);paint.setColor(Color.WHITE);c.drawBitmap(b,(960-b.getWidth())/2,y,paint);}catch(IOException e){session.error=e.getMessage();}}
     final TouchControls controls=new TouchControls();
     /** Level switching, the map view and the hero swap; off in a campaign. */
@@ -305,7 +319,7 @@ public final class OriginalGameView extends View {
             if(s.combat.health<=0&&!s.frames.dead())return true;
             if(s.combat.health<=0){if(b>=260&&b<320){if(a>=300&&a<460){s.retry();last=0;invalidate();}else if(a>=500&&a<660){if(s.retryState.terminalDeath)activity.endRun(s.totalScore());else activity.showHome();}}return true;}
             if(s.overview){s.overview=false;return true;}
-            if(s.choosing){int spell=TouchControls.spellAt(a,b);if(spell<0||s.combat.selectSpell(spell))s.choosing=false;return true;}
+            if(s.choosing){int spell=session.game==GameKind.ONE?TouchControls.spellAt(a,b):TouchControls.bookSpellAt(a,b);if(spell<0||s.combat.selectSpell(spell))s.choosing=false;return true;}
             if(s.paused){
                 if(b>=250&&b<310){if(a>=322&&a<472){s.paused=false;last=0;}else if(a>=488&&a<638)activity.showHome();}
                 else if(explore&&b>=330&&b<390){if(a>=242&&a<312&&s.selected>0)load(s.selected-1);else if(a>=322&&a<392&&s.selected+1<s.levels.size())load(s.selected+1);else if(a>=402&&a<502){s.overview=true;s.paused=false;}else if(a>=512&&a<718){s.wizard=!s.wizard;s.combat.health=Math.min(s.combat.health,s.maxHealth());}}

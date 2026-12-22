@@ -18,8 +18,9 @@ public final class ItemRules {
         return type-1+row*20;
     }
     /** 0x4161b0: x,y is the top left corner; the hero centre lies within width/2-4 of x+16 and the feet 0..height+5 below y+16. */
-    public static boolean inReach(int x,int y,float heroX,float heroFeet,int heroWidth){
-        float dy=heroFeet-(y+16);return Math.abs(heroX-(x+16))<heroWidth/2-4&&dy>=0&&dy<GameSession.HERO_HEIGHT+6;
+    public static boolean inReach(int x,int y,float heroX,float heroFeet,int heroWidth){return inReach(x,y,heroX,heroFeet,heroWidth,GameSession.HERO_HEIGHT);}
+    public static boolean inReach(int x,int y,float heroX,float heroFeet,int heroWidth,int heroHeight){
+        float dy=heroFeet-(y+16);return Math.abs(heroX-(x+16))<heroWidth/2-4&&dy>=0&&dy<heroHeight+6;
     }
     /** W-07: maps 15 (type 182) and 19 (type 162) hold types past every table; 0x4161b0 still picks them up, 0x4162b0 has no case for them
      * and 0x42eba0 reads the dwords 0x49f258+4*type, which lie in the data after the 69-entry table. */
@@ -43,5 +44,5 @@ public final class ItemRules {
     public static int freezeTicks(int type){return type==20?500:0;}
     public static int protectionTicks(int type){return type==40?500:0;}
     public static boolean chest(int type){return type==7||type==8||type==59||type==60||type==67||type==68;}
-    public static int score(OriginalLevel level){long total=0;for(OriginalLevel.Item item:level.items)if(item.taken)total+=score(item.type);return (int)Math.min(Integer.MAX_VALUE,total);} // W-06: saturate, stray scores can exceed int
+    public static int score(OriginalLevel level){long total=0;for(OriginalLevel.Item item:level.items)if(item.taken)total+=level.game.score(item.type);return (int)Math.min(Integer.MAX_VALUE,total);} // W-06: saturate, stray scores can exceed int
 }

@@ -6,6 +6,8 @@ public final class HeroFrames {
     private static final int RESTED=0x309;
     /** +0x2c, +0x30 and +0x32 of the actor. */
     private int clock,index,attackClock=RESTED;
+    /** 20 in 0x40d680; the later game holds a blow longer. */
+    public int warriorPose=20;
     private boolean attacking,moving;
     /** +0x28 in state 4: 39 or 59 steps of dying. */
     private int dying=-1;
@@ -17,11 +19,15 @@ public final class HeroFrames {
     /** 0x420930: with protection left, the hero is drawn for two steps and missing for the next two. */
     public static boolean visible(float immunity,float time){return immunity<=0||((int)(time*OriginalClock.HZ)/2&1)==0;}
 
+    /** True while the pose of the last spell or blow holds. */
+    public boolean attacking(){return attacking;}
+    /** Steps since that spell or blow began. */
+    public int attackClock(){return attackClock;}
     /** One step of a living hero; started is true when a new spell or blow began in it. */
     public void step(boolean wizard,boolean moved,boolean started){
         dying=-1;clock++;attackClock++;moving=moved;
         if(started){attacking=true;attackClock=0;}
-        else if(attacking&&attackClock>(wizard?15:20)){attacking=false;attackClock=RESTED;} // 0x40af10, 0x40d680
+        else if(attacking&&attackClock>(wizard?15:warriorPose)){attacking=false;attackClock=RESTED;} // 0x40af10, 0x40d680
     }
     /** One step of death; true while the pictures of it last. */
     public boolean die(boolean wizard){attacking=false;if(dying<0)dying=wizard?39:59;else if(dying>0)dying--;return dying>0;}

@@ -9,6 +9,9 @@ public final class MusicRules {
 
     private MusicRules() {}
 
+    /** Null until the MO3 tracks of the later games can be decoded (X-29). */
+    public static String track(GameKind game, int levelNumber, int theme) { return game == GameKind.ONE ? track(levelNumber, theme) : null; }
+
     /** Every tenth map uses the boss theme; other maps select by level theme 1..5. */
     public static String track(int levelNumber, int theme) {
         if (levelNumber % 10 == 0) return "Data/Music/boss_theme.it";

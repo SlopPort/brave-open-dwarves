@@ -42,7 +42,7 @@ public final class PcxImage {
                 Integer previous=counts.get(color);int count=previous==null?1:previous+1;counts.put(color,count);
                 if(count>best){best=count;key=color;}
             }
-            if(best>0)for(int i=0;i<pixels.length;i++)if(pixels[i]==key)pixels[i]=0;
+            if(best>0)for(int i=0;i<pixels.length;i++)if((pixels[i]&0xf8fcf8)==(key&0xf8fcf8))pixels[i]=0; // PORT: shades that are one colour on a 16-bit screen; Panel.pcx of Back for Treasures has two
         }
         return new PcxImage(w,h,pixels);
     }

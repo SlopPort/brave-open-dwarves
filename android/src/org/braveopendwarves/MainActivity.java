@@ -32,14 +32,37 @@ public final class MainActivity extends Activity {
         getWindow().getDecorView().setSystemUiVisibility(4102);
         getWindow().addFlags(128);
         new File(getFilesDir(),"Gnomes.importing").delete();new File(getFilesDir(),"native-passwords.importing").delete(); // left by an import that was cut off
-        File data=dataFile();
+        kind=saved("Treasures.dat").isFile()&&(!saved("Gnomes.dat").isFile()||GameKind.TREASURES.prefix.equals(getSharedPreferences("library",MODE_PRIVATE).getString("game","")))?GameKind.TREASURES:GameKind.ONE;
+        openArchive();
+        if(archive!=null&&other().isFile())showGames();else showHome();
+    }
+    /** X-10..X-12: the game being played; each has its own data, save, passwords and scores. */
+    private GameKind kind=GameKind.ONE;
+    private File saved(String name){return new File(getFilesDir(),name);}
+    private File other(){return saved((kind==GameKind.ONE?GameKind.TREASURES:GameKind.ONE).dataFile());}
+    private void openArchive(){
+        archive=null;File data=dataFile();
         if(data.isFile())try{archive=new GogArchive(data);prepareSound();}catch(IOException e){archive=null;}
+    }
+    private void closeArchive(){
+        leaveGame();menu=null;if(musicPlayer!=null){musicPlayer.stop();musicPlayer=null;}if(sounds!=null){sounds.release();sounds=null;}loadedSounds.clear();
+        if(archive!=null)try{archive.close();}catch(IOException ignored){}archive=null;titleShown=false;
+    }
+    void playGame(GameKind next){
+        if(next!=kind||archive==null){closeArchive();kind=next;getSharedPreferences("library",MODE_PRIVATE).edit().putString("game",kind.prefix).apply();openArchive();}
         showHome();
+    }
+    /** X-12: shown at the start when the player has imported both games. */
+    void showGames(){
+        leaveGame();menu=null;LinearLayout root=new LinearLayout(this);root.setOrientation(1);root.setBackgroundColor(0xff111e2e);root.setPadding(60,30,60,30);root.setGravity(android.view.Gravity.CENTER);
+        TextView title=label(Texts.of("Wybierz grę"),25);title.setGravity(android.view.Gravity.CENTER);root.addView(title);
+        for(final GameKind game:new GameKind[]{GameKind.ONE,GameKind.TREASURES})if(saved(game.dataFile()).isFile())button(root,game.title,v->playGame(game));
+        button(root,Texts.of("OPCJE"),v->showOptions());setContentView(root);
     }
     private TextView label(String text,int size){TextView t=new TextView(this);t.setText(text);t.setTextSize(size);t.setTextColor(0xffe1e9e6);t.setPadding(12,7,12,7);return t;}
     private void button(LinearLayout parent,String text,View.OnClickListener click){Button b=new Button(this);b.setText(text);b.setOnClickListener(click);parent.addView(b,new LinearLayout.LayoutParams(-1,-2));}
     private void leaveGame(){if(preview!=null){preview.suspend();preview=null;}if(original!=null){original.suspend();original=null;}}
-    private File runFile(){return new File(getFilesDir(),"run.bod");}
+    private File runFile(){return saved(kind.prefix+"run.bod");}
     /** The original menu; without the player's archive only the import page can be shown. */
     void showHome(){
         if(archive==null){showOptions();return;}
@@ -55,12 +78,13 @@ public final class MainActivity extends Activity {
         LinearLayout root=new LinearLayout(this);root.setOrientation(1);root.setPadding(30,12,30,12);scroll.addView(root);
         String version="";try{version=getPackageManager().getPackageInfo(getPackageName(),0).versionName;}catch(Exception ignored){}
         root.addView(label("BRAVE OPEN DWARVES  /  "+version,25));
-        status=label(archive==null?Texts.of("Wybierz własny plik Gnomes.dat z Brave Dwarves na Windows."):archive.title+" — "+archive.entries().size()+Texts.of(" zasoby"),17);root.addView(status);
+        status=label(archive==null?Texts.of("Wybierz własny plik Gnomes.dat z Brave Dwarves albo Back for Treasures na Windows."):archive.title+" — "+archive.entries().size()+Texts.of(" zasoby"),17);root.addView(status);
         root.addView(label(Texts.of("Pliki gry są przechowywane osobno. APK zawiera tylko nowy kod silnika."),14));
         button(root,Texts.of("WYBIERZ GNOMES.DAT"),v->{if(importing)return;Intent intent=new Intent(Intent.ACTION_OPEN_DOCUMENT);intent.setType("*/*");intent.addCategory(Intent.CATEGORY_OPENABLE);startActivityForResult(intent,10);});
         button(root,Texts.of("JĘZYK: POLSKI"),v->{if(importing)return;Texts.english=!Texts.english;getSharedPreferences("texts",MODE_PRIVATE).edit().putBoolean("english",Texts.english).apply();showOptions();});
         if(archive!=null){
             button(root,Texts.of("MENU GŁÓWNE"),v->showHome());
+            if(other().isFile())button(root,Texts.of("ZMIEŃ GRĘ")+": "+kind.title,v->showGames());
             button(root,Texts.of("DŹWIĘK"),v->showSoundSettings());
             button(root,Texts.of("STEROWANIE"),v->showControlSettings());
             button(root,Texts.of("EKSPLORUJ ORYGINALNE POZIOMY"),v->{try{original=new OriginalGameView(this,archive);original.explore();setContentView(original);original.requestFocus();}catch(IOException e){showError(e.getMessage());}});
@@ -80,24 +104,24 @@ public final class MainActivity extends Activity {
     }
     private void confirmRemoveData(){
         if(importing)return;
-        new AlertDialog.Builder(this).setTitle(Texts.of("Usunąć pliki gry?")).setMessage(Texts.of("Aplikacja usunie swoją kopię Gnomes.dat. Zapis gry i wyniki zostaną. Aby grać dalej, trzeba będzie ponownie wybrać plik."))
+        new AlertDialog.Builder(this).setTitle(Texts.of("Usunąć pliki gry?")).setMessage(Texts.of("Aplikacja usunie swoją kopię pliku tej gry. Zapis gry i wyniki zostaną. Aby grać dalej, trzeba będzie ponownie wybrać plik."))
             .setPositiveButton(Texts.of("USUŃ"),(dialog,which)->removeData()).setNegativeButton(Texts.of("ANULUJ"),null).show();
     }
     /** R-06: the copied archive and everything unpacked from it; the player's saves stay. */
     void removeData(){
-        leaveGame();menu=null;if(musicPlayer!=null){musicPlayer.stop();musicPlayer=null;}if(sounds!=null){sounds.release();sounds=null;}loadedSounds.clear();
-        if(archive!=null)try{archive.close();}catch(IOException ignored){}archive=null;titleShown=false;
+        closeArchive();
         boolean gone=!dataFile().exists()||dataFile().delete();
         File[] cached=getCacheDir().listFiles();if(cached!=null)for(File f:cached)if(f.isFile())f.delete();
+        if(gone&&other().isFile()){kind=kind==GameKind.ONE?GameKind.TREASURES:GameKind.ONE;openArchive();}
         showOptions();if(!gone)showError(Texts.of("Nie można usunąć pliku gry"));
     }
-    private File dataFile(){return new File(getFilesDir(),"Gnomes.dat");}
+    private File dataFile(){return saved(kind.dataFile());}
     private String importError(Exception e){
         if(getFilesDir().getUsableSpace()<1<<20)return Texts.of("Za mało wolnego miejsca w telefonie. Zwolnij miejsce i spróbuj ponownie.");
         return Texts.of("Nie można zaimportować tego pliku: ")+(e.getMessage()==null?Texts.of("plik jest uszkodzony"):Texts.error(e.getMessage()));
     }
     private MusicPlayer musicPlayer;
-    void music(String track){if(musicPlayer!=null)musicPlayer.play(track);}
+    void music(String track){if(musicPlayer!=null&&kind==GameKind.ONE)musicPlayer.play(track);} // X-29: MO3 is not decoded yet
     /** S-20: percentages kept in the app preferences; the EXE starts with 99 for both (0x4a0b04, 0x4a0b08). */
     private int volumeOf(String key){return Math.max(0,Math.min(100,getSharedPreferences("audio",MODE_PRIVATE).getInt(key,99)));}
     private void applyVolume(){effectVolume=volumeOf("effects")/100f;if(musicPlayer!=null)musicPlayer.setVolume(volumeOf("music")/100f);}
@@ -141,7 +165,7 @@ public final class MainActivity extends Activity {
         Intent intent=new Intent(Intent.ACTION_OPEN_DOCUMENT);intent.setType("*/*");intent.addCategory(Intent.CATEGORY_OPENABLE);startActivityForResult(intent,11);
     }
     void openNativePassword(){
-        if(importing)return;File saved=new File(getFilesDir(),"native-passwords.sav");
+        if(importing)return;File saved=saved(kind.prefix+"native-passwords.sav");
         if(!saved.isFile()){chooseNativeSave();return;}
         try{showPasswordPrompt(NativePasswordSlots.read(saved));}catch(IOException e){
             new AlertDialog.Builder(this).setTitle(Texts.of("Wybierz zapis oryginalnej gry")).setMessage(e.getMessage()).setPositiveButton(Texts.of("WYBIERZ PLIK"),(d,w)->chooseNativeSave()).setNegativeButton(Texts.of("ANULUJ"),null).show();
@@ -160,11 +184,11 @@ public final class MainActivity extends Activity {
         input.requestFocus();prompt.getWindow().setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE);
     }
     /** W-04: item 34 writes into the imported copy of the original password table, when there is one. */
-    private void attachPasswords(GameSession session){File f=new File(getFilesDir(),"native-passwords.sav");if(f.isFile())try{session.passwords=NativePasswordSlots.read(f);session.passwordFile=f;}catch(IOException ignored){}}
+    private void attachPasswords(GameSession session){File f=saved(kind.prefix+"native-passwords.sav");if(f.isFile())try{session.passwords=NativePasswordSlots.read(f);session.passwordFile=f;}catch(IOException ignored){}}
     void startCampaign(boolean wizard){try{OriginalGameView view=new OriginalGameView(this,archive);view.session.startCampaign(wizard);attachPasswords(view.session);if(original!=null)original.suspend();original=view;menu=null;setContentView(original);original.requestFocus();}catch(IOException e){showError(e.getMessage());}}
     private void startNativeGame(NativePasswordSlots slots,int code)throws IOException{
         NativePasswordSlots.Slot slot=slots.find(code);if(slot==null)throw new IOException(Texts.of("Nie ma takiego hasła w tym pliku"));
-        OriginalGameView candidate=new OriginalGameView(this,archive);candidate.session.startFromPassword(slot);candidate.session.passwords=slots;candidate.session.passwordFile=new File(getFilesDir(),"native-passwords.sav");
+        OriginalGameView candidate=new OriginalGameView(this,archive);candidate.session.startFromPassword(slot);candidate.session.passwords=slots;candidate.session.passwordFile=saved(kind.prefix+"native-passwords.sav");
         if(original!=null)original.suspend();original=candidate;menu=null;setContentView(original);original.requestFocus();
     }
     private void importNativeSave(Uri uri){
@@ -179,14 +203,14 @@ public final class MainActivity extends Activity {
                 NativePasswordSlots slots=NativePasswordSlots.read(incoming);
                 runOnUiThread(()->{
                     if(isFinishing()||isDestroyed()){incoming.delete();return;}
-                    if(!incoming.renameTo(new File(getFilesDir(),"native-passwords.sav"))){incoming.delete();importing=false;showHome();showError(Texts.of("Nie można zapisać kopii pliku"));return;}
+                    if(!incoming.renameTo(saved(kind.prefix+"native-passwords.sav"))){incoming.delete();importing=false;showHome();showError(Texts.of("Nie można zapisać kopii pliku"));return;}
                     importing=false;showHome();showPasswordPrompt(slots);
                 });
             }catch(Exception e){incoming.delete();runOnUiThread(()->{if(isFinishing()||isDestroyed())return;importing=false;showHome();showError(e.getMessage());});}
         },"Native save import").start();
     }
     /** W-18: hiscore.dat in app storage, same layout as the original (HiscoreTable, EXE 0x429730/0x429ed0). */
-    private File hiscoreFile(){return new File(getFilesDir(),"hiscore.dat");}
+    private File hiscoreFile(){return saved(kind.prefix+"hiscore.dat");}
     private HiscoreTable loadHiscores(){File f=hiscoreFile();try{if(!f.isFile()||f.length()!=HiscoreTable.SIZE)return new HiscoreTable(null);byte[] b=new byte[HiscoreTable.SIZE];try(DataInputStream in=new DataInputStream(new FileInputStream(f))){in.readFully(b);}return new HiscoreTable(b);}catch(IOException e){return new HiscoreTable(null);}}
     private void saveHiscores(HiscoreTable t){File tmp=new File(getFilesDir(),"hiscore.tmp");try(OutputStream out=new FileOutputStream(tmp)){out.write(t.bytes());}catch(IOException e){tmp.delete();return;}if(!tmp.renameTo(hiscoreFile())){hiscoreFile().delete();tmp.renameTo(hiscoreFile());}}
     /** Called when a run ends (no lives left or campaign finished). */
@@ -224,7 +248,7 @@ public final class MainActivity extends Activity {
         if(request!=10||result!=RESULT_OK||intent==null||intent.getData()==null)return;
         final Uri uri=intent.getData();importing=true;status.setText(Texts.of("Sprawdzanie archiwum, obrazów i poziomów…"));
         new Thread(()->{
-            File incoming=new File(getFilesDir(),"Gnomes.importing");
+            File incoming=new File(getFilesDir(),"Gnomes.importing");final GameKind[] imported=new GameKind[1];
             try{
                 try(InputStream source=getContentResolver().openInputStream(uri);OutputStream out=new FileOutputStream(incoming)){
                     if(source==null)throw new IOException(Texts.of("Nie można otworzyć wybranego pliku"));
@@ -232,18 +256,19 @@ public final class MainActivity extends Activity {
                     while((n=source.read(buffer))!=-1){total+=n;if(total>GogArchive.MAX_FILE)throw new IOException(Texts.of("Plik jest za duży"));out.write(buffer,0,n);}
                 }
                 try(GogArchive candidate=new GogArchive(incoming)){
-                    if(!candidate.contains("Data/Items.pcx")||!candidate.contains("Data/Creatures/Gnome1.pcx"))throw new IOException(Texts.of("Brak wymaganych zasobów Brave Dwarves"));
+                    imported[0]=GameKind.of(candidate);if(imported[0]==null)throw new IOException(Texts.of("Brak wymaganych zasobów Brave Dwarves"));
                     for(GogArchive.Entry e:candidate.entries()){
                         byte[] bytes=candidate.read(e.name);String lower=e.name.toLowerCase(Locale.ROOT);
                         if(lower.endsWith(".pcx"))PcxImage.decode(bytes,true);
+                        if(lower.endsWith(".bmp"))BmpImage.decode(bytes,true);
                         if(lower.matches("data/levels/level[0-9]{4}\\.dat"))new OriginalLevel(bytes);
                     }
                 }
                 runOnUiThread(()->{
                     if(isFinishing()||isDestroyed()){incoming.delete();return;}
                     try{
-                        if(archive!=null){archive.close();archive=null;}
-                        File target=new File(getFilesDir(),"Gnomes.dat");
+                        closeArchive();kind=imported[0];getSharedPreferences("library",MODE_PRIVATE).edit().putString("game",kind.prefix).apply();
+                        File target=dataFile();
                         if(!incoming.renameTo(target))throw new IOException(Texts.of("Nie można zapisać zaimportowanego pliku"));
                         archive=new GogArchive(target);prepareSound();importing=false;showHome();
                     }catch(IOException e){incoming.delete();if(archive==null&&dataFile().isFile())try{archive=new GogArchive(dataFile());}catch(IOException ignored){}importing=false;showOptions();showError(e.getMessage());}
@@ -260,8 +285,8 @@ public final class MainActivity extends Activity {
         sounds=new SoundPool.Builder().setMaxStreams(SOUND_STREAMS).build();
         sounds.setOnLoadCompleteListener((pool,id,result)->{if(result==0)loadedSounds.add(id);});
         for(Sound sound:Sound.values())try{ // a missing or broken sample stays silent, the others still play
-            byte[] wav=archive.read(sound.file);soundLimiter.setLength(sound,Sound.millis(wav));
-            File copy=new File(getCacheDir(),"sound-"+sound.ordinal()+".wav");try(OutputStream out=new FileOutputStream(copy)){out.write(wav);}
+            String file=sound.fileIn(archive);byte[] wav=archive.read(file);soundLimiter.setLength(sound,Sound.length(wav));
+            File copy=new File(getCacheDir(),"sound-"+sound.ordinal()+file.substring(file.length()-4));try(OutputStream out=new FileOutputStream(copy)){out.write(wav);}
             soundIds[sound.ordinal()]=sounds.load(copy.getPath(),1);
         }catch(IOException e){android.util.Log.w("BraveOpenDwarves","Brak probki "+sound.file+": "+e.getMessage());}
         if(musicPlayer!=null)musicPlayer.stop();musicPlayer=new MusicPlayer(archive);applyVolume();
