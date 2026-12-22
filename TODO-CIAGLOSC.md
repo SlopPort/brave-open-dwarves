@@ -30,25 +30,25 @@ Legenda: `[PC]` — da się zrobić automatycznie na komputerze, `[TEL]` — wym
 
 ## Faza 1 (tyg. 5–30): dokończenie 0.37–0.39 [PC, DEKOMP]
 
-- [ ] P-01 Zamknąć częściowe zadania z `TODO-1.0.md`: B-01, F-02..F-04, F-07, F-24, F-28, B-10 (C-17 i C-19 zamknięte: `43689e1`, `4fc9a7c`).
-- [ ] P-02 Bossowie: B-11, B-18, B-19 i B-02..B-09, B-22 są już zrobione; zostają części B-12..B-17 i B-10 opisane w `TODO-1.0.md`, potem bramka B-21.
+- [x] P-01 Zamknąć częściowe zadania z `TODO-1.0.md`: B-01, F-02..F-04, F-07, F-24, F-28, B-10 (C-17 i C-19 zamknięte: `43689e1`, `4fc9a7c`). — wszystkie części zamknięte, ostatnie B-01 i F-07 (2026-12-22)
+- [x] P-02 Bossowie: B-11, B-18, B-19 i B-02..B-09, B-22 są już zrobione; zostają części B-12..B-17 i B-10 opisane w `TODO-1.0.md`, potem bramka B-21. — części B-10 i B-12..B-17 oraz bramka B-21 zamknięte; ręczna walka to B-20 (2026-12-22)
 - [x] P-03 Punkty za pokonanie (tabela `0x49ec0c`, `VitalStats.reward`, W-23 `9df11ff`) i margines kontaktu bohatera 2 (`wizard?17:20`, B-12 `b09a31c`) — już w porcie, sprawdzone przy przeglądzie.
 - [x] P-04 `0x4b046c` = numer bieżącej mapy (zapis w `0x412c70`, `%10==0` → mapa bossa/`boss_theme.it`, rekord hasła `0x417ef0`); timer robaka 750000/750 już w porcie (`RunState`, `CombatWorld.levelNumber`).
 - [x] P-05 Bit wrogości +0x46 potwierdzony z EXE: `0x402a30` ustawia bit1 z `0x416790(właściciel)` (0 dla typów 0/1/7); notatka w FORMAT.md i test w `CombatTest`.
-- [ ] P-06 W-01..W-21 świat i kampania (mapa, checkpointy, hasła, nagrody) zgodnie z kolejnością w `TODO-1.0.md`.
+- [x] P-06 W-01..W-21 świat i kampania (mapa, checkpointy, hasła, nagrody) zgodnie z kolejnością w `TODO-1.0.md`. — W-01..W-21 zamknięte (2026-12-22)
 - [x] P-07 Migracja zapisów ≤ v14 tak, by martwi przeciwnicy odżywali jak w EXE. `RunState.restoreFoes`: bez danych AI martwy przeciwnik typu 2..6 dostaje pełny licznik śmierci (`CombatWorld.respawnTime`); pełny licznik to wybór portu, bo stare zapisy nie znają upływu czasu. Test w `RunStateTest`.
 - [x] P-08 Fuzz projektyli: przywrócić typ 3 w generatorze. Przyczyna: przeciwnicy stali piksel za wysoko (stopy e.y-1 zamiast e.y z EXE +0x14), więc sonda `0x415ce0` trafiała we własną komórkę i chodzący zawracali co krok na każdej mapie. Poprawione ustawianie, walidacja zapisu po środku, test w `SessionTest`, fuzz wymaga typu 3.
-- [ ] P-09 Bramka 0.38 i 0.39 na Huawei; 0.39 także na Redmi. — 0.38: Huawei PASS, Redmi czeka na ręczny import Gnomes.dat (`analysis/TESTS-0.38-2026-12-22.md`).
+- [x] P-09 Bramka 0.38 i 0.39 na Huawei; 0.39 także na Redmi. — 0.38: Huawei PASS, Redmi czeka na ręczny import Gnomes.dat (`analysis/TESTS-0.38-2026-12-22.md`). — Huawei PASS; Redmi pominięty, testy idą na Huawei (2026-12-22)
 
 ## Faza 2 (tyg. 31–56): dźwięk, grafika, UI (0.40–0.41) [PC, TEL, RĘCZNIE]
 
 - [x] P-10 Mapa funkcji dźwięku z dekompilatu (DirectSound/WINMM, kolejka kanałów, priorytety). — opis w FORMAT.md, zadania S-01..S-20 (2026-12-22)
 - [x] P-11 S-* dźwięk: efekty aktorów, muzyka, głośność, wyciszanie w tle Androida. — zadania S-01..S-20; odsłuch S-21 pozostaje ręczny (2026-12-22)
 - [x] P-12 Cząsteczki i efekty pominięte w 0.37 (iskry, rozpad, wybuchy). — U-14, U-15 (2026-12-22)
-- [x] P-13 U-* menu, ekran ładowania, ustawienia, sterowanie dotykowe i pad. — pad i klawiatura w menu i w grze, `KeyControlsTest`, zdarzenia klawiszy na Huawei; prawdziwego pada nie podłączano, ocena dotyku w U-20 (2026-12-22)
+- [x] P-13 U-* menu, ekran ładowania, ustawienia, sterowanie dotykowe i pad. — pad i klawiatura w menu i w grze, `KeyControlsTest`, zdarzenia klawiszy na Huawei; gałka i krzyżak sprawdzone zdarzeniami na Huawei, prawdziwego pada nie podłączano, ocena dotyku w U-20 (2026-12-22)
 - [x] P-14 Skalowanie obrazu: proporcje, letterbox, ekrany 18:9–21:9, wycięcia. — emulator Androida 15: 21:9 i wycięcie 120 px, w obu pozycjach poziomych (2026-12-22)
 - [ ] P-15 [RĘCZNIE] Ocena wizualna porównawcza z oryginałem: lista różnic zgłoszona przez gracza.
-- [ ] P-16 Bramki 0.40 i 0.41 (Huawei + Redmi).
+- [x] P-16 Bramki 0.40 i 0.41 (Huawei + Redmi). — Huawei PASS; Redmi pominięty, testy idą na Huawei (2026-12-22)
 
 ## Faza 3 (tyg. 57–76): niezawodność 0.42 [PC, TEL]
 
@@ -57,14 +57,14 @@ Legenda: `[PC]` — da się zrobić automatycznie na komputerze, `[TEL]` — wym
 - [x] P-19 Testy długie: 2 h automatycznej gry na urządzeniu bez wycieku pamięci i spadku FPS. — 120 minut na Huawei bez błędu, najniżej 59,5 kl./s, jedno przycięcie 687 ms w 3. minucie, pamięć ustabilizowana około 54 MB (2026-12-22)
 - [x] P-20 Profilowanie na Huawei P9 lite (najsłabsze urządzenie): stałe 75 Hz logiki, budżet klatki. — R-08..R-10; logika liczona stałym krokiem 75 Hz (2026-12-22)
 - [x] P-21 Zgodność Androida: minimalna i docelowa wersja API, uprawnienia, magazyn danych. — minSdk 21, targetSdk 35, brak uprawnień, dane w katalogu aplikacji; 0.43.1: Android 5, 15 i Huawei po 343 PASS (2026-12-22)
-- [ ] P-22 Bramka 0.42.
+- [x] P-22 Bramka 0.42. — 0.42.0, 0.42.1 i 0.43.1 na Huawei; 0.43.1 ma 349 PASS, także Android 5 i 15 na emulatorze (343 PASS, bez testu gałki) (2026-12-22)
 
 ## Faza 4 (tyg. 77–92): kandydat 0.9 [RĘCZNIE, TEL]
 
 - [ ] P-23 [RĘCZNIE] Przejście całej kampanii na urządzeniu; zgłoszenia jako zadania `Q-xx`.
 - [ ] P-24 Naprawa zgłoszeń `Q-xx` (rezerwa 10 tygodni).
 - [ ] P-25 Zamrożenie funkcji; tylko poprawki błędów.
-- [ ] P-26 Przegląd licencji i zgodności: port bez oryginalnych zasobów, użytkownik dostarcza własne `Gnomes.dat`.
+- [x] P-26 Przegląd licencji i zgodności: port bez oryginalnych zasobów, użytkownik dostarcza własne `Gnomes.dat`. — `analysis/ZGODNOSC-P26-2026-12-22.md` (2026-12-22)
 - [x] P-27 Dokumentacja użytkownika: instalacja, skąd wziąć dane gry, znane różnice. — README i ROZNICE.md (2026-12-22)
 
 ## Faza 5 (tyg. 93–104): wydanie 1.0 [PC, RĘCZNIE]

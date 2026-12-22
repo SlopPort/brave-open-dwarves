@@ -7,7 +7,7 @@ $bt=Join-Path $Sdk 'build-tools\35.0.0'
 $platform=Join-Path $Sdk 'platforms\android-35\android.jar'
 function Check {if($LASTEXITCODE -ne 0){throw "Test APK build failed: $LASTEXITCODE"}}
 New-Item -ItemType Directory -Force build\device-test-classes,build\device-test-dex | Out-Null
-& "$Jdk\bin\javac.exe" -encoding UTF-8 -source 8 -target 8 -bootclasspath "$platform;$bt\core-lambda-stubs.jar" -d build\device-test-classes tests\device\org\braveopendwarves\DeviceTestRunner.java
+& "$Jdk\bin\javac.exe" -encoding UTF-8 -source 8 -target 8 -bootclasspath "$platform;$bt\core-lambda-stubs.jar" -d build\device-test-classes tests\device\org\braveopendwarves\DeviceTestRunner.java tests\device\org\braveopendwarves\GameRuleChecks.java
 Check
 & "$Jdk\bin\jar.exe" cf build\device-tests.jar -C build\device-test-classes .
 Check

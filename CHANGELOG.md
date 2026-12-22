@@ -9,6 +9,7 @@ Wersje 0.1–0.6 to początkowy prototyp: czytnik `Gnomes.dat`, mapy, ruch, pier
 - „Graj dalej” i strona opcji omijają otwór na aparat.
 - Podłączenie klawiatury lub zmiana ustawień systemu nie przerywa gry.
 - Automat potwierdził przejście wszystkich 55 map, bez wrogów.
+- 284 sprawdzenia zasad gry działają na telefonie i na PC.
 
 ## 0.42.1 (2026-12-22)
 
