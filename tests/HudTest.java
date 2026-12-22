@@ -16,7 +16,7 @@ public class HudTest {
             }
             check(t.x(TouchControls.Button.LEFT) < t.x(TouchControls.Button.RIGHT) && (t.x(TouchControls.Button.LEFT) > 480) == mirrored && t.at(480, 270) == null, "layout " + size + (mirrored ? " mirrored" : ""));
         }
-        t.set(500, 0, false); check(t.size() == 130 && t.opacity() == 10, "settings are limited");
+        t.set(500, 0, false); check(t.size() == 150 && t.opacity() == 10, "settings are limited");
         check(TouchControls.spellAt(0, 0) == -1 && TouchControls.spellAt(288 + 51, 127 + 129) == 0 && TouchControls.spellAt(288 + 51 + 3 * 96, 127 + 129 + 120) == 11, "weapon panel cells");
 
         try (GogArchive a = new GogArchive(new File(args[0]))) {

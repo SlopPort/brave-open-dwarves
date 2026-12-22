@@ -139,6 +139,12 @@ public final class DeviceTestRunner extends Instrumentation {
                 stick(axis,-1);check((Boolean)get(game,"left")&&!(Boolean)get(game,"right"),"stick left, axis "+axis);
                 stick(axis,.2f);check(!(Boolean)get(game,"left")&&!(Boolean)get(game,"right"),"stick at rest, axis "+axis);
             });
+            // M-06, M-07: English pictures of the game, the options and the control settings; the player's language comes back afterwards.
+            Field english=activity.getClassLoader().loadClass("org.braveopendwarves.data.Texts").getField("english");boolean language=english.getBoolean(null);
+            try{main(()->{english.setBoolean(null,true);set(get(game,"controls"),"contrast",true);set(game,"paused",false);game.invalidate();});screenshot("english-game.png");
+                main(()->{set(get(game,"controls"),"contrast",false);Method settings=activity.getClass().getDeclaredMethod("showControlSettings");settings.setAccessible(true);settings.invoke(activity);});Thread.sleep(500);screenshot("english-controls.png");sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK);Thread.sleep(400);
+            }finally{main(()->english.setBoolean(null,language));}
+            main(()->game.requestFocus());
             // P-17: going to the background with a button held.
             sendKeySync(new android.view.KeyEvent(android.view.KeyEvent.ACTION_DOWN,22));
             main(()->{callActivityOnPause(activity);check((Boolean)get(game,"paused")&&!(Boolean)get(game,"right"),"the background pauses and lets go of keys");callActivityOnResume(activity);});

@@ -81,8 +81,8 @@ Legenda: `[PC]` — da się zrobić automatycznie na komputerze, `[TEL]` — wym
 - [ ] M-03 Testy regresji na każdym wydaniu: desktop + Huawei + Redmi, logi w `analysis/`.
 - [ ] M-04 Domknięcie zadań nierozstrzygniętych z fazy 1–3, gdy pojawi się nowy dowód z dekompilatu.
 - [ ] M-05 Tabela pokrycia: cel 100% funkcji gry w statusie „opisana”, ≥ 90% „w porcie”.
-- [ ] M-06 Dostępność: większe przyciski, kontrast, opcja wolniejszej gry (jako opcja, domyślnie zgodnie z EXE).
-- [ ] M-07 Lokalizacja interfejsu portu (PL/EN), bez zmiany tekstów z danych gry.
+- [x] M-06 Dostępność: większe przyciski, kontrast, opcja wolniejszej gry (jako opcja, domyślnie zgodnie z EXE). — przyciski do 150%, mocny kontrast, tempo gry 50–100% (domyślnie 100%); `TextsTest`, 0.44.0, Huawei 349 PASS (2026-12-22)
+- [x] M-07 Lokalizacja interfejsu portu (PL/EN), bez zmiany tekstów z danych gry. — polski i angielski, przełącznik w OPTIONS; `TextsTest` pilnuje kompletu. Rzadkie komunikaty o uszkodzonych danych zostają po polsku (2026-12-22)
 
 ## Faza 7 (tyg. 157–200): rozwój 2.0 i przekazanie [PC, RĘCZNIE]
 

@@ -8,12 +8,15 @@ public final class TouchControls {
     private static final int[][] PLACE = {{58, 412, 46}, {222, 412, 46}, {140, 352, 46}, {140, 476, 46}, {186, 462, 52}, {66, 402, 56}, {42, 104, 26}, {42, 44, 32}};
     private int size = 100, opacity = 45;
     private boolean mirrored;
+    /** M-06: solid white outlines instead of the chosen visibility. */
+    public boolean contrast;
+    public static final int MAX_SIZE = 150;
 
     public int size() { return size; }
     public int opacity() { return opacity; }
     public boolean mirrored() { return mirrored; }
     public void set(int size, int opacity, boolean mirrored) {
-        this.size = Math.max(70, Math.min(130, size)); this.opacity = Math.max(10, Math.min(100, opacity)); this.mirrored = mirrored;
+        this.size = Math.max(70, Math.min(MAX_SIZE, size)); this.opacity = Math.max(10, Math.min(100, opacity)); this.mirrored = mirrored;
     }
 
     private static boolean fixed(Button b) { return b == Button.PAUSE || b == Button.SPELL; }

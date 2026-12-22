@@ -27,8 +27,8 @@ final class AnimationPreviewView extends View {
         for(int y=100;y<430;y+=24)for(int x=200;x<760;x+=24){paint.setColor(((x/24+y/24)&1)==0?0xff293340:0xff202b39);c.drawRect(x,y,x+24,y+24,paint);}
         AnmAnimations.Frame frame=animations.sample(names.get(index),ticks);
         if(frame!=null){float size=Math.min(2,Math.min(500f/frame.width,290f/frame.height));float w=frame.width*size,h=frame.height*size;paint.setColor(Color.WHITE);c.drawBitmap(sheet,new Rect(frame.x,frame.y,frame.x+frame.width,frame.y+frame.height),new RectF(480-w/2,400-h,480+w/2,400),paint);text(c,frame.name,22,438,18,0xffa5bdc6);}
-        else text(c,"Ta sekwencja wskazuje brakujaca klatke w danych gry.",230,270,19,0xffe6bf8a);
-        button(c,"< POPRZEDNIA",20,200);button(c,"> NASTEPNA",234,200);button(c,paused?"WZNOW":"PAUZA",448,140);button(c,"TEMPO x"+(speed==0?"0.5":speed==1?"1":"2"),602,160);button(c,"MENU",776,164);
+        else text(c,Texts.of("Ta sekwencja wskazuje brakujaca klatke w danych gry."),230,270,19,0xffe6bf8a);
+        button(c,Texts.of("< POPRZEDNIA"),20,200);button(c,Texts.of("> NASTEPNA"),234,200);button(c,paused?Texts.of("WZNOW"):Texts.of("PAUZA"),448,140);button(c,Texts.of("TEMPO x")+(speed==0?"0.5":speed==1?"1":"2"),602,160);button(c,"MENU",776,164);
         c.restore();postInvalidateOnAnimation();
     }
     @Override public boolean onTouchEvent(MotionEvent e){if(e.getActionMasked()!=MotionEvent.ACTION_DOWN)return true;float x=(e.getX()-ox)/scale,y=(e.getY()-oy)/scale;if(y<462)return true;

@@ -28,6 +28,7 @@ public final class MainActivity extends Activity {
     private AlertDialog passwordDialog;
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
+        Texts.english=getSharedPreferences("texts",MODE_PRIVATE).getBoolean("english",!"pl".equals(Locale.getDefault().getLanguage()));
         getWindow().getDecorView().setSystemUiVisibility(4102);
         getWindow().addFlags(128);
         new File(getFilesDir(),"Gnomes.importing").delete();new File(getFilesDir(),"native-passwords.importing").delete(); // left by an import that was cut off
@@ -54,19 +55,20 @@ public final class MainActivity extends Activity {
         LinearLayout root=new LinearLayout(this);root.setOrientation(1);root.setPadding(30,12,30,12);scroll.addView(root);
         String version="";try{version=getPackageManager().getPackageInfo(getPackageName(),0).versionName;}catch(Exception ignored){}
         root.addView(label("BRAVE OPEN DWARVES  /  "+version,25));
-        status=label(archive==null?"Wybierz własny plik Gnomes.dat z Brave Dwarves na Windows.":archive.title+" — "+archive.entries().size()+" zasoby",17);root.addView(status);
-        root.addView(label("Pliki gry są przechowywane osobno. APK zawiera tylko nowy kod silnika.",14));
-        button(root,"WYBIERZ GNOMES.DAT",v->{if(importing)return;Intent intent=new Intent(Intent.ACTION_OPEN_DOCUMENT);intent.setType("*/*");intent.addCategory(Intent.CATEGORY_OPENABLE);startActivityForResult(intent,10);});
+        status=label(archive==null?Texts.of("Wybierz własny plik Gnomes.dat z Brave Dwarves na Windows."):archive.title+" — "+archive.entries().size()+Texts.of(" zasoby"),17);root.addView(status);
+        root.addView(label(Texts.of("Pliki gry są przechowywane osobno. APK zawiera tylko nowy kod silnika."),14));
+        button(root,Texts.of("WYBIERZ GNOMES.DAT"),v->{if(importing)return;Intent intent=new Intent(Intent.ACTION_OPEN_DOCUMENT);intent.setType("*/*");intent.addCategory(Intent.CATEGORY_OPENABLE);startActivityForResult(intent,10);});
+        button(root,Texts.of("JĘZYK: POLSKI"),v->{if(importing)return;Texts.english=!Texts.english;getSharedPreferences("texts",MODE_PRIVATE).edit().putBoolean("english",Texts.english).apply();showOptions();});
         if(archive!=null){
-            button(root,"MENU GŁÓWNE",v->showHome());
-            button(root,"DŹWIĘK",v->showSoundSettings());
-            button(root,"STEROWANIE",v->showControlSettings());
-            button(root,"EKSPLORUJ ORYGINALNE POZIOMY",v->{try{original=new OriginalGameView(this,archive);original.explore();setContentView(original);original.requestFocus();}catch(IOException e){showError(e.getMessage());}});
-            button(root,"PRZEGLĄDAJ ORYGINALNE GRAFIKI",v->browseImages());
-            button(root,"PRZEGLĄDAJ ORYGINALNE ANIMACJE",v->browseAnimations());
-            button(root,"USUŃ ZAIMPORTOWANE PLIKI GRY",v->confirmRemoveData());
+            button(root,Texts.of("MENU GŁÓWNE"),v->showHome());
+            button(root,Texts.of("DŹWIĘK"),v->showSoundSettings());
+            button(root,Texts.of("STEROWANIE"),v->showControlSettings());
+            button(root,Texts.of("EKSPLORUJ ORYGINALNE POZIOMY"),v->{try{original=new OriginalGameView(this,archive);original.explore();setContentView(original);original.requestFocus();}catch(IOException e){showError(e.getMessage());}});
+            button(root,Texts.of("PRZEGLĄDAJ ORYGINALNE GRAFIKI"),v->browseImages());
+            button(root,Texts.of("PRZEGLĄDAJ ORYGINALNE ANIMACJE"),v->browseAnimations());
+            button(root,Texts.of("USUŃ ZAIMPORTOWANE PLIKI GRY"),v->confirmRemoveData());
         }
-        root.addView(label("Etap: oryginalne mapy i walka, dźwięk i muzyka odtworzone z gry. Prace trwają.",14));
+        root.addView(label(Texts.of("Etap: oryginalne mapy i walka, dźwięk i muzyka odtworzone z gry. Prace trwają."),14));
         if(android.os.Build.VERSION.SDK_INT>=28)root.setOnApplyWindowInsetsListener((v,insets)->{ // P-14: text stays clear of a camera hole
             android.view.DisplayCutout hole=insets.getDisplayCutout();v.setPadding(30+(hole==null?0:hole.getSafeInsetLeft()),12+(hole==null?0:hole.getSafeInsetTop()),30+(hole==null?0:hole.getSafeInsetRight()),12);return insets;});
         setContentView(scroll);music(MusicRules.MENU);
@@ -74,12 +76,12 @@ public final class MainActivity extends Activity {
     /** R-07: shown instead of a crash; the checkpoint from before the defect stays. */
     void showCrash(Throwable e){
         if(isFinishing()||isDestroyed())return;
-        showOptions();showError("Gra zatrzymała się przez błąd. Ostatni zapis został zachowany.\n\n"+e.getClass().getSimpleName()+(e.getMessage()==null?"":": "+e.getMessage()));
+        showOptions();showError(Texts.of("Gra zatrzymała się przez błąd. Ostatni zapis został zachowany.\n\n")+e.getClass().getSimpleName()+(e.getMessage()==null?"":": "+e.getMessage()));
     }
     private void confirmRemoveData(){
         if(importing)return;
-        new AlertDialog.Builder(this).setTitle("Usunąć pliki gry?").setMessage("Aplikacja usunie swoją kopię Gnomes.dat. Zapis gry i wyniki zostaną. Aby grać dalej, trzeba będzie ponownie wybrać plik.")
-            .setPositiveButton("USUŃ",(dialog,which)->removeData()).setNegativeButton("ANULUJ",null).show();
+        new AlertDialog.Builder(this).setTitle(Texts.of("Usunąć pliki gry?")).setMessage(Texts.of("Aplikacja usunie swoją kopię Gnomes.dat. Zapis gry i wyniki zostaną. Aby grać dalej, trzeba będzie ponownie wybrać plik."))
+            .setPositiveButton(Texts.of("USUŃ"),(dialog,which)->removeData()).setNegativeButton(Texts.of("ANULUJ"),null).show();
     }
     /** R-06: the copied archive and everything unpacked from it; the player's saves stay. */
     void removeData(){
@@ -87,12 +89,12 @@ public final class MainActivity extends Activity {
         if(archive!=null)try{archive.close();}catch(IOException ignored){}archive=null;titleShown=false;
         boolean gone=!dataFile().exists()||dataFile().delete();
         File[] cached=getCacheDir().listFiles();if(cached!=null)for(File f:cached)if(f.isFile())f.delete();
-        showOptions();if(!gone)showError("Nie można usunąć pliku gry");
+        showOptions();if(!gone)showError(Texts.of("Nie można usunąć pliku gry"));
     }
     private File dataFile(){return new File(getFilesDir(),"Gnomes.dat");}
     private String importError(Exception e){
-        if(getFilesDir().getUsableSpace()<1<<20)return "Za mało wolnego miejsca w telefonie. Zwolnij miejsce i spróbuj ponownie.";
-        return "Nie można zaimportować tego pliku: "+(e.getMessage()==null?"plik jest uszkodzony":e.getMessage());
+        if(getFilesDir().getUsableSpace()<1<<20)return Texts.of("Za mało wolnego miejsca w telefonie. Zwolnij miejsce i spróbuj ponownie.");
+        return Texts.of("Nie można zaimportować tego pliku: ")+(e.getMessage()==null?Texts.of("plik jest uszkodzony"):Texts.error(e.getMessage()));
     }
     private MusicPlayer musicPlayer;
     void music(String track){if(musicPlayer!=null)musicPlayer.play(track);}
@@ -109,26 +111,30 @@ public final class MainActivity extends Activity {
         });
     }
     /** U-18: size, visibility and side of the touch buttons. */
-    void loadControls(TouchControls controls){android.content.SharedPreferences p=getSharedPreferences("controls",MODE_PRIVATE);controls.set(p.getInt("size",100),p.getInt("opacity",45),p.getBoolean("mirrored",false));}
+    void loadControls(TouchControls controls){android.content.SharedPreferences p=getSharedPreferences("controls",MODE_PRIVATE);controls.set(p.getInt("size",100),p.getInt("opacity",45),p.getBoolean("mirrored",false));controls.contrast=p.getBoolean("contrast",false);}
+    /** M-06: 100 is the speed of the EXE. */
+    int gameSpeed(){return Math.max(50,Math.min(100,getSharedPreferences("controls",MODE_PRIVATE).getInt("speed",100)));}
+    private ScrollView scrolled(View v){ScrollView s=new ScrollView(this);s.addView(v);return s;}
     private void showControlSettings(){
         final TouchControls now=new TouchControls();loadControls(now);
         LinearLayout box=new LinearLayout(this);box.setOrientation(1);box.setBackgroundColor(0xff111e2e);
-        final TextView sizeText=label("",17),opacityText=label("",17);final SeekBar size=new SeekBar(this),opacity=new SeekBar(this);final CheckBox swap=new CheckBox(this);
-        size.setMax(60);size.setProgress(now.size()-70);opacity.setMax(90);opacity.setProgress(now.opacity()-10);swap.setText("Zamień strony");swap.setTextColor(0xffe1e9e6);swap.setTextSize(17);swap.setChecked(now.mirrored());
-        final Runnable store=()->{now.set(size.getProgress()+70,opacity.getProgress()+10,swap.isChecked());sizeText.setText("Rozmiar: "+now.size()+"%");opacityText.setText("Widoczność: "+now.opacity()+"%");getSharedPreferences("controls",MODE_PRIVATE).edit().putInt("size",now.size()).putInt("opacity",now.opacity()).putBoolean("mirrored",now.mirrored()).apply();};
+        final TextView sizeText=label("",17),opacityText=label("",17);final SeekBar size=new SeekBar(this),opacity=new SeekBar(this);final CheckBox swap=new CheckBox(this),contrast=new CheckBox(this);final TextView speedText=label("",17);final SeekBar speed=new SeekBar(this);speed.setMax(5);speed.setProgress((gameSpeed()-50)/10);
+        contrast.setText(Texts.of("Mocny kontrast"));contrast.setTextColor(0xffe1e9e6);contrast.setTextSize(17);contrast.setChecked(now.contrast);
+        size.setMax(TouchControls.MAX_SIZE-70);size.setProgress(now.size()-70);opacity.setMax(90);opacity.setProgress(now.opacity()-10);swap.setText(Texts.of("Zamień strony"));swap.setTextColor(0xffe1e9e6);swap.setTextSize(17);swap.setChecked(now.mirrored());
+        final Runnable store=()->{int pace=50+speed.getProgress()*10;speedText.setText(Texts.of("Tempo gry: ")+pace+"%"+(pace==100?Texts.of(" (jak w oryginale)"):""));now.set(size.getProgress()+70,opacity.getProgress()+10,swap.isChecked());sizeText.setText(Texts.of("Rozmiar: ")+now.size()+"%");opacityText.setText(Texts.of("Widoczność: ")+now.opacity()+"%");getSharedPreferences("controls",MODE_PRIVATE).edit().putInt("size",now.size()).putInt("opacity",now.opacity()).putBoolean("mirrored",now.mirrored()).putBoolean("contrast",contrast.isChecked()).putInt("speed",pace).apply();};
         SeekBar.OnSeekBarChangeListener change=new SeekBar.OnSeekBarChangeListener(){
             @Override public void onProgressChanged(SeekBar b,int value,boolean user){store.run();}
             @Override public void onStartTrackingTouch(SeekBar b){}
             @Override public void onStopTrackingTouch(SeekBar b){}
         };
-        size.setOnSeekBarChangeListener(change);opacity.setOnSeekBarChangeListener(change);swap.setOnCheckedChangeListener((b,on)->store.run());store.run();
-        for(android.view.View v:new android.view.View[]{sizeText,size,opacityText,opacity,swap}){v.setPadding(40,14,40,14);box.addView(v);}
-        new AlertDialog.Builder(this).setTitle("Sterowanie").setView(box).setPositiveButton("OK",null).show();
+        size.setOnSeekBarChangeListener(change);opacity.setOnSeekBarChangeListener(change);speed.setOnSeekBarChangeListener(change);swap.setOnCheckedChangeListener((b,on)->store.run());contrast.setOnCheckedChangeListener((b,on)->store.run());store.run();
+        for(android.view.View v:new android.view.View[]{sizeText,size,opacityText,opacity,swap,contrast,speedText,speed}){v.setPadding(40,14,40,14);box.addView(v);}
+        new AlertDialog.Builder(this).setTitle(Texts.of("Sterowanie")).setView(scrolled(box)).setPositiveButton("OK",null).show();
     }
     private void showSoundSettings(){
         LinearLayout box=new LinearLayout(this);box.setOrientation(1);box.setBackgroundColor(0xff111e2e);
-        volumeBar(box,"Muzyka","music",()->{});volumeBar(box,"Efekty","effects",()->play(Sound.GEM));
-        new AlertDialog.Builder(this).setTitle("Dźwięk").setView(box).setPositiveButton("OK",null).show();
+        volumeBar(box,Texts.of("Muzyka"),"music",()->{});volumeBar(box,Texts.of("Efekty"),"effects",()->play(Sound.GEM));
+        new AlertDialog.Builder(this).setTitle(Texts.of("Dźwięk")).setView(box).setPositiveButton("OK",null).show();
     }
     private void chooseNativeSave(){
         if(importing)return;
@@ -138,17 +144,17 @@ public final class MainActivity extends Activity {
         if(importing)return;File saved=new File(getFilesDir(),"native-passwords.sav");
         if(!saved.isFile()){chooseNativeSave();return;}
         try{showPasswordPrompt(NativePasswordSlots.read(saved));}catch(IOException e){
-            new AlertDialog.Builder(this).setTitle("Wybierz zapis oryginalnej gry").setMessage(e.getMessage()).setPositiveButton("WYBIERZ PLIK",(d,w)->chooseNativeSave()).setNegativeButton("ANULUJ",null).show();
+            new AlertDialog.Builder(this).setTitle(Texts.of("Wybierz zapis oryginalnej gry")).setMessage(e.getMessage()).setPositiveButton(Texts.of("WYBIERZ PLIK"),(d,w)->chooseNativeSave()).setNegativeButton(Texts.of("ANULUJ"),null).show();
         }
     }
     private void showPasswordPrompt(NativePasswordSlots slots){
-        EditText input=new EditText(this);input.setId(android.R.id.edit);input.setSingleLine(true);input.setHint("Pięciocyfrowe hasło");
+        EditText input=new EditText(this);input.setId(android.R.id.edit);input.setSingleLine(true);input.setHint(Texts.of("Pięciocyfrowe hasło"));
         input.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);input.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(5)});
-        AlertDialog prompt=new AlertDialog.Builder(this).setTitle("Oryginalne hasło").setMessage("Wpisz hasło zapisane w wybranym pliku dwarves.sav.").setView(input).setPositiveButton("WCZYTAJ",null).setNeutralButton("ZMIEŃ PLIK",(d,w)->chooseNativeSave()).setNegativeButton("ANULUJ",null).create();
+        AlertDialog prompt=new AlertDialog.Builder(this).setTitle(Texts.of("Oryginalne hasło")).setMessage(Texts.of("Wpisz hasło zapisane w wybranym pliku dwarves.sav.")).setView(input).setPositiveButton(Texts.of("WCZYTAJ"),null).setNeutralButton(Texts.of("ZMIEŃ PLIK"),(d,w)->chooseNativeSave()).setNegativeButton(Texts.of("ANULUJ"),null).create();
         passwordDialog=prompt;prompt.setOnDismissListener(d->{if(passwordDialog==prompt)passwordDialog=null;});prompt.show();
         prompt.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v->{
             String code=input.getText().toString().trim();
-            if(!code.matches("[0-9]{5}")){input.setError("Wpisz pięć cyfr");return;}
+            if(!code.matches("[0-9]{5}")){input.setError(Texts.of("Wpisz pięć cyfr"));return;}
             try{startNativeGame(slots,Integer.parseInt(code));prompt.dismiss();}catch(IOException e){input.setError(e.getMessage());}
         });
         input.requestFocus();prompt.getWindow().setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE);
@@ -157,23 +163,23 @@ public final class MainActivity extends Activity {
     private void attachPasswords(GameSession session){File f=new File(getFilesDir(),"native-passwords.sav");if(f.isFile())try{session.passwords=NativePasswordSlots.read(f);session.passwordFile=f;}catch(IOException ignored){}}
     void startCampaign(boolean wizard){try{OriginalGameView view=new OriginalGameView(this,archive);view.session.startCampaign(wizard);attachPasswords(view.session);if(original!=null)original.suspend();original=view;menu=null;setContentView(original);original.requestFocus();}catch(IOException e){showError(e.getMessage());}}
     private void startNativeGame(NativePasswordSlots slots,int code)throws IOException{
-        NativePasswordSlots.Slot slot=slots.find(code);if(slot==null)throw new IOException("Nie ma takiego hasła w tym pliku");
+        NativePasswordSlots.Slot slot=slots.find(code);if(slot==null)throw new IOException(Texts.of("Nie ma takiego hasła w tym pliku"));
         OriginalGameView candidate=new OriginalGameView(this,archive);candidate.session.startFromPassword(slot);candidate.session.passwords=slots;candidate.session.passwordFile=new File(getFilesDir(),"native-passwords.sav");
         if(original!=null)original.suspend();original=candidate;menu=null;setContentView(original);original.requestFocus();
     }
     private void importNativeSave(Uri uri){
-        if(importing)return;importing=true;if(status!=null)status.setText("Sprawdzanie zapisu oryginalnej gry…");
+        if(importing)return;importing=true;if(status!=null)status.setText(Texts.of("Sprawdzanie zapisu oryginalnej gry…"));
         new Thread(()->{
             File incoming=new File(getFilesDir(),"native-passwords.importing");
             try{
                 try(InputStream source=getContentResolver().openInputStream(uri);OutputStream out=new FileOutputStream(incoming)){
-                    if(source==null)throw new IOException("Nie można otworzyć wybranego pliku");
-                    byte[] buffer=new byte[32768];int n;long total=0;while((n=source.read(buffer))!=-1){total+=n;if(total>GogArchive.MAX_FILE)throw new IOException("Plik jest za duży");out.write(buffer,0,n);}
+                    if(source==null)throw new IOException(Texts.of("Nie można otworzyć wybranego pliku"));
+                    byte[] buffer=new byte[32768];int n;long total=0;while((n=source.read(buffer))!=-1){total+=n;if(total>GogArchive.MAX_FILE)throw new IOException(Texts.of("Plik jest za duży"));out.write(buffer,0,n);}
                 }
                 NativePasswordSlots slots=NativePasswordSlots.read(incoming);
                 runOnUiThread(()->{
                     if(isFinishing()||isDestroyed()){incoming.delete();return;}
-                    if(!incoming.renameTo(new File(getFilesDir(),"native-passwords.sav"))){incoming.delete();importing=false;showHome();showError("Nie można zapisać kopii pliku");return;}
+                    if(!incoming.renameTo(new File(getFilesDir(),"native-passwords.sav"))){incoming.delete();importing=false;showHome();showError(Texts.of("Nie można zapisać kopii pliku"));return;}
                     importing=false;showHome();showPasswordPrompt(slots);
                 });
             }catch(Exception e){incoming.delete();runOnUiThread(()->{if(isFinishing()||isDestroyed())return;importing=false;showHome();showError(e.getMessage());});}
@@ -188,9 +194,9 @@ public final class MainActivity extends Activity {
         leaveGame();runFile().delete();new File(runFile().getPath()+".bak").delete(); // a finished run cannot be continued
         HiscoreTable table=loadHiscores();int rank=table.insert(score);
         if(rank<0){showHiscores(-1);return;}
-        EditText input=new EditText(this);input.setSingleLine(true);input.setHint("Imię");input.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(HiscoreTable.NAME_LIMIT)});
-        AlertDialog prompt=new AlertDialog.Builder(this).setTitle("Nowy wynik: "+score).setMessage("Miejsce "+(rank+1)+". Wpisz imię.").setView(input).setCancelable(false)
-            .setPositiveButton("ZAPISZ",(d,w)->{table.setName(rank,input.getText().toString());saveHiscores(table);showHiscores(rank);}).create();
+        EditText input=new EditText(this);input.setSingleLine(true);input.setHint(Texts.of("Imię"));input.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(HiscoreTable.NAME_LIMIT)});
+        AlertDialog prompt=new AlertDialog.Builder(this).setTitle(Texts.of("Nowy wynik: ")+score).setMessage(Texts.of("Miejsce ")+(rank+1)+Texts.of(". Wpisz imię.")).setView(input).setCancelable(false)
+            .setPositiveButton(Texts.of("ZAPISZ"),(d,w)->{table.setName(rank,input.getText().toString());saveHiscores(table);showHiscores(rank);}).create();
         prompt.show();
     }
     void showHiscores(int highlight){
@@ -199,34 +205,34 @@ public final class MainActivity extends Activity {
     }
     /** U-10: the last map leads to the ending, which leads to the scores. */
     void showEnding(int score){leaveGame();menu=new MenuView(this,archive,MenuView.Screen.MENU,false);setContentView(menu);menu.requestFocus();menu.ending(score);music(MusicRules.ENDING);}
-    private void showError(String message){new AlertDialog.Builder(this).setTitle("Nie udało się odczytać danych").setMessage(message).setPositiveButton("OK",null).show();}
+    private void showError(String message){new AlertDialog.Builder(this).setTitle(Texts.of("Nie udało się odczytać danych")).setMessage(Texts.error(message)).setPositiveButton("OK",null).show();}
     private void browseImages(){
         ArrayList<String> names=new ArrayList<String>();for(GogArchive.Entry e:archive.entries())if(e.name.toLowerCase(Locale.ROOT).endsWith(".pcx"))names.add(e.name);
-        new AlertDialog.Builder(this).setTitle("Grafiki z Twojego Gnomes.dat").setItems(names.toArray(new String[0]),(dialog,which)->{
-            try{PcxImage pcx=PcxImage.decode(archive.read(names.get(which)),false);ImageView image=new ImageView(this);image.setAdjustViewBounds(true);image.setImageBitmap(Bitmap.createBitmap(pcx.argb,pcx.width,pcx.height,Bitmap.Config.ARGB_8888));ScrollView scroll=new ScrollView(this);scroll.addView(image);new AlertDialog.Builder(this).setTitle(names.get(which)).setView(scroll).setPositiveButton("ZAMKNIJ",null).show();}catch(IOException e){showError(e.getMessage());}
-        }).setNegativeButton("WRÓĆ",null).show();
+        new AlertDialog.Builder(this).setTitle(Texts.of("Grafiki z Twojego Gnomes.dat")).setItems(names.toArray(new String[0]),(dialog,which)->{
+            try{PcxImage pcx=PcxImage.decode(archive.read(names.get(which)),false);ImageView image=new ImageView(this);image.setAdjustViewBounds(true);image.setImageBitmap(Bitmap.createBitmap(pcx.argb,pcx.width,pcx.height,Bitmap.Config.ARGB_8888));ScrollView scroll=new ScrollView(this);scroll.addView(image);new AlertDialog.Builder(this).setTitle(names.get(which)).setView(scroll).setPositiveButton(Texts.of("ZAMKNIJ"),null).show();}catch(IOException e){showError(e.getMessage());}
+        }).setNegativeButton(Texts.of("WRÓĆ"),null).show();
     }
     private void browseAnimations(){
         ArrayList<String> names=new ArrayList<String>();for(GogArchive.Entry e:archive.entries())if(e.name.toLowerCase(Locale.ROOT).endsWith(".anm"))names.add(e.name);
-        new AlertDialog.Builder(this).setTitle("Animacje z Twojego Gnomes.dat").setItems(names.toArray(new String[0]),(dialog,which)->{
+        new AlertDialog.Builder(this).setTitle(Texts.of("Animacje z Twojego Gnomes.dat")).setItems(names.toArray(new String[0]),(dialog,which)->{
             try{preview=new AnimationPreviewView(this,archive,names.get(which));setContentView(preview);}catch(IOException e){showError(e.getMessage());}
-        }).setNegativeButton("WRÓĆ",null).show();
+        }).setNegativeButton(Texts.of("WRÓĆ"),null).show();
     }
     @Override protected void onActivityResult(int request,int result,Intent intent){
         super.onActivityResult(request,result,intent);getWindow().getDecorView().setSystemUiVisibility(4102);
         if(request==11&&result==RESULT_OK&&intent!=null&&intent.getData()!=null){importNativeSave(intent.getData());return;}
         if(request!=10||result!=RESULT_OK||intent==null||intent.getData()==null)return;
-        final Uri uri=intent.getData();importing=true;status.setText("Sprawdzanie archiwum, obrazów i poziomów…");
+        final Uri uri=intent.getData();importing=true;status.setText(Texts.of("Sprawdzanie archiwum, obrazów i poziomów…"));
         new Thread(()->{
             File incoming=new File(getFilesDir(),"Gnomes.importing");
             try{
                 try(InputStream source=getContentResolver().openInputStream(uri);OutputStream out=new FileOutputStream(incoming)){
-                    if(source==null)throw new IOException("Nie można otworzyć wybranego pliku");
+                    if(source==null)throw new IOException(Texts.of("Nie można otworzyć wybranego pliku"));
                     byte[] buffer=new byte[32768];long total=0;int n;
-                    while((n=source.read(buffer))!=-1){total+=n;if(total>GogArchive.MAX_FILE)throw new IOException("Plik jest za duży");out.write(buffer,0,n);}
+                    while((n=source.read(buffer))!=-1){total+=n;if(total>GogArchive.MAX_FILE)throw new IOException(Texts.of("Plik jest za duży"));out.write(buffer,0,n);}
                 }
                 try(GogArchive candidate=new GogArchive(incoming)){
-                    if(!candidate.contains("Data/Items.pcx")||!candidate.contains("Data/Creatures/Gnome1.pcx"))throw new IOException("Brak wymaganych zasobów Brave Dwarves");
+                    if(!candidate.contains("Data/Items.pcx")||!candidate.contains("Data/Creatures/Gnome1.pcx"))throw new IOException(Texts.of("Brak wymaganych zasobów Brave Dwarves"));
                     for(GogArchive.Entry e:candidate.entries()){
                         byte[] bytes=candidate.read(e.name);String lower=e.name.toLowerCase(Locale.ROOT);
                         if(lower.endsWith(".pcx"))PcxImage.decode(bytes,true);
@@ -238,7 +244,7 @@ public final class MainActivity extends Activity {
                     try{
                         if(archive!=null){archive.close();archive=null;}
                         File target=new File(getFilesDir(),"Gnomes.dat");
-                        if(!incoming.renameTo(target))throw new IOException("Nie można zapisać zaimportowanego pliku");
+                        if(!incoming.renameTo(target))throw new IOException(Texts.of("Nie można zapisać zaimportowanego pliku"));
                         archive=new GogArchive(target);prepareSound();importing=false;showHome();
                     }catch(IOException e){incoming.delete();if(archive==null&&dataFile().isFile())try{archive=new GogArchive(dataFile());}catch(IOException ignored){}importing=false;showOptions();showError(e.getMessage());}
                 });

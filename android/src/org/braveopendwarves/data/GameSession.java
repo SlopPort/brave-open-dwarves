@@ -44,6 +44,8 @@ public final class GameSession {
     private final File saveFile;
     private final Host host;
     private float accumulator;
+    /** M-06, PORT: 1 is the speed of the EXE; a slower game takes fewer equal steps, so the rules stay the same. */
+    public float speed = 1;
 
     public final ArrayList<String> levels = new ArrayList<String>();
     public OriginalLevel level;
@@ -297,7 +299,7 @@ public final class GameSession {
 
     /** Consumes real elapsed time; long frames are capped so a stall cannot cause a burst of steps. */
     public void tick(float elapsed) {
-        accumulator += Math.min(MAX_FRAME, elapsed);
+        accumulator += Math.min(MAX_FRAME, elapsed) * speed;
         while (accumulator >= STEP) {
             accumulator -= STEP;
             step();

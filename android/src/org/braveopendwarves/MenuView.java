@@ -80,7 +80,7 @@ final class MenuView extends View {
         c.restore();
         if(screen==Screen.MENU&&canContinue){ // PORT: the original has no saved run
             float w=continueWidth(),left=continueLeft();paint.setColor(item<0?0xff427d80:0xff273d50);c.drawRoundRect(left,getHeight()/2f-w*.35f,left+w,getHeight()/2f+w*.35f,16,16,paint);
-            paint.setTypeface(viking);paint.setTextSize(w*.17f);paint.setColor(YELLOW);paint.setTextAlign(Paint.Align.CENTER);c.drawText("Graj",left+w/2,getHeight()/2f-w*.03f,paint);c.drawText("dalej",left+w/2,getHeight()/2f+w*.17f,paint);paint.setTextAlign(Paint.Align.LEFT);
+            paint.setTypeface(viking);paint.setTextSize(w*.17f);paint.setColor(YELLOW);paint.setTextAlign(Paint.Align.CENTER);c.drawText(Texts.of("Graj"),left+w/2,getHeight()/2f-w*.03f,paint);c.drawText(Texts.of("dalej"),left+w/2,getHeight()/2f+w*.17f,paint);paint.setTextAlign(Paint.Align.LEFT);
         }
         if(screen==Screen.ENDING)postInvalidateOnAnimation();
     }

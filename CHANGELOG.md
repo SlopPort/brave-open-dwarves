@@ -2,6 +2,12 @@
 
 Wersje 0.1–0.6 to początkowy prototyp: czytnik `Gnomes.dat`, mapy, ruch, pierwsze walki i zapis.
 
+## 0.44.0 (2026-12-22)
+
+- Interfejs po polsku i angielsku. Język wybiera się sam według telefonu, można go zmienić w OPTIONS.
+- Tempo gry od 50% do 100%. Domyślne 100% to tempo oryginału.
+- Mocny kontrast przycisków i rozmiar do 150%.
+
 ## 0.43.1 (2026-12-22)
 
 - Sterowanie padem i klawiaturą w grze i w menu.

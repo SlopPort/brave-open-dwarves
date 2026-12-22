@@ -1,4 +1,4 @@
-# Brave Open Dwarves (Android) 0.43
+# Brave Open Dwarves (Android) 0.44
 
 Nowy silnik gry Brave Dwarves na Androida. Do gry potrzebny jest własny plik `Gnomes.dat` z wersji dla Windows. Ani repozytorium, ani APK nie zawierają grafik, dźwięków, poziomów i programów oryginału.
 
@@ -37,7 +37,8 @@ Dotyk, pad albo klawiatura:
 
 - Strzałki: ruch i drabiny. SKOK: dłuższe przytrzymanie daje wyższy skok. ATAK: czar albo broń.
 - Kula w lewym górnym rogu otwiera wybór czaru. Przycisk pauzy jest po prawej u góry.
-- Rozmiar, widoczność i stronę przycisków ustawisz w OPTIONS → STEROWANIE.
+- Rozmiar, widoczność, kontrast i stronę przycisków oraz tempo gry ustawisz w OPTIONS → STEROWANIE.
+- Język (polski albo angielski) zmienisz w OPTIONS.
 - Gra zapisuje się sama przy wyjściu do menu i przejściu w tło.
 
 ## Co działa
