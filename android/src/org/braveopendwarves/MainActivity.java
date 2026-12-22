@@ -20,7 +20,6 @@ public final class MainActivity extends Activity {
     private AnimationPreviewView preview;
     private GogArchive archive;
     private SoundPool sounds;
-    private int pickup,keyPickup;
     private final Set<Integer> loadedSounds=new HashSet<Integer>();
     private TextView status;
     private boolean importing;
@@ -175,23 +174,25 @@ public final class MainActivity extends Activity {
             }catch(Exception e){incoming.delete();runOnUiThread(()->{if(isFinishing()||isDestroyed())return;importing=false;showHome();showError(e.getMessage());});}
         },"Gnomes import").start();
     }
+    /** PORT: total streams for all samples; the EXE has a limit per sample only. */
+    private static final int SOUND_STREAMS=24;
+    private Sound.Limiter soundLimiter;
+    private final int[] soundIds=new int[Sound.values().length];
     private void prepareSound(){
-        if(sounds!=null)sounds.release();loadedSounds.clear();sounds=new SoundPool.Builder().setMaxStreams(4).build();
+        if(sounds!=null)sounds.release();loadedSounds.clear();java.util.Arrays.fill(soundIds,0);soundLimiter=new Sound.Limiter();
+        sounds=new SoundPool.Builder().setMaxStreams(SOUND_STREAMS).build();
         sounds.setOnLoadCompleteListener((pool,id,result)->{if(result==0)loadedSounds.add(id);});
-        try{
-            File normal=new File(getCacheDir(),"pickup.wav"),key=new File(getCacheDir(),"key.wav");
-            try(OutputStream out=new FileOutputStream(normal)){out.write(archive.read("Data/Sound/DiamodPickup.wav"));}
-            try(OutputStream out=new FileOutputStream(key)){out.write(archive.read("Data/Sound/KeyPickup.wav"));}
-            pickup=sounds.load(normal.getPath(),1);keyPickup=sounds.load(key.getPath(),1);
-            File door=new File(getCacheDir(),"door.wav");try(OutputStream out=new FileOutputStream(door)){out.write(archive.read("Data/Sound/ExitDoor.wav"));}doorSound=sounds.load(door.getPath(),1);
-            File chest=new File(getCacheDir(),"chest.wav");try(OutputStream out=new FileOutputStream(chest)){out.write(archive.read("Data/Sound/GoldChest.wav"));}chestSound=sounds.load(chest.getPath(),1);
-        }catch(IOException e){pickup=keyPickup=0;}
+        for(Sound sound:Sound.values())try{ // a missing or broken sample stays silent, the others still play
+            byte[] wav=archive.read(sound.file);soundLimiter.setLength(sound,Sound.millis(wav));
+            File copy=new File(getCacheDir(),"sound-"+sound.ordinal()+".wav");try(OutputStream out=new FileOutputStream(copy)){out.write(wav);}
+            soundIds[sound.ordinal()]=sounds.load(copy.getPath(),1);
+        }catch(IOException e){android.util.Log.w("BraveOpenDwarves","Brak probki "+sound.file+": "+e.getMessage());}
     }
-    private int doorSound;
-    private int chestSound;
-    void playItem(int type){int id=type>=41&&type<=43?keyPickup:org.braveopendwarves.data.ItemRules.chest(type)?chestSound:pickup;if(sounds!=null&&loadedSounds.contains(id))sounds.play(id,.5f,.5f,1,0,1);}
-    void playDoor(){if(sounds!=null&&loadedSounds.contains(doorSound))sounds.play(doorSound,.5f,.5f,1,0,1);}
-    void playPickup(boolean key){int id=key?keyPickup:pickup;if(sounds!=null&&loadedSounds.contains(id))sounds.play(id,.5f,.5f,1,0,1);}
+    void play(Sound sound){
+        int id=soundIds[sound.ordinal()];
+        if(sounds!=null&&id!=0&&loadedSounds.contains(id)&&soundLimiter.start(sound,android.os.SystemClock.uptimeMillis()))sounds.play(id,.99f,.99f,1,0,1); // 0x4a0b04 = 99
+    }
+    void playPickup(boolean key){play(key?Sound.KEY:Sound.GEM);}
     @Override protected void onPause(){super.onPause();if(game!=null)game.suspend();if(original!=null)original.suspend();if(preview!=null)preview.suspend();}
     @Override public void onWindowFocusChanged(boolean focus){super.onWindowFocusChanged(focus);if(focus)getWindow().getDecorView().setSystemUiVisibility(4102);}
     @Override protected void onResume(){super.onResume();getWindow().getDecorView().setSystemUiVisibility(4102);if(game!=null)game.resume();if(original!=null)original.resume();if(preview!=null)preview.resume();}

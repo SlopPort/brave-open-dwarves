@@ -9,8 +9,7 @@ import org.braveopendwarves.data.*;
 public final class MapBot {
     static final GameSession.Host HOST = new GameSession.Host() {
         @Override public void prepareLevel(OriginalLevel next) {}
-        @Override public void itemCollected(int type) {}
-        @Override public void doorSound() {}
+        @Override public void sound(Sound sound) {}
     };
     static void calm(GameSession s){s.combat.foes.clear();s.combat.health=20;}
     public static void main(String[] a) throws Exception {

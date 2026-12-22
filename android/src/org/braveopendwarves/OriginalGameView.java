@@ -31,8 +31,7 @@ public final class OriginalGameView extends View {
         setFocusableInTouchMode(true);requestFocus();paint.setFilterBitmap(false);
         session=new GameSession(data,new File(owner.getFilesDir(),"run.bod"),new GameSession.Host(){
             @Override public void prepareLevel(OriginalLevel next)throws IOException{Bitmap nextBlocks=bitmap("Data/Blocks"+next.theme+".pcx"),nextAnimate=bitmap("Data/Animate"+next.theme+".pcx");blocks=nextBlocks;animate=nextAnimate;}
-            @Override public void itemCollected(int type){activity.playItem(type);}
-            @Override public void doorSound(){activity.playDoor();}
+            @Override public void sound(Sound sound){activity.play(sound);}
         });
         items=bitmap("Data/Items.pcx");mage=bitmap("Data/Creatures/Gnome1.pcx");warrior=bitmap("Data/Creatures/Gnome2_axe.pcx");skeleton=bitmap("Data/Creatures/SKEL.PCX");
         shots=bitmap("Data/Shots.pcx");SpriteFrames frames=new SpriteFrames(archive.read("Data/SHOTS.FRM"),shots.getWidth(),shots.getHeight());

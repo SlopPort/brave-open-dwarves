@@ -8,8 +8,7 @@ import org.braveopendwarves.data.*;
 public final class FuzzTest {
     static final GameSession.Host HOST = new GameSession.Host() {
         @Override public void prepareLevel(OriginalLevel next) {}
-        @Override public void itemCollected(int type) {}
-        @Override public void doorSound() {}
+        @Override public void sound(Sound sound) {}
     };
 
     static void valid(GameSession s, String where) {

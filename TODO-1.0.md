@@ -244,14 +244,14 @@ Zależy od F-02.
 
 ## 0.40: dźwięk [PC, RĘCZNIE]
 
-- [ ] S-01 `Host.sound(zdarzenie)` i test kolejności
-- [ ] S-02 Ładowanie 30 próbek
-- [ ] S-03 Parametry `0x4447d0`: głośność, panorama
-- [ ] S-04 Pętle `Walk`, `Climb`
-- [ ] S-05 Dźwięki ruchu i wody
-- [ ] S-06 Dźwięki przedmiotów, drzwi i wind
-- [ ] S-07 Dźwięki czarów
-- [ ] S-08 Dźwięki przeciwników i bossów
+- [x] S-01 `Host.sound(zdarzenie)` i test kolejności — `GameSession.Host.sound(Sound)`; kolejność sprawdza `tests/SoundTest.java`
+- [x] S-02 Ładowanie 30 próbek — `Sound` (30 próbek z `0x422ad0`), wczytywanie sprawdzone na Huawei
+- [x] S-03 Parametry `0x4447d0`: głośność, panorama — każde wywołanie w EXE ma głośność 100 i panoramę 50 (środek); limit jednoczesnych odtworzeń 16, a 1 dla Clock, Walk, Climb (`0x444320`). PORT: najwyżej 24 strumienie łącznie
+- [x] S-04 Pętle `Walk`, `Climb` — nie ma osobnych pętli: próbka z limitem 1 jest ponawiana co krok, gdy poprzednia się skończy
+- [x] S-05 Dźwięki ruchu i wody — krok, drabina, plusk, lawa; skok, lądowanie i trafienie nie mają próbki w EXE
+- [x] S-06 Dźwięki przedmiotów, drzwi i wind — klejnoty 1..6, skrzynie, zegar, klucze; reszta przedmiotów jest cicha (port grał je błędnie). Windy tylko w kadrze, pionowe w motywie 4 ciche
+- [x] S-07 Dźwięki czarów — `0x40b940`, `0x40d760`, `0x40dbc0`; tarcza przy podniesieniu jest cicha
+- [x] S-08 Dźwięki przeciwników i bossów — rzuty typów 4, 6, 8–12, teleport 10 i 12, powrót 4, 5, 8 w kadrze, dotyk z tarczą, rozpad głazu
 - [ ] S-09 Parser IT: nagłówek i rozkazy
 - [ ] S-10 Parser IT: instrumenty i próbki
 - [ ] S-11 Dekompresja IT214/IT215
@@ -266,7 +266,7 @@ Zależy od F-02.
 - [ ] S-20 Ustawienia głośności
 - [ ] S-21 [RĘCZNIE] Odsłuch 7 utworów i trzaski
 - [ ] S-22 Wydanie 0.40
-- [ ] S-23 Dźwięki rzucania czarów przez `0x4447d0` (np. czar 10: próbka `DAT_004a671c`, głośność 100, parametr 0x32; czar 11: `DAT_004a6740`) — z C-17
+- [x] S-23 Dźwięki rzucania czarów przez `0x4447d0` (np. czar 10: próbka `DAT_004a671c`, głośność 100, parametr 0x32; czar 11: `DAT_004a6740`) — z C-17 — razem z S-07
 
 ## 0.41: grafika i UI [PC, RĘCZNIE]
 

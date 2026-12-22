@@ -808,7 +808,7 @@ Wdrożono3 zapasowe życia(411f92), kopię obsługiwanych pól wejścia(412d47),
 ## W-05b — progi dodatkowych żyć, 2026-11-13
 4157e8..4157ee sprawdza score>=threshold poaktualizacjiaktorów/pocisków;4157f0..4157fb życie+1;415800..41580c ustawia100000 jeśli starypróg<100000,415815..415824 inaczej+100000. Jedna nagroda nawywołanie, bezwhile;initial50000 z411f9b. Próg wchodzi do kopii51B412d47 i powrotu415735. Port wdrożyłaktualny/entrypróg, nagrodępoświatowymkroku i carry/reset. terminalDeath zachowuje koniecgry41757a sprzed późnejnagrody; deathProcessed oddziela jednokrotnąlogikęod ponowień autosave. RunStatev27 payloadRetryState42B (33+2int+bool);v26czyta33B. Starszeprogi PORTfallbackpierwszyponadwynik bezretroprzyznania. PC PASS880000, Huawei309/309, Reach42/55; TESTS-W05B-SCORE-LIVES-2026-11-13.md. PełnakolejnośćGUI/wyjścia i hasła nadalotwarte.
 
-C-19 drżenie ekranu: globalny licznik `0x4b0444` (ticki). Czar 11 (`0x40b940`, przypadek `0xb`) ustawia 30; osiłek typu 5 (`0x40dbc0`) i `0x403210` ustawiają 5 (w porcie jeszcze niepodłączone); `0x412c70` zeruje go przy starcie poziomu; `0x415510` zmniejsza o 1 na tick. Kamera (`0x420d70`): gdy licznik ≠ 0, do x i y widoku dodawane jest `0x406210(3)*2` = `(rand()%6-3)*2` ∈ {-6,-4,-2,0,2,4}, potem przycięcie do `[0, szerokość_mapy*64 - szerokość_widoku]`. Licznik nie jest zapisywany (zerowany przy starcie poziomu).
+C-19 drżenie ekranu: globalny licznik `0x4b0444` (ticki). Czar 11 (`0x40b940`, przypadek `0xb`) ustawia 30; osiłek typu 5 (`0x40dbc0`) i `0x403210` ustawiają 5 (cios z `0x40dbc0` podłączony w 0.39.3); `0x412c70` zeruje go przy starcie poziomu; `0x415510` zmniejsza o 1 na tick. Kamera (`0x420d70`): gdy licznik ≠ 0, do x i y widoku dodawane jest `0x406210(3)*2` = `(rand()%6-3)*2` ∈ {-6,-4,-2,0,2,4}, potem przycięcie do `[0, szerokość_mapy*64 - szerokość_widoku]`. Licznik nie jest zapisywany (zerowany przy starcie poziomu).
 
 P-05 potwierdzenie bitu wrogości (EXE, nie wniosek): konstruktor pocisku `0x402a30` ustawia pole +0x46 (słowo `[0x23]`) tak: bit1 = `0x416790(właściciel)&1`, bit0 = `tabela[typ]+0x0c &1`, bit2 = `tabela[typ]+0x10 &1`, bit3 = 1; tabela typów pocisków `0x49e0e8` krok 0x18. `0x416790` zwraca 0 dla właściciela typu 0, 1 lub 7 i 1 dla każdego innego. Pociski wrogów są więc wrogie dokładnie z tego bitu; wcześniejsze „WNIOSEK” i „bit +0x46 nie został potwierdzony” są nieaktualne. Testy: `CombatTest` (czar bohatera przyjazny, rzut typu 4 wrogi).
 
@@ -848,3 +848,13 @@ Nieprzeniesione: `0x40a5d0` sprawdza śmierć dopiero w stanie ziemi, port końc
 - Współrzędne przedmiotu to lewy górny róg, nie środek. `0x4161b0` podnosi, gdy |bohater x − (x+16)| < szerokość/2 − 4 oraz 0 ≤ stopy − (y+16) < wysokość + 6. Port traktował (x, y) jako środek, przez co klucz na mapie 3 był nieosiągalny.
 - Rozmiar bohatera (argument 0): pierwszy 70×75 (`0x40a300`, `0x40a330`), drugi 80×75 (`0x40c110`, `0x40c140`). Port używał 70 dla obu.
 - `0x41fe60` rysuje w (x, y−10) z arkusza po 20 komórek w wierszu. Kule 55..58 zmieniają wiersz co 8 jednostek licznika według 0,1,2,1 (`0x49ee68`); klucze 41..43 losują wiersz 0..2 przy każdym rysowaniu. Jednostka licznika nie jest potwierdzona; port używa taktów 75 Hz. Wariant dla typów 1..6 z polem +0x0c == 1 (`0x49ee60`) nie jest przeniesiony: przedmioty z mapy mają tam 0.
+
+## Dźwięki: wyzwalacze (0.39.3)
+
+`0x4447d0(uchwyt, głośność, panorama)`: 61 wywołań, wszystkie z 100 i 50. Panorama 50 daje 50·200−10000 = 0, czyli środek. Próbka nie rusza, gdy gra już tyle jej kopii, ile wynosi limit z `0x424120` (0 → 16; Clock, Walk, Climb → 1). Lista w `Sound.java`.
+
+- Windy (`0x414b40`): LiftCreak na końcu postoju, LiftCreakRev przy zawracaniu windy pionowej; tylko gdy komórka windy jest w kadrze (`0x4174f0` → `0x413be0`). Winda pionowa w motywie 4 milczy.
+- Drabina: Climb także wtedy, gdy bohater trzyma kierunek i ma drabinę 2 px dalej. Ziemia: Walk tylko przy udanym kroku, nie przy obrocie.
+- Czary: próbka gra także wtedy, gdy pocisk nie powstał przez ścianę. Czar 9 gra dopiero przy podniesionej tarczy. Drugi bohater: AXE, FIRE_SICKLE i THUNDER na początku ciosu, reszta po zamachu.
+- C-19: ciosy 3 i 7 drugiego bohatera ustawiają drżenie ekranu na 5 taktów (`0x40dbc0`); podłączone.
+- Kadr portu ma 960×420 px mapy, inny niż okno EXE, więc granica słyszalności wind i odrodzeń różni się od oryginału.

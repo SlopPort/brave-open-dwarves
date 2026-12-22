@@ -6,6 +6,11 @@ import java.util.*;
 public final class LiftWorld {
     public final ArrayList<Lift> lifts=new ArrayList<Lift>();
     private final OriginalLevel level;
+    Sound.Sink sounds=Sound.SILENT;
+    private int firstColumn,firstRow,endColumn,endRow;
+    /** Visible part of the map in pixels; lifts outside it are silent (0x4174f0, 0x413be0). */
+    public void view(float x,float y,float width,float height){firstColumn=Math.floorDiv((int)x,64);firstRow=Math.floorDiv((int)y,64);endColumn=Math.floorDiv((int)(x+width),64);endRow=Math.floorDiv((int)(y+height),64);}
+    private void sound(Lift l,Sound sound){int c=Math.floorDiv((int)l.x,64),r=Math.floorDiv((int)l.y,64);if(c>=firstColumn&&c<endColumn&&r>=firstRow&&r<endRow&&(l.type==1||level.theme!=4))sounds.sound(sound);}
     public static final class Lift {
         public final int type,column,row;
         public float x,y,previousX,previousY,wait=(2000+CombatWorld.randomBelow(8000))/1000f,clock;
@@ -30,7 +35,7 @@ public final class LiftWorld {
         if(Float.isNaN(dt)||Float.isInfinite(dt)||dt<0||dt>1)throw new IllegalArgumentException("Invalid lift interval");
         for(Lift l:lifts){
             l.previousX=l.x;l.previousY=l.y;l.clock+=dt;
-            while(l.clock>=.01f){l.clock-=.01f;if(l.wait>0){l.wait=Math.max(0,l.wait-.01f);continue;}
+            while(l.clock>=.01f){l.clock-=.01f;if(l.wait>0){l.wait=Math.max(0,l.wait-.01f);if(l.wait==0)sound(l,Sound.LIFT);continue;}
                 int step=l.direction==0?-1:1;boolean allowed;
                 if(l.type==1){
                     int c=(int)((l.x+step+(l.direction==0?46:35)*step)/64),r=(int)(l.y/64);
@@ -42,7 +47,7 @@ public final class LiftWorld {
                     allowed=cell!=null&&cell[0]==0&&(cell[5]&0x20)==0&&!(step>0&&below>=0&&below<70&&l.overlaps(heroX));
                     if(allowed){l.y+=step;l.phase=(l.phase+(step<0?1:3))&3;}
                 }
-                if(!allowed){l.direction^=1;l.wait=2;}
+                if(!allowed){l.direction^=1;l.wait=2;if(l.type==2)sound(l,Sound.LIFT_REVERSE);}
             }
         }
     }

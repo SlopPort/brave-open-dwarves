@@ -166,6 +166,8 @@ public final class CombatWorld {
         if(kind==18){b.speed=0;b.variant=7;b.budget=BOLT_TABLE[18][1];b.angle=pendingDirection;}
         if(kind==12){b.speed=pendingDirection*OriginalClock.speed(15);b.verticalSpeed=-OriginalClock.speed(8);}
         bolts.add(b);
+        if(Sound.blow(pendingAttack)!=null)sounds.sound(Sound.blow(pendingAttack));
+        if(pendingAttack==3||pendingAttack==7)shakeTime=OriginalClock.seconds(5); // C-19: 0x4b0444 = 5
     }
     /** EXE 0x403b19 and 0x4058e0: after 64/speed ticks, re-aims at the nearest foe within the table range. */
     private void homeBlow(Bolt b){
@@ -290,7 +292,7 @@ public final class CombatWorld {
         int cx=(int)f.center(),feet=(int)f.y+f.height()-1;
         if(f.attackTime>0){
             float before=f.attackTime,one=OriginalClock.seconds(1);f.attackTime=Math.max(0,f.attackTime-dt);
-            if(before>one+.0001f&&f.attackTime<=one+.0001f)bolts.add(new Bolt(cx+f.direction*23,feet-52,f.direction*OriginalClock.speed(4),true,2));
+            if(before>one+.0001f&&f.attackTime<=one+.0001f){bolts.add(new Bolt(cx+f.direction*23,feet-52,f.direction*OriginalClock.speed(4),true,2));sounds.sound(Sound.THROW);}
             if(f.attackTime<=.0001f){f.attackTime=0;f.attackCooldown=OriginalClock.seconds(100+randomBelow(40)-20);}
             return;
         }
@@ -335,7 +337,7 @@ public final class CombatWorld {
         int cx=(int)f.center(),feet=(int)f.y+f.height()-1;
         if(f.attackTime>0){
             float before=f.attackTime,one=OriginalClock.seconds(1);f.attackTime=Math.max(0,f.attackTime-dt);
-            if(before>one+.0001f&&f.attackTime<=one+.0001f)bolts.add(new Bolt(cx+f.direction*16,feet-8,f.direction*OriginalClock.speed(10),true,3));
+            if(before>one+.0001f&&f.attackTime<=one+.0001f){bolts.add(new Bolt(cx+f.direction*16,feet-8,f.direction*OriginalClock.speed(10),true,3));sounds.sound(Sound.CRAWLER_FIRE);}
             if(f.attackTime<=.0001f){f.attackTime=0;f.attackCooldown=OriginalClock.seconds(50+randomBelow(40)-20);}
             return;
         }
@@ -371,6 +373,7 @@ public final class CombatWorld {
     }
     /** EXE 0x405a70: five type 12 shards around the boulder. */
     private void shatter(Bolt b){
+        sounds.sound(Sound.BOULDER_BLOW);
         for(int i=0;i<5;i++){int r=randomBelow(16)-8;Bolt s=new Bolt(b.x+r,b.y+r,(randomBelow(10)-5)*OriginalClock.speed(3),false,12);s.verticalSpeed=-(2+randomBelow(4))*OriginalClock.speed(3);bolts.add(s);}
     }
     public static final class Bolt {
@@ -427,11 +430,14 @@ public final class CombatWorld {
     public float immunity,cooldown,swing,webbed;
     /** EXE 0x4b0444: screen shake ticks; spell 11 (0x40b940 case 0xb) sets 30, 0x415510 counts down per tick. */
     public float shakeTime;
+    Sound.Sink sounds=Sound.SILENT;
+    /** 0x417210: the actor box touches the screen; bosses and foes outside it return silently. */
+    private boolean visible(Foe f){float w=f.bodyWidth()/2,h=f.bodyHeight()/2,x=f.center()-viewportX,y=f.y+f.height()-1-viewportY;return x>=-w&&x<viewportWidth+w&&y>=-h&&y<viewportHeight+h;}
     /** EXE 0x420d70: camera offset per axis while shaking, (rand()%6-3)*2 via 0x406210(3). */
     public static int shakeOffset(){return (randomBelow(6)-3)*2;}
     /** EXE4b0d74: item20, remaining global ticks; dead actors still update. */
     public float foeFreezeTicks;
-    public float viewportX,viewportY,viewportWidth=960;
+    public float viewportX,viewportY,viewportWidth=960,viewportHeight=420;
     private final OriginalLevel level;
     private LiftWorld lifts;
     public void setLifts(LiftWorld world){lifts=world;}
@@ -475,6 +481,7 @@ public final class CombatWorld {
         if(f.type==10||f.type==12){Foe owner=f.type==10?minotaurClocks():lichClocks();owner.teleportCooldown=OriginalClock.seconds(100+random.nextInt(200));owner.attackCooldown=fireDelay();if(f.type==10)mirrorMinotaurClocks();else mirrorLichClocks();}
     }
     private void teleport(Foe f){
+        if(f.type==10||f.type==12)sounds.sound(Sound.TELEPORT); // 0x408820, 0x407e60; 0x407570 is silent
         // Rejection sampling in 0x407c80 is uniform over these eligible cells.
         // Reservoir selection also terminates on custom maps with no valid floor.
         int count=0,targetX=0,targetY=0;
@@ -519,6 +526,8 @@ public final class CombatWorld {
         if(!wizard)energy[attackId%4]-=warriorCost;
         if(wizard)energy[selectedSpell%4]-=cost;
         cooldown=wizard?OriginalClock.seconds(castTicks(selectedSpell)):OriginalClock.seconds(10);
+        Sound start=wizard?(selectedSpell==9&&!shield?null:Sound.spell(selectedSpell)):Sound.windUp(attackId);
+        if(start!=null)sounds.sound(start);
         if(wizard&&selectedSpell==8){for(int i=0;i<7;i++){Bolt b=new Bolt(viewportX+10+random.nextInt(Math.max(1,(int)viewportWidth-20)),viewportY,0,false,14);b.damage=15;b.verticalSpeed=OriginalClock.speed(7+random.nextInt(4));bolts.add(b);}return true;}
         if(wizard&&selectedSpell==5){spellFiveFlip=!spellFiveFlip;int[] rays=spellFiveFlip?new int[]{0,3,5}:new int[]{1,4,7};for(int ray:rays){Bolt b=new Bolt(x+16,y+24,DIR_X[ray]*OriginalClock.speed(4),false,9);b.variant=ray;b.verticalSpeed=DIR_Y[ray]*OriginalClock.speed(4);bolts.add(b);}return true;}
         if(wizard&&selectedSpell==6){Bolt b=new Bolt(x+16+direction*35,y+24,direction*OriginalClock.speed(4),false,7);b.generation=7;bolts.add(b);return true;}
@@ -566,7 +575,7 @@ public final class CombatWorld {
         for(Foe f:foes)if(f.hp>0&&f.hiddenTime<=0&&f.contactActive&&immunity<=0){
             int w=f.contactWidth(),h=f.contactHeight();
             if(Math.abs(f.center()-heroCx)<w/2+(wizard?17:20)&&Math.abs(f.y+f.height()-1-h/2-heroFeet+37)<h/2+18){
-                if(shield){int damage=f.type>=8&&f.type<=12?((int)(contactClock+.00001f)&1):5;hitFoe(f,damage,wizard?5:1);}
+                if(shield){if((int)(contactClock+.00001f)%4==0)sounds.sound(wizard?Sound.FIREBALL:Sound.WATER_ARROW);int damage=f.type>=8&&f.type<=12?((int)(contactClock+.00001f)&1):5;hitFoe(f,damage,wizard?5:1);}
                 else{health=Math.max(0,health-5);immunity=OriginalClock.seconds(170);break;}
             }
         }
@@ -592,7 +601,7 @@ public final class CombatWorld {
         for(Foe f:foes){
             if(foeFreezeTicks>0&&f.hp>0)continue;
             if((f.type==10||f.type==8||f.type==9||f.type==11||f.type==12)&&f.hp<=0)f.advanceBossAnimation(dt,f.type==9?(f.direction>0?7:8):7);
-            if((f.type==2||f.type==3||f.type==4||f.type==5||f.type==6||f.type==8||f.type==9||f.type==10||f.type==12)&&f.hp<=0&&f.respawnTime>0){if(f.type==8||f.type==9||f.type==10||f.type==12){double elapsed=f.flapClock+(double)dt,quantum=Math.ulp(f.respawnTime);float spent=(float)(Math.floor(elapsed/quantum)*quantum);f.respawnTime=Math.max(0,f.respawnTime-spent);f.flapClock=(float)(elapsed-spent);}else f.respawnTime-=dt;if(f.respawnTime<=.0001f){f.respawnTime=0;f.returnedThisStep=true;f.contactActive=false;if(f.type!=4&&f.type!=5&&f.type!=8){f.x=f.spawnX;f.y=f.spawnY;}f.hp=f.maxHealth();initializeReturnedBoss(f);f.direction=randomBelow(2)==0?1:-1;f.hiddenTime=OriginalClock.seconds(f.type==5?39:f.type==4||f.type==8?40:f.type==3?99:100);f.asleep=f.type==3;f.hung=false;if(f.type==8){f.flapClock=0;f.returnedThisStep=true;}if(f.type==10||f.type==12)f.vy=0;if(f.type==9||f.type==10||f.type==12){f.flapClock=0;f.returnedThisStep=true;}kills--;}}
+            if((f.type==2||f.type==3||f.type==4||f.type==5||f.type==6||f.type==8||f.type==9||f.type==10||f.type==12)&&f.hp<=0&&f.respawnTime>0){if(f.type==8||f.type==9||f.type==10||f.type==12){double elapsed=f.flapClock+(double)dt,quantum=Math.ulp(f.respawnTime);float spent=(float)(Math.floor(elapsed/quantum)*quantum);f.respawnTime=Math.max(0,f.respawnTime-spent);f.flapClock=(float)(elapsed-spent);}else f.respawnTime-=dt;if(f.respawnTime<=.0001f){f.respawnTime=0;f.returnedThisStep=true;f.contactActive=false;if(f.type!=4&&f.type!=5&&f.type!=8){f.x=f.spawnX;f.y=f.spawnY;}f.hp=f.maxHealth();initializeReturnedBoss(f);f.direction=randomBelow(2)==0?1:-1;f.hiddenTime=OriginalClock.seconds(f.type==5?39:f.type==4||f.type==8?40:f.type==3?99:100);f.asleep=f.type==3;f.hung=false;if(f.type==8){f.flapClock=0;f.returnedThisStep=true;}if(f.type==10||f.type==12)f.vy=0;if(f.type==9||f.type==10||f.type==12){f.flapClock=0;f.returnedThisStep=true;}kills--;if((f.type==4||f.type==5||f.type==8)&&visible(f))sounds.sound(Sound.BORN);}}
             if(f.hp<=0)continue;
             f.contactActive=f.hiddenTime<=0;
             if(f.type==8&&f.hiddenTime>0){if(!f.returnedThisStep)f.hiddenTime=Math.max(0,f.hiddenTime-dt);continue;}
@@ -685,16 +694,17 @@ public final class CombatWorld {
             if(fireStepped){fireClocks.attackCooldown=Math.max(0,fireClocks.attackCooldown-dt);mirrorFireClocks();}
             else if(minoStepped){minoClocks.attackCooldown=Math.max(0,minoClocks.attackCooldown-dt);mirrorMinotaurClocks();}
             if(f.type==8){
-                if(f.attackTime>0){float before=f.attackTime;f.attackTime=Math.max(0,f.attackTime-dt);if(before>OriginalClock.seconds(1)&&f.attackTime<=OriginalClock.seconds(1))bolts.add(new Bolt(f.center()+f.direction*(f.bodyWidth()/2),f.y+height-1-15,f.direction*OriginalClock.speed(10),true,26));if(f.attackTime==0)f.attackCooldown=OriginalClock.seconds(10);}
+                if(f.attackTime>0){float before=f.attackTime;f.attackTime=Math.max(0,f.attackTime-dt);if(before>OriginalClock.seconds(1)&&f.attackTime<=OriginalClock.seconds(1)){bolts.add(new Bolt(f.center()+f.direction*(f.bodyWidth()/2),f.y+height-1-15,f.direction*OriginalClock.speed(10),true,26));sounds.sound(Sound.CRAWLER_FIRE);}if(f.attackTime==0)f.attackCooldown=OriginalClock.seconds(10);}
                 else{float distance=(heroCx-f.center())*f.direction;int spiderFeet=(int)f.y+height-1,heroBottom=(int)heroFeet;boolean sameLevel=(heroBottom>=spiderFeet-64&&heroBottom<=spiderFeet)||(heroBottom-37>=spiderFeet-64&&heroBottom-37<=spiderFeet)||(heroBottom-75>=spiderFeet-64&&heroBottom-75<=spiderFeet);if(f.x!=patrolStartX&&webbed<=0&&f.attackCooldown<-.000001f&&distance>=32&&distance<384&&sameLevel)f.attackTime=OriginalClock.seconds(29);}
             }
             if(f.type==9){
-                if(f.attackTime>0){float before=f.attackTime;f.attackTime=Math.max(0,f.attackTime-dt);if(before>OriginalClock.seconds(60)&&f.attackTime<=OriginalClock.seconds(60))bolts.add(new Bolt(f.center()+f.direction*(f.bodyWidth()/2),f.y+height-1-15,f.direction*OriginalClock.speed(10),true,25));if(f.attackTime==0)f.attackCooldown=OriginalClock.seconds(50+randomBelow(40)-20);}
+                if(f.attackTime>0){float before=f.attackTime;f.attackTime=Math.max(0,f.attackTime-dt);if(before>OriginalClock.seconds(60)&&f.attackTime<=OriginalClock.seconds(60)){bolts.add(new Bolt(f.center()+f.direction*(f.bodyWidth()/2),f.y+height-1-15,f.direction*OriginalClock.speed(10),true,25));sounds.sound(Sound.CRAWLER_FIRE);}if(f.attackTime==0)f.attackCooldown=OriginalClock.seconds(50+randomBelow(40)-20);}
                 else{float distance=(heroCx-f.center())*f.direction;int bossFeet=(int)f.y+height-1,heroBottom=(int)heroFeet;boolean level9=(heroBottom>=bossFeet-64&&heroBottom<=bossFeet)||(heroBottom-37>=bossFeet-64&&heroBottom-37<=bossFeet)||(heroBottom-75>=bossFeet-64&&heroBottom-75<=bossFeet);if(f.x!=patrolStartX&&f.attackCooldown<-.000001f&&distance>=128&&distance<384&&level9)f.attackTime=OriginalClock.seconds(79);}
             }
             if(f.type==10){
                 // EXE 0x408a85..0x408aae: face the current hero on every state-9 tick.
                 if(f.attackTime>0){f.direction=heroCx>f.center()?1:-1;float before=f.attackTime;f.attackTime=Math.max(0,f.attackTime-dt);
+                    if(before>OriginalClock.seconds(60)&&f.attackTime<=OriginalClock.seconds(60))sounds.sound(Sound.CRAWLER_FIRE);
                     if(before>OriginalClock.seconds(60)&&f.attackTime<=OriginalClock.seconds(60))for(int ray=0;ray<8;ray++){
                         double angle=Math.toRadians(12+45*ray);Bolt shot=new Bolt(f.center()+f.direction*(f.bodyWidth()/2),f.y+height-1-15,(float)Math.cos(angle)*OriginalClock.speed(4),true,27);shot.verticalSpeed=(float)Math.sin(angle)*OriginalClock.speed(4);bolts.add(shot);
                     }
@@ -708,7 +718,7 @@ public final class CombatWorld {
                 if(f.attackTime>0){
                     f.direction=heroCx>f.center()?1:-1;
                     float before=f.attackTime;f.attackTime=Math.max(0,f.attackTime-dt);
-                    if(before>OriginalClock.seconds(60)&&f.attackTime<=OriginalClock.seconds(60))fireMissiles(f);
+                    if(before>OriginalClock.seconds(60)&&f.attackTime<=OriginalClock.seconds(60)){fireMissiles(f);sounds.sound(Sound.FIREBALL);}
                 }else if(fireAttackReady){f.attackTime=OriginalClock.seconds(79);fireClocks.attackCooldown=fireDelay();mirrorFireClocks();}
             }
             // EXE407707..40772a /407796..4077b9: edge decision follows step/helper, no automatic turn.
@@ -718,7 +728,7 @@ public final class CombatWorld {
                     f.direction=heroCx>f.center()?1:-1;
                     float before=f.attackTime;f.attackTime=Math.max(0,f.attackTime-dt);
                     if(before>OriginalClock.seconds(60)&&f.attackTime<=OriginalClock.seconds(60)){
-                        int spell=random.nextInt(3);
+                        int spell=random.nextInt(3);sounds.sound(Sound.CRAWLER_FIRE);
                         if(spell==0)radialSkulls(f);
                         else if(spell==1)fireMissiles(f);
                         else for(int ray=0;ray<4;ray++){

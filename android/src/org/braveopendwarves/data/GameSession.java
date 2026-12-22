@@ -9,11 +9,10 @@ import java.util.Locale;
 /** Android-free game state and rules. Advances in fixed steps at the nominal original rate. */
 public final class GameSession {
     /** Platform services needed by the rules. */
-    public interface Host {
+    public interface Host extends Sound.Sink {
         /** Prepares resources for a level before it becomes current; a failure leaves the old level active. */
         void prepareLevel(OriginalLevel next) throws IOException;
-        void itemCollected(int type);
-        void doorSound();
+        void sound(Sound sound);
     }
 
     public static final float STEP = 1f / OriginalClock.HZ;
@@ -121,6 +120,7 @@ public final class GameSession {
             bankedScore = 0;
             completed = false;
             environment = new EnvironmentWorld(next);
+            combat.sounds = lifts.sounds = environment.sounds = host;
             door = new ExitDoor(next);
             climbing = false;
             heroX = level.spawnX * 64 + 32;
@@ -299,6 +299,7 @@ public final class GameSession {
         time += dt;
         if (combat.health <= 0) { finishDeath(); return; }
         for (LiftWorld.Lift lift : lifts.lifts) lift.heroWidth = heroWidth();
+        lifts.view(combat.viewportX, combat.viewportY, combat.viewportWidth, combat.viewportHeight);
         lifts.update(dt, heroX, heroFeet);
         combat.regenerateEnergy(dt, wizard);
         int contactHealthBefore = combat.health;
@@ -320,9 +321,9 @@ public final class GameSession {
         collectItems(false);
         retryState.awardScoreLife(totalScore());
         // EXE416fe1..41700e checks the map number, not a periodic ten-tick clock.
-        if (combat.levelNumber % 10 == 0 && combat.bossHealth() <= 0 && door.progress < 0) { door.unlock(); host.doorSound(); }
+        if (combat.levelNumber % 10 == 0 && combat.bossHealth() <= 0 && door.progress < 0) { door.unlock(); host.sound(Sound.DOOR); }
         if (door.update(dt, keys, centerX(), feetY(), ground)) advance();
-        else if (door.started) host.doorSound();
+        else if (door.started) host.sound(Sound.DOOR);
     }
 
     /** Floor probe from 0x415ce0: outside the map, type 1, or platform flag 0x20. */
@@ -373,10 +374,10 @@ public final class GameSession {
         int side = water ? WATER_SPEED : WALK_SPEED;
         vy = 0;
         if (up) {
-            if (ladderAt(column, feet - CLIMB_SPEED)) { heroFeet = Math.max(49, heroFeet - CLIMB_SPEED); heroX = column * 64 + 32; }
+            if (ladderAt(column, feet - CLIMB_SPEED)) { heroFeet = Math.max(49, heroFeet - CLIMB_SPEED); heroX = column * 64 + 32; host.sound(Sound.CLIMB); }
             else { climbing = false; facing = 1; heroFeet = Math.max(49, Math.floorDiv(feet + 1, 64) * 64 - 1); ground = true; } // 0x415e20
         } else if (down) {
-            if (ladderAt(column, feet + CLIMB_SPEED)) { heroFeet += CLIMB_SPEED; heroX = column * 64 + 32; }
+            if (ladderAt(column, feet + CLIMB_SPEED)) { heroFeet += CLIMB_SPEED; heroX = column * 64 + 32; host.sound(Sound.CLIMB); }
         } else if (right || left) {
             int dx = right ? side : -side;
             if (sideFree(dx)) { facing = right ? 1 : -1; sideStep(dx); climbing = false; ground = true; } // state 0
@@ -436,7 +437,7 @@ public final class GameSession {
         if (right || left) {
             int before = facing;
             facing = right ? 1 : -1;
-            if (facing == before) sideStep(facing * (water ? WATER_SPEED : WALK_SPEED)); // turning takes a step of its own
+            if (facing == before && sideStep(facing * (water ? WATER_SPEED : WALK_SPEED))) host.sound(Sound.WALK); // turning takes a step of its own
         }
         if (up && ladder(-64) && ladder(-CLIMB_SPEED)) grabLadder(-CLIMB_SPEED);
         // Holding the button jumps again on landing; a ladder overhead takes it, a lift blocks it unless "Jump in lift" is set.
@@ -497,7 +498,7 @@ public final class GameSession {
             combat.health = Math.min(20, combat.health + ItemRules.healing(item.type));
             if (ItemRules.healing(item.type) > 0) environment.remainder = 0;
             if (ItemRules.protectionTicks(item.type) > 0) combat.immunity = Math.max(combat.immunity, OriginalClock.seconds(ItemRules.protectionTicks(item.type)));
-            host.itemCollected(item.type);
+            if (Sound.item(item.type) != null) host.sound(Sound.item(item.type));
         }
     }
 }
