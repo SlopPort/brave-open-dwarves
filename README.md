@@ -1,4 +1,4 @@
-# Brave Open Dwarves (Android) 0.48
+# Brave Open Dwarves (Android) 0.49
 
 Nowy silnik gry Brave Dwarves na Androida. Do gry potrzebny jest własny plik `Gnomes.dat` z wersji dla Windows. Ani repozytorium, ani APK nie zawierają grafik, dźwięków, poziomów i programów oryginału.
 
@@ -78,7 +78,7 @@ Pierwsze budowanie tworzy klucz podpisu w `build`. Możesz przenieść go poza p
 
 ## Następne gry
 
-Plany obsługi kolejnych części: [Back for Treasures](TODO-TREASURES.md) i [Brave Dwarves 2](TODO-BD2.md). Back for Treasures jest na etapie próbnym: aplikacja rozpoznaje jej `Gnomes.dat`, pokazuje mapy, bohaterów, stwory i bossów i ma dla niej osobny zapis. Ma też muzykę i ekrany w układzie oryginału. Nikt nie przeszedł jej jeszcze w całości. Brave Dwarves 2 jeszcze nie działa.
+Plany obsługi kolejnych części: [Back for Treasures](TODO-TREASURES.md) i [Brave Dwarves 2](TODO-BD2.md). Back for Treasures jest na etapie próbnym: aplikacja rozpoznaje jej `Gnomes.dat`, pokazuje mapy, bohaterów, stwory i bossów i ma dla niej osobny zapis. Ma też muzykę i ekrany w układzie oryginału. Nikt nie przeszedł jej jeszcze w całości. Brave Dwarves 2 jest na wcześniejszym etapie: można chodzić po jej krainach, zbierać przedmioty i walczyć, ale nie ma jeszcze sklepu, dźwięków ani zapisu.
 
 ## Pochodzenie i licencja
 

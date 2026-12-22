@@ -77,6 +77,8 @@ public final class Bd2Catalog {
     public Item item(String name) { return items.get(key(name)); }
     public String picture(String name) { return pictures.get(key(name)); }
     public String mask(String name) { return pictures.get(key(name) + "a"); }
+    /** Health from CreaturesHP.ini. */
+    public int life(int type) { String n = creature(type); Integer v = n == null ? null : health.get(key(n)); return v == null ? 100 : v; }
     /** Folder of a creature type, or null. */
     public String creature(int type) { return type >= 1 && type <= creatures.size() ? creatures.get(type - 1) : null; }
     /** Songs of a land in their order; the numbers beside them, probably seconds, are not used yet. */

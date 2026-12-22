@@ -52,11 +52,11 @@ Program jest spakowany, więc to decyduje o dokładności portu.
 
 ## Etap 5: walka
 
-- [ ] T-27 Rodzaje ruchu pocisków: prosty, balistyczny, śledzący, toczący, burza, wokół postaci i pozostałe
-- [ ] T-28 Wszystkie 33 pliki broni: siła, zasięg, prędkość, przeładowanie, efekty
-- [ ] T-29 Stwory chodzące, latające i pływające; zachowanie każdego typu
-- [ ] T-30 Bossowie: Golem, Golem2, Gribarus, Knight
-- [ ] T-31 Efekty trafień, cząsteczki, dźwięki
+- [ ] T-27 Rodzaje ruchu pocisków: prosty, balistyczny, śledzący, toczący, burza, wokół postaci i pozostałe. Zrobione wszystkie używane przez stwory i zwykłą broń krasnala (0.49.0); brakuje młota
+- [ ] T-28 Wszystkie 33 pliki broni: siła, zasięg, prędkość, przeładowanie, efekty. Bronie stworów działają (0.49.0); bronie krasnala ze sklepu, pomocnicy i zmiana broni czekają na sklep
+- [x] T-29 Stwory chodzące, latające i pływające; zachowanie każdego typu
+- [x] T-30 Bossowie: Golem, Golem2, Gribarus, Knight
+- [ ] T-31 Efekty trafień, cząsteczki, dźwięki. Wybuch jest na razie zwykłym okręgiem, a nazwy dźwięków są już podawane, ale nieodtwarzane
 
 ## Etap 6: dźwięk i ekrany
 

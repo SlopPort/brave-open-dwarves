@@ -53,7 +53,8 @@ public final class SpriteScript {
             else if (lenient) { if (word.equals("COLORKEY") && surface != null) surface.blackKey = rest.equals("0"); else if (word.equals("GOTO") && animation != null) animation.next = rest; else if (word.equals("WEAPON")) { params = false; surface = null; animation = null; } }
             else throw new IOException("Nieznane polecenie opisu animacji: " + line);
         }
-        if (width < 1 || height < 1 || animations.isEmpty()) throw new IOException("Niepelny opis animacji");
+        if (width < 1 || height < 1 || animations.isEmpty() && !lenient) // invisible weapons have a size and nothing else
+            throw new IOException("Niepelny opis animacji");
     }
     public Animation animation(String name) { return animations.get(key(name)); }
     /** Picture of a frame for one of two directions; surfaces without a second direction have offset 0. */

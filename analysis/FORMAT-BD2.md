@@ -71,5 +71,17 @@ Odczytane z programu wydania Gold należącego do właściciela, na jego kompute
 | Ukryta platforma | pojawia się, gdy stopy znajdą się w jej górnej połowie | `B0x40a900` |
 | Przedmioty | łapane całym obrazem krasnala 96x80, środkiem przedmiotu | `B0x40b210` |
 | Koniec krainy | 600 kroków po śmierci ostatniego stwora na ekranie końcowym | `B0x425db0` |
+| Pocisk | dwa półkroki na krok, prędkość `SPEED`/2 w każdym; żyje `RANGE`/`SPEED` kroków; najwyżej 100 naraz | `B0x410e10`, `B0x411960` |
+| Pocisk w miejscu | gdy `SPEED` równa się `RANGE`, pocisk stoi (kły, pałki, topory, wybuch) | `B0x410e10` |
+| Trafienie | pole celu to 80% obrazu; pocisk bez `SOLID` znika po trafieniu | `B0x411240` |
+| Krasnal po ciosie | 1000 ms nietykalny; `SLOW` przez 1000 ms zwalnia chód o połowę, z obcięciem | `B0x417420`, `B0x411240` |
+| Kamień | pęka po 5 trafieniach krasnala | `B0x40a080` |
+| Zasięg ataku stwora | 80% `RANGE` jego broni i widoczny krasnal; strzał przy zdarzeniu `StrikeHit` animacji | `B0x417610` |
+| Zmiana zamiaru stwora | co 3–7 s, razem z następną bronią; zwrot najwyżej co 500 ms | `B0x417610` |
+| Śmierć stwora | punkty to połowa pełnego zdrowia; wraca po 180 s, gdy krasnal jest gdzie indziej | `B0x4157b0`, `B0x417610` |
+| Nietoperz i pszczoła | widzą krasnala z 200 pikseli i budzą resztę swojego rodzaju | `B0x415be0`, `B0x415e40`, `B0x412d90` |
+| Burza | niewidoczny środek goni cel, nad nim krąży 30 kawałków | `B0x40fe30`, `B0x40ec20` |
+
+Wybory portu, nie z programu: stwory ruszają się tylko na ekranie krasnala, a na innych liczy się sam czas; brakujący ekran jest ścianą, a upadek w niego oddaje krasnala na ostatni grunt; wybuch to okrąg zamiast cząsteczek; pasek zdrowia bossa i miganie krasnala. Nieustalone: czy program rusza też stwory na sąsiednich, zapamiętanych ekranach.
 
 Prędkość `WALK_SPEED` z plików postaci nie jest używana do ruchu krasnala. Bez sąsiedniego ekranu gra tworzy pusty; port traktuje brak ekranu jak ścianę (PORT).

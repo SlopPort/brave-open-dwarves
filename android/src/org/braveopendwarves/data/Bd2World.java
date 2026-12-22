@@ -23,9 +23,9 @@ public final class Bd2World {
     public static final class Screen {
         public final int a, b; public final Bd2Room room; public final boolean[] taken; public final long[] returns;
         /** Hidden elements which have been found, and stones which have been broken. */
-        public final boolean[] found, broken; public int changes;
+        public final boolean[] found, broken; final byte[] blows; public int changes;
         final byte[] cells = new byte[COLUMNS * ROWS], water = new byte[COLUMNS * ROWS]; final int[] hostile = new int[COLUMNS * ROWS];
-        Screen(int a, int b, Bd2Room r) { this.a = a; this.b = b; room = r; int n = r == null ? 0 : r.items.length, e = r == null ? 0 : r.elements.length; taken = new boolean[n]; returns = new long[n]; found = new boolean[e]; broken = new boolean[e]; }
+        Screen(int a, int b, Bd2Room r) { this.a = a; this.b = b; room = r; int n = r == null ? 0 : r.items.length, e = r == null ? 0 : r.elements.length; taken = new boolean[n]; returns = new long[n]; found = new boolean[e]; broken = new boolean[e]; blows = new byte[e]; }
         public boolean present(int element) { int f = room.elements[element].flags; return !broken[element] && ((f & Bd2Room.HIDDEN) == 0 || found[element]); }
     }
     public static final class Lift { public final Bd2Episode.Lift route; public float x, y; int next = 1; Lift(Bd2Episode.Lift r) { route = r; x = worldX(r.route[0]); y = worldY(r.route[0]); if (r.route.length < 2) next = 0; } }
@@ -39,12 +39,14 @@ public final class Bd2World {
     public final List<String> sounds = new ArrayList<String>();
     public Screen screen; public int x, y, state = WALK, facing = 1, score, keys, lives = 3; public float health = 100, mostHealth = 100;
     public boolean inWater, shopAsked; public long tick;
-    private int entryX, entryY, saved = WALK, lastX, lastY, stairsWay = 4, stairsSlope = 4, anchorX, anchorY, offsetX, offsetY, lastOffsetX, lastOffsetY, falling; private float lift; private Lift riding;
-    private long teleportReady; private boolean liftMoved;
+    private int safeA, safeB, safeX, safeY, saved = WALK, lastX, lastY, stairsWay = 4, stairsSlope = 4, anchorX, anchorY, offsetX, offsetY, lastOffsetX, lastOffsetY, falling; private float lift; private Lift riding;
+    private long teleportReady, safeUntil, slowUntil; private boolean striking, ended;
+    public final Bd2Life life; public final Bd2Life.Clip clip; private final Bd2Life.Belt belt; private final long[] next = new long[6]; private int slot;
 
     public Bd2World(Bd2Episode episode, Bd2Catalog catalog, Source source) throws IOException {
         this.episode = episode; this.catalog = catalog; this.source = source;
         for (Bd2Episode.Lift l : episode.lifts) if (l.route.length > 0) lifts.add(new Lift(l));
+        life = new Bd2Life(this, catalog, source); clip = life.creature(1); belt = life.belt(1);
         enter(episode.startA, episode.startB, episode.startX, episode.startY);
     }
     private static float worldX(Bd2Episode.Stop s) { return s.a * WIDTH + s.x; }
@@ -58,9 +60,9 @@ public final class Bd2World {
     /** May be called from another thread. */
     public void prepare(int a, int b) throws IOException {
         String n = episode.room(a, b); if (a < 0 || b < 0 || !source.contains(n)) return; Bd2Room r = new Bd2Room(source.read(n));
-        for (Bd2Room.Element e : r.elements) if (catalog.element(e.name) != null) size(e.name); read.put(a * 1000 + b, r);
+        for (Bd2Room.Element e : r.elements) if (catalog.element(e.name) != null) size(e.name); life.prepare(r); read.put(a * 1000 + b, r);
     }
-    public void enter(int a, int b, int px, int py) throws IOException { screen = screen(a, b); if (screen.room == null) throw new IOException("Brak ekranu " + a + "," + b); x = px; y = py; anchorX = entryX = x; anchorY = entryY = y; }
+    public void enter(int a, int b, int px, int py) throws IOException { screen = screen(a, b); if (screen.room == null) throw new IOException("Brak ekranu " + a + "," + b); x = px; y = py; anchorX = x; anchorY = y; life.enter(screen); cleared = 0; }
 
     /** B0x409730: whole pictures of solid, ladder, wet and harmful elements fill cells of 16 pixels; masks play no part. */
     private void grid(Screen s) throws IOException {
@@ -76,8 +78,8 @@ public final class Bd2World {
             }
         }
     }
-    private int[] size(String name) throws IOException { int[] r = sizes.get(name); if (r == null) { String p = catalog.picture(name); if (p == null) throw new IOException("Brak obrazu " + name); sizes.put(name, r = BmpImage.size(source.read(p))); } return r; }
-    private boolean cell(int row, int column, int bit) { return row >= 0 && row < ROWS && column >= 0 && column < COLUMNS && (screen.cells[row * COLUMNS + column] & bit) != 0; }
+    int[] size(String name) throws IOException { int[] r = sizes.get(name); if (r == null) { String p = catalog.picture(name); if (p == null) throw new IOException("Brak obrazu " + name); sizes.put(name, r = BmpImage.size(source.read(p))); } return r; }
+    boolean cell(int row, int column, int bit) { return row >= 0 && row < ROWS && column >= 0 && column < COLUMNS && (screen.cells[row * COLUMNS + column] & bit) != 0; }
     private static int column(int v) { return Math.max(0, Math.min(COLUMNS - 1, v)); }
 
     /** B0x413d80 */
@@ -153,24 +155,48 @@ public final class Bd2World {
     public boolean rides() { return riding != null; }
 
     /** One tick. "up" and "down" take the stairs, "down" also enters a gate. */
-    public void step(boolean left, boolean right, boolean up, boolean down, boolean jump) throws IOException {
-        tick++; if (state == DEAD) return;
+    public void step(boolean left, boolean right, boolean up, boolean down, boolean jump) throws IOException { step(left, right, up, down, jump, false); }
+    public void step(boolean left, boolean right, boolean up, boolean down, boolean jump, boolean fire) throws IOException {
+        tick++; if (ended) return; hero(left, right, up, down, jump, fire); life.step();
+        if (screen.room.last && life.cleared()) { if (++cleared >= 600) ended = true; } else cleared = 0; // B0x425db0
+    }
+    private int cleared;
+    /** Milliseconds of play. */
+    public long time() { return tick * TICK; }
+    /** Ten seconds have passed since the last creature of the last screen died. */
+    public boolean ended() { return ended; }
+    /** The hero blinks for a second after a blow (B0x417420). */
+    public boolean safe() { return tick * TICK < safeUntil; }
+    /** B0x411240: a second of slow walking. */
+    void slow() { if (tick * TICK >= slowUntil) slowUntil = tick * TICK + 1000; }
+    void hit(float v) { if (state == DEAD || safe() || v <= 0) return; safeUntil = tick * TICK + 1000; hurt(v); }
+    /** B0x417010: a blow starts when the weapon is ready and lasts as long as its animation. */
+    private void strike(boolean fire) throws IOException {
+        long now = tick * TICK; Bd2Catalog.Weapon w = belt.slots[slot]; if (w == null) { striking = false; return; } boolean ready = next[slot] < now;
+        if (fire && ready) striking = true; if (!striking) return;
+        if (ready) { next[slot] = now + w.reload; life.launch(w, x + (facing == 0 ? -belt.x : belt.x), y + belt.y, facing != 0 ? 0 : 180, 0); }
+        if (clip.at("StrikeEnd")) striking = false;
+    }
+    private void hero(boolean left, boolean right, boolean up, boolean down, boolean jump, boolean fire) throws IOException {
+        if (state == DEAD) return;
         moveLifts(); collect(); if (teleport(down)) return;
         inWater = screen.water[Math.max(0, Math.min(ROWS - 1, y / CELL)) * COLUMNS + column(x / CELL)] != 0;
         if (riding != null) { x = (int) (riding.x - offsetX) - screen.a * WIDTH; y = (int) (riding.y - offsetY) - screen.b * HEIGHT; }
         if (state == IDLE) state = saved;
-        if (state == WALK) {
+        if (striking && (state == WALK || state == LADDER)) { } // he stands while he strikes
+        else if (state == WALK) {
             if (jump) { state = JUMP; lift = JUMP_START; riding = null; sounds.add("jump"); }
             if (up && stairs() && stairsWay == 2) mount();
             if (down && stairs() && stairsWay == 3) mount();
             sideways(left, right); // the game goes on to the common part even when it has just mounted
         } else if (state == FALL || state == JUMP) sideways(left, right);
         else if (state == LADDER) climb(left, right, up, down);
-        body(); if (state != DEAD && reveal()) rise(); // B0x416090
+        strike(fire); if (state == DEAD) return; body(); for (String n : animation()) if (clip.script.animation(n) != null) { clip.play(n, tick * TICK); break; }
+        if (state != DEAD && reveal()) rise(); // B0x416090
     }
     private void sideways(boolean left, boolean right) {
-        if (right) { facing = 1; if (!wall()) { x += WALK_SPEED; if (riding != null) offsetX -= WALK_SPEED; } }
-        if (left) { facing = 0; if (!wall()) { x -= WALK_SPEED; if (riding != null) offsetX += WALK_SPEED; } }
+        int v = tick * TICK < slowUntil ? WALK_SPEED / 2 : WALK_SPEED; if (right) { facing = 1; if (!wall()) { x += v; if (riding != null) offsetX -= v; } }
+        if (left) { facing = 0; if (!wall()) { x -= v; if (riding != null) offsetX += v; } }
     }
     private void climb(boolean left, boolean right, boolean up, boolean down) {
         if (right) { facing = 1; x += CLIMB_SPEED; stairsWay = stairsSlope == 1 ? 2 : 3; }
@@ -207,22 +233,23 @@ public final class Bd2World {
         }
         falling = state == FALL ? falling + 5 : 0;
         if (riding != null && offsetX == lastOffsetX && offsetY == lastOffsetY || x == lastX && y == lastY) { saved = state; state = IDLE; }
+        if (riding == null && (state == WALK || state == IDLE && saved == WALK) && grounded()) { safeA = screen.a; safeB = screen.b; safeX = x; safeY = y; }
         cross(); lastX = x; lastY = y; lastOffsetX = offsetX; lastOffsetY = offsetY;
     }
     private void hold() { offsetX = (int) (riding.x - (screen.a * WIDTH + x)); offsetY = (int) (riding.y - (screen.b * HEIGHT + y)); }
-    /** Harmful cells add up column after column as in the game; ten points take one of health in a tick. */
+    /** Harmful cells add up column after column as in the game; ten points take one of health, once in a second. */
     private void harm() {
         int sum = 0, bottom = Math.min(ROWS - 1, y / CELL);
-        for (int c = Math.max(0, (x - BODY_WIDTH / 2) / CELL); c < Math.min(COLUMNS - 1, (x + BODY_WIDTH / 2) / CELL); c++) { for (int r = Math.max(0, (y - BODY_HEIGHT) / CELL); r < bottom; r++) sum += screen.hostile[r * COLUMNS + c]; if (sum != 0) hurt(sum * .1f); }
+        for (int c = Math.max(0, (x - BODY_WIDTH / 2) / CELL); c < Math.min(COLUMNS - 1, (x + BODY_WIDTH / 2) / CELL); c++) { for (int r = Math.max(0, (y - BODY_HEIGHT) / CELL); r < bottom; r++) sum += screen.hostile[r * COLUMNS + c]; if (sum != 0) hit(sum * .1f); }
     }
-    public void hurt(float v) { if (state == DEAD) return; health -= v; if (health <= 0) { health = 0; lives--; saved = state; state = DEAD; riding = null; sounds.add("death"); } }
+    public void hurt(float v) { if (state == DEAD) return; health -= v; if (health <= 0) { health = 0; lives--; striking = false; saved = state; state = DEAD; riding = null; sounds.add("death"); } }
     /** B0x425db0: the hero stands up where he fell. */
-    public boolean revive() { if (state != DEAD || lives < 0) return false; health = mostHealth; state = WALK; return true; }
+    public boolean revive() { if (state != DEAD || lives < 0) return false; health = mostHealth; state = WALK; safeUntil = tick * TICK + 1000; return true; }
     /** B0x413350. PORT: a missing neighbour is a wall, the game makes an empty screen of it. */
     private void cross() throws IOException {
         int a = screen.a, b = screen.b, nx = x, ny = y; if (x < 0) { a--; nx += WIDTH; } else if (x >= WIDTH) { a++; nx -= WIDTH; } if (y < 0) { b--; ny += HEIGHT; } else if (y >= HEIGHT) { b++; ny -= HEIGHT; }
         if (a == screen.a && b == screen.b) return;
-        if (screen(a, b).room == null) { x = Math.max(0, Math.min(WIDTH - 1, x)); if (y < 0) { y = 0; if (state == JUMP) state = FALL; } else if (y >= HEIGHT) { x = entryX; y = entryY; hurt(mostHealth); } return; } // back to where he came in, or he would fall for ever
+        if (screen(a, b).room == null) { x = Math.max(0, Math.min(WIDTH - 1, x)); if (y < 0) { y = 0; if (state == JUMP) state = FALL; } else if (y >= HEIGHT) { riding = null; if (safeA != a || safeB != b - 1) enter(safeA, safeB, safeX, safeY); x = safeX; y = safeY; hurt(mostHealth); } return; } // back to the last ground under his feet, or he would fall for ever
         enter(a, b, nx, ny); if (riding != null) hold();
     }
     /** B0x40a900: a hidden platform appears when the point of the feet gets into its upper half. */
@@ -257,7 +284,7 @@ public final class Bd2World {
     }
     /** Names of the animation, the first which exists counts (B0x415180). */
     public String[] animation() {
-        if (state == DEAD) return new String[]{"Death", "Die", "Stay"}; if (state == IDLE) return new String[]{"Stay"};
+        if (state == DEAD) return new String[]{"Death", "Die", "Stay"}; if (striking) return new String[]{"Strike" + (slot + 1), "Strike1"}; if (state == IDLE) return new String[]{"Stay"};
         if (state == FALL) return falling < 33 ? new String[]{"Stay1", "Stay"} : new String[]{"Fall", "Stay"}; if (state == JUMP) return new String[]{"Jump", "Stay"}; return new String[]{"Go1", "Go"};
     }
 }

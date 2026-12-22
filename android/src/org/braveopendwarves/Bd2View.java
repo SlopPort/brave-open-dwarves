@@ -33,9 +33,11 @@ final class Bd2View extends View {
     /** The moving picture of a creature or an item. */
     private static final class Actor{SpriteScript script;SpriteScript.Animation animation;final HashMap<String,Bitmap> frames=new HashMap<String,Bitmap>();}
 
-    private final boolean play;volatile Bd2World world;private long last;private float rest;private boolean left,right,up,down,jump,touched;
+    private final boolean play;volatile Bd2World world;private long last;private float rest;private boolean left,right,up,down,jump,fire,touched;
     private final TouchControls controls=new TouchControls();private final Path glyph=new Path();private int height=Bd2Room.HEIGHT;
-    private SpriteScript heroScript;private final HashMap<String,Bitmap> heroFrames=new HashMap<String,Bitmap>();private String heroAnimation="";private long heroSince;
+    private SpriteScript heroScript;private final HashMap<String,Bitmap> heroFrames=new HashMap<String,Bitmap>();
+    /** Pictures of creatures and shots by path. A missing one stays null and leaves its frame out. */
+    private final HashMap<String,Bitmap> sprites=new HashMap<String,Bitmap>();private int spriteBytes;
     private static final String HERO="Data/Creatures/Dwarf1/";
     Bd2View(MainActivity owner,GogArchive archive,Bd2Catalog catalog,String land)throws IOException{this(owner,archive,catalog,land,false);}
     Bd2View(MainActivity owner,GogArchive archive,Bd2Catalog catalog,String land,boolean play)throws IOException{
@@ -44,12 +46,23 @@ final class Bd2View extends View {
         if(play){height=Bd2World.HEIGHT;owner.loadControls(controls);heroScript=new SpriteScript(archive.read(HERO+"Creature.ini"),true);
             worker.execute(()->{try{final Bd2World w=new Bd2World(episode,catalog,new Bd2World.Source(){public byte[] read(String n)throws IOException{return archive.read(n);}public boolean contains(String n){return archive.contains(n);}});
                 for(SpriteScript.Surface s:heroScript.surfaces.values())if(!s.name.equalsIgnoreCase("ATTACK"))for(SpriteScript.Picture p:s.pictures)heroPicture(p.file);
+                for(Bd2Catalog.Weapon q:catalog.weapons.values()){String n="Data/Weapon/Images/"+q.name.replaceAll("[0-9]$","")+".anm";if(archive.contains(n))sprites(n);}
                 post(()->{world=w;invalidate();});}catch(IOException|RuntimeException e){final String m=String.valueOf(e.getMessage());post(()->{failure=m;invalidate();});}});}
         ask(a,b);
     }
     private String failure;
     private Bitmap heroPicture(String file)throws IOException{synchronized(heroFrames){Bitmap b=heroFrames.get(file);if(b==null&&archive.contains(HERO+file+".bmp"))heroFrames.put(file,b=decode(HERO+file+".bmp",true));return b;}}
-    void suspend(){suspended=true;last=0;left=right=up=down=jump=false;}
+    private Bitmap sprite(String path,boolean blackKey){synchronized(sprites){
+        if(sprites.containsKey(path))return sprites.get(path);Bitmap b=null;
+        try{if(archive.contains(path+".bmp"))b=blackKey?bitmap(BmpImage.decode(archive.read(path+".bmp"),true).withoutBlack()):decode(path+".bmp",true);}catch(IOException e){b=null;}
+        if(b!=null){if(spriteBytes>32<<20){sprites.clear();spriteBytes=0;}spriteBytes+=b.getByteCount();}
+        sprites.put(path,b);return b;}}
+    /** Reads all pictures of one description ahead, on the worker thread. */
+    private void sprites(String text)throws IOException{
+        SpriteScript s=new SpriteScript(archive.read(text),true);String folder=text.substring(0,text.lastIndexOf('/')+1);
+        for(SpriteScript.Surface f:s.surfaces.values())for(SpriteScript.Picture p:f.pictures)sprite(folder+p.file,f.blackKey);
+    }
+    void suspend(){suspended=true;last=0;left=right=up=down=jump=fire=false;}
     void resume(){suspended=false;last=0;invalidate();}
     void close(){suspended=true;worker.shutdownNow();}
     boolean ready(){Screen s=screens.get(key(a,b));return s!=null;}
@@ -100,6 +113,7 @@ final class Bd2View extends View {
         }
         for(Bd2Room.Item i:room.items){Bd2Catalog.Item d=catalog.item(i.name);if(d!=null)actor("Data/Items/"+d.animation+".anm","GO");}
         for(Bd2Room.Creature k:room.creatures){String n=creature(k.kind);if(n!=null)actor(n,"Go1","Go","Stay1","Stay");}
+        if(play)for(Bd2Room.Creature k:room.creatures){String n=creature(k.kind);if(n!=null&&archive.contains(n))sprites(n);}
         s.light=light(room);s.still=still;s.room=room;
     }
     private String creature(int kind){String n=catalog.creature(kind);return n==null?null:"Data/Creatures/"+n.replace('\\','/')+"/Creature.ini";}
@@ -143,14 +157,15 @@ final class Bd2View extends View {
         else{
             c.drawBitmap(s.still,0,0,paint);
             for(int t=0;t<s.room.items.length;t++){if(w!=null&&w.screen.taken[t])continue;Bd2Room.Item i=s.room.items[t];Bd2Catalog.Item d=catalog.item(i.name);if(d!=null)draw(c,"Data/Items/"+d.animation+".anm",i.x,i.y,false,false,now);}
-            for(Bd2Room.Creature k:s.room.creatures)draw(c,creature(k.kind),k.x,k.y,true,k.marked,now);
-            if(w!=null)hero(c,w,now);
+            if(!play)for(Bd2Room.Creature k:s.room.creatures)draw(c,creature(k.kind),k.x,k.y,true,k.marked,now);
+            if(w!=null){beasts(c,w);hero(c,w);shots(c,w);}
             source.set(0,0,s.light.getWidth(),s.light.getHeight());target.set(0,0,Bd2Room.WIDTH,Bd2Room.HEIGHT);c.drawBitmap(s.light,source,target,multiply);
             framesDrawn++;ask(a+1,b);ask(a-1,b);ask(a,b+1);ask(a,b-1);
         }
         if(play){
             if(w!=null)text(c,Texts.of("Wynik ")+w.score+"   "+Texts.of("Klucze ")+w.keys+"/"+episode.mainKeys+"   "+Texts.of("Zdrowie ")+(int)Math.ceil(w.health)+"   x"+Math.max(0,w.lives),20,28);
             if(w!=null&&w.state==Bd2World.DEAD)text(c,w.lives<0?Texts.of("Koniec gry. Dotknij, aby wrócić."):Texts.of("Dotknij, aby spróbować ponownie."),260,270);
+            if(w!=null&&w.ended())text(c,Texts.of("Kraina ukończona. Dotknij, aby wrócić."),240,270);
             c.restore();buttons(c);if(!suspended)postInvalidateOnAnimation();return;
         }
         arrow(c,exists(a-1,b),18,300,180);arrow(c,exists(a+1,b),782,300,0);arrow(c,exists(a,b-1),400,18,270);arrow(c,exists(a,b+1),400,582,90);
@@ -159,23 +174,36 @@ final class Bd2View extends View {
     }
     private void advance(){
         Bd2World w=world;if(w==null||suspended){last=0;return;}long n=System.nanoTime();if(last!=0)rest+=Math.min(.08f,(n-last)/1e9f)*owner.gameSpeed()/100f;last=n;
-        try{while(rest>=Bd2World.TICK/1000f){rest-=Bd2World.TICK/1000f;w.step(left,right,up,down,jump);}}catch(IOException e){failure=e.getMessage();suspended=true;}
+        try{while(rest>=Bd2World.TICK/1000f){rest-=Bd2World.TICK/1000f;w.step(left,right,up,down,jump,fire);}}catch(IOException e){failure=e.getMessage();suspended=true;}
         w.sounds.clear(); // T-33 will play them
     }
-    private void hero(Canvas c,Bd2World w,long now){
+    private void clip(Canvas c,Bd2Life.Clip q,int direction,float x,float y,boolean stands){
+        SpriteScript.Frame f=q.frame();if(f==null)return;SpriteScript.Picture p=SpriteScript.picture(f,direction);Bitmap g=sprite(q.folder+p.file,f.surface.blackKey);if(g==null)return;
+        float left=x-g.getWidth()/2f,top=stands?y-g.getHeight()+1:y-g.getHeight()/2f;if(p.flipX||p.flipY){c.save();c.scale(p.flipX?-1:1,p.flipY?-1:1,x,top+g.getHeight()/2f);c.drawBitmap(g,left,top,paint);c.restore();}else c.drawBitmap(g,left,top,paint);
+    }
+    private void beasts(Canvas c,Bd2World w){
+        for(Bd2Life.Beast b:w.life.beasts){if(b.dead())continue;clip(c,b.clip,b.facing,b.x,b.y,true);
+            if(b.boss()&&b.alive()){ink.setColor(0xa0000000);c.drawRect(250,40,550,50,ink);ink.setColor(0xffd03020);c.drawRect(251,41,251+298*b.share(),49,ink);}} // PORT
+    }
+    /** PORT: a widening ring stands for the particles of the game. */
+    private void shots(Canvas c,Bd2World w){
+        for(Bd2Life.Shot s:w.life.shots)if(!s.invisible)clip(c,s.clip,0,s.x,s.y,false);
+        for(Iterator<float[]> i=w.life.bursts.iterator();i.hasNext();){float[] b=i.next();float age=w.time()-b[2];if(age<0||age>=300){i.remove();continue;}
+            ink.setStyle(Paint.Style.STROKE);ink.setStrokeWidth(6);ink.setColor((int)(200*(1-age/300))<<24|0xffc060);c.drawCircle(b[0],b[1],8+age/8,ink);ink.setStyle(Paint.Style.FILL);}
+    }
+    private void hero(Canvas c,Bd2World w){
         for(Bd2World.Lift l:w.lifts){float x=l.x-w.screen.a*Bd2World.WIDTH,y=l.y-w.screen.b*Bd2World.HEIGHT;if(x<-80||x>880||y<-40||y>Bd2World.HEIGHT)continue;
             Bitmap g=null;try{synchronized(heroFrames){g=heroFrames.get("lift");if(g==null)heroFrames.put("lift",g=decode("Data/Lifts/"+episode.liftPicture+".bmp",true));}}catch(IOException e){failure=e.getMessage();}
             if(g!=null)c.drawBitmap(g,x-g.getWidth()/2f,y,paint);}
-        SpriteScript.Animation f=null;for(String n:w.animation())if(f==null)f=heroScript.animation(n);if(f==null||f.frames.isEmpty())return;
-        if(!f.name.equals(heroAnimation)){heroAnimation=f.name;heroSince=now;}
-        long at=f.length>0?(now-heroSince)%f.length:0;SpriteScript.Frame q=f.frames.get(0);for(SpriteScript.Frame t:f.frames){q=t;if(at<t.delay)break;at-=t.delay;}
+        if(w.state!=Bd2World.DEAD&&w.safe()&&w.tick/3%2==0)return; // PORT: he blinks while nothing can hurt him
+        SpriteScript.Frame q=w.clip.frame();if(q==null)return;
         SpriteScript.Picture p=SpriteScript.picture(q,w.facing);Bitmap g;try{g=heroPicture(p.file);}catch(IOException e){return;}if(g==null)return;
         c.save();if(p.flipX)c.scale(-1,1,w.x,0);c.drawBitmap(g,w.x-g.getWidth()/2f,w.y-g.getHeight()+1,paint);c.restore();
     }
     private float padScale(){return Math.min(getWidth()/(float)TouchControls.WIDTH,getHeight()/(float)TouchControls.HEIGHT);}
     private float padX(){return (getWidth()-TouchControls.WIDTH*padScale())/2;}
     private float padY(){return (getHeight()-TouchControls.HEIGHT*padScale())/2;}
-    private boolean used(TouchControls.Button q){return q!=TouchControls.Button.SPELL&&q!=TouchControls.Button.FIRE;} // T-28 brings the weapons
+    private boolean used(TouchControls.Button q){return q!=TouchControls.Button.SPELL;}
     private void buttons(Canvas c){
         if(!touched&&getResources().getConfiguration().touchscreen==android.content.res.Configuration.TOUCHSCREEN_NOTOUCH)return;
         int alpha=controls.contrast?255:255*controls.opacity()/100;c.save();c.translate(padX(),padY());c.scale(padScale(),padScale());
@@ -187,7 +215,7 @@ final class Bd2View extends View {
                 case UP:glyph.moveTo(x,y-g);glyph.lineTo(x-g,y+g*.7f);glyph.lineTo(x+g,y+g*.7f);break;
                 case DOWN:glyph.moveTo(x,y+g);glyph.lineTo(x-g,y-g*.7f);glyph.lineTo(x+g,y-g*.7f);break;
                 case PAUSE:glyph.addRect(x-g,y-g,x-g*.25f,y+g,Path.Direction.CW);glyph.addRect(x+g*.25f,y-g,x+g,y+g,Path.Direction.CW);break;
-                default:ink.setTextAlign(Paint.Align.CENTER);ink.setTextSize(r*.42f);c.drawText(Texts.of("SKOK"),x,y+6,ink);ink.setTextAlign(Paint.Align.LEFT);continue;
+                default:ink.setTextAlign(Paint.Align.CENTER);ink.setTextSize(r*.42f);c.drawText(q==TouchControls.Button.JUMP?Texts.of("SKOK"):Texts.of("ATAK"),x,y+6,ink);ink.setTextAlign(Paint.Align.LEFT);continue;
             }
             glyph.close();c.drawPath(glyph,ink);}
         c.restore();
@@ -195,17 +223,19 @@ final class Bd2View extends View {
     private boolean playTouch(MotionEvent e){
         touched=true;int action=e.getActionMasked();Bd2World w=world;
         if(action==MotionEvent.ACTION_DOWN&&w!=null&&w.state==Bd2World.DEAD){if(!w.revive())owner.showLands();return true;}
-        left=right=up=down=jump=false;
+        if(action==MotionEvent.ACTION_DOWN&&w!=null&&w.ended()){owner.showLands();return true;}
+        left=right=up=down=jump=fire=false;
         if(action!=MotionEvent.ACTION_CANCEL)for(int i=0;i<e.getPointerCount();i++){
             if((action==MotionEvent.ACTION_UP||action==MotionEvent.ACTION_POINTER_UP)&&i==e.getActionIndex())continue;
             TouchControls.Button q=controls.at((e.getX(i)-padX())/padScale(),(e.getY(i)-padY())/padScale());if(q==null||!used(q))continue;
-            switch(q){case LEFT:left=true;break;case RIGHT:right=true;break;case UP:up=true;break;case DOWN:down=true;break;case JUMP:jump=true;break;case PAUSE:if(action==MotionEvent.ACTION_DOWN||action==MotionEvent.ACTION_POINTER_DOWN){owner.showLands();return true;}break;default:}
+            switch(q){case LEFT:left=true;break;case RIGHT:right=true;break;case UP:up=true;break;case DOWN:down=true;break;case JUMP:jump=true;break;case FIRE:fire=true;break;case PAUSE:if(action==MotionEvent.ACTION_DOWN||action==MotionEvent.ACTION_POINTER_DOWN){owner.showLands();return true;}break;default:}
         }
         return true;
     }
     private boolean playKey(int code,boolean held){
         KeyControls.Action k=KeyControls.game(code);if(k==null)return false;Bd2World w=world;if(held&&w!=null&&w.state==Bd2World.DEAD){if(!w.revive())owner.showLands();return true;}
-        switch(k){case LEFT:left=held;break;case RIGHT:right=held;break;case UP:up=held;break;case DOWN:down=held;break;case JUMP:jump=held;break;default:return false;}
+        if(held&&w!=null&&w.ended()){owner.showLands();return true;}
+        switch(k){case LEFT:left=held;break;case RIGHT:right=held;break;case UP:up=held;break;case DOWN:down=held;break;case JUMP:jump=held;break;case FIRE:fire=held;break;default:return false;}
         return true;
     }
     @Override public boolean onKeyUp(int code,KeyEvent e){return play&&playKey(code,false)||super.onKeyUp(code,e);}

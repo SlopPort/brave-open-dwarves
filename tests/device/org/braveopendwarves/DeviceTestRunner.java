@@ -73,10 +73,12 @@ public final class DeviceTestRunner extends Instrumentation {
             main(()->start.invoke(activity,land));final Object game=get(activity,"lands");long since=System.currentTimeMillis();while(get(game,"world")==null&&System.currentTimeMillis()-since<20000)Thread.sleep(30);waitFor(game);Thread.sleep(1500);
             final Object world=get(game,"world");check(world!=null,"the hero stands in "+land);if(world==null)continue;screenshot("bd2-hero-"+land+".png");
             final int x=(Integer)get(world,"x");final Object before=get(world,"screen");boolean moved=false;main(()->set(game,"framesDrawn",0L));long began=System.nanoTime();
+            final Object life=get(world,"life");int fired=0;main(()->((View)game).dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN,KeyEvent.KEYCODE_CTRL_LEFT)));
             for(int leg=0;leg<4;leg++){final int code=leg%2==0?KeyEvent.KEYCODE_DPAD_RIGHT:KeyEvent.KEYCODE_DPAD_LEFT;
                 main(()->((View)game).dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN,code)));Thread.sleep(300);main(()->((View)game).dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN,KeyEvent.KEYCODE_SPACE)));Thread.sleep(200);
-                if(leg==0)screenshot("bd2-jump-"+land+".png");if((Integer)get(world,"x")!=x||get(world,"screen")!=before)moved=true;Thread.sleep(900);
+                if(leg==0)screenshot("bd2-jump-"+land+".png");if((Integer)get(world,"x")!=x||get(world,"screen")!=before)moved=true;for(int i=0;i<18;i++){Thread.sleep(50);fired=Math.max(fired,((List<?>)get(life,"shots")).size());}if(leg==1)screenshot("bd2-fight-"+land+".png");
                 main(()->{((View)game).dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_UP,KeyEvent.KEYCODE_SPACE));((View)game).dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_UP,code));});}
+            main(()->((View)game).dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_UP,KeyEvent.KEYCODE_CTRL_LEFT)));check(fired>0,"the hero shoots in "+land+": "+fired);
             check(moved,"the hero moves in "+land);final double rate=(Long)get(game,"framesDrawn")/((System.nanoTime()-began)/1e9);main(()->report.append(String.format(Locale.ROOT,"MEASURE bd2 hero %s: %.1f fps%n",land,rate)));
         }
     }

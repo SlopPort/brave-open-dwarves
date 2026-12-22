@@ -2,6 +2,10 @@
 
 Wersje 0.1–0.6 to początkowy prototyp: czytnik `Gnomes.dat`, mapy, ruch, pierwsze walki i zapis.
 
+## 0.49.0 (niewydana)
+
+W Brave Dwarves 2 zaczyna się walka. Krasnal strzela, a stwory chodzą, latają, pływają, skaczą, atakują i giną. Czterech bossów ma własne zachowanie: Golem ciska głazami, Golem 2 przywołuje sople i spowalniającą burzę, Gribarus trzyma pociski wokół siebie, a Rycerz skacze na krasnala i zasłania się tarczą. Kamienie pękają po pięciu trafieniach, po ciosie krasnal jest przez sekundę nietykalny, a kraina kończy się po pokonaniu wszystkich na ostatnim ekranie. Zasady odczytano z programu. Nie ma jeszcze sklepu, zmiany broni, dźwięków i zapisu.
+
 ## 0.48.0 (niewydana)
 
 Brave Dwarves 2 dostaje bohatera. Krasnal chodzi, skacze, spada, wchodzi po schodach, jeździ windami, przechodzi między ekranami i przez przejścia, odkrywa ukryte platformy oraz zbiera monety, klejnoty, mikstury i klucze. Zasady ruchu odczytano z programu. Stwory jeszcze stoją, a broni, sklepu i zapisu nie ma.
