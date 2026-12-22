@@ -76,7 +76,7 @@ Minotaur, żywiołak i lisz walczą tak samo. Rozmiar pocisku to rozmiar jego ob
 
 ## Pociski
 
-Tabela `T0x4b8368` ma 32 wiersze; 0–27 są takie same jak w części pierwszej. Wspólne dla obu gier (`0x403210`, `T0x4032c0`): zwykły pocisk nie sprawdza ścian, pocisk 9 co 8 taktów skręca o 1/8 obrotu do celu, tornado (10) co 24 takty traci 1 piksel na takt, fala (24) ma 2 albo 7 pokoleń.
+Tabela `T0x4b80c8` ma 32 wiersze po 24 bajty; 0–27 są takie same jak w części pierwszej. Wspólne dla obu gier (`0x403210`, `T0x4032c0`): zwykły pocisk nie sprawdza ścian, pocisk 9 co 8 taktów skręca o 1/8 obrotu do celu, tornado (10) co 24 takty traci 1 piksel na takt, fala (24) ma 2 albo 7 pokoleń.
 
 | Pocisk | Część pierwsza | Back for Treasures |
 |---|---|---|

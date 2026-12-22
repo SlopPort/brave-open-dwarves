@@ -8,6 +8,10 @@ public final class GameKind {
     /** Brave Dwarves: Back for Treasures, 100 maps. */
     public static final GameKind TREASURES = new GameKind("Back for Treasures", "treasures-", 40, 40, 60, 20, 100);
 
+    /** Brave Dwarves 2: another kind of game, only its screens can be viewed so far (Bd2View); the numbers of maps and heroes are not used. */
+    public static final GameKind BD2 = new GameKind("Brave Dwarves 2", "bd2-", 40, 40, 60, 0, 0);
+    public static final GameKind[] ALL = {ONE, TREASURES, BD2};
+
     public final String title;
     /** Put before the names of the save files; empty for the first game, whose files keep their old names. */
     public final String prefix;
@@ -20,12 +24,13 @@ public final class GameKind {
 
     /** The game an archive belongs to, or null when its files are neither. */
     public static GameKind of(GogArchive archive) {
+        if (archive.contains("Data/Items/Items.ini") && archive.contains("Data/Creatures/CreaturesHP.ini")) return BD2;
         if (!archive.contains("Data/Items.pcx")) return null;
         if (archive.contains("Data/Creatures/Gnome1.pcx")) return ONE;
         return archive.contains("Data/Creatures/Gnome1/creature.ini") ? TREASURES : null;
     }
 
-    public String dataFile() { return this == ONE ? "Gnomes.dat" : "Treasures.dat"; }
+    public String dataFile() { return this == ONE ? "Gnomes.dat" : this == BD2 ? "BD2.dat" : "Treasures.dat"; }
     public int heroWidth(boolean wizard) { return wizard ? wizardWidth : warriorWidth; }
     public boolean bossMap(int number) { return number % bossPeriod == 0; }
     /** T0x40af30: the first map of a chapter takes the powers away. */

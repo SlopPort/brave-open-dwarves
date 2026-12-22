@@ -30,7 +30,7 @@ public final class DeviceTestRunner extends Instrumentation {
         try{game.draw(new android.graphics.Canvas(frame));try(OutputStream output=new FileOutputStream(new File(pictures(),name))){check(frame.compress(android.graphics.Bitmap.CompressFormat.PNG,100,output),"saved controlled renderer frame "+name);}}
         finally{set(game,"paused",true);frame.recycle();}
     }
-    @Override public void onCreate(Bundle args){String minutes=args==null?null:args.getString("soak");if(minutes!=null)soak=Integer.parseInt(minutes);only=args!=null&&"treasures".equals(args.getString("game"));super.onCreate(args);start();}
+    @Override public void onCreate(Bundle args){String minutes=args==null?null:args.getString("soak");if(minutes!=null)soak=Integer.parseInt(minutes);only=args!=null&&"treasures".equals(args.getString("game"));lands=args!=null&&"bd2".equals(args.getString("game"));super.onCreate(args);start();}
     float[] point(float x,float y){int[] loc=new int[2];game.getLocationOnScreen(loc);float scale=Math.min(game.getWidth()/960f,game.getHeight()/540f);return new float[]{loc[0]+(game.getWidth()-960*scale)/2+x*scale,loc[1]+(game.getHeight()-540*scale)/2+y*scale};}
     void pointer(long start,int action,float[][] positions){
         MotionEvent.PointerProperties[] props=new MotionEvent.PointerProperties[positions.length];MotionEvent.PointerCoords[] coords=new MotionEvent.PointerCoords[positions.length];
@@ -50,6 +50,29 @@ public final class DeviceTestRunner extends Instrumentation {
     int soak;
     /** "-e game treasures" runs only the checks of the second game. */
     boolean only;
+    /** "-e game bd2" runs only the viewer of Brave Dwarves 2. */
+    boolean lands;
+    /** T-16..T-19: the first screen of every land, then a walk over many screens of three lands. */
+    void bd2()throws Exception{
+        Class<?> kinds=activity.getClassLoader().loadClass("org.braveopendwarves.data.GameKind");final Object third=kinds.getField("BD2").get(null);
+        final Method play=activity.getClass().getDeclaredMethod("playGame",kinds),show=activity.getClass().getDeclaredMethod("showLand",String.class);play.setAccessible(true);show.setAccessible(true);
+        main(()->play.invoke(activity,third));Thread.sleep(700);screenshot("bd2-lands.png");List<?> names=(List<?>)get(get(activity,"catalog"),"episodes");check(names.size()>=7,"lands are listed: "+names.size());
+        int seen=0;
+        for(Object land:names){main(()->show.invoke(activity,land));Object view=get(activity,"lands");waitFor(view);Thread.sleep(250);screenshot("bd2-"+land+".png");seen++;
+            if(seen%4!=1)continue;
+            final Method go=view.getClass().getDeclaredMethod("show",int.class,int.class),exists=view.getClass().getDeclaredMethod("exists",int.class,int.class);go.setAccessible(true);exists.setAccessible(true);int rooms=0;
+            for(int a=0;a<80&&rooms<40;a++)for(int b=0;b<40&&rooms<40;b+=2){if(!(Boolean)exists.invoke(view,a,b))continue;final int x=a,y=b;main(()->go.invoke(view,x,y));waitFor(view);rooms++;if(rooms%13==0)screenshot("bd2-"+land+"-"+rooms+".png");}
+            main(()->set(view,"framesDrawn",0L));long began=System.nanoTime();Thread.sleep(2000);final int n=rooms;
+            main(()->report.append(String.format(Locale.ROOT,"MEASURE bd2 %s: %d screens, slowest to compose %d ms, %.1f fps, java %d kB, native %d kB%n",land,n,(Integer)get(view,"worstCompose"),(Long)get(view,"framesDrawn")/((System.nanoTime()-began)/1e9),(Runtime.getRuntime().totalMemory()-Runtime.getRuntime().freeMemory())>>10,Debug.getNativeHeapAllocatedSize()>>10)));
+        }
+        Object view=get(activity,"lands");final int a=(Integer)get(view,"a"),b=(Integer)get(view,"b");main(()->{((View)view).dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN,KeyEvent.KEYCODE_DPAD_LEFT));((View)view).dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN,KeyEvent.KEYCODE_DPAD_RIGHT));});waitFor(view);
+        check(Math.abs((Integer)get(view,"a")-a)<=1&&(Integer)get(view,"b")==b,"arrows go to neighbouring screens");
+    }
+    private void waitFor(Object view)throws Exception{
+        final Method ready=view.getClass().getDeclaredMethod("ready"),error=view.getClass().getDeclaredMethod("error");ready.setAccessible(true);error.setAccessible(true);long since=System.currentTimeMillis();final boolean[] done={false};
+        while(!done[0]&&System.currentTimeMillis()-since<20000){main(()->done[0]=(Boolean)ready.invoke(view));if(!done[0])Thread.sleep(20);}
+        final Object[] e={null};main(()->e[0]=error.invoke(view));if(!done[0]||e[0]!=null)check(false,"screen "+get(view,"a")+","+get(view,"b")+": "+e[0]);
+    }
     SharedPreferences library;String chosen="";
     /** X-14: Back for Treasures in the live view: menu, both heroes, every boss, frame rate. */
     void treasures()throws Exception{
@@ -97,7 +120,10 @@ public final class DeviceTestRunner extends Instrumentation {
             library=getTargetContext().getSharedPreferences("library",Context.MODE_PRIVATE);chosen=library.getString("game","");library.edit().putString("game","").commit();
             File handed=new File(pictures(),"Treasures.dat"),second=new File(folder,"Treasures.dat"); // put there by adb; the app keeps its copy
             if(handed.isFile()&&!second.isFile()){try(InputStream in=new FileInputStream(handed);OutputStream out=new FileOutputStream(second)){byte[] part=new byte[65536];int n;while((n=in.read(part))>0)out.write(part,0,n);}}
+            File handed2=new File(pictures(),"BD2.dat"),third=new File(folder,"BD2.dat");
+            if(lands&&handed2.isFile()&&!third.isFile())try(InputStream in=new FileInputStream(handed2);OutputStream out=new FileOutputStream(third)){byte[] part=new byte[65536];int n;while((n=in.read(part))>0)out.write(part,0,n);}
             activity=startActivitySync(intent);
+            if(lands&&third.isFile()){bd2();throw new InterruptedIOException("bd2 done");}
             if(only&&second.isFile()){treasures();throw new InterruptedIOException("treasures done");}
             main(()->{
                 Object archive=get(activity,"archive");check(archive!=null,"original archive remains imported");

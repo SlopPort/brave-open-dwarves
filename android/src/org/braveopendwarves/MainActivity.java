@@ -32,41 +32,58 @@ public final class MainActivity extends Activity {
         getWindow().getDecorView().setSystemUiVisibility(4102);
         getWindow().addFlags(128);
         new File(getFilesDir(),"Gnomes.importing").delete();new File(getFilesDir(),"native-passwords.importing").delete(); // left by an import that was cut off
-        kind=saved("Treasures.dat").isFile()&&(!saved("Gnomes.dat").isFile()||GameKind.TREASURES.prefix.equals(getSharedPreferences("library",MODE_PRIVATE).getString("game","")))?GameKind.TREASURES:GameKind.ONE;
+        String last=getSharedPreferences("library",MODE_PRIVATE).getString("game","");kind=null;for(GameKind g:GameKind.ALL)if(saved(g.dataFile()).isFile()&&(kind==null||g.prefix.equals(last)))kind=g;if(kind==null)kind=GameKind.ONE;
         openArchive();
-        if(archive!=null&&other().isFile())showGames();else showHome();
+        if(archive!=null&&other()!=null)showGames();else showHome();
     }
     /** X-10..X-12: the game being played; each has its own data, save, passwords and scores. */
     private GameKind kind=GameKind.ONE;
     private File saved(String name){return new File(getFilesDir(),name);}
-    private File other(){return saved((kind==GameKind.ONE?GameKind.TREASURES:GameKind.ONE).dataFile());}
+    /** Another imported game, or null. */
+    private GameKind other(){for(GameKind g:GameKind.ALL)if(g!=kind&&saved(g.dataFile()).isFile())return g;return null;}
     private void openArchive(){
         archive=null;File data=dataFile();
         if(data.isFile())try{archive=new GogArchive(data);prepareSound();}catch(IOException e){archive=null;}
     }
     private void closeArchive(){
-        leaveGame();menu=null;if(musicPlayer!=null){musicPlayer.stop();musicPlayer=null;}if(sounds!=null){sounds.release();sounds=null;}loadedSounds.clear();
+        leaveGame();menu=null;catalog=null;if(musicPlayer!=null){musicPlayer.stop();musicPlayer=null;}if(sounds!=null){sounds.release();sounds=null;}loadedSounds.clear();
         if(archive!=null)try{archive.close();}catch(IOException ignored){}archive=null;titleShown=false;
     }
     void playGame(GameKind next){
         if(next!=kind||archive==null){closeArchive();kind=next;getSharedPreferences("library",MODE_PRIVATE).edit().putString("game",kind.prefix).apply();openArchive();}
         showHome();
     }
-    /** X-12: shown at the start when the player has imported both games. */
+    /** X-12: shown at the start when the player has imported more than one game. */
     void showGames(){
         leaveGame();menu=null;LinearLayout root=new LinearLayout(this);root.setOrientation(1);root.setBackgroundColor(0xff111e2e);root.setPadding(60,30,60,30);root.setGravity(android.view.Gravity.CENTER);
         TextView title=label(Texts.of("Wybierz grę"),25);title.setGravity(android.view.Gravity.CENTER);root.addView(title);
-        for(final GameKind game:new GameKind[]{GameKind.ONE,GameKind.TREASURES})if(saved(game.dataFile()).isFile())button(root,game.title,v->playGame(game));
+        for(final GameKind game:GameKind.ALL)if(saved(game.dataFile()).isFile())button(root,game.title,v->playGame(game));
         button(root,Texts.of("OPCJE"),v->showOptions());setContentView(root);
     }
     private TextView label(String text,int size){TextView t=new TextView(this);t.setText(text);t.setTextSize(size);t.setTextColor(0xffe1e9e6);t.setPadding(12,7,12,7);return t;}
     private void button(LinearLayout parent,String text,View.OnClickListener click){Button b=new Button(this);b.setText(text);b.setOnClickListener(click);parent.addView(b,new LinearLayout.LayoutParams(-1,-2));}
-    private void leaveGame(){if(preview!=null){preview.suspend();preview=null;}if(original!=null){original.suspend();original=null;}}
+    private void leaveGame(){if(lands!=null){lands.close();lands=null;}if(preview!=null){preview.suspend();preview=null;}if(original!=null){original.suspend();original=null;}}
     private File runFile(){return saved(kind.prefix+"run.bod");}
     /** The original menu; without the player's archive only the import page can be shown. */
     void showHome(){
         if(archive==null){showOptions();return;}
+        if(kind==GameKind.BD2){showLands();return;}
         leaveGame();menu=new MenuView(this,archive,titleShown?MenuView.Screen.MENU:MenuView.Screen.TITLE,RunState.exists(runFile()));titleShown=true;setContentView(menu);menu.requestFocus();music(MusicRules.menu(kind));
+    }
+    /** T-15: the lands of Brave Dwarves 2; its screens can be viewed, the game itself is not ready. */
+    private Bd2View lands;
+    private Bd2Catalog catalog;
+    void showLands(){
+        leaveGame();menu=null;ScrollView scroll=new ScrollView(this);scroll.setBackgroundColor(0xff111e2e);LinearLayout root=new LinearLayout(this);root.setOrientation(1);root.setPadding(60,20,60,20);scroll.addView(root);
+        root.addView(label(GameKind.BD2.title,25));root.addView(label(Texts.of("Na razie podgląd ekranów gry. Dotknij krawędzi albo przesuń palcem, aby iść dalej."),15));
+        try{
+            if(catalog==null)catalog=new Bd2Catalog(archive);
+            for(final String land:catalog.episodes)button(root,new Bd2Episode(land,archive.read("Data/Levels/"+land+"/episode.ini")).name,v->showLand(land));
+        }catch(IOException e){root.addView(label(Texts.error(e.getMessage()),17));}
+        button(root,Texts.of("OPCJE"),v->showOptions());setContentView(scroll);
+    }
+    void showLand(String land){
+        try{Bd2View next=new Bd2View(this,archive,catalog,land);leaveGame();menu=null;lands=next;setContentView(next);next.requestFocus();List<String> songs=catalog.songs(archive,land);if(!songs.isEmpty())music(songs.get(0));}catch(IOException e){showError(e.getMessage());}
     }
     void continueRun(){
         try{OriginalGameView restored=new OriginalGameView(this,archive);restored.restore();original=restored;menu=null;setContentView(original);original.requestFocus();}catch(IOException e){showError(e.getMessage());}
@@ -78,24 +95,24 @@ public final class MainActivity extends Activity {
         LinearLayout root=new LinearLayout(this);root.setOrientation(1);root.setPadding(30,12,30,12);scroll.addView(root);
         String version="";try{version=getPackageManager().getPackageInfo(getPackageName(),0).versionName;}catch(Exception ignored){}
         root.addView(label("BRAVE OPEN DWARVES  /  "+version,25));
-        status=label(archive==null?Texts.of("Wybierz własny plik Gnomes.dat z Brave Dwarves albo Back for Treasures na Windows."):archive.title+" — "+archive.entries().size()+Texts.of(" zasoby"),17);root.addView(status);
+        status=label(archive==null?Texts.of("Wybierz własny plik Gnomes.dat z Brave Dwarves albo Back for Treasures, albo BD2.dat z Brave Dwarves 2."):archive.title+" — "+archive.entries().size()+Texts.of(" zasoby"),17);root.addView(status);
         root.addView(label(Texts.of("Pliki gry są przechowywane osobno. APK zawiera tylko nowy kod silnika."),14));
-        button(root,Texts.of("WYBIERZ GNOMES.DAT"),v->{if(importing)return;Intent intent=new Intent(Intent.ACTION_OPEN_DOCUMENT);intent.setType("*/*");intent.addCategory(Intent.CATEGORY_OPENABLE);startActivityForResult(intent,10);});
+        button(root,Texts.of("WYBIERZ PLIK GRY"),v->{if(importing)return;Intent intent=new Intent(Intent.ACTION_OPEN_DOCUMENT);intent.setType("*/*");intent.addCategory(Intent.CATEGORY_OPENABLE);startActivityForResult(intent,10);});
         button(root,Texts.of("JĘZYK: POLSKI"),v->{if(importing)return;Texts.english=!Texts.english;getSharedPreferences("texts",MODE_PRIVATE).edit().putBoolean("english",Texts.english).apply();showOptions();});
         if(archive!=null){
             button(root,Texts.of("MENU GŁÓWNE"),v->showHome());
-            if(other().isFile())button(root,Texts.of("ZMIEŃ GRĘ")+": "+kind.title,v->showGames());
+            if(other()!=null)button(root,Texts.of("ZMIEŃ GRĘ")+": "+kind.title,v->showGames());
             button(root,Texts.of("DŹWIĘK"),v->showSoundSettings());
             button(root,Texts.of("STEROWANIE"),v->showControlSettings());
-            button(root,Texts.of("EKSPLORUJ ORYGINALNE POZIOMY"),v->{try{original=new OriginalGameView(this,archive);original.explore();setContentView(original);original.requestFocus();}catch(IOException e){showError(e.getMessage());}});
-            button(root,Texts.of("PRZEGLĄDAJ ORYGINALNE GRAFIKI"),v->browseImages());
-            button(root,Texts.of("PRZEGLĄDAJ ORYGINALNE ANIMACJE"),v->browseAnimations());
+            if(kind!=GameKind.BD2)button(root,Texts.of("EKSPLORUJ ORYGINALNE POZIOMY"),v->{try{original=new OriginalGameView(this,archive);original.explore();setContentView(original);original.requestFocus();}catch(IOException e){showError(e.getMessage());}});
+            if(kind!=GameKind.BD2)button(root,Texts.of("PRZEGLĄDAJ ORYGINALNE GRAFIKI"),v->browseImages());
+            if(kind!=GameKind.BD2)button(root,Texts.of("PRZEGLĄDAJ ORYGINALNE ANIMACJE"),v->browseAnimations());
             button(root,Texts.of("USUŃ ZAIMPORTOWANE PLIKI GRY"),v->confirmRemoveData());
         }
         root.addView(label(Texts.of("Etap: oryginalne mapy i walka, dźwięk i muzyka odtworzone z gry. Prace trwają."),14));
         if(android.os.Build.VERSION.SDK_INT>=28)root.setOnApplyWindowInsetsListener((v,insets)->{ // P-14: text stays clear of a camera hole
             android.view.DisplayCutout hole=insets.getDisplayCutout();v.setPadding(30+(hole==null?0:hole.getSafeInsetLeft()),12+(hole==null?0:hole.getSafeInsetTop()),30+(hole==null?0:hole.getSafeInsetRight()),12);return insets;});
-        setContentView(scroll);music(MusicRules.menu(kind));
+        setContentView(scroll);if(kind!=GameKind.BD2)music(MusicRules.menu(kind));
     }
     /** R-07: shown instead of a crash; the checkpoint from before the defect stays. */
     void showCrash(Throwable e){
@@ -112,7 +129,7 @@ public final class MainActivity extends Activity {
         closeArchive();
         boolean gone=!dataFile().exists()||dataFile().delete();
         File[] cached=getCacheDir().listFiles();if(cached!=null)for(File f:cached)if(f.isFile())f.delete();
-        if(gone&&other().isFile()){kind=kind==GameKind.ONE?GameKind.TREASURES:GameKind.ONE;openArchive();}
+        if(gone&&other()!=null){kind=other();openArchive();}
         showOptions();if(!gone)showError(Texts.of("Nie można usunąć pliku gry"));
     }
     private File dataFile(){return saved(kind.dataFile());}
@@ -257,10 +274,12 @@ public final class MainActivity extends Activity {
                 }
                 try(GogArchive candidate=new GogArchive(incoming)){
                     imported[0]=GameKind.of(candidate);if(imported[0]==null)throw new IOException(Texts.of("Brak wymaganych zasobów Brave Dwarves"));
+                    if(imported[0]==GameKind.BD2)new Bd2Catalog(candidate);
                     for(GogArchive.Entry e:candidate.entries()){
                         byte[] bytes=candidate.read(e.name);String lower=e.name.toLowerCase(Locale.ROOT);
                         if(lower.endsWith(".pcx"))PcxImage.decode(bytes,true);
-                        if(lower.endsWith(".bmp"))BmpImage.decode(bytes,true);
+                        if(lower.endsWith(".bmp")&&!BmpImage.jpeg(bytes))BmpImage.decode(bytes,true);
+                        if(lower.matches("data/levels/[^/]+/level_[0-9]{3}_[0-9]{3}"))new Bd2Room(bytes);
                         if(lower.matches("data/levels/level[0-9]{4}\\.dat"))new OriginalLevel(bytes);
                     }
                 }
@@ -284,7 +303,7 @@ public final class MainActivity extends Activity {
         if(sounds!=null)sounds.release();loadedSounds.clear();java.util.Arrays.fill(soundIds,0);soundLimiter=new Sound.Limiter(kind);
         sounds=new SoundPool.Builder().setMaxStreams(SOUND_STREAMS).build();
         sounds.setOnLoadCompleteListener((pool,id,result)->{if(result==0)loadedSounds.add(id);});
-        for(Sound sound:Sound.values())if(sound.limit(kind)>0)try{ // a missing or broken sample stays silent, the others still play
+        if(kind!=GameKind.BD2)for(Sound sound:Sound.values())if(sound.limit(kind)>0)try{ // a missing or broken sample stays silent, the others still play
             String file=sound.fileIn(archive,kind);byte[] wav=archive.read(file);soundLimiter.setLength(sound,Sound.length(wav));
             File copy=new File(getCacheDir(),"sound-"+sound.ordinal()+file.substring(file.length()-4));try(OutputStream out=new FileOutputStream(copy)){out.write(wav);}
             soundIds[sound.ordinal()]=sounds.load(copy.getPath(),1);
@@ -297,9 +316,9 @@ public final class MainActivity extends Activity {
         if(sounds!=null&&id!=0&&loadedSounds.contains(id)&&soundLimiter.start(sound,android.os.SystemClock.uptimeMillis()))sounds.play(id,effectVolume,effectVolume,1,0,1);
     }
     void playPickup(boolean key){play(key?Sound.KEY:Sound.GEM);}
-    @Override protected void onPause(){super.onPause();stopped=true;if(musicPlayer!=null)musicPlayer.setPaused(true);if(original!=null)original.suspend();if(preview!=null)preview.suspend();}
+    @Override protected void onPause(){super.onPause();stopped=true;if(musicPlayer!=null)musicPlayer.setPaused(true);if(original!=null)original.suspend();if(preview!=null)preview.suspend();if(lands!=null)lands.suspend();}
     @Override public void onWindowFocusChanged(boolean focus){super.onWindowFocusChanged(focus);if(focus)getWindow().getDecorView().setSystemUiVisibility(4102);}
-    @Override protected void onResume(){super.onResume();stopped=false;if(musicPlayer!=null)musicPlayer.setPaused(false);getWindow().getDecorView().setSystemUiVisibility(4102);if(original!=null)original.resume();if(preview!=null)preview.resume();}
+    @Override protected void onResume(){super.onResume();stopped=false;if(musicPlayer!=null)musicPlayer.setPaused(false);getWindow().getDecorView().setSystemUiVisibility(4102);if(original!=null)original.resume();if(preview!=null)preview.resume();if(lands!=null)lands.resume();}
     @Override public void onBackPressed(){
         if(menu!=null){if(!menu.back())super.onBackPressed();}
         else if(archive!=null)showHome();else super.onBackPressed();

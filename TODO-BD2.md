@@ -14,19 +14,19 @@ Stan na 2026-12-22. Inna gra na tym samym formacie archiwum: 12 krain złożonyc
 
 - [x] T-01 `BD2.dat` wydobyty z instalatora bez uruchamiania go
 - [x] T-02 Czytnik archiwum i ekranów, test na obu wydaniach (`Bd2RoomTest`)
-- [ ] T-03 Obrazy: BMP 8 i 24 bity, JPEG pod nazwą `.bmp`, maska z pliku z końcówką `a`
-- [ ] T-04 Czytnik `.ini` i `.anm`: powierzchnie, klatki, czasy, zdarzenia, skoki `GOTO`
-- [ ] T-05 453 elementy: grupa, kolejność rysowania, przeszkoda, woda, drabina, wrogość, ukryty klejnot
-- [ ] T-06 Przedmioty, bronie, zdrowie stworów, sklep i mapa świata z plików tekstowych
-- [ ] T-07 Nieustalone pola ekranu: światła, stwory, dźwięki, rekordy końcowe, bit `0x100`
-- [ ] T-08 Układ krain: kierunek osi, ekran startowy, połączenia, pliki `.txt` przy ekranach
-- [ ] T-09 Różnice wydania polskiego i Gold; ustalić, które obsługujemy
+- [x] T-03 Obrazy: BMP 8 i 24 bity, JPEG pod nazwą `.bmp`, maska z pliku z końcówką `a`
+- [x] T-04 Czytnik `.ini` i `.anm`: powierzchnie, klatki, czasy, zdarzenia, skoki `GOTO`
+- [x] T-05 453 elementy: grupa, kolejność rysowania, przeszkoda, woda, drabina, wrogość, ukryty klejnot
+- [x] T-06 Przedmioty, bronie, zdrowie stworów, sklep i mapa świata z plików tekstowych
+- [ ] T-07 Nieustalone pola ekranu: rodzaj migotania świateł, stwory (`0x100`, ostatnie pole), rekordy końcowe, wysokość ekranu przy przejściu w dół
+- [x] T-08 Układ krain: kierunek osi, ekran startowy, połączenia, pliki `.txt` przy ekranach
+- [x] T-09 Oba wydania mają ten sam format. Gold: 12 krain i 1363 ekrany. Polskie: 7 krain i 666 ekranów, a w krainie Winter nie ma kluczy. Obsługujemy oba
 
 ## Etap 2: skąd wziąć zasady
 
 Program jest spakowany, więc to decyduje o dokładności portu.
 
-- [ ] T-10 Ustalić, czym spakowano program i co da się odczytać bez uruchamiania
+- [x] T-10 Program jest spakowany (sekcje bez nazw, entropia 8,0) i bez rozpakowania nie da się odczytać kodu. Jawne są: siła, zasięg, prędkość i ruch broni, zdrowie stworów, przedmioty, sklep, windy, klucze. Ukryte są: ruch bohatera i zachowanie stworów
 - [ ] T-11 [RĘCZNIE] Decyzja: czy właściciel chce pracy z rozpakowanym programem, czy tylko pomiarów z działającej gry
 - [ ] T-12 Porównanie z „Back for Treasures”: które zasady i formaty są wspólne
 - [ ] T-13 [RĘCZNIE] Nagrania z oryginału: chodzenie, skok, spadanie, schody, broń, obrażenia
@@ -34,10 +34,10 @@ Program jest spakowany, więc to decyduje o dokładności portu.
 
 ## Etap 3: podgląd na telefonie
 
-- [ ] T-15 Import `BD2.dat` i wybór gry (wspólne z X-10..X-12)
+- [x] T-15 Import `BD2.dat` i wybór gry (wspólne z X-10..X-12)
 - [ ] T-16 Rysowanie ekranu 800x600: tło, elementy, przedmioty, stwory
-- [ ] T-17 Światła i oświetlenie ekranu
-- [ ] T-18 Przechodzenie między ekranami i wczytywanie sąsiadów bez przycięć
+- [x] T-17 Światła i oświetlenie ekranu (sposób mieszania barw to wybór portu)
+- [x] T-18 Przechodzenie między ekranami i wczytywanie sąsiadów bez przycięć
 - [ ] T-19 Pamięć: limit grafik wczytanych naraz, pomiar na Huawei
 
 ## Etap 4: bohater i świat

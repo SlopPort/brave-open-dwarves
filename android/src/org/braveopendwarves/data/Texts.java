@@ -9,10 +9,11 @@ public final class Texts {
     private static void add(String polish, String text) { ENGLISH.put(polish, text); }
     static {
         add("Dotknij kuli w rogu, aby wybrać broń", "Touch the orb in the corner to choose a weapon");
-        add("Wybierz własny plik Gnomes.dat z Brave Dwarves albo Back for Treasures na Windows.", "Choose your own Gnomes.dat from Brave Dwarves or Back for Treasures for Windows.");
+        add("Wybierz własny plik Gnomes.dat z Brave Dwarves albo Back for Treasures, albo BD2.dat z Brave Dwarves 2.", "Choose your own Gnomes.dat from Brave Dwarves or Back for Treasures, or BD2.dat from Brave Dwarves 2.");
+        add("Na razie podgląd ekranów gry. Dotknij krawędzi albo przesuń palcem, aby iść dalej.", "Only the screens can be viewed so far. Tap an edge or swipe to go on."); add("Wczytywanie…", "Loading…");
         add(" zasoby", " resources");
         add("Pliki gry są przechowywane osobno. APK zawiera tylko nowy kod silnika.", "Game files are kept separately. The APK contains only new engine code.");
-        add("WYBIERZ GNOMES.DAT", "CHOOSE GNOMES.DAT");
+        add("WYBIERZ PLIK GRY", "CHOOSE A GAME FILE");
         add("MENU GŁÓWNE", "MAIN MENU"); add("Wybierz grę", "Choose a game"); add("OPCJE", "OPTIONS"); add("ZMIEŃ GRĘ", "CHANGE GAME"); add("PAUZA", "PAUSE"); add("KONIEC GRY", "GAME OVER");
         add("DŹWIĘK", "SOUND");
         add("STEROWANIE", "CONTROLS");

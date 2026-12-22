@@ -4,6 +4,8 @@ Wersje 0.1–0.6 to początkowy prototyp: czytnik `Gnomes.dat`, mapy, ruch, pier
 
 ## 0.47.0 (niewydana)
 
+Początek Brave Dwarves 2: po wybraniu własnego pliku `BD2.dat` można oglądać wszystkie ekrany jej krain, ze światłami, przedmiotami, stworami i muzyką. Gry jeszcze nie ma.
+
 Broń w obu grach poprawiona według programów oryginału:
 
 - Zwykłe pociski przelatują przez skałę. Ściany zatrzymują tylko głazy, płomienie i skalne palce, które mają własne zasady.

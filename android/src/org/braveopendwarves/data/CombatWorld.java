@@ -120,7 +120,7 @@ public final class CombatWorld {
         public Foe(int type,float x,float y,GameKind game){this.type=type;this.game=game;this.x=x;this.y=y;spawnX=x;spawnY=y;hp=maxHealth();asleep=type==3;attackCooldown=(type==10||type==11||type==12)?fireDelay():type==4||type==5||type==6||type==9?0:.8f;if(type==10||type==11||type==12)teleportCooldown=OriginalClock.seconds(100+random.nextInt(200));}
     }
     /** EXE table 0x49e0e8, index = projectile type: damage, range budget, speed per tick. */
-    public static final int[][] BOLT_TABLE={{0,0,0},{10,256,8},{5,512,4},{4,512,10},{35,16,0},{13,384,8},{7,448,10},{2,32,4},{12,384,8},{5,512,4},{1,1920,6},{3,960,5},{10,320,5},{1,3200,5},{15,640,7},{2,64,2},{5,960,5},{1,384,8},{1,256,8},{1,6400,5},{1,512,8},{10,512,5},{1,256,1},{3,128,4},{5,512,8},{5,512,10},{1,1280,10},{3,512,4},{12,384,8},{12,384,8},{3,960,5},{10,320,5}}; // 28..31 only in the later game, T0x4b8368
+    public static final int[][] BOLT_TABLE={{0,0,0},{10,256,8},{5,512,4},{4,512,10},{35,16,0},{13,384,8},{7,448,10},{2,32,4},{12,384,8},{5,512,4},{1,1920,6},{3,960,5},{10,320,5},{1,3200,5},{15,640,7},{2,64,2},{5,960,5},{1,384,8},{1,256,8},{1,6400,5},{1,512,8},{10,512,5},{1,256,1},{3,128,4},{5,512,8},{5,512,10},{1,1280,10},{3,512,4},{12,384,8},{12,384,8},{3,960,5},{10,320,5}}; // 28..31 only in the later game, T0x4b80c8
     /** EXE 0x40330a..0x403380: each tick budget -= speed (1 if speed is 0); the shot expires once budget < 0. */
     public static int lifeTicks(int kind){int speed=Math.max(1,BOLT_TABLE[kind][2]);return BOLT_TABLE[kind][1]/speed+1;}
     /** Table field +0x10: the shot keeps its damage when it intercepts (EXE 0x405609). */
