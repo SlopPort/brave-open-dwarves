@@ -1,4 +1,4 @@
-# Brave Open Dwarves (Android) 0.42
+# Brave Open Dwarves (Android) 0.43
 
 Nowy silnik gry Brave Dwarves na Androida. Do gry potrzebny jest własny plik `Gnomes.dat` z wersji dla Windows. Ani repozytorium, ani APK nie zawierają grafik, dźwięków, poziomów i programów oryginału.
 
@@ -24,6 +24,17 @@ Sprawdzone wydanie `Gnomes.dat` ma 4 562 788 bajtów i 244 zasoby. Inne mogą ni
 
 ## Sterowanie
 
+Dotyk, pad albo klawiatura:
+
+| Czynność | Pad | Klawiatura |
+|---|---|---|
+| Ruch | krzyżak, lewa gałka | strzałki |
+| Skok | A | spacja |
+| Atak | X, R1, R2 | Ctrl |
+| Wybór broni | Y, L1 | Tab |
+| Pauza | Start | Esc |
+| W menu | A wybiera, B wraca | Enter wybiera, Esc wraca |
+
 - Strzałki: ruch i drabiny. SKOK: dłuższe przytrzymanie daje wyższy skok. ATAK: czar albo broń.
 - Kula w lewym górnym rogu otwiera wybór czaru. Przycisk pauzy jest po prawej u góry.
 - Rozmiar, widoczność i stronę przycisków ustawisz w OPTIONS → STEROWANIE.
@@ -33,7 +44,7 @@ Sprawdzone wydanie `Gnomes.dat` ma 4 562 788 bajtów i 244 zasoby. Inne mogą ni
 
 - 50 map kampanii i 5 dodatkowych, obaj bohaterowie, wszystkie czary i ataki, zwykli wrogowie i pięciu bossów.
 - Muzyka, dźwięki, efekty, menu, pomoc, wyniki, hasła i zakończenie.
-- Automat przeszedł bez wrogów 48 z 55 map.
+- Automat przeszedł bez wrogów wszystkie 55 map.
 - 60 kl./s na Huawei P9 Lite na czterech mapach z największą liczbą wrogów.
 
 Różnice względem oryginału: [ROZNICE.md](ROZNICE.md). Zmiany: [CHANGELOG.md](CHANGELOG.md). Plan: [TODO-1.0.md](TODO-1.0.md).

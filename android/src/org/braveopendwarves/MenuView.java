@@ -26,7 +26,7 @@ final class MenuView extends View {
     private String error;
 
     MenuView(MainActivity activity,GogArchive archive,Screen first,boolean canContinue){
-        super(activity);this.activity=activity;this.archive=archive;this.canContinue=canContinue;setFocusable(true);setBackgroundColor(BLACK);
+        super(activity);setFocusableInTouchMode(true);this.activity=activity;this.archive=archive;this.canContinue=canContinue;setFocusable(true);setBackgroundColor(BLACK);
         viking=font("Data/VIKINGN.TTF",Typeface.SERIF);plain=font("Data/AVGARDM.TTF",Typeface.SANS_SERIF);show(first);
     }
     /** The fonts come from the player's own archive; Android reads them only from a file. */
@@ -79,12 +79,17 @@ final class MenuView extends View {
         if(error!=null)text(c,Typeface.DEFAULT,16,10,470,RED,error);
         c.restore();
         if(screen==Screen.MENU&&canContinue){ // PORT: the original has no saved run
-            float w=continueWidth();paint.setColor(0xff273d50);c.drawRoundRect(8,getHeight()/2f-w*.35f,8+w,getHeight()/2f+w*.35f,16,16,paint);
-            paint.setTypeface(viking);paint.setTextSize(w*.17f);paint.setColor(YELLOW);paint.setTextAlign(Paint.Align.CENTER);c.drawText("Graj",8+w/2,getHeight()/2f-w*.03f,paint);c.drawText("dalej",8+w/2,getHeight()/2f+w*.17f,paint);paint.setTextAlign(Paint.Align.LEFT);
+            float w=continueWidth(),left=continueLeft();paint.setColor(item<0?0xff427d80:0xff273d50);c.drawRoundRect(left,getHeight()/2f-w*.35f,left+w,getHeight()/2f+w*.35f,16,16,paint);
+            paint.setTypeface(viking);paint.setTextSize(w*.17f);paint.setColor(YELLOW);paint.setTextAlign(Paint.Align.CENTER);c.drawText("Graj",left+w/2,getHeight()/2f-w*.03f,paint);c.drawText("dalej",left+w/2,getHeight()/2f+w*.17f,paint);paint.setTextAlign(Paint.Align.LEFT);
         }
         if(screen==Screen.ENDING)postInvalidateOnAnimation();
     }
-    private float continueWidth(){return Math.max(getHeight()*.17f,ox-16);}
+    private float continueWidth(){return Math.max(getHeight()*.17f,ox-8-continueLeft());}
+    /** P-14: the button stays clear of a camera hole. */
+    private float continueLeft(){
+        if(android.os.Build.VERSION.SDK_INT<28||getRootWindowInsets()==null)return 8;
+        android.view.DisplayCutout hole=getRootWindowInsets().getDisplayCutout();return hole==null?8:8+hole.getSafeInsetLeft();
+    }
     private void picture(Canvas c)throws IOException{
         switch(screen){
             case TITLE:put(c,"Data/Front.tga",0,0);break;
@@ -92,7 +97,7 @@ final class MenuView extends View {
                 put(c,"Data/Menu/Menu.pcx",0,0);put(c,"Data/Menu/leftdwarf.pcx",MenuLayout.LEFT_X,MenuLayout.LEFT_Y);put(c,"Data/Menu/rightdwarf.pcx",MenuLayout.RIGHT_X,MenuLayout.RIGHT_Y);
                 if(screen==Screen.MENU){
                     put(c,"Data/Menu/mainmenu.pcx",MenuLayout.MENU_X,MenuLayout.MENU_Y);
-                    part(c,image("Data/Menu/menuitem.pcx"),0,item*50,250,50,MenuLayout.MENU_X,MenuLayout.MENU_Y+item*50);
+                    if(item>=0)part(c,image("Data/Menu/menuitem.pcx"),0,item*50,250,50,MenuLayout.MENU_X,MenuLayout.MENU_Y+item*50);
                 }else{
                     put(c,"Data/Menu/selectdwarf.tga",MenuLayout.SELECT_X,MenuLayout.SELECT_Y);
                     if(hero==1)put(c,"Data/Menu/ldwarfsel.pcx",MenuLayout.LEFT_GLOW_X,MenuLayout.LEFT_GLOW_Y);else put(c,"Data/Menu/rdwarfsel.pcx",MenuLayout.RIGHT_GLOW_X,MenuLayout.RIGHT_GLOW_Y);
@@ -127,12 +132,32 @@ final class MenuView extends View {
         int action=e.getActionMasked();float x=(e.getX()-ox)/scale,y=(e.getY()-oy)/scale;boolean up=action==MotionEvent.ACTION_UP;
         if(action!=MotionEvent.ACTION_DOWN&&action!=MotionEvent.ACTION_MOVE&&!up)return true;
         if(screen==Screen.MENU){
-            if(up&&canContinue&&e.getX()<8+continueWidth()&&Math.abs(e.getY()-getHeight()/2f)<continueWidth()*.35f){activity.continueRun();return true;}
+            if(up&&canContinue&&e.getX()<continueLeft()+continueWidth()&&Math.abs(e.getY()-getHeight()/2f)<continueWidth()*.35f){activity.continueRun();return true;}
             int line=MenuLayout.item(x,y);if(line<0)return true;item=line;invalidate();if(up)choose();
         }else if(screen==Screen.HERO){
             int side=MenuLayout.hero(x,y);if(side!=0)hero=side;invalidate();if(up&&side!=0)activity.startCampaign(side==1);
         }else if(up)press(x<W/2f?-1:1);
         return true;
+    }
+    /** P-13: pad and keyboard; one line above NEW GAME stands for the saved run. */
+    @Override public boolean onKeyDown(int code,android.view.KeyEvent event){
+        KeyControls.Action a=KeyControls.menu(code);if(a==null)return super.onKeyDown(code,event);
+        if(event.getRepeatCount()>0)return true;
+        int step=a==KeyControls.Action.LEFT||a==KeyControls.Action.UP?-1:1;boolean ok=a==KeyControls.Action.OK;
+        if(a==KeyControls.Action.CANCEL){activity.onBackPressed();return true;}
+        if(screen==Screen.MENU){
+            if(ok){if(item<0)activity.continueRun();else choose();}
+            else{int first=canContinue?-1:0,count=MenuLayout.EXIT-first+1;item=first+((item-first+step)%count+count)%count;}
+        }else if(screen==Screen.HERO){if(ok)activity.startCampaign(hero==1);else hero=step<0?1:2;}
+        else press(ok?1:step);
+        invalidate();return true;
+    }
+    private int stickX,stickY;
+    @Override public boolean onGenericMotionEvent(MotionEvent e){
+        if((e.getSource()&android.view.InputDevice.SOURCE_JOYSTICK)!=android.view.InputDevice.SOURCE_JOYSTICK||e.getAction()!=MotionEvent.ACTION_MOVE)return super.onGenericMotionEvent(e);
+        int x=OriginalGameView.direction(e.getAxisValue(MotionEvent.AXIS_X),e.getAxisValue(MotionEvent.AXIS_HAT_X)),y=OriginalGameView.direction(e.getAxisValue(MotionEvent.AXIS_Y),e.getAxisValue(MotionEvent.AXIS_HAT_Y));
+        int code=x!=stickX&&x!=0?x<0?21:22:y!=stickY&&y!=0?y<0?19:20:0;stickX=x;stickY=y;
+        if(code!=0)onKeyDown(code,new android.view.KeyEvent(android.view.KeyEvent.ACTION_DOWN,code));return true;
     }
     private void press(int side){
         switch(screen){

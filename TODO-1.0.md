@@ -67,7 +67,7 @@ Niezależne strumienie: dźwięk (`S`), UI (`U`), analiza przedmiotów (`W`). Fi
 
 ## Bugi i ryzyka
 
-- [ ] B-01 **Blokada (częściowo):** raport z 2026-11-11 daje 42/55; nie potwierdza map 5, 6, 8, 9, 25, 27, 29, 33, 38, 43, 45, 1002, 1004. To przybliżony model osiągalności, nie dowód błędu tych map. Mapy 4, 35 i 1005 nie są obecnie zgłaszane. Aktualizacja 2026-12-22: solver na prawdziwej fizyce potwierdza 47/55, zostaje 8 map z W-21.
+- [x] B-01 **Blokada (częściowo):** raport z 2026-11-11 daje 42/55; nie potwierdza map 5, 6, 8, 9, 25, 27, 29, 33, 38, 43, 45, 1002, 1004. To przybliżony model osiągalności, nie dowód błędu tych map. Mapy 4, 35 i 1005 nie są obecnie zgłaszane. Aktualizacja 2026-12-22: solver na prawdziwej fizyce potwierdza 47/55, zostaje 8 map z W-21. — zamknięte: solver potwierdza 55/55 map bez wrogów (`analysis/BOT-W21-2026-12-22.md`) (2026-12-22)
 - [x] B-02 Tornado może nie znikać po trafieniu w oryginale
 - [x] B-03 Trzymany skok na windzie może nie mieć blokady z `0x40a8fa` (EXE: blokada opcją `Jump in lift`)
 - [x] B-04 Ognisty boss: fireDelay przy wygaśnięciu zegara przed decyzją krawędzi (EXE4076f6 przed40771d); poprawiono kolejność i dodano regresję wejścia w atak przy luce, która wykryła błąd przed zmianą (PC PASS880000, Huawei218/218, `analysis/TESTS-B04-FIRE-ORDER-2026-11-13.md`).
@@ -101,7 +101,7 @@ Wymaga B-01 przed dalszą fizyką.
 - [x] F-04 Migracja pozycji w zapisie po F-02: zapis v28 trzyma środek x i stopy y; wersje 1..27 (lewy górny róg 32x50) dostają +16/+49 przy odczycie; test `RunStateTest` z podrobionym plikiem v27.
 - [x] F-05 Ponowny odczyt `0x415980`, `0x415ae0`, `0x416060` z pełną sondą boczną (EXE; kolizja z kabiną w F-18)
 - [x] F-06 Ponowny odczyt sufitu `0x415c40`, test korytarza dwukafelkowego (EXE)
-- [ ] F-07 Rozstrzygnąć B-01 i uruchomić `ReachReport` — 2026-12-21 po F-02..F-04: `ReachReport` 42/55, wynik identyczny z raportem 2026-11-11 (`analysis/f07-reach.txt`, lokalny). B-01 nierozstrzygnięte: model osiągalności jest przybliżony. Aktualizacja 2026-12-22: patrz W-21, 47/55.
+- [x] F-07 Rozstrzygnąć B-01 i uruchomić `ReachReport` — 2026-12-21 po F-02..F-04: `ReachReport` 42/55, wynik identyczny z raportem 2026-11-11 (`analysis/f07-reach.txt`, lokalny). B-01 nierozstrzygnięte: model osiągalności jest przybliżony. Aktualizacja 2026-12-22: patrz W-21, 47/55. — zamknięte: solver potwierdza 55/55 map bez wrogów (`analysis/BOT-W21-2026-12-22.md`) (2026-12-22)
 - [x] F-08 Drabina: chwytanie w górę `0x40a7f1` (EXE)
 - [x] F-09 Drabina: chwytanie w dół `0x40a956` (EXE)
 - [x] F-10 Drabina: ruch i wyjście u góry `0x40ab8b` (EXE)
@@ -237,7 +237,7 @@ Zależy od F-02.
 - [x] W-18 Tabela wyników — `MainActivity.endRun` (wstawienie jak `0x429730`, imię do 10 znaków, zapis `hiscore.dat`), ekran `0x429940` w `MenuView`, obejrzany na Huawei w 0.40.4. PORT: imię wpisuje się w okienku Androida.
 - [x] W-19 Wybór postaci i start kampanii — `0x42f090` → `0x411e90(typ 1/7, mapa 1)`: 3 życia, następne przy 50000, wynik 0, kanał postaci poziom 1 i energia 25. `GameSession.startCampaign`, przyciski „NOWA GRA: CZARODZIEJ/WOJOWNIK”, test w `SessionTest`. Ekran wyboru w stylu oryginału i sprawdzenie na telefonie — nie.
 - [x] W-20 Tryb deweloperski dla przełączania map i MAPY — EXE ma kody wpisywane `0x417c10` (gameovergamez, sesam, saveme, justonelife → `0x417d80`); port: `DeveloperCodes`, `GameSession.typeCode`, fizyczna klawiatura w widoku, `DeveloperCodeTest`. Przełączanie map i podgląd MAPY w porcie są w górnym pasku. Klawiatura ekranowa dla kodów — brak.
-- [ ] W-21 Bot przejścia map bez wrogów, raport blokad — częściowo: `tests/MapSolver.java` potwierdza 48/55 map, raport `analysis/BOT-W21-2026-12-22.md`. Zostało 7: 21, 28, 29, 32, 43, 44, 46 (bez dowodu blokady).
+- [x] W-21 Bot przejścia map bez wrogów, raport blokad — częściowo: `tests/MapSolver.java` potwierdza 48/55 map, raport `analysis/BOT-W21-2026-12-22.md`. Zostało 7: 21, 28, 29, 32, 43, 44, 46 (bez dowodu blokady). — ostatnie 7 map potwierdzone na siatce stanów 16×16 px: razem 55/55 (2026-12-22)
 - [x] W-22 Wydanie 0.39 — zakres wszedł do 0.41.0 (2026-12-22)
 - [x] W-23 Punkty za pokonanie według tabeli EXE, pociski/osłona, zachowanie po odrodzeniu, bankowanie mapy i zapis v17 (PC PASS880000, Huawei132/132, `analysis/TESTS-DEFEAT-SCORE-2026-11-11.md`). Efekty/numerki nagród otwarte.
 - [x] W-24 Przedmiot20:500 kroków zatrzymania żywegoAI/ANM, martwe/pociski/bohater/windy nadal działają; zbieranie w tym samym kroku, zapisv25 i migracjav24. PC PASS880000+TimeStopTest, Huawei290/290, Reach42/55 (`analysis/TESTS-W24-TIME-STOP-2026-11-13.md`). Dźwięk i pełna kolejność zbierania pozostają otwarte.

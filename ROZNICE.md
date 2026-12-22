@@ -7,6 +7,7 @@ Oryginał to `Gnomes.exe` dla Windows. Lista obejmuje świadome wybory portu. Ni
 - Widok ma 960x540 zamiast 640x480, więc widać większą część mapy. Mechanizmy zależne od widoku (np. ruch wind i sople licza) używają tego rozmiaru.
 - Sakiewka, głowa z numerem mapy i kamienie-klucze są u góry, bo dolne rogi zajmują przyciski.
 - Sterowanie dotykowe, jego ustawienia i okno wpisywania imienia należą do portu.
+- Obsługa pada i układ klawiszy należą do portu.
 - Menu ma dodatkowe pozycje: „Graj dalej” i stronę OPTIONS z importem, dźwiękiem, sterowaniem, eksploracją map i przeglądarką grafik.
 - Postacie, pociski, windy i kamera są rysowane między dwoma ostatnimi krokami gry, najwyżej o jeden krok (13 ms) później. Oryginał pokazuje same kroki.
 
@@ -34,5 +35,5 @@ Oryginał to `Gnomes.exe` dla Windows. Lista obejmuje świadome wybory portu. Ni
 
 ## Niepotwierdzone
 
-- 7 map bez dowodu przejścia: 21, 28, 29, 32, 43, 44 i 46. Nie ma też dowodu, że są zablokowane.
+- Przejście map sprawdził automat bez wrogów. Walki po drodze nie są w tym dowodzie.
 - Kampania nie została przegrana ręcznie od początku do końca.

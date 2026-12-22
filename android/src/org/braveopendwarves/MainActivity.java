@@ -42,10 +42,10 @@ public final class MainActivity extends Activity {
     /** The original menu; without the player's archive only the import page can be shown. */
     void showHome(){
         if(archive==null){showOptions();return;}
-        leaveGame();menu=new MenuView(this,archive,titleShown?MenuView.Screen.MENU:MenuView.Screen.TITLE,RunState.exists(runFile()));titleShown=true;setContentView(menu);music(MusicRules.MENU);
+        leaveGame();menu=new MenuView(this,archive,titleShown?MenuView.Screen.MENU:MenuView.Screen.TITLE,RunState.exists(runFile()));titleShown=true;setContentView(menu);menu.requestFocus();music(MusicRules.MENU);
     }
     void continueRun(){
-        try{OriginalGameView restored=new OriginalGameView(this,archive);restored.restore();original=restored;menu=null;setContentView(original);}catch(IOException e){showError(e.getMessage());}
+        try{OriginalGameView restored=new OriginalGameView(this,archive);restored.restore();original=restored;menu=null;setContentView(original);original.requestFocus();}catch(IOException e){showError(e.getMessage());}
     }
     /** PORT: everything the original menu has no line for. */
     void showOptions(){
@@ -61,12 +61,14 @@ public final class MainActivity extends Activity {
             button(root,"MENU GŁÓWNE",v->showHome());
             button(root,"DŹWIĘK",v->showSoundSettings());
             button(root,"STEROWANIE",v->showControlSettings());
-            button(root,"EKSPLORUJ ORYGINALNE POZIOMY",v->{try{original=new OriginalGameView(this,archive);original.explore();setContentView(original);}catch(IOException e){showError(e.getMessage());}});
+            button(root,"EKSPLORUJ ORYGINALNE POZIOMY",v->{try{original=new OriginalGameView(this,archive);original.explore();setContentView(original);original.requestFocus();}catch(IOException e){showError(e.getMessage());}});
             button(root,"PRZEGLĄDAJ ORYGINALNE GRAFIKI",v->browseImages());
             button(root,"PRZEGLĄDAJ ORYGINALNE ANIMACJE",v->browseAnimations());
             button(root,"USUŃ ZAIMPORTOWANE PLIKI GRY",v->confirmRemoveData());
         }
         root.addView(label("Etap: oryginalne mapy i walka, dźwięk i muzyka odtworzone z gry. Prace trwają.",14));
+        if(android.os.Build.VERSION.SDK_INT>=28)root.setOnApplyWindowInsetsListener((v,insets)->{ // P-14: text stays clear of a camera hole
+            android.view.DisplayCutout hole=insets.getDisplayCutout();v.setPadding(30+(hole==null?0:hole.getSafeInsetLeft()),12+(hole==null?0:hole.getSafeInsetTop()),30+(hole==null?0:hole.getSafeInsetRight()),12);return insets;});
         setContentView(scroll);music(MusicRules.MENU);
     }
     /** R-07: shown instead of a crash; the checkpoint from before the defect stays. */
@@ -153,11 +155,11 @@ public final class MainActivity extends Activity {
     }
     /** W-04: item 34 writes into the imported copy of the original password table, when there is one. */
     private void attachPasswords(GameSession session){File f=new File(getFilesDir(),"native-passwords.sav");if(f.isFile())try{session.passwords=NativePasswordSlots.read(f);session.passwordFile=f;}catch(IOException ignored){}}
-    void startCampaign(boolean wizard){try{OriginalGameView view=new OriginalGameView(this,archive);view.session.startCampaign(wizard);attachPasswords(view.session);if(original!=null)original.suspend();original=view;menu=null;setContentView(original);}catch(IOException e){showError(e.getMessage());}}
+    void startCampaign(boolean wizard){try{OriginalGameView view=new OriginalGameView(this,archive);view.session.startCampaign(wizard);attachPasswords(view.session);if(original!=null)original.suspend();original=view;menu=null;setContentView(original);original.requestFocus();}catch(IOException e){showError(e.getMessage());}}
     private void startNativeGame(NativePasswordSlots slots,int code)throws IOException{
         NativePasswordSlots.Slot slot=slots.find(code);if(slot==null)throw new IOException("Nie ma takiego hasła w tym pliku");
         OriginalGameView candidate=new OriginalGameView(this,archive);candidate.session.startFromPassword(slot);candidate.session.passwords=slots;candidate.session.passwordFile=new File(getFilesDir(),"native-passwords.sav");
-        if(original!=null)original.suspend();original=candidate;menu=null;setContentView(original);
+        if(original!=null)original.suspend();original=candidate;menu=null;setContentView(original);original.requestFocus();
     }
     private void importNativeSave(Uri uri){
         if(importing)return;importing=true;if(status!=null)status.setText("Sprawdzanie zapisu oryginalnej gry…");
@@ -192,11 +194,11 @@ public final class MainActivity extends Activity {
         prompt.show();
     }
     void showHiscores(int highlight){
-        leaveGame();if(menu==null){menu=new MenuView(this,archive,MenuView.Screen.MENU,RunState.exists(runFile()));setContentView(menu);music(MusicRules.MENU);}
+        leaveGame();if(menu==null){menu=new MenuView(this,archive,MenuView.Screen.MENU,RunState.exists(runFile()));setContentView(menu);menu.requestFocus();music(MusicRules.MENU);}
         menu.scores(loadHiscores(),highlight);
     }
     /** U-10: the last map leads to the ending, which leads to the scores. */
-    void showEnding(int score){leaveGame();menu=new MenuView(this,archive,MenuView.Screen.MENU,false);setContentView(menu);menu.ending(score);music(MusicRules.ENDING);}
+    void showEnding(int score){leaveGame();menu=new MenuView(this,archive,MenuView.Screen.MENU,false);setContentView(menu);menu.requestFocus();menu.ending(score);music(MusicRules.ENDING);}
     private void showError(String message){new AlertDialog.Builder(this).setTitle("Nie udało się odczytać danych").setMessage(message).setPositiveButton("OK",null).show();}
     private void browseImages(){
         ArrayList<String> names=new ArrayList<String>();for(GogArchive.Entry e:archive.entries())if(e.name.toLowerCase(Locale.ROOT).endsWith(".pcx"))names.add(e.name);

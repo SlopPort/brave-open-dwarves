@@ -45,18 +45,18 @@ Legenda: `[PC]` — da się zrobić automatycznie na komputerze, `[TEL]` — wym
 - [x] P-10 Mapa funkcji dźwięku z dekompilatu (DirectSound/WINMM, kolejka kanałów, priorytety). — opis w FORMAT.md, zadania S-01..S-20 (2026-12-22)
 - [x] P-11 S-* dźwięk: efekty aktorów, muzyka, głośność, wyciszanie w tle Androida. — zadania S-01..S-20; odsłuch S-21 pozostaje ręczny (2026-12-22)
 - [x] P-12 Cząsteczki i efekty pominięte w 0.37 (iskry, rozpad, wybuchy). — U-14, U-15 (2026-12-22)
-- [ ] P-13 U-* menu, ekran ładowania, ustawienia, sterowanie dotykowe i pad.
-- [ ] P-14 Skalowanie obrazu: proporcje, letterbox, ekrany 18:9–21:9, wycięcia.
+- [x] P-13 U-* menu, ekran ładowania, ustawienia, sterowanie dotykowe i pad. — pad i klawiatura w menu i w grze, `KeyControlsTest`, zdarzenia klawiszy na Huawei; prawdziwego pada nie podłączano, ocena dotyku w U-20 (2026-12-22)
+- [x] P-14 Skalowanie obrazu: proporcje, letterbox, ekrany 18:9–21:9, wycięcia. — emulator Androida 15: 21:9 i wycięcie 120 px, w obu pozycjach poziomych (2026-12-22)
 - [ ] P-15 [RĘCZNIE] Ocena wizualna porównawcza z oryginałem: lista różnic zgłoszona przez gracza.
 - [ ] P-16 Bramki 0.40 i 0.41 (Huawei + Redmi).
 
 ## Faza 3 (tyg. 57–76): niezawodność 0.42 [PC, TEL]
 
-- [ ] P-17 R-* niezawodność: cykl życia Activity, obrót ekranu, brak pamięci, zabicie procesu w tle.
+- [x] P-17 R-* niezawodność: cykl życia Activity, obrót ekranu, brak pamięci, zabicie procesu w tle. — przejście w tło, `am kill` i powrót do tego samego miejsca, obrót o 180°, sygnał braku pamięci (2026-12-22)
 - [x] P-18 Zapis atomowy i odzysk uszkodzonego zapisu; testy obcinania pliku na każdej pozycji. — `MigrationTest`: obcięcie na każdym bajcie i przerwania podmiany (2026-12-22)
 - [x] P-19 Testy długie: 2 h automatycznej gry na urządzeniu bez wycieku pamięci i spadku FPS. — 120 minut na Huawei bez błędu, najniżej 59,5 kl./s, jedno przycięcie 687 ms w 3. minucie, pamięć ustabilizowana około 54 MB (2026-12-22)
 - [x] P-20 Profilowanie na Huawei P9 lite (najsłabsze urządzenie): stałe 75 Hz logiki, budżet klatki. — R-08..R-10; logika liczona stałym krokiem 75 Hz (2026-12-22)
-- [ ] P-21 Zgodność Androida: minimalna i docelowa wersja API, uprawnienia, magazyn danych.
+- [x] P-21 Zgodność Androida: minimalna i docelowa wersja API, uprawnienia, magazyn danych. — minSdk 21, targetSdk 35, brak uprawnień, dane w katalogu aplikacji; 0.43.1: Android 5, 15 i Huawei po 343 PASS (2026-12-22)
 - [ ] P-22 Bramka 0.42.
 
 ## Faza 4 (tyg. 77–92): kandydat 0.9 [RĘCZNIE, TEL]

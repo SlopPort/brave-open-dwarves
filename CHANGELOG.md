@@ -2,6 +2,14 @@
 
 Wersje 0.1–0.6 to początkowy prototyp: czytnik `Gnomes.dat`, mapy, ruch, pierwsze walki i zapis.
 
+## 0.43.1 (2026-12-22)
+
+- Sterowanie padem i klawiaturą w grze i w menu.
+- Ekran obraca się, gdy odwrócisz telefon poziomo na drugą stronę (jeśli obracanie jest włączone).
+- „Graj dalej” i strona opcji omijają otwór na aparat.
+- Podłączenie klawiatury lub zmiana ustawień systemu nie przerywa gry.
+- Automat potwierdził przejście wszystkich 55 map, bez wrogów.
+
 ## 0.42.1 (2026-12-22)
 
 - Płynniejszy ruch: obraz jest rysowany między krokami gry, więc postać nie przeskakuje na ekranach 60 Hz. Zasady gry bez zmian.

@@ -219,7 +219,52 @@ public final class OriginalGameView extends View {
         c.restore();postInvalidateOnAnimation();
     }
     /** W-20: typed developer codes from a hardware keyboard, EXE 0x417c10. */
-    @Override public boolean onKeyDown(int keyCode,android.view.KeyEvent event){int ch=event.getUnicodeChar();if(ch>0x1f&&ch<128){session.typeCode((char)ch);invalidate();return true;}return super.onKeyDown(keyCode,event);}
+    @Override public boolean onKeyDown(int keyCode,android.view.KeyEvent event){
+        GameSession s=session;
+        boolean dead=s.combat.health<=0,menu=dead||s.completed||s.overview||s.choosing||s.paused;
+        KeyControls.Action action=menu?KeyControls.menu(keyCode):KeyControls.game(keyCode);
+        if(menu&&action==null&&KeyControls.game(keyCode)==KeyControls.Action.SPELL&&s.choosing)action=KeyControls.Action.OK;
+        if(action!=null){if(event.getRepeatCount()==0||!menu)key(action,true,menu);return true;}
+        int ch=event.getUnicodeChar();if(ch>0x1f&&ch<128){s.typeCode((char)ch);invalidate();return true;}
+        return super.onKeyDown(keyCode,event);
+    }
+    @Override public boolean onKeyUp(int keyCode,android.view.KeyEvent event){
+        KeyControls.Action action=KeyControls.game(keyCode);if(action==null)return KeyControls.menu(keyCode)!=null||super.onKeyUp(keyCode,event);
+        key(action,false,false);return true;
+    }
+    private void key(KeyControls.Action action,boolean down,boolean menu){
+        GameSession s=session;
+        if(menu){
+            boolean ok=action==KeyControls.Action.OK,cancel=action==KeyControls.Action.CANCEL;
+            if(s.completed){if(ok)activity.showEnding(s.totalScore());}
+            else if(s.combat.health<=0){
+                if(!s.frames.dead())return;
+                if(ok&&s.retryState.canRetry()){s.retry();last=0;}else if(ok||cancel){if(s.retryState.terminalDeath)activity.endRun(s.totalScore());else activity.showHome();}
+            }
+            else if(s.overview)s.overview=false;
+            else if(s.choosing){if(ok||cancel)s.choosing=false;else KeyControls.nextSpell(s.combat,action==KeyControls.Action.LEFT||action==KeyControls.Action.UP?-1:1);}
+            else if(ok){s.paused=false;last=0;}else if(cancel)activity.showHome();
+            s.resetInput();invalidate();return;
+        }
+        switch(action){
+            case LEFT:s.left=down;break;case RIGHT:s.right=down;break;case UP:s.up=down;break;case DOWN:s.down=down;break;case FIRE:s.fire=down;break;
+            case JUMP:if(down&&!s.jumpHeld)s.jump=true;s.jumpHeld=down;break;
+            case SPELL:if(down){s.resetInput();s.choosing=true;}break;
+            case PAUSE:if(down){s.resetInput();s.paused=true;}break;
+            default:
+        }
+    }
+    private int stickX,stickY;
+    /** The left stick and the hat act like the arrow keys. */
+    @Override public boolean onGenericMotionEvent(MotionEvent e){
+        if((e.getSource()&InputDevice.SOURCE_JOYSTICK)!=InputDevice.SOURCE_JOYSTICK||e.getAction()!=MotionEvent.ACTION_MOVE)return super.onGenericMotionEvent(e);
+        int x=direction(e.getAxisValue(MotionEvent.AXIS_X),e.getAxisValue(MotionEvent.AXIS_HAT_X)),y=direction(e.getAxisValue(MotionEvent.AXIS_Y),e.getAxisValue(MotionEvent.AXIS_HAT_Y));
+        if(x!=stickX){stick(stickX<0?21:22,stickX!=0,false);stick(x<0?21:22,x!=0,true);stickX=x;}
+        if(y!=stickY){stick(stickY<0?19:20,stickY!=0,false);stick(y<0?19:20,y!=0,true);stickY=y;}
+        return true;
+    }
+    private void stick(int code,boolean used,boolean down){if(used){KeyEvent k=new KeyEvent(down?KeyEvent.ACTION_DOWN:KeyEvent.ACTION_UP,code);if(down)onKeyDown(code,k);else onKeyUp(code,k);}}
+    static int direction(float stick,float hat){float v=Math.abs(hat)>.5f?hat:stick;return v>KeyControls.DEAD_ZONE?1:v<-KeyControls.DEAD_ZONE?-1:0;}
     private final java.util.Random blinkRandom=new java.util.Random();
     private void picture(Canvas c,String name,float y){try{Bitmap b=bitmap(name);paint.setColor(Color.WHITE);c.drawBitmap(b,(960-b.getWidth())/2,y,paint);}catch(IOException e){session.error=e.getMessage();}}
     final TouchControls controls=new TouchControls();

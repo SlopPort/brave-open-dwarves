@@ -264,6 +264,18 @@ public final class DeviceTestRunner extends Instrumentation {
                 while(SystemClock.uptimeMillis()-touch<1500){if(down&&SystemClock.uptimeMillis()-touch>=hold){pointer(touch,MotionEvent.ACTION_UP,finger);down=false;}main(()->{highest[n]=Math.max(highest[n],from[0]-(Float)get(game,"y"));});Thread.sleep(8);}
             }
             report.append(String.format(Locale.ROOT,"MEASURE jump: short press %.0f px, long press %.0f px%n",highest[0],highest[1]));check(highest[0]>0&&highest[1]>highest[0]+30,"holding the jump button gives a higher jump");
+            // P-13: pad keys through the real input queue, and the stick.
+            main(()->{loadMap.invoke(pose,0);((List<?>)get(get(game,"combat"),"foes")).clear();set(game,"overview",false);set(game,"paused",false);((android.view.View)game).requestFocus();game.invalidate();});Thread.sleep(300);
+            final float[] padX={0};main(()->{check(((android.view.View)game).hasFocus(),"the game view has the key focus");padX[0]=(Float)get(game,"x");});
+            sendKeySync(new android.view.KeyEvent(android.view.KeyEvent.ACTION_DOWN,22));Thread.sleep(400);main(()->check((Boolean)get(game,"right"),"pad right is held"));sendKeySync(new android.view.KeyEvent(android.view.KeyEvent.ACTION_UP,22));
+            main(()->check(!(Boolean)get(game,"right")&&(Float)get(game,"x")>padX[0]+20,"pad moves the hero and lets go"));
+            sendKeySync(new android.view.KeyEvent(android.view.KeyEvent.ACTION_DOWN,96));main(()->check((Boolean)get(game,"jumpHeld"),"pad A jumps"));sendKeySync(new android.view.KeyEvent(android.view.KeyEvent.ACTION_UP,96));
+            sendKeyDownUpSync(108);main(()->check((Boolean)get(game,"paused"),"pad START pauses"));sendKeyDownUpSync(96);main(()->check(!(Boolean)get(game,"paused"),"pad A leaves the pause"));
+            // P-17: going to the background with a button held.
+            sendKeySync(new android.view.KeyEvent(android.view.KeyEvent.ACTION_DOWN,22));
+            main(()->{callActivityOnPause(activity);check((Boolean)get(game,"paused")&&!(Boolean)get(game,"right"),"the background pauses and lets go of keys");callActivityOnResume(activity);});
+            sendKeySync(new android.view.KeyEvent(android.view.KeyEvent.ACTION_UP,22));
+            main(()->{android.content.res.Configuration k=new android.content.res.Configuration(activity.getResources().getConfiguration());k.keyboard=android.content.res.Configuration.KEYBOARD_QWERTY;activity.onConfigurationChanged(k);check(get(activity,"original")==game,"a connected keyboard keeps the game");});
             // V-04..V-07: pictures of what no other check shows.
             Object shots=get(game,"combat");Class<?> boltClass=null;for(Class<?> k:shots.getClass().getDeclaredClasses())if(k.getSimpleName().equals("Bolt"))boltClass=k;final Constructor<?> bolt=boltClass.getDeclaredConstructor(float.class,float.class,float.class,boolean.class,int.class);bolt.setAccessible(true);
             main(()->{loadMap.invoke(pose,0);Object w=get(game,"combat");float hx=(Float)get(game,"x"),hy=(Float)get(game,"y");List<Object> all=(List<Object>)get(w,"bolts");
