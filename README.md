@@ -62,7 +62,7 @@ adb shell am instrument -w org.braveopendwarves.tests/org.braveopendwarves.Devic
 
 Nie przerywaj testu na telefonie, bo dopiero na końcu przywraca on zapis gry.
 
-Domyślnie APK podpisuje lokalny klucz deweloperski. Własny klucz podasz przez `BOD_KEYSTORE`, `BOD_KEYSTORE_PASSWORD` i opcjonalnie `BOD_KEY_ALIAS`. Trzymaj go poza repozytorium i zrób kopię: bez niego nie wydasz aktualizacji.
+`build.ps1` podpisuje APK lokalnym kluczem deweloperskim. `release.ps1` buduje wydanie podpisane własnym kluczem i tworzy go przy pierwszym użyciu. Trzymaj klucz poza repozytorium i zrób kopię: bez niego nie wydasz aktualizacji.
 
 ## Pochodzenie i licencja
 
