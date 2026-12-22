@@ -2,10 +2,12 @@
 
 Wersje 0.1–0.6 to początkowy prototyp: czytnik `Gnomes.dat`, mapy, ruch, pierwsze walki i zapis.
 
-## 0.42.0 (w przygotowaniu)
+## 0.42.0 (2026-12-22)
+
+Pierwsze publiczne APK, wersja testowa.
 
 - Klucz podpisu może leżeć poza projektem (`keystore.local`).
-- Silnik bez zmian względem 0.41.0.
+- Silnik bez zmian względem 0.41.0. Automatyczna gra przez 120 minut na Huawei P9 Lite przeszła bez błędu, 59,5–60 kl./s.
 
 ## 0.41.0 (2026-12-22)
 

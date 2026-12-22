@@ -1,4 +1,4 @@
-# Brave Open Dwarves (Android) 0.41
+# Brave Open Dwarves (Android) 0.42
 
 Nowy silnik gry Brave Dwarves na Androida. Do gry potrzebny jest własny plik `Gnomes.dat` z wersji dla Windows. Ani repozytorium, ani APK nie zawierają grafik, dźwięków, poziomów i programów oryginału.
 
@@ -8,7 +8,7 @@ Nowy silnik gry Brave Dwarves na Androida. Do gry potrzebny jest własny plik `G
 
 Wymagany jest Android 5.0 lub nowszy.
 
-1. Zainstaluj APK.
+1. Pobierz APK ze strony [Releases](https://github.com/SlopPort/brave-open-dwarves/releases) i zainstaluj.
 2. Skopiuj `Gnomes.dat` z folderu zainstalowanej gry na telefon, np. do Pobranych.
 3. Uruchom aplikację, wybierz **WYBIERZ GNOMES.DAT** i wskaż plik.
 4. Po sprawdzeniu pliku otworzy się ekran tytułowy.

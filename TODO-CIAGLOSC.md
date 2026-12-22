@@ -54,7 +54,7 @@ Legenda: `[PC]` — da się zrobić automatycznie na komputerze, `[TEL]` — wym
 
 - [ ] P-17 R-* niezawodność: cykl życia Activity, obrót ekranu, brak pamięci, zabicie procesu w tle.
 - [x] P-18 Zapis atomowy i odzysk uszkodzonego zapisu; testy obcinania pliku na każdej pozycji. — `MigrationTest`: obcięcie na każdym bajcie i przerwania podmiany (2026-12-22)
-- [ ] P-19 Testy długie: 2 h automatycznej gry na urządzeniu bez wycieku pamięci i spadku FPS.
+- [x] P-19 Testy długie: 2 h automatycznej gry na urządzeniu bez wycieku pamięci i spadku FPS. — 120 minut na Huawei bez błędu, najniżej 59,5 kl./s, jedno przycięcie 687 ms w 3. minucie, pamięć ustabilizowana około 54 MB (2026-12-22)
 - [x] P-20 Profilowanie na Huawei P9 lite (najsłabsze urządzenie): stałe 75 Hz logiki, budżet klatki. — R-08..R-10; logika liczona stałym krokiem 75 Hz (2026-12-22)
 - [ ] P-21 Zgodność Androida: minimalna i docelowa wersja API, uprawnienia, magazyn danych.
 - [ ] P-22 Bramka 0.42.

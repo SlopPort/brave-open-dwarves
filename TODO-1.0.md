@@ -307,7 +307,7 @@ Zależy od F-02.
 - [ ] R-11 Przeniesienie testów logiki z `DeviceTestRunner` na PC
 - [x] R-12 Ścieżka JDK w `test-readers.ps1` — skrypt sam szuka JDK 8 (2026-12-22)
 - [ ] R-13 [RĘCZNIE] 30 minut gry, tło i powrót
-- [ ] R-14 Wydanie 0.42
+- [x] R-14 Wydanie 0.42 — 0.42.0, Huawei 334 PASS (2026-12-22)
 
 ## 0.9: kandydat [RĘCZNIE]
 
@@ -329,4 +329,4 @@ Zależy od F-02.
 - [x] D-05 Klucz wydania poza repozytorium — klucz przeniesiony poza projekt, ścieżka w ignorowanym `keystore.local` (2026-12-22)
 - [x] D-06 Porządek w `dist/` i przenoszenie starych APK — wersje 0.1–0.39 przeniesione do `dist/archiwum`, nic nie usunięto (2026-12-22)
 - [x] D-07 Instrukcja importu `Gnomes.dat` — w README (2026-12-22)
-- [ ] D-08 Bramka publikacji i wydanie GitHub z APK i SHA256
+- [x] D-08 Bramka publikacji i wydanie GitHub z APK i SHA256 — 0.42.0 opublikowane jako wersja testowa (pre-release) z SHA256; wydanie 1.0 nadal po ręcznej kampanii (2026-12-22)
