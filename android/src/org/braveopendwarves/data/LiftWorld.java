@@ -11,6 +11,8 @@ public final class LiftWorld {
     /** Visible part of the map in pixels; lifts outside it are silent (0x4174f0, 0x413be0). */
     public void view(float x,float y,float width,float height){firstColumn=Math.floorDiv((int)x,64);firstRow=Math.floorDiv((int)y,64);endColumn=Math.floorDiv((int)(x+width),64);endRow=Math.floorDiv((int)(y+height),64);}
     private void sound(Lift l,Sound sound){int c=Math.floorDiv((int)l.x,64),r=Math.floorDiv((int)l.y,64);if(c>=firstColumn&&c<endColumn&&r>=firstRow&&r<endRow&&(l.type==1||level.theme!=4))sounds.sound(sound);}
+    /** 0x414b40: vertical lifts of theme 4 leave a trail while they move on screen. */
+    void smoke(Particles particles){if(level.theme==4)for(Lift l:lifts){int c=Math.floorDiv((int)l.x,64),r=Math.floorDiv((int)l.y,64);if(l.type==2&&l.wait<=0&&c>=firstColumn&&c<endColumn&&r>=firstRow&&r<endRow)particles.lift(l.x,l.y);}}
     public static final class Lift {
         public final int type,column,row;
         public float x,y,previousX,previousY,wait=(2000+CombatWorld.randomBelow(8000))/1000f,clock;

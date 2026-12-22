@@ -858,3 +858,16 @@ Nieprzeniesione: `0x40a5d0` sprawdza śmierć dopiero w stanie ziemi, port końc
 - Czary: próbka gra także wtedy, gdy pocisk nie powstał przez ścianę. Czar 9 gra dopiero przy podniesionej tarczy. Drugi bohater: AXE, FIRE_SICKLE i THUNDER na początku ciosu, reszta po zamachu.
 - C-19: ciosy 3 i 7 drugiego bohatera ustawiają drżenie ekranu na 5 taktów (`0x40dbc0`); podłączone.
 - Kadr portu ma 960×420 px mapy, inny niż okno EXE, więc granica słyszalności wind i odrodzeń różni się od oryginału.
+
+## Cząsteczki i wybuchy (0.40.1)
+
+Tabela `0x4ae108`: 300 miejsc po 30 bajtów (typ, tryb, klatka, x, y, vx, vy, życie, odliczanie, okres). `0x413cc0` tworzy wpis, `0x413d90` wybuch wyśrodkowany w punkcie, `0x413f20` przesuwa wszystkie raz na krok (także w pauzie, `0x415510`), `0x41f8d0` rysuje po aktorach i pociskach.
+
+- Iskry z `Particles.pcx`: typy 1, 2, 3 i 8 w wierszach y 0, 5, 10, 32, typ 6 w y 27 (kratki 5x5), typ 7 w y 15 (7x7). Wybuchy z `explode.pcx`: 0xff 64x64, 0xfe 32x32, 0xfd 16x16, 48 kroków, klatka 5-(życie/8); w pierwszym kroku klatka wynosi -1 i nic nie widać.
+- Pełna tabela: wybuch zabiera miejsce pierwszej iskrze.
+- Śmierć wroga: 1 wybuch (typy 2, 3, 6), 2 (4, 5, 8), 3 (9, 10, 11), 4 (12). Teleport bossa i śmierć bohatera: 2.
+- Trafienie wroga: 10 iskier (`0x416830`). Koniec pocisku typu 6, 11, 16, 19, 22: metoda z tabeli `0x49e0fc`. Smugi za pociskami: `0x421140`.
+- Stałe źródła: woda i lawa (`0x41f5b0`), ognisty boss, obie tarcze, szarża typu 5, winda pionowa w motywie 4, wejście do wody.
+- Wrogi pocisk (`0x405197..0x40533c`): pole bohatera 70x75 lub 80x75, nietykalny albo związany bohater jest pomijany i pocisk leci dalej. Pajęczyna zostaje na bohaterze (`0x40b490`); jeśli jej 129 kroków trwa dłużej niż 100 kroków związania, wiąże drugi raz.
+
+PORT: osobny generator losowy dla efektów i brak ich w zapisie; smugi powstają w kroku symulacji, w EXE przy rysowaniu; kolejność względem drugiej warstwy kafelków nie jest odtworzona.

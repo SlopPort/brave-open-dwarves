@@ -19,7 +19,7 @@ public final class EnvironmentWorld {
         int[] previous=Float.isNaN(lastX)?null:level.cell((int)Math.floor((lastX+16)/64),(int)Math.floor((lastY+48)/64));
         lastX=x;lastY=y;
         // 0x40b7b7: entering water from a dry cell plays the splash and spawns ten particles.
-        if(cell!=null&&(cell[5]&0x80)!=0&&previous!=null&&(previous[5]&0x80)==0){splashes++;sounds.sound(Sound.SPLASH);}
+        if(cell!=null&&(cell[5]&0x80)!=0&&previous!=null&&(previous[5]&0x80)==0){splashes++;sounds.sound(Sound.SPLASH);combat.particles.splash(x+16,y+49);}
         water=cell!=null&&(cell[5]&0x80)!=0;
         if(cell!=null&&(cell[5]&0x400)!=0){combat.health=0;sounds.sound(Sound.FIREBALL);return;}
         if(!water){clock=0;counter=0;interval=128;return;}

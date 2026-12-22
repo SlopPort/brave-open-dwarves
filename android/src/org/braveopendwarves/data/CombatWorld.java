@@ -166,6 +166,7 @@ public final class CombatWorld {
         if(kind==18){b.speed=0;b.variant=7;b.budget=BOLT_TABLE[18][1];b.angle=pendingDirection;}
         if(kind==12){b.speed=pendingDirection*OriginalClock.speed(15);b.verticalSpeed=-OriginalClock.speed(8);}
         bolts.add(b);
+        if(pendingAttack==3||pendingAttack==7||pendingAttack==11)particles.burst(x,y-5,Particles.BURST,-1); // 0x40dbc0
         if(Sound.blow(pendingAttack)!=null)sounds.sound(Sound.blow(pendingAttack));
         if(pendingAttack==3||pendingAttack==7)shakeTime=OriginalClock.seconds(5); // C-19: 0x4b0444 = 5
     }
@@ -317,6 +318,7 @@ public final class CombatWorld {
         if(f.attackTime>0){
             f.attackTime-=dt;
             if(f.attackTime<=.0001f){f.attackTime=0;f.attackCooldown=OriginalClock.seconds(35);return;}
+            particles.charge(f.center(),f.y+f.height()-1,f.direction,f.width());
             if(bruteCanStep(f,4))f.x+=f.direction*OriginalClock.speed(4)*dt;else{f.direction=-f.direction;f.attackTime=OriginalClock.seconds(.5f);}
             return;
         }
@@ -365,7 +367,7 @@ public final class CombatWorld {
     }
     /** EXE 0x404ae1: rolls on ground, drops straight off ledges, explodes at obstacles (0x405830). */
     private void rollBoulder(Bolt b){
-        boolean ground=boulderGrounded(b);float v=OriginalClock.speed(5);
+        boolean ground=boulderGrounded(b);float v=OriginalClock.speed(5);particles.dust(b,b.speed==0,ground);
         if(b.speed!=0){
             if(ground){b.verticalSpeed=0;int[] next=level.cell(Math.floorDiv((int)(b.x+b.speed/OriginalClock.HZ*5),64),(int)Math.floor(b.y/64));if(next==null||next[0]!=0)b.life=0;}
             else{b.speed=0;b.verticalSpeed=v;}
@@ -428,9 +430,13 @@ public final class CombatWorld {
     private int pendingAttack=1,pendingDirection=1;
     private float pendingSkyX,pendingSkyY;
     public float immunity,cooldown,swing,webbed;
+    /** Half of 0x40a300 or 0x40c110. */
+    private int heroHalfWidth=35;
     /** EXE 0x4b0444: screen shake ticks; spell 11 (0x40b940 case 0xb) sets 30, 0x415510 counts down per tick. */
     public float shakeTime;
     Sound.Sink sounds=Sound.SILENT;
+    /** Visual only; never read by the rules. */
+    public final Particles particles=new Particles();
     /** 0x417210: the actor box touches the screen; bosses and foes outside it return silently. */
     private boolean visible(Foe f){float w=f.bodyWidth()/2,h=f.bodyHeight()/2,x=f.center()-viewportX,y=f.y+f.height()-1-viewportY;return x>=-w&&x<viewportWidth+w&&y>=-h&&y<viewportHeight+h;}
     /** EXE 0x420d70: camera offset per axis while shaking, (rand()%6-3)*2 via 0x406210(3). */
@@ -482,6 +488,7 @@ public final class CombatWorld {
     }
     private void teleport(Foe f){
         if(f.type==10||f.type==12)sounds.sound(Sound.TELEPORT); // 0x408820, 0x407e60; 0x407570 is silent
+        particles.vanish(f.center(),f.y+f.height()-1);
         // Rejection sampling in 0x407c80 is uniform over these eligible cells.
         // Reservoir selection also terminates on custom maps with no valid floor.
         int count=0,targetX=0,targetY=0;
@@ -517,7 +524,7 @@ public final class CombatWorld {
         f.hp-=damage;
         // Only the lich shortens its teleport delay when hit (0x40846f).
         if(f.type==12){Foe clocks=lichClocks();clocks.teleportCooldown=Math.min(clocks.teleportCooldown,OriginalClock.seconds(5));mirrorLichClocks();}
-        if(f.hp<=0){f.contactActive=false;if(f.type>=2&&f.type<=6){f.attackTime=0;f.pauseTime=0;}if(f.type==8){f.respawnTime=OriginalClock.seconds(11250000);f.flapClock=0;f.attackTime=0;}kills++;defeatScore=Math.min(100000000,defeatScore+VitalStats.reward(f.type));if(f.type>=2&&f.type<=6)f.respawnTime=respawnTime(f.type);if(f.type==9||f.type==10||f.type==12){f.flapClock=0;f.respawnTime=OriginalClock.seconds(levelNumber%10==0?750000:750);f.attackTime=0;f.teleportPending=false;}if(f.type==4)burstTroll(f);}
+        if(f.hp<=0){particles.foeDeath(f.type,f.center(),f.y+f.height()-1);f.contactActive=false;if(f.type>=2&&f.type<=6){f.attackTime=0;f.pauseTime=0;}if(f.type==8){f.respawnTime=OriginalClock.seconds(11250000);f.flapClock=0;f.attackTime=0;}kills++;defeatScore=Math.min(100000000,defeatScore+VitalStats.reward(f.type));if(f.type>=2&&f.type<=6)f.respawnTime=respawnTime(f.type);if(f.type==9||f.type==10||f.type==12){f.flapClock=0;f.respawnTime=OriginalClock.seconds(levelNumber%10==0?750000:750);f.attackTime=0;f.teleportPending=false;}if(f.type==4)burstTroll(f);}
     }
     public boolean attack(float x,float y,int direction,boolean wizard){
         int cost=selectedSpell>=0&&selectedSpell<SPELL_COST.length?SPELL_COST[selectedSpell]:0;
@@ -569,6 +576,7 @@ public final class CombatWorld {
     public void update(float dt,float heroX,float heroY,boolean wizard){beginHeroStep(dt,heroX+16,heroY+49,wizard);updateWorld(dt,heroX+16,heroY+49);} // F-03: top-left adapter; the world takes hero centre x and feet y
     /** EXE40a3e3 /40c201: contact is part of the hero update, before movement and foe updates. */
     public void beginHeroStep(float dt,float heroCx,float heroFeet,boolean wizard){
+        heroHalfWidth=wizard?35:40;
         if(health<=0)return;
         foeFreezeTicks=Math.max(0,foeFreezeTicks-dt*OriginalClock.HZ);
         contactClock=(contactClock+dt*OriginalClock.HZ)%4;
@@ -600,6 +608,7 @@ public final class CombatWorld {
         // EXE415840 visits each actor once in slot order, including its death/return branch.
         for(Foe f:foes){
             if(foeFreezeTicks>0&&f.hp>0)continue;
+            if(f.type==11)particles.aura(f.center(),f.y+f.height()-1);
             if((f.type==10||f.type==8||f.type==9||f.type==11||f.type==12)&&f.hp<=0)f.advanceBossAnimation(dt,f.type==9?(f.direction>0?7:8):7);
             if((f.type==2||f.type==3||f.type==4||f.type==5||f.type==6||f.type==8||f.type==9||f.type==10||f.type==12)&&f.hp<=0&&f.respawnTime>0){if(f.type==8||f.type==9||f.type==10||f.type==12){double elapsed=f.flapClock+(double)dt,quantum=Math.ulp(f.respawnTime);float spent=(float)(Math.floor(elapsed/quantum)*quantum);f.respawnTime=Math.max(0,f.respawnTime-spent);f.flapClock=(float)(elapsed-spent);}else f.respawnTime-=dt;if(f.respawnTime<=.0001f){f.respawnTime=0;f.returnedThisStep=true;f.contactActive=false;if(f.type!=4&&f.type!=5&&f.type!=8){f.x=f.spawnX;f.y=f.spawnY;}f.hp=f.maxHealth();initializeReturnedBoss(f);f.direction=randomBelow(2)==0?1:-1;f.hiddenTime=OriginalClock.seconds(f.type==5?39:f.type==4||f.type==8?40:f.type==3?99:100);f.asleep=f.type==3;f.hung=false;if(f.type==8){f.flapClock=0;f.returnedThisStep=true;}if(f.type==10||f.type==12)f.vy=0;if(f.type==9||f.type==10||f.type==12){f.flapClock=0;f.returnedThisStep=true;}kills--;if((f.type==4||f.type==5||f.type==8)&&visible(f))sounds.sound(Sound.BORN);}}
             if(f.hp<=0)continue;
@@ -748,7 +757,7 @@ public final class CombatWorld {
                 if(!b.hostile||b.life<=0)continue;
                 if(Math.abs((int)a.x-b.x)<a.width()/2+b.width()/2&&Math.abs((int)a.y-b.y)<a.height()/2+b.height()/2){
                     int enemy=b.damage;b.damage-=a.damage;if(!piercing(a.kind))a.damage-=enemy;
-                    if(b.damage<0)b.life=0;
+                    if(b.damage<0){b.life=0;particles.burst(b.x,b.y,Particles.BURST,0);}
                     if(a.damage<0){a.life=0;break;}
                 }
             }
@@ -759,7 +768,7 @@ public final class CombatWorld {
             if(b.kind==13)orbit(b,heroCx,heroFeet);
             else if(b.kind==11)rollBoulder(b);
             else if(b.kind==16){int[] here=level.cell((int)(b.x/64),(int)(b.y/64));if(here!=null&&(here[5]&0x400)!=0)b.life=0;else rollBoulder(b);}
-            else if(b.kind==12){if(((int)(b.age*OriginalClock.HZ+.5f)&1)==0)b.verticalSpeed+=OriginalClock.HZ;}
+            else if(b.kind==12){particles.dust(b,false,false);if(((int)(b.age*OriginalClock.HZ+.5f)&1)==0)b.verticalSpeed+=OriginalClock.HZ;}
             else if(b.kind==21)homeBlow(b);
             else if(b.kind==20){if(((int)(b.age*OriginalClock.HZ+.5f))/5<3)b.x=previous;}
             else if(b.kind==17)sprayStars(b,born);
@@ -774,15 +783,19 @@ public final class CombatWorld {
         bolts.addAll(born);bolts.addAll(foeShards);foeShards.clear();
         for(int i=bolts.size()-1;i>=0;i--){
             Bolt b=bolts.get(i);
-            if(b.hostile&&b.life>0&&Math.abs(b.x-heroCx)<22&&Math.abs(b.y-heroFeet+24)<28){
-                if(!shield&&immunity<=0&&health>0&&b.kind==26){webbed=OriginalClock.seconds(100);b.damage=0;}
-                if(shield&&immunity<=0&&health>0)energy[1]=Math.max(1,energy[1]-b.damage);
-                else if(immunity<=0&&health>0&&b.damage>0){health=Math.max(0,health-b.damage);immunity=OriginalClock.seconds(170);}b.life=0;
+            // EXE 0x405197..0x40533c: a protected or webbed hero is skipped and the shot flies on.
+            if(b.hostile&&b.life>0&&health>0&&immunity<=0&&webbed<=0&&Math.abs((int)heroCx-b.x)<heroHalfWidth+b.width()/2&&Math.abs((int)heroFeet-37-b.y)<37+b.height()/2){
+                if(shield)energy[1]=Math.max(1,energy[1]-b.damage);
+                else if(b.kind==26){webbed=OriginalClock.seconds(100);b.damage=0;b.speed=b.verticalSpeed=0;b.x=(int)heroCx;b.y=(int)heroFeet-40;} // 0x40b490: the web stays on the hero
+                else{health=Math.max(0,health-b.damage);immunity=OriginalClock.seconds(170);}
+                if(!piercing(b.kind)){b.life=0;particles.burst(b.x,b.y,Particles.BURST,Particles.DEFAULT);}
             }
             if(!b.hostile&&b.life>0)for(Foe f:foes)if(f.hp>0&&projectileHits(f,b)){
+                particles.hit(b.x,b.y);
                 hitFoe(f,b.damage,b.kind);if(!piercing(b.kind)&&!b.pierce)b.life=0;break;
             }
-            if(b.life<=0){bolts.remove(i);if(b.kind==11)shatter(b);}
+            if(b.life>0)particles.trail(b);
+            if(b.life<=0){bolts.remove(i);particles.shotEnd(b);if(b.kind==11)shatter(b);}
         }
     }
     public void heal(){health=Math.min(20,health+1);}

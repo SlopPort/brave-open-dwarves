@@ -206,7 +206,7 @@ public final class GameSession {
     }
     private void finishDeath(){
         resetInput();
-        if(!deathProcessed){retryState.terminalDeath=retryState.lives<=0;retryState.awardScoreLife(totalScore());deathProcessed=true;}
+        if(!deathProcessed){combat.particles.vanish(heroX,heroFeet);retryState.terminalDeath=retryState.lives<=0;retryState.awardScoreLife(totalScore());deathProcessed=true;}
         if(!deathSaved){save();deathSaved=error==null;}
     }
     public void save() {
@@ -295,12 +295,17 @@ public final class GameSession {
     /** Runs one fixed simulation step. */
     public void step() {
         float dt = STEP;
+        if (paused && level != null) combat.particles.update(); // 0x415510: a paused game still moves its particles
         if (paused || overview || completed || level == null) return;
         time += dt;
+        combat.particles.update();
+        combat.particles.ambient(level, combat.viewportX, combat.viewportY, combat.viewportWidth, combat.viewportHeight);
+        float startX = heroX;
         if (combat.health <= 0) { finishDeath(); return; }
         for (LiftWorld.Lift lift : lifts.lifts) lift.heroWidth = heroWidth();
         lifts.view(combat.viewportX, combat.viewportY, combat.viewportWidth, combat.viewportHeight);
         lifts.update(dt, heroX, heroFeet);
+        lifts.smoke(combat.particles);
         combat.regenerateEnergy(dt, wizard);
         int contactHealthBefore = combat.health;
         combat.beginHeroStep(dt, heroX, heroFeet, wizard);
@@ -312,6 +317,9 @@ public final class GameSession {
         combat.viewportX = Math.max(0, Math.min(level.width * 64 - 960, left() - 450));
         combat.viewportY = Math.max(0, Math.min(level.height * 64 - 420, top() - 180));
         combat.viewportWidth = 960;
+        if (combat.shield) {
+            if (wizard) combat.particles.aura(heroX, heroFeet); else combat.particles.waterShield(heroX, heroFeet, facing, heroX - startX);
+        }
         int healthBefore = combat.health;
         collectItems(true); // Item20 must freeze foes during the collection step.
         combat.updateWorld(dt, heroX, heroFeet);

@@ -13,7 +13,7 @@ public final class OriginalGameView extends View {
     final MainActivity activity;
     final Paint paint=new Paint(3);
     final HashMap<String,Bitmap> images=new HashMap<String,Bitmap>();
-    Bitmap blocks,animate,items,mage,warrior,skeleton,worm,bat,minoskel,crawler,shots;
+    Bitmap particles,explode,blocks,animate,items,mage,warrior,skeleton,worm,bat,minoskel,crawler,shots;
     SpriteFrames.Frame boltRight,boltLeft;
     SpriteFrames.Frame enemyBoltRight,enemyBoltLeft;
     SpriteFrames.Frame bossBoltRight,bossBoltLeft;
@@ -33,7 +33,7 @@ public final class OriginalGameView extends View {
             @Override public void prepareLevel(OriginalLevel next)throws IOException{Bitmap nextBlocks=bitmap("Data/Blocks"+next.theme+".pcx"),nextAnimate=bitmap("Data/Animate"+next.theme+".pcx");blocks=nextBlocks;animate=nextAnimate;}
             @Override public void sound(Sound sound){activity.play(sound);}
         });
-        items=bitmap("Data/Items.pcx");mage=bitmap("Data/Creatures/Gnome1.pcx");warrior=bitmap("Data/Creatures/Gnome2_axe.pcx");skeleton=bitmap("Data/Creatures/SKEL.PCX");
+        particles=bitmap("Data/Particles.pcx");explode=bitmap("Data/explode.pcx");items=bitmap("Data/Items.pcx");mage=bitmap("Data/Creatures/Gnome1.pcx");warrior=bitmap("Data/Creatures/Gnome2_axe.pcx");skeleton=bitmap("Data/Creatures/SKEL.PCX");
         shots=bitmap("Data/Shots.pcx");SpriteFrames frames=new SpriteFrames(archive.read("Data/SHOTS.FRM"),shots.getWidth(),shots.getHeight());
         worm=bitmap("Data/Creatures/WORM.PCX");bat=bitmap("Data/Creatures/Bat.pcx");
         minoskel=bitmap("Data/Creatures/Minoskel.pcx");crawler=bitmap("Data/Creatures/Crawler.pcx");
@@ -154,9 +154,15 @@ public final class OriginalGameView extends View {
         if(combat.swing>0){paint.setColor(0xffeddfad);paint.setStrokeWidth(5);c.drawLine(x+16+facing*28,y+10,x+16+facing*76,y+40,paint);}
         int frame=HeroFrames.frame(facing,left||right,ground,climbing,up||down,vy,time);
         if(combat.immunity<=0||((int)(combat.immunity*12))%2==0)tile(c,wizard?mage:warrior,frame,80,HeroFrames.drawLeft(x),HeroFrames.drawTop(y));
-        if(combat.webbed>0){paint.setColor(Color.WHITE);c.drawBitmap(shots,new Rect(webFrame.x,webFrame.y,webFrame.x+webFrame.width,webFrame.y+webFrame.height),new RectF(x-44,y-40,x+76,y+66),paint);}
         drawLifts(c,true);
+        paint.setColor(Color.WHITE); // 0x41f8d0: after every actor and shot
+        for(Particles.Particle p:combat.particles.slots){
+            int[] s=p.source();if(s==null)continue;
+            source.set(s[0],s[1],s[0]+s[2],s[1]+s[2]);int px=(int)p.x,py=(int)p.y;target.set(px,py,px+s[2],py+s[2]);
+            c.drawBitmap(p.type>=Particles.PUFF?explode:particles,source,target,paint);
+        }
     }
+    private final Rect source=new Rect(),target=new Rect();
     void drawLifts(Canvas c,boolean front){
         paint.setColor(Color.WHITE);
         for(LiftWorld.Lift lift:session.lifts.lifts){
