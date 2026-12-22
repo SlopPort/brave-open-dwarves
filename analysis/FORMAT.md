@@ -823,3 +823,7 @@ W-17 `hiscore.dat`: `0x429730` wczytuje plik tylko przy rozmiarze 0xf0; inaczej 
 W-16: `0x412c70(n)` ładuje `Levels\\Level%04d.dat` wprost z n. Wyjście `0x415510`: n + `DAT_004b0440` (`0x417550(1)` drzwi i klawisz deweloperski, `0x417550(0)` powtórka po śmierci); gdy wynik = 0x33 → ekran końca `0x4340d0`; błąd ładowania → „Error loading level”, `0x422a90` wysyła WM_DESTROY. Mapy 1001+ są osiągalne tylko z rekordu hasła (`0x4180b0`, słowo poziomu rekordu).
 
 W-04d / W-20: `0x417ef0` (przedmiot 34 przez `0x4162b0` przypadek 0x22 oraz kod „saveme”): rekord nr słowo +0x10 tabeli; +0 życia z kopii wejścia (`DAT_004a6a78`) + 0x80 dla typu 1, +2 mapa, +4..+7 energie (`DAT_004a6a88..8e`, młodszy bajt), +8..+11 poziomy (`DAT_004a6a84..87`), +12 = 1; hasło +14 zostaje z pliku. Potem +0x10 += 1 (9999 → 1) i zapis `0x4184a0`. Kody wpisywane `0x417c10` (bufor 256 znaków, porównanie bez wielkości liter, gdy `DAT_004b0d68 == 0`): gameovergamez → wszystkie kanały poziom 3, energia 100; sesam → następna mapa; saveme → `0x417ef0`; justonelife → +1 życie.
+
+## Winda pionowa nad bohaterem (`0x417aa0`)
+
+`0x414b40` przed krokiem w dół woła `0x417aa0`: jeśli bohater (środek ± szerokość/4 w kabinie ± 32 px) ma stopy 0..69 px poniżej pokładu, winda zawraca i czeka 2000 ms. Krok w górę tego nie sprawdza. Port: `LiftWorld.update(dt, heroX, heroFeet)`, test w `LiftTest`.

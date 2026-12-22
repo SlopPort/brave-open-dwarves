@@ -35,6 +35,7 @@ public final class MapBot {
                     ArrayList<Integer> mine = new ArrayList<>(); for (int v : path) mine.add(v);
                     for (int m = 0; m < 6 && !exit; m++) {
                         int c = r.nextInt(12) | (r.nextInt(4) == 0 ? 16 : 0), hold = 8 + r.nextInt(60);
+                        if (r.nextInt(8) == 0) { c = 0; hold = 60 + r.nextInt(540); } // wait for or ride a lift
                         mine.add(c); mine.add(hold); steps += hold;
                         exit = play(s, c, hold);
                         if (exit) break;

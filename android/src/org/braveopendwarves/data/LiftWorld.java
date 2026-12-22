@@ -24,7 +24,9 @@ public final class LiftWorld {
         public boolean blocksRise(float center,float feet){float d=feet-floor();return type==2&&overlaps(center)&&d>=10&&d<80;}
     }
     public LiftWorld(OriginalLevel map){level=map;for(OriginalLevel.Marker m:map.markers)if((m.type==1||m.type==2)&&lifts.size()<20)lifts.add(new Lift(m));} // W-14/W-15: 0x414990 keeps at most 20 lifts (no map has more)
-    public void update(float dt){
+    public void update(float dt){update(dt,Float.NaN,Float.NaN);}
+    /** 0x417aa0: a descending cabin turns back while the hero (centre, feet) is under it, feet 0..69 px below its deck. */
+    public void update(float dt,float heroX,float heroFeet){
         if(Float.isNaN(dt)||Float.isInfinite(dt)||dt<0||dt>1)throw new IllegalArgumentException("Invalid lift interval");
         for(Lift l:lifts){
             l.previousX=l.x;l.previousY=l.y;l.clock+=dt;
@@ -36,7 +38,8 @@ public final class LiftWorld {
                     if(allowed)l.x+=step;
                 }else{
                     int[] cell=level.cell((int)(l.x/64),(int)((l.y+step+(l.direction==0?-128:1))/64));
-                    allowed=cell!=null&&cell[0]==0&&(cell[5]&0x20)==0;
+                    float below=heroFeet-l.y;
+                    allowed=cell!=null&&cell[0]==0&&(cell[5]&0x20)==0&&!(step>0&&below>=0&&below<70&&l.overlaps(heroX));
                     if(allowed){l.y+=step;l.phase=(l.phase+(step<0?1:3))&3;}
                 }
                 if(!allowed){l.direction^=1;l.wait=2;}

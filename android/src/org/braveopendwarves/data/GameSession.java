@@ -300,7 +300,7 @@ public final class GameSession {
         LiftWorld.Lift passenger = null;
         if (vy >= 0) for (LiftWorld.Lift lift : lifts.lifts) if (lift.supports(centerX(), feetY())) { passenger = lift; break; }
         onLift = passenger != null;
-        lifts.update(dt);
+        lifts.update(dt, heroX, heroFeet);
         // 0x416002: feet snap to the deck; a horizontal lift carries x without any wall probe.
         if (passenger != null) {
             if (passenger.type == 1) heroX = Math.max(16, Math.min(level.width * 64 - 16, heroX + passenger.x - passenger.previousX));

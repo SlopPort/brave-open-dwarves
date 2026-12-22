@@ -19,6 +19,9 @@ public final class LiftTest {
         check(l.y==320&&l.floor()==320&&l.halfWidth()==32,"vertical initial geometry");
         l.x=369;l.y=126;check(l.blocksSide(285,255,1,106,129),"minotaur cabin includes head boundary and84px forward distance");l.x=370;check(!l.blocksSide(285,255,1,106,129),"minotaur cabin excludes85px horizontal boundary");l.x=369;l.y=250;check(!l.blocksSide(285,255,1,106,129),"cabin excludes feet-minus5 boundary");l.y=125;check(!l.blocksSide(285,255,1,106,129),"cabin above head is not side obstacle");l.y=130;check(!l.blocksSide(285,255,-1,106,129),"cabin behind actor does not block movement away");l.x=160;l.y=320;
         l.wait=0;w.update(.025f);check(l.y==322&&l.phase==2,"vertical steps and animation phase");
+        // 0x417aa0: hero feet 0..69 px below the deck turn a descending cabin back; other places do not.
+        for(int off:new int[]{-1,0,69,70}){LiftWorld b=new LiftWorld(map);LiftWorld.Lift c=b.lifts.get(0);c.wait=0;b.update(.011f,c.x,c.y+off);boolean blocked=off>=0&&off<70;check((c.y==320)==blocked&&(c.direction==0)==blocked,"cabin above hero feet offset "+off);}
+        {LiftWorld b=new LiftWorld(map);LiftWorld.Lift c=b.lifts.get(0);c.wait=0;b.update(.011f,c.x+80,c.y+30);check(c.y==321,"hero beside the cabin does not stop it");c.direction=0;c.y=320;b.update(.01f,c.x,c.y+30);check(c.y==319,"rising cabin ignores the hero");}
         map.cell(2,5)[5]=0x20;w.update(.01f);check(l.y==322&&l.direction==0,"vertical stop flag");
         boolean rejected=false;try{w.update(Float.NaN);}catch(IllegalArgumentException e){rejected=true;}check(rejected,"invalid interval");
         RunState state=new RunState();state.captureLifts(w);float saved=l.y;l.y=500;state.restoreLifts(w);check(l.y==saved&&l.previousY==saved,"restore lift without spurious carry");
