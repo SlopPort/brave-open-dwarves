@@ -12,6 +12,15 @@ public final class ItModule {
         public boolean loop;
         public short[] data = new short[1];
         public int length;
+        /** Takes over the values; a ping-pong loop is unrolled. */
+        void fill(short[] raw, boolean loops, boolean bounce, int begin, int end) {
+            int size = loops ? end : raw.length; bounce &= loops;
+            data = new short[(bounce ? end + end - begin : size) + 1];
+            System.arraycopy(raw, 0, data, 0, size);
+            if (bounce) for (int i = 0; i < end - begin; i++) data[end + i] = raw[end - 1 - i];
+            length = data.length - 1; loop = loops; loopStart = begin; loopEnd = length;
+            if (loops) data[length] = data[begin];
+        }
     }
     public static final class Instrument {
         public int nna, fadeout, pps, ppc, globalVolume, pan = -1;
@@ -19,6 +28,10 @@ public final class ItModule {
         public boolean envelope, envelopeLoop, envelopeSustain;
         public int[] envelopeTick, envelopeValue;
         public int loopBegin, loopEnd, sustainBegin, sustainEnd;
+        /** What a repeated note does to the older ones, and the envelope of the side; only read from MO3, the first game uses neither. */
+        public int dct, dca, panLoopBegin, panLoopEnd, panSustainBegin, panSustainEnd;
+        public boolean panLoop, panSustain;
+        public int[] panTick, panValue;
     }
     public static final class Pattern {
         public int rows;
@@ -38,6 +51,14 @@ public final class ItModule {
     private static int u16(byte[] b, int p) throws IOException { return u8(b, p) | u8(b, p + 1) << 8; }
     private static int s32(byte[] b, int p) throws IOException { return u16(b, p) | u16(b, p + 2) << 16; }
     private static void magic(byte[] b, int p, String text) throws IOException { for (int i = 0; i < 4; i++) if (u8(b, p + i) != text.charAt(i)) throw new IOException("Uszkodzony plik IT: brak " + text); }
+
+    /** An IT file, or the packed MO3 form of the later games. */
+    public static ItModule read(byte[] b) throws IOException { return Mo3Module.is(b) ? Mo3Module.read(b) : new ItModule(b); }
+
+    ItModule(boolean linearSlides, boolean oldEffects, int globalVolume, int mixVolume, int speed, int tempo, int separation, int orderCount, int instrumentCount, int sampleCount, int patternCount) {
+        this.linearSlides = linearSlides; this.oldEffects = oldEffects; this.globalVolume = globalVolume; this.mixVolume = mixVolume; this.speed = speed; this.tempo = tempo; this.separation = separation;
+        orders = new int[orderCount]; instruments = new Instrument[instrumentCount]; samples = new Sample[sampleCount]; patterns = new Pattern[patternCount];
+    }
 
     public ItModule(byte[] b) throws IOException {
         magic(b, 0, "IMPM");
@@ -82,14 +103,8 @@ public final class ItModule {
         boolean wide = (flags & 2) != 0;
         int begin = s32(b, p + 52), end = s32(b, p + 56);
         boolean loop = (flags & 16) != 0 && begin >= 0 && end > begin && end <= length, bounce = loop && (flags & 64) != 0;
-        int size = loop ? end : length;
-        short[] data = new short[(bounce ? end + end - begin : size) + 1];
         short[] raw = (flags & 8) != 0 ? unpack(b, start, length, wide, (convert & 4) != 0) : plain(b, start, length, wide, (convert & 1) != 0);
-        System.arraycopy(raw, 0, data, 0, size);
-        if (bounce) for (int i = 0; i < end - begin; i++) data[end + i] = raw[end - 1 - i];
-        r.length = data.length - 1; r.loop = loop; r.loopStart = begin; r.loopEnd = r.length;
-        if (loop) data[r.length] = data[begin];
-        r.data = data;
+        r.fill(raw, loop, bounce, begin, end);
         return r;
     }
 

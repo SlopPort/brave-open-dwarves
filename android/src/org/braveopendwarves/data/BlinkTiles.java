@@ -6,6 +6,8 @@ package org.braveopendwarves.data;
  * the port uses the 75 Hz game tick (unresolved). */
 public final class BlinkTiles {
     private BlinkTiles(){}
+    /** T0x40ee90: one counter runs over all lamps in drawing order, from -low+1 to high; above zero the first picture shows. */
+    public static int lamp(LevelType type,long drawn){return Math.floorMod(drawn,(long)type.lampLow+type.lampHigh+1)>type.lampLow?7:8;}
     public static int background(int[] cell,int theme,int column,int row,int height,long counter,int random){
         if((cell[5]&0x100)==0)return cell[1];
         if(theme!=3)return 7+Math.floorMod(random,2);

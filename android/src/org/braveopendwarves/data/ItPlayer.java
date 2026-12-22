@@ -11,17 +11,19 @@ public final class ItPlayer {
         ItModule.Sample sample; ItModule.Instrument instrument;
         double position; double step;
         float left, right, targetLeft, targetRight; int ramp;
-        int note, volume, pan, channelVolume, fade, envelope; boolean released, fading, dying;
+        int note, volume, pan, channelVolume, fade, envelope, side; boolean released, fading, dying; int next = -1;
         void copy(Voice o) {
             sample = o.sample; instrument = o.instrument; position = o.position; step = o.step; left = o.left; right = o.right; targetLeft = o.targetLeft; targetRight = o.targetRight; ramp = o.ramp;
-            note = o.note; volume = o.volume; pan = o.pan; channelVolume = o.channelVolume; fade = o.fade; envelope = o.envelope; released = o.released; fading = o.fading; dying = o.dying;
+            note = o.note; volume = o.volume; pan = o.pan; channelVolume = o.channelVolume; fade = o.fade; envelope = o.envelope; side = o.side; released = o.released; fading = o.fading; dying = o.dying;
         }
     }
     private static final class Channel {
         final Voice voice = new Voice();
-        int volume, pan, instrument, note = -1, slide, portamento, offset, globalSlide, tempoSlide;
+        int volume, pan, instrument, note = -1, slide, portamento, offset, globalSlide, tempoSlide, bend, wobble, wobbleAt, panSlide, sway, swayAt, trackSlide;
         /** Pitch in 1/64 semitones, and the target of G. */
-        int pitch, target;
+        double pitch; int target;
+        /** Vibrato of this step in 1/64 semitones; swing of the side in 1/64. */
+        double shake; int lean;
     }
 
     private final ItModule module;
@@ -90,8 +92,8 @@ public final class ItPlayer {
         if (tick == 0) { nextOrder = -1; nextRow = -1; }
         ItModule.Pattern pattern = module.patterns[module.orders[order]];
         if (tick == 0) for (int i = 0; i < channels.length; i++) startRow(channels[i], pattern, i);
-        for (int i = 0; i < channels.length; i++) effect(channels[i], pattern.get(row, i, 3), pattern.get(row, i, 4), tick == 0);
-        for (Channel c : channels) if (c.voice.sample != null) { c.voice.channelVolume = c.volume; c.voice.pan = c.pan; c.voice.step = frequency(c) / rate; update(c.voice); }
+        for (int i = 0; i < channels.length; i++) { channels[i].shake = 0; channels[i].lean = 0; column(channels[i], pattern.get(row, i, 2) - 1, tick == 0); effect(channels[i], pattern.get(row, i, 3), pattern.get(row, i, 4), tick == 0); }
+        for (Channel c : channels) if (c.voice.sample != null) { c.voice.channelVolume = c.volume; c.voice.pan = c.lean == 0 ? c.pan : Math.max(0, Math.min(64, c.pan + c.lean)); c.voice.step = frequency(c) / rate; update(c.voice); }
         for (Voice v : tails) if (v.sample != null && !v.dying) update(v);
         if (++tick < speed) return;
         tick = 0;
@@ -101,7 +103,7 @@ public final class ItPlayer {
         } else if (++row >= pattern.rows) { row = 0; advanceOrder(order + 1); }
     }
 
-    private double frequency(Channel c) { return c.voice.sample.c5speed * StrictMath.pow(2, (c.pitch / 64.0 - 60) / 12); }
+    private double frequency(Channel c) { return c.voice.sample.c5speed * StrictMath.pow(2, ((c.pitch + c.shake) / 64.0 - 60) / 12); }
 
     private void startRow(Channel c, ItModule.Pattern p, int index) {
         int note = p.get(row, index, 0), instrument = p.get(row, index, 1), column = p.get(row, index, 2) - 1, command = p.get(row, index, 3), parameter = p.get(row, index, 4);
@@ -115,7 +117,7 @@ public final class ItPlayer {
             if (c.instrument > 0) {
                 ItModule.Instrument in = module.instruments[c.instrument - 1]; int number = in.sample[c.note];
                 ItModule.Sample s = number > 0 && number <= module.samples.length ? module.samples[number - 1] : null;
-                boolean slide = command == 7 && v.sample != null && s == v.sample;
+                boolean slide = (command == 7 || command == 12 || column >= 193 && column <= 202) && v.sample != null && s == v.sample;
                 c.target = in.note[c.note] * 64;
                 if (!slide) play(c, in, s, command == 15 ? (parameter != 0 ? (c.offset = parameter) : c.offset) * 256 : 0);
                 if (instrument > 0 && s != null) defaults(c, in, s);
@@ -126,7 +128,7 @@ public final class ItPlayer {
     }
 
     private void defaults(Channel c, ItModule.Instrument in, ItModule.Sample s) {
-        c.voice.volume = s.volume; c.voice.fade = 1024; c.voice.envelope = 0; c.voice.fading = c.voice.released = false;
+        c.voice.volume = s.volume; c.voice.fade = 1024; c.voice.envelope = c.voice.side = 0; c.voice.fading = c.voice.released = false;
         if (s.pan >= 0) c.pan = s.pan; else if (in.pan >= 0) c.pan = in.pan;
     }
 
@@ -134,18 +136,28 @@ public final class ItPlayer {
         Voice v = c.voice; int volume = v.volume; ItModule.Instrument before = v.instrument;
         if (v.sample != null) {
             Voice t = tail(); t.copy(v);
-            if (before != null && before.nna == 1) t.dying = false;
-            else if (before != null && before.nna == 2) release(t);
-            else if (before != null && before.nna == 3) t.fading = true;
+            int nna = before == null ? 0 : v.next >= 0 ? v.next : before.nna;
+            if (nna == 1) t.dying = false;
+            else if (nna == 2) release(t);
+            else if (nna == 3) t.fading = true;
             else kill(t);
         }
-        v.sample = null;
+        v.sample = null; v.next = -1;
         if (s == null || s.length == 0) return;
-        v.sample = s; v.instrument = in; v.note = c.note; v.volume = volume; v.fade = 1024; v.envelope = 0; v.released = v.fading = v.dying = false;
+        v.sample = s; v.instrument = in; v.note = c.note; v.volume = volume; v.fade = 1024; v.envelope = v.side = 0; v.released = v.fading = v.dying = false; if (in.dct != 0) repeated(in, s, c.note);
         v.position = offset < s.length ? offset : module.oldEffects ? s.length - 1 : 0;
         v.left = v.right = 0; v.ramp = 0; c.pitch = c.target;
     }
 
+    /** Duplicate check: older notes of the instrument stop, end or fade. The tails do not know their channel, which matters only when two channels share an instrument (PORT). */
+    private void repeated(ItModule.Instrument in, ItModule.Sample s, int note) {
+        for (Voice t : tails) if (t.sample != null && !t.dying && t.instrument == in && (in.dct == 1 ? t.note == note : in.dct != 2 || t.sample == s)) { if (in.dca == 1) release(t); else if (in.dca == 2) t.fading = true; else kill(t); }
+    }
+    /** S73..S76 change what the instrument does with the note when the next one comes; S70..S72 touch the older notes. */
+    private void past(Channel c, int what) {
+        for (Voice t : tails) if (what < 3 && t.sample != null && !t.dying && t.instrument == c.voice.instrument) { if (what == 0) kill(t); else if (what == 1) release(t); else t.fading = true; }
+        if (what >= 3 && what <= 6) c.voice.next = what - 3;
+    }
     private Voice tail() {
         Voice quiet = tails[0];
         for (Voice v : tails) { if (v.sample == null) return v; if (v.left + v.right < quiet.left + quiet.right) quiet = v; }
@@ -171,7 +183,17 @@ public final class ItPlayer {
             else v.envelope++;
         }
         float volume = v.volume / 64f * v.sample.globalVolume / 64f * in.globalVolume / 128f * v.channelVolume / 64f * globalVolume / 128f * envelope * v.fade / 1024f * module.mixVolume / 128f;
-        int pan = v.pan; if (in.pps != 0) pan = Math.max(0, Math.min(64, pan + (v.note - in.ppc) * in.pps / 8));
+        int pan = v.pan;
+        if (in.panTick != null) {
+            int[] at = in.panTick, value = in.panValue; int last = at.length - 1, k = 0;
+            while (k < last && at[k + 1] <= v.side) k++;
+            float lean = k >= last ? value[last] : value[k] + (value[k + 1] - value[k]) * (float) (v.side - at[k]) / (at[k + 1] - at[k]);
+            pan = Math.max(0, Math.min(64, Math.round(pan + (lean - 32) * (32 - Math.abs(pan - 32)) / 32)));
+            if (in.panSustain && !v.released) { if (++v.side > at[in.panSustainEnd]) v.side = at[in.panSustainBegin]; }
+            else if (in.panLoop) { if (++v.side > at[in.panLoopEnd]) v.side = at[in.panLoopBegin]; }
+            else if (v.side < at[last]) v.side++;
+        }
+        if (in.pps != 0) pan = Math.max(0, Math.min(64, pan + (v.note - in.ppc) * in.pps / 8));
         float side = (pan - 32) / 32f * module.separation / 128f;
         v.targetLeft = volume * (1 - side) / 2; v.targetRight = volume * (1 + side) / 2; v.ramp = RAMP;
         if (v.fading) { v.fade -= in.fadeout; if (v.fade <= 0) { v.fade = 0; over = true; } }
@@ -188,16 +210,59 @@ public final class ItPlayer {
         return 0;
     }
 
+    private static final int[] PORTA = {0, 1, 4, 8, 16, 32, 64, 96, 128, 255};
+    /** Moves the pitch by steps of 1/64 semitone, or for older songs by the same steps of the period. */
+    private void bend(Channel c, double step) {
+        if (c.voice.sample == null || step == 0) return;
+        if (module.linearSlides) { c.pitch += step; return; }
+        double period = 14317056 / (c.voice.sample.c5speed * StrictMath.pow(2, (c.pitch / 64 - 60) / 12)) - step;
+        if (period < 1) period = 1;
+        c.pitch = (StrictMath.log(14317056 / period / c.voice.sample.c5speed) / StrictMath.log(2) * 12 + 60) * 64;
+    }
+    private void glide(Channel c, int parameter, boolean first) {
+        if (parameter != 0) c.portamento = parameter;
+        if (first || c.voice.sample == null) return;
+        if (module.linearSlides) { double d = c.target - c.pitch, step = c.portamento * 4; c.pitch += Math.max(-step, Math.min(step, d)); return; }
+        boolean up = c.target > c.pitch; bend(c, up ? c.portamento * 4 : -c.portamento * 4); if (up ? c.pitch > c.target : c.pitch < c.target) c.pitch = c.target;
+    }
+    /** H and the vibrato of the volume column: a sine of 64 places; depth 15 swings by 60/64 of a semitone. */
+    private void vibrato(Channel c, int parameter) {
+        if ((parameter & 15) != 0) c.wobble = c.wobble & 240 | parameter & 15;
+        if ((parameter & 240) != 0) c.wobble = c.wobble & 15 | parameter & 240;
+        c.shake = Math.sin(c.wobbleAt * Math.PI / 32) * (c.wobble & 15) * (module.oldEffects ? 8 : 4); c.wobbleAt = c.wobbleAt + (c.wobble >> 4) & 63;
+    }
+    private void column(Channel c, int column, boolean first) {
+        if (column >= 193 && column <= 202) glide(c, PORTA[column - 193], first);
+        else if (column >= 203 && column <= 212 && !(first && module.oldEffects)) vibrato(c, column - 203);
+    }
+    /** E and F: 16 steps a tick, F0 and up once per row, E0 and up a quarter of that. */
+    private void slidePitch(Channel c, int parameter, boolean first, int way) {
+        if (parameter != 0) c.bend = parameter; int x = c.bend;
+        if (x >= 240) { if (first) bend(c, way * (x & 15) * 4); } else if (x >= 224) { if (first) bend(c, way * (x & 15)); } else if (!first) bend(c, way * x * 4);
+    }
+
     private void effect(Channel c, int command, int parameter, boolean first) {
         switch (command) {
             case 1: if (first && parameter > 0) speed = parameter; break;
             case 2: if (first) nextOrder = parameter; break;
             case 3: if (first) nextRow = parameter; break;
             case 4: if (parameter != 0) c.slide = parameter; c.voice.volume = Math.max(0, Math.min(64, c.voice.volume + slide(c.slide, first))); break;
-            case 7:
-                if (parameter != 0) c.portamento = parameter;
-                if (!first && c.voice.sample != null) { int d = c.target - c.pitch, step = c.portamento * 4; c.pitch += Math.max(-step, Math.min(step, d)); }
+            case 5: slidePitch(c, parameter, first, -1); break;
+            case 6: slidePitch(c, parameter, first, 1); break;
+            case 7: glide(c, parameter, first); break;
+            case 8: if (!(first && module.oldEffects)) vibrato(c, parameter); break;
+            case 11: if (!(first && module.oldEffects)) vibrato(c, 0); effect(c, 4, parameter, first); break;
+            case 12: glide(c, 0, first); effect(c, 4, parameter, first); break;
+            case 14: if (parameter != 0) c.trackSlide = parameter; c.volume = Math.max(0, Math.min(64, c.volume + slide(c.trackSlide, first))); break;
+            case 16: if (parameter != 0) c.panSlide = parameter; c.pan = Math.max(0, Math.min(64, c.pan - slide(c.panSlide, first))); break;
+            case 19:
+                if (first && parameter == 0x91) c.pan = 32; // PORT: surround is played in the middle
+                else if (first && parameter >> 4 == 7) past(c, parameter & 15);
                 break;
+            case 25:
+                if ((parameter & 15) != 0) c.sway = c.sway & 240 | parameter & 15;
+                if ((parameter & 240) != 0) c.sway = c.sway & 15 | parameter & 240;
+                c.lean = (int) (Math.sin(c.swayAt * Math.PI / 128) * (c.sway & 15) * 2); c.swayAt = c.swayAt + (c.sway >> 4) & 255; break;
             case 13: if (first && parameter <= 64) c.volume = parameter; break;
             case 20:
                 if (parameter != 0) c.tempoSlide = parameter;

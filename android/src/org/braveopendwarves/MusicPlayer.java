@@ -4,12 +4,14 @@ import android.media.*;
 import java.io.IOException;
 import org.braveopendwarves.data.*;
 
-/** S-17: streams the current IT track from a background thread. All public calls come from the UI thread. */
+/** S-17: streams the current IT or MO3 track from a background thread. All public calls come from the UI thread. */
 final class MusicPlayer {
     static final int RATE=44100;
     private static final int FRAMES=1024;
     private final GogArchive archive;
     private Worker worker;
+    /** Place in the list of songs; it goes on while the app lives, only the current worker moves it. */
+    private static volatile int turn;
     private String track;
     private boolean paused;
     private float volume=1;
@@ -42,11 +44,12 @@ final class MusicPlayer {
             if(paused&&!ended){out.pause();while(paused&&!ended)wait();if(!ended)out.play();}
             return !ended;
         }
+        private ItPlayer load(String song)throws IOException{return new ItPlayer(ItModule.read(archive.read(song)),RATE,ItPlayer.ORIGINAL_GAIN);}
         @Override public void run(){
             android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_AUDIO);
             AudioTrack out=null;
             try{
-                ItPlayer player=new ItPlayer(new ItModule(archive.read(name)),RATE,ItPlayer.ORIGINAL_GAIN);
+                boolean list=name.equals(MusicRules.LIST);ItPlayer player=load(list?MusicRules.song(++turn):name);
                 int bytes=Math.max(AudioTrack.getMinBufferSize(RATE,AudioFormat.CHANNEL_OUT_STEREO,AudioFormat.ENCODING_PCM_16BIT),FRAMES*4*4);
                 out=new AudioTrack(AudioManager.STREAM_MUSIC,RATE,AudioFormat.CHANNEL_OUT_STEREO,AudioFormat.ENCODING_PCM_16BIT,bytes,AudioTrack.MODE_STREAM);
                 if(out.getState()!=AudioTrack.STATE_INITIALIZED)throw new IOException("AudioTrack");
@@ -54,7 +57,7 @@ final class MusicPlayer {
                 short[] block=new short[FRAMES*2];float set=-1;
                 while(ready(out)){
                     if(set!=volume)out.setVolume(set=volume);
-                    player.render(block,0,FRAMES);
+                    player.render(block,0,FRAMES);if(list&&player.loops>0)player=load(MusicRules.song(++turn));
                     int n=out.write(block,0,block.length);if(n<0)throw new IOException("AudioTrack "+n);
                     written+=n/2;
                 }

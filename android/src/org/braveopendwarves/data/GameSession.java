@@ -141,7 +141,7 @@ public final class GameSession {
             paused = false;
             error = null;
             accumulator = 0;
-            hitStun = 0;
+            hitStun = chapterPicture = hintTicks = 0;
             frames = new HeroFrames();
             if (game == GameKind.TREASURES) frames.warriorPose = CombatWorld.poseTicks(false) - 1;
             resetInput();
@@ -174,7 +174,7 @@ public final class GameSession {
             System.arraycopy(abilities, 0, combat.abilityLevels, 0, 4);
             combat.selectedSpell = spell;
             wizard = character;
-            combat.resetChapterEnergy(number + 1, wizard);
+            combat.resetChapterEnergy(number + 1, wizard);chapter(number + 1);
             retryState=RetryState.capture(combat,wizard,carriedLives,carriedThreshold);
             save();
         }
@@ -183,6 +183,11 @@ public final class GameSession {
     /** EXE41817c..418245: initialize map first, then apply the local password record. */
     private final DeveloperCodes codes=new DeveloperCodes();
     /** W-20, EXE 0x417d80: 0 all channels level 3 energy 100, 1 next map, 2 password record (0x417ef0), 3 one more life (entry copy and current). */
+    /** T0x40af30: number of the world picture shown before a chapter begins, 0 for none; not after a lost life. */
+    public int chapterPicture;
+    private void chapter(int number){chapterPicture=game==GameKind.TREASURES&&number%20==1&&number<1000?number/20+1:0;}
+    /** T0x40ba60: steps left of the line about choosing a weapon, 700 after the first orb and 210 after a later one. */
+    public int hintTicks;
     public int typeCode(char c){
         int code=codes.type(c);
         if(code==0)for(int i=0;i<4;i++){combat.abilityLevels[i]=3;combat.energy[i]=100;}
@@ -196,7 +201,7 @@ public final class GameSession {
         int index=levels.indexOf("Data/Levels/Level0001.dat");if(index<0)throw new IOException("Brak poziomu 1");
         wizard=asWizard;load(index);if(error!=null)throw new IOException(error);
         wizard=asWizard;combat.health=maxHealth();combat.selectedSpell=wizard?0:1;retryState=RetryState.capture(combat,wizard,3);
-        bankedScore=0;paused=false;resetInput();save();
+        bankedScore=0;paused=false;resetInput();chapter(1);save();
     }
     public void startFromPassword(NativePasswordSlots.Slot slot)throws IOException{
         if(slot==null)throw new IOException("Nie znaleziono hasla w wybranym pliku");
@@ -221,7 +226,7 @@ public final class GameSession {
     private void finishDeath(){
         resetInput();
         frames.die(wizard);
-        if(!deathProcessed){combat.particles.vanish(heroX,heroFeet);retryState.terminalDeath=retryState.lives<=0;retryState.awardScoreLife(totalScore());deathProcessed=true;}
+        if(!deathProcessed){if(game==GameKind.TREASURES)host.sound(Sound.HEART); /* T0x408db4 */ combat.particles.vanish(heroX,heroFeet);retryState.terminalDeath=retryState.lives<=0;retryState.awardScoreLife(totalScore());deathProcessed=true;}
         if(!deathSaved){save();deathSaved=error==null;}
     }
     /** Exploring the maps must not replace the campaign checkpoint. */
@@ -334,7 +339,7 @@ public final class GameSession {
         float dt = STEP;
         if ((paused || choosing) && level != null) combat.particles.update(); // 0x415510: a paused game still moves its particles
         if (paused || choosing || overview || completed || level == null) return;
-        time += dt;
+        time += dt;if(hintTicks>0)hintTicks--;
         combat.particles.update();
         combat.particles.ambient(level, combat.viewportX, combat.viewportY, combat.viewportWidth, combat.viewportHeight);
         float startX = heroX, startFeet = heroFeet;
@@ -474,6 +479,12 @@ public final class GameSession {
         ground = false;
     }
 
+    /** T0x41dc30, T0x41ede0: the pictures marked StepRight and StepLeft in creature.ini, 40 ms each of 16, one picture later for the second hero. */
+    private Sound footstep() {
+        if (game == GameKind.ONE) return Sound.WALK;
+        int picture = (int) (time * 1000) / 40 % 16 - (wizard ? 6 : 7);
+        return picture == 0 ? Sound.WALK : picture == 8 ? Sound.WALK_LEFT : null;
+    }
     /** State 0, 0x40a5d0 / 0x40c430: a ladder one pixel below the feet also supports the hero. */
     private void groundStep() {
         vy = 0;
@@ -485,7 +496,7 @@ public final class GameSession {
         if (right || left) {
             int before = facing;
             facing = right ? 1 : -1;
-            if (facing == before && !held && sideStep(facing * (water ? WATER_SPEED : WALK_SPEED))) host.sound(Sound.WALK); // turning takes a step of its own
+            if (facing == before && !held && sideStep(facing * (water ? WATER_SPEED : WALK_SPEED))) { Sound step = footstep(); if (step != null) host.sound(step); } // turning takes a step of its own
         }
         if (up && ladder(-64) && ladder(-CLIMB_SPEED)) grabLadder(-CLIMB_SPEED);
         // Holding the button jumps again on landing; a ladder overhead takes it, a lift blocks it unless "Jump in lift" is set.
@@ -542,12 +553,14 @@ public final class GameSession {
             if(item.type==34&&passwords!=null&&retryState!=null){NativePasswordSlots.Slot made=passwords.create(Integer.parseInt(levels.get(selected).replaceAll("[^0-9]","")),retryState);lastPassword=made.password;writePasswords();}
             if (item.type >= 41 && item.type <= 43) keys |= 1 << (item.type - 41);
             if(ItemRules.freezeTicks(item.type)>0)combat.foeFreezeTicks=ItemRules.freezeTicks(item.type);
+            if (game == GameKind.TREASURES && ItemRules.powerOrbChannel(item.type) >= 0) { int known = 0; for (int rank : combat.abilityLevels) known += rank; hintTicks = known == 1 ? 700 : 210; }
             combat.collectPowerOrb(item.type);
             combat.replenishEnergy(item.type);
             combat.health = Math.min(maxHealth(), combat.health + ItemRules.healing(item.type));
             if (ItemRules.healing(item.type) > 0) environment.remainder = 0;
             if (ItemRules.protectionTicks(item.type) > 0) combat.immunity = Math.max(combat.immunity, OriginalClock.seconds(ItemRules.protectionTicks(item.type)));
-            if (Sound.item(item.type) != null) host.sound(Sound.item(item.type));
+            Sound picked = Sound.item(game, item.type, game == GameKind.ONE ? 0 : CombatWorld.randomBelow(3));
+            if (picked != null) host.sound(picked);
         }
     }
 }

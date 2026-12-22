@@ -21,6 +21,7 @@ public class MenuTest {
         check(picture[3 * 40 + 3] == 0xffffffff && picture[4 * 40 + 5] == 0xff000000 && picture[19 * 40 + 3] == 0xffff0000 && picture[19 * 40 + 11] == 0, "text, shadow, new line and colour tag");
 
         check(MenuLayout.item(199, 100) == -1 && MenuLayout.item(200, 90) == 0 && MenuLayout.item(449, 389) == 5 && MenuLayout.item(300, 390) == -1, "menu lines");
+check(MenuLayout.item(400, 130, GameKind.TREASURES) == 0 && MenuLayout.item(400, 311, GameKind.TREASURES) == 5 && MenuLayout.item(400, 313, GameKind.TREASURES) == -1 && MenuLayout.item(200, 90, GameKind.ONE) == 0, "menu lines of Back for Treasures");
         check(MenuLayout.hero(200, 300) == 1 && MenuLayout.hero(420, 300) == 2 && MenuLayout.hero(200, 100) == 0, "hero areas");
 
         HappyEnd e = new HappyEnd(5); int most = 0, sparks = 0; boolean ordered = true, faded = false;

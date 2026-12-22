@@ -22,7 +22,8 @@ public class SoundTest {
     }
 
     public static void main(String[] args) throws Exception {
-        check(Sound.values().length == 30, "thirty samples");
+        int first = 0; for (Sound s : Sound.values()) if (s.limit(GameKind.ONE) > 0) first++;
+        check(first == 30, "thirty samples");
         Sound.Limiter limiter = new Sound.Limiter();
         limiter.setLength(Sound.WALK, 300); limiter.setLength(Sound.GEM, 300);
         check(limiter.start(Sound.WALK, 0) && !limiter.start(Sound.WALK, 299) && limiter.start(Sound.WALK, 300), "one copy of Walk repeats when it ends");
@@ -31,7 +32,7 @@ public class SoundTest {
         try { Sound.millis(new byte[64]); throw new AssertionError("bad WAV accepted"); } catch (IOException expected) {}
 
         try (GogArchive archive = new GogArchive(new File(args[0]))) {
-            for (Sound s : Sound.values()) { int ms = Sound.millis(archive.read(s.file)); check(ms > 10 && ms < 20000, s.file + " " + ms + " ms"); }
+            for (Sound s : Sound.values()) if (s.limit(GameKind.ONE) > 0) { int ms = Sound.millis(archive.read(s.file)); check(ms > 10 && ms < 20000, s.file + " " + ms + " ms"); }
 
             GameSession s = open(archive, 1);
             for (int i = 0; i < 200 && !s.ground; i++) s.step();

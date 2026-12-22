@@ -9,6 +9,8 @@ public final class MenuLayout {
     private MenuLayout(){}
     /** Menu line under the finger or -1. */
     public static int item(float x,float y){if(x<MENU_X||x>=MENU_X+ROW_WIDTH||y<MENU_Y||y>=MENU_Y+6*ROW)return -1;return (int)((y-MENU_Y)/ROW);}
+    /** T0x417280: base lines 180, 220.. of 600 around x 500 of 800. */
+    public static int item(float x,float y,GameKind game){if(game==GameKind.ONE)return item(x,y);return x<224||x>=584||y<120||y>=312?-1:(int)((y-120)/32);}
     /** 1 the wizard on the left, 2 the warrior on the right, 0 none. */
     public static int hero(float x,float y){if(y<LEFT_GLOW_Y||x<60||x>=600)return 0;return x<320?1:2;}
 }

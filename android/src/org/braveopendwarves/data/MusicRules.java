@@ -9,8 +9,15 @@ public final class MusicRules {
 
     private MusicRules() {}
 
-    /** Null until the MO3 tracks of the later games can be decoded (X-29). */
-    public static String track(GameKind game, int levelNumber, int theme) { return game == GameKind.ONE ? track(levelNumber, theme) : null; }
+    /** T0x411920: ordinary maps of Back for Treasures share a list of five songs that goes on from map to map; a stopped or finished song gives way to the next. */
+    public static final String LIST = "list";
+    private static final String[] SONGS = {"3DGNOM12", "B_halo", "B_INVSBL", "B_STRGHT", "FL4"};
+    /** T0x411330 with the table T0x4b899c; the counter goes up before the first song, so the game opens with the second. */
+    public static String song(int turn) { return "Data/Music/" + SONGS[turn % SONGS.length] + ".mo3"; }
+    public static String track(GameKind game, int levelNumber, int theme) { return game == GameKind.ONE ? track(levelNumber, theme) : game.bossMap(levelNumber) ? "Data/Music/B_HIGHW.mo3" : LIST; }
+    /** T0x418240 and T0x411fdd. */
+    public static String menu(GameKind game) { return game == GameKind.ONE ? MENU : "Data/Music/B_DSTRM.mo3"; }
+    public static String ending(GameKind game) { return game == GameKind.ONE ? ENDING : "Data/Music/3DGNOM16.mo3"; }
 
     /** Every tenth map uses the boss theme; other maps select by level theme 1..5. */
     public static String track(int levelNumber, int theme) {

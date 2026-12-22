@@ -8,6 +8,7 @@ public final class Texts {
     private static final Map<String,String> ENGLISH = new HashMap<String,String>();
     private static void add(String polish, String text) { ENGLISH.put(polish, text); }
     static {
+        add("Dotknij kuli w rogu, aby wybrać broń", "Touch the orb in the corner to choose a weapon");
         add("Wybierz własny plik Gnomes.dat z Brave Dwarves albo Back for Treasures na Windows.", "Choose your own Gnomes.dat from Brave Dwarves or Back for Treasures for Windows.");
         add(" zasoby", " resources");
         add("Pliki gry są przechowywane osobno. APK zawiera tylko nowy kod silnika.", "Game files are kept separately. The APK contains only new engine code.");

@@ -9,9 +9,12 @@ public final class LevelType {
     public final String blocks, animate, palette;
     public final int optimizerIndex, lifts;
     public final boolean jumpInLift;
+    /** "Light freq" of Back for Treasures (T0x408c0f): how many lamp cells in turn are drawn in the second and then in the first picture. */
+    public final int lampLow, lampHigh;
     private LevelType(String text){
         blocks=value(text,"Blocks file","");animate=value(text,"Animate file","");palette=value(text,"Palette","");
         optimizerIndex=number(text,"Optimizer index",1);lifts=number(text,"Lifts",0);jumpInLift=number(text,"Jump in lift",0)!=0;
+        String[] lamp=value(text,"Light freq","0,0").split(",");lampLow=whole(lamp,0);lampHigh=whole(lamp,1);
     }
     public static LevelType parse(String text){return new LevelType(text==null?"":text);}
     public static LevelType read(GogArchive archive,int theme){
@@ -24,6 +27,7 @@ public final class LevelType {
             int eq=line.indexOf('=');if(section&&eq>0&&line.substring(0,eq).trim().equalsIgnoreCase(key))return line.substring(eq+1).trim();}
         return fallback;
     }
+    private static int whole(String[] parts,int at){try{return at<parts.length?Math.max(0,Math.min(100000,Integer.parseInt(parts[at].trim()))):0;}catch(NumberFormatException e){return 0;}}
     /** GetPrivateProfileInt: leading decimal digits, otherwise the default. */
     private static int number(String text,String key,int fallback){
         String v=value(text,key,null);if(v==null)return fallback;int n=0,i=0;boolean neg=v.startsWith("-");if(neg)i=1;

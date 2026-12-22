@@ -66,7 +66,7 @@ public final class MainActivity extends Activity {
     /** The original menu; without the player's archive only the import page can be shown. */
     void showHome(){
         if(archive==null){showOptions();return;}
-        leaveGame();menu=new MenuView(this,archive,titleShown?MenuView.Screen.MENU:MenuView.Screen.TITLE,RunState.exists(runFile()));titleShown=true;setContentView(menu);menu.requestFocus();music(MusicRules.MENU);
+        leaveGame();menu=new MenuView(this,archive,titleShown?MenuView.Screen.MENU:MenuView.Screen.TITLE,RunState.exists(runFile()));titleShown=true;setContentView(menu);menu.requestFocus();music(MusicRules.menu(kind));
     }
     void continueRun(){
         try{OriginalGameView restored=new OriginalGameView(this,archive);restored.restore();original=restored;menu=null;setContentView(original);original.requestFocus();}catch(IOException e){showError(e.getMessage());}
@@ -95,7 +95,7 @@ public final class MainActivity extends Activity {
         root.addView(label(Texts.of("Etap: oryginalne mapy i walka, dźwięk i muzyka odtworzone z gry. Prace trwają."),14));
         if(android.os.Build.VERSION.SDK_INT>=28)root.setOnApplyWindowInsetsListener((v,insets)->{ // P-14: text stays clear of a camera hole
             android.view.DisplayCutout hole=insets.getDisplayCutout();v.setPadding(30+(hole==null?0:hole.getSafeInsetLeft()),12+(hole==null?0:hole.getSafeInsetTop()),30+(hole==null?0:hole.getSafeInsetRight()),12);return insets;});
-        setContentView(scroll);music(MusicRules.MENU);
+        setContentView(scroll);music(MusicRules.menu(kind));
     }
     /** R-07: shown instead of a crash; the checkpoint from before the defect stays. */
     void showCrash(Throwable e){
@@ -121,7 +121,7 @@ public final class MainActivity extends Activity {
         return Texts.of("Nie można zaimportować tego pliku: ")+(e.getMessage()==null?Texts.of("plik jest uszkodzony"):Texts.error(e.getMessage()));
     }
     private MusicPlayer musicPlayer;
-    void music(String track){if(musicPlayer!=null&&kind==GameKind.ONE)musicPlayer.play(track);} // X-29: MO3 is not decoded yet
+    void music(String track){if(musicPlayer!=null)musicPlayer.play(track);}
     /** S-20: percentages kept in the app preferences; the EXE starts with 99 for both (0x4a0b04, 0x4a0b08). */
     private int volumeOf(String key){return Math.max(0,Math.min(100,getSharedPreferences("audio",MODE_PRIVATE).getInt(key,99)));}
     private void applyVolume(){effectVolume=volumeOf("effects")/100f;if(musicPlayer!=null)musicPlayer.setVolume(volumeOf("music")/100f);}
@@ -224,11 +224,11 @@ public final class MainActivity extends Activity {
         prompt.show();
     }
     void showHiscores(int highlight){
-        leaveGame();if(menu==null){menu=new MenuView(this,archive,MenuView.Screen.MENU,RunState.exists(runFile()));setContentView(menu);menu.requestFocus();music(MusicRules.MENU);}
+        leaveGame();if(menu==null){menu=new MenuView(this,archive,MenuView.Screen.MENU,RunState.exists(runFile()));setContentView(menu);menu.requestFocus();music(MusicRules.menu(kind));}
         menu.scores(loadHiscores(),highlight);
     }
     /** U-10: the last map leads to the ending, which leads to the scores. */
-    void showEnding(int score){leaveGame();menu=new MenuView(this,archive,MenuView.Screen.MENU,false);setContentView(menu);menu.requestFocus();menu.ending(score);music(MusicRules.ENDING);}
+    void showEnding(int score){leaveGame();menu=new MenuView(this,archive,MenuView.Screen.MENU,false);setContentView(menu);menu.requestFocus();menu.ending(score);music(MusicRules.ending(kind));}
     private void showError(String message){new AlertDialog.Builder(this).setTitle(Texts.of("Nie udało się odczytać danych")).setMessage(Texts.error(message)).setPositiveButton("OK",null).show();}
     private void browseImages(){
         ArrayList<String> names=new ArrayList<String>();for(GogArchive.Entry e:archive.entries())if(e.name.toLowerCase(Locale.ROOT).endsWith(".pcx"))names.add(e.name);
@@ -281,14 +281,14 @@ public final class MainActivity extends Activity {
     private Sound.Limiter soundLimiter;
     private final int[] soundIds=new int[Sound.values().length];
     private void prepareSound(){
-        if(sounds!=null)sounds.release();loadedSounds.clear();java.util.Arrays.fill(soundIds,0);soundLimiter=new Sound.Limiter();
+        if(sounds!=null)sounds.release();loadedSounds.clear();java.util.Arrays.fill(soundIds,0);soundLimiter=new Sound.Limiter(kind);
         sounds=new SoundPool.Builder().setMaxStreams(SOUND_STREAMS).build();
         sounds.setOnLoadCompleteListener((pool,id,result)->{if(result==0)loadedSounds.add(id);});
-        for(Sound sound:Sound.values())try{ // a missing or broken sample stays silent, the others still play
-            String file=sound.fileIn(archive);byte[] wav=archive.read(file);soundLimiter.setLength(sound,Sound.length(wav));
+        for(Sound sound:Sound.values())if(sound.limit(kind)>0)try{ // a missing or broken sample stays silent, the others still play
+            String file=sound.fileIn(archive,kind);byte[] wav=archive.read(file);soundLimiter.setLength(sound,Sound.length(wav));
             File copy=new File(getCacheDir(),"sound-"+sound.ordinal()+file.substring(file.length()-4));try(OutputStream out=new FileOutputStream(copy)){out.write(wav);}
             soundIds[sound.ordinal()]=sounds.load(copy.getPath(),1);
-        }catch(IOException e){android.util.Log.w("BraveOpenDwarves","Brak probki "+sound.file+": "+e.getMessage());}
+        }catch(IOException e){android.util.Log.w("BraveOpenDwarves","Brak probki "+sound+": "+e.getMessage());}
         if(musicPlayer!=null)musicPlayer.stop();musicPlayer=new MusicPlayer(archive);applyVolume();
     }
     private float effectVolume=.99f;

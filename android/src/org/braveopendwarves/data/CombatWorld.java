@@ -279,6 +279,7 @@ public final class CombatWorld {
         int feet=(int)f.y+f.height()-1,low=feet-64,high=feet+1,bottom=(int)heroFeet,top=bottom-game.heroHeight,mid=bottom-game.heroHeight/2;
         boolean level=(top>=low&&top<high)||(mid>=low&&mid<high)||(bottom>=low&&bottom<high);
         if(!level||Math.abs(f.center()-heroCx)>=256)return;
+        if(game==GameKind.TREASURES)sounds.sound(Sound.BAT); // T0x41b6bc
         f.asleep=false;f.direction=randomBelow(2)==0?1:-1;f.y+=32;f.flapClock=OriginalClock.seconds(20);f.climbing=false;
     }
     /** EXE state 0 of 0x406ec0: 2 px up or down, swapping every 20 ticks, and 4 px sideways until a wall 64 px ahead. */
@@ -501,7 +502,7 @@ public final class CombatWorld {
         if(f.type==10||f.type==12){Foe owner=f.type==10?minotaurClocks():lichClocks();owner.teleportCooldown=OriginalClock.seconds(100+random.nextInt(200));owner.attackCooldown=fireDelay();if(f.type==10)mirrorMinotaurClocks();else mirrorLichClocks();}
     }
     private void teleport(Foe f){
-        if(f.type==10||f.type==12)sounds.sound(Sound.TELEPORT); // 0x408820, 0x407e60; 0x407570 is silent
+        if(f.type==10||f.type==12||game==GameKind.TREASURES)sounds.sound(Sound.TELEPORT); // 0x408820, 0x407e60; 0x407570 is silent, T0x41c4ed, T0x41ba8a and T0x41bfa0 are not
         particles.vanish(f.center(),f.y+f.height()-1);
         // Rejection sampling in 0x407c80 is uniform over these eligible cells.
         // Reservoir selection also terminates on custom maps with no valid floor.
@@ -658,7 +659,7 @@ public final class CombatWorld {
             if(foeFreezeTicks>0&&f.hp>0)continue;
             if(f.type==11)particles.aura(f.center(),f.y+f.height()-1);
             if((f.type==10||f.type==8||f.type==9||f.type==11||f.type==12)&&f.hp<=0)f.advanceBossAnimation(dt,f.type==9?(f.direction>0?7:8):7);
-            if((f.type==2||f.type==3||f.type==4||f.type==5||f.type==6||f.type==8||f.type==9||f.type==10||f.type==12)&&f.hp<=0&&f.respawnTime>0){if(f.type==8||f.type==9||f.type==10||f.type==12){double elapsed=f.flapClock+(double)dt,quantum=Math.ulp(f.respawnTime);float spent=(float)(Math.floor(elapsed/quantum)*quantum);f.respawnTime=Math.max(0,f.respawnTime-spent);f.flapClock=(float)(elapsed-spent);}else f.respawnTime-=dt;if(f.respawnTime<=.0001f){f.respawnTime=0;f.returnedThisStep=true;f.contactActive=false;if(f.type!=4&&f.type!=5&&f.type!=8){f.x=f.spawnX;f.y=f.spawnY;}f.hp=f.maxHealth();initializeReturnedBoss(f);f.direction=randomBelow(2)==0?1:-1;f.hiddenTime=OriginalClock.seconds(game.hiddenTicks(f.type));f.asleep=f.type==3;f.hung=false;if(f.type==8){f.flapClock=0;f.returnedThisStep=true;}if(f.type==10||f.type==12)f.vy=0;if(f.type==9||f.type==10||f.type==12){f.flapClock=0;f.returnedThisStep=true;}kills--;if((f.type==4||f.type==5||f.type==8)&&visible(f))sounds.sound(Sound.BORN);}}
+            if((f.type==2||f.type==3||f.type==4||f.type==5||f.type==6||f.type==8||f.type==9||f.type==10||f.type==12)&&f.hp<=0&&f.respawnTime>0){if(f.type==8||f.type==9||f.type==10||f.type==12){double elapsed=f.flapClock+(double)dt,quantum=Math.ulp(f.respawnTime);float spent=(float)(Math.floor(elapsed/quantum)*quantum);f.respawnTime=Math.max(0,f.respawnTime-spent);f.flapClock=(float)(elapsed-spent);}else f.respawnTime-=dt;if(f.respawnTime<=.0001f){f.respawnTime=0;f.returnedThisStep=true;f.contactActive=false;if(f.type!=4&&f.type!=5&&f.type!=8){f.x=f.spawnX;f.y=f.spawnY;}f.hp=f.maxHealth();initializeReturnedBoss(f);f.direction=randomBelow(2)==0?1:-1;f.hiddenTime=OriginalClock.seconds(game.hiddenTicks(f.type));f.asleep=f.type==3;f.hung=false;if(f.type==8){f.flapClock=0;f.returnedThisStep=true;}if(f.type==10||f.type==12)f.vy=0;if(f.type==9||f.type==10||f.type==12){f.flapClock=0;f.returnedThisStep=true;}kills--;if((f.type==4||f.type==5||f.type==8)&&visible(f))sounds.sound(Sound.BORN);if(game==GameKind.TREASURES&&(f.type==2||f.type==6)&&visible(f))sounds.sound(Sound.WORM_BORN);/* T0x41fecc, T0x41cea7 */}}
             if(f.hp<=0)continue;
             f.contactActive=f.hiddenTime<=0;
             if(f.type==8&&f.hiddenTime>0){if(!f.returnedThisStep)f.hiddenTime=Math.max(0,f.hiddenTime-dt);continue;}
@@ -775,7 +776,7 @@ public final class CombatWorld {
                 if(f.attackTime>0){
                     f.direction=heroCx>f.center()?1:-1;
                     float before=f.attackTime;f.attackTime=Math.max(0,f.attackTime-dt);
-                    if(before>OriginalClock.seconds(60)&&f.attackTime<=OriginalClock.seconds(60)){fireMissiles(f);sounds.sound(Sound.FIREBALL);}
+                    if(before>OriginalClock.seconds(60)&&f.attackTime<=OriginalClock.seconds(60)){fireMissiles(f);sounds.sound(game==GameKind.ONE?Sound.FIREBALL:Sound.CRAWLER_FIRE);}
                 }else if(fireAttackReady){f.attackTime=OriginalClock.seconds(79);fireClocks.attackCooldown=fireDelay();mirrorFireClocks();}
             }
             // EXE407707..40772a /407796..4077b9: edge decision follows step/helper, no automatic turn.

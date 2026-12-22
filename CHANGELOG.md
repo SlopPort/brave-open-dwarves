@@ -2,6 +2,13 @@
 
 Wersje 0.1–0.6 to początkowy prototyp: czytnik `Gnomes.dat`, mapy, ruch, pierwsze walki i zapis.
 
+## 0.46.0 (niewydana)
+
+- Muzyka w Back for Treasures: wszystkie utwory z plików MO3.
+- Menu, pomoc, wyniki i zakończenie Back for Treasures wyglądają jak w oryginale. Nowe krainy zaczynają się obrazkiem mapy świata.
+- Migoczące lampy, więcej dźwięków i podpowiedź o wyborze broni w Back for Treasures.
+- W obu grach poprawione elementy, które powinny zasłaniać bohatera, i dodane błyski na przedmiotach.
+
 ## 0.45.0 (niewydana)
 
 - Próbna obsługa gry Back for Treasures: import jej pliku, wybór gry na starcie, 100 map, obaj bohaterowie, stwory, bossowie, dźwięki, menu i osobny zapis. Bez muzyki.

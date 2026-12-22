@@ -64,11 +64,19 @@ Minotaur, żywiołak i lisz walczą tak samo. Rozmiar pocisku to rozmiar jego ob
 - Przedmioty 12, 14, 17, 18 i 19 mają punkty w tabeli i nie mają innego działania.
 - Przedmioty 143, 174 i 188 występują po jednym razie (mapy 82, 14 i 16) i dają 0 punktów.
 
+## Ekrany, światła i dźwięk
+
+- Dwie czcionki (`0x40d5d0`): `tahoma.TTF` w menu, wynikach i zakończeniu, `zepplin.ttf` w pomocy i opcjach.
+- Menu (`0x417280`): wiersze co 40 pikseli od 180, środek na 500, strzałki obracają się po bokach. Pomoc `0x412e90`, wyniki `0x415850`, zakończenie `0x412120`. Port ma w menu „Password” zamiast „Load game”.
+- Przed mapami 1, 21, 41, 61 i 81 widać obrazek krainy (`0x41a260`).
+- Lampy migoczą losowo według `Light freq` (`0x408c0f`, `0x40ee90`), a przedmioty błyszczą (`0x40f6a0`).
+- Limity dźwięków pochodzą z `sound.ini`.
+- Mapy 1001–1005 uruchamia tylko wiersz poleceń (`-r N`, `0x411210`). Bohaterowie „bonus” nie pojawiają się na żadnej mapie.
+- Rodzaje kafli 6 i 54 nie występują na mapach; wcześniejsza notatka była błędna.
+
 ## Do ustalenia
 
-- Rodzaje kafli 6 i 54: czy to tylko grafika.
-- Skąd gra uruchamia mapy 1001–1005 i jaką rolę mają w nich bohaterowie „bonus”.
 - Dokładny czas wyrastania robaka z ziemi (wpisane 80 taktów bez ponownego odczytu).
 - Rozmiar pocisku 4 (bez obrazu; przyjęty z części pierwszej) i liczba pokoleń fali (pocisk 24).
 - Ruch pocisków 28–31 i to, kto ich używa.
-- Układ menu, pomocy i wyników: obrazy są z gry, a położenie napisów jest wyborem portu.
+- Czas pokazywania obrazka rozdziału (2,5 s) jest wyborem portu: oryginał pokazuje go podczas wczytywania.
