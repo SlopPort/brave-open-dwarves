@@ -25,7 +25,7 @@ if($LASTEXITCODE -ne 0){throw 'Time stop tests failed'}
 if($LASTEXITCODE -ne 0){throw 'Native password tests failed'}
 & "$Jdk\bin\java.exe" -cp build\reader-tests EnvironmentTest
 if($LASTEXITCODE -ne 0){throw 'Environment tests failed'}
-& "$Jdk\bin\java.exe" -cp build\reader-tests HeroFramesTest
+& "$Jdk\bin\java.exe" -cp build\reader-tests HeroFramesTest $Archive
 if($LASTEXITCODE -ne 0){throw 'Hero frame tests failed'}
 & "$Jdk\bin\java.exe" -cp build\reader-tests BossTest
 if($LASTEXITCODE -ne 0){throw 'Boss tests failed'}

@@ -888,3 +888,10 @@ PORT: osobny generator losowy dla efektów i brak ich w zapisie; smugi powstają
 - Fonty `*.fnt` (`0x43ee40`): wiersz 16 + dodatek z `0x43edf0`; proporcjonalne mierzą szerokość znaku (`0x43eb60`).
 - Zakończenie `0x427b90`: co 50 kroków nowy krasnal (30 miejsc sortowanych po y), krok 8 px co 4–8 kroków, co 16 kroków 60 iskier, tekst w górę 1 px co 12 kroków w pasie y 20–250.
 - PORT: tempo zakończenia przyjęto jak w grze (75 kroków/s); przycisk „Graj dalej”, dotyk i okno wpisywania imienia nie pochodzą z EXE. Po zapisaniu wyniku zakończona wyprawa jest usuwana.
+
+## Klatki bohaterów (0.40.6)
+
+- Czarodziej `0x40aff0`: komórki 80x80, lewa połowa arkusza od x=320. Wojownik `0x40cdc0`: komórki 120x120, lewa część od y=480, liczona od x=600 w lewo (bicz w ataku od 640).
+- Arkusz wojownika zależy od żywiołu: bicz, topór, morgensztern, młot (`0x422380`). Tarcza: `Gnome1Fire` / `Gnome2Water`, śmierć: `Gnome1Die` / `Gnome2Die`.
+- Klatka chodu trwa 8 kroków. Poza ataku trwa ponad 15 (czarodziej, `0x40af10`) lub 20 kroków (wojownik, `0x40d680`). Śmierć: 39 lub 59 kroków, 4 klatki szerokości 74.
+- PORT: przy ataku w powietrzu w lewo EXE wylicza dla wojownika komórkę poza arkuszem; port używa komórek z ziemi. Świat stoi podczas animacji śmierci. Dodatkowe skrócenia pozy z `0x40b940` nie są odtworzone.

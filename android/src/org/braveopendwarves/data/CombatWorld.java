@@ -431,6 +431,8 @@ public final class CombatWorld {
     public float meleeWindup;
     private int pendingAttack=1,pendingDirection=1;
     private float pendingSkyX,pendingSkyY;
+    /** Attacks begun so far; the hero picture follows it. Not saved. */
+    public int attacks;
     public float immunity,cooldown,swing,webbed;
     /** Half of 0x40a300 or 0x40c110. */
     private int heroHalfWidth=35;
@@ -534,6 +536,7 @@ public final class CombatWorld {
         if(cooldown>0||health<=0||webbed>0||(wizard&&(!spellUnlocked(selectedSpell)||energy[selectedSpell%4]<cost))||(!wizard&&(meleeWindup>0||energy[attackId%4]<warriorCost)))return false;
         if(!wizard)energy[attackId%4]-=warriorCost;
         if(wizard)energy[selectedSpell%4]-=cost;
+        attacks++;
         cooldown=wizard?OriginalClock.seconds(castTicks(selectedSpell)):OriginalClock.seconds(10);
         Sound start=wizard?(selectedSpell==9&&!shield?null:Sound.spell(selectedSpell)):Sound.windUp(attackId);
         if(start!=null)sounds.sound(start);

@@ -13,7 +13,7 @@ public final class OriginalGameView extends View {
     final MainActivity activity;
     final Paint paint=new Paint(3);
     final HashMap<String,Bitmap> images=new HashMap<String,Bitmap>();
-    Bitmap particles,explode,blocks,animate,items,mage,warrior,skeleton,worm,bat,minoskel,crawler,shots;
+    Bitmap particles,explode,blocks,animate,items,skeleton,worm,bat,minoskel,crawler,shots;
     SpriteFrames.Frame boltRight,boltLeft;
     SpriteFrames.Frame enemyBoltRight,enemyBoltLeft;
     SpriteFrames.Frame bossBoltRight,bossBoltLeft;
@@ -33,7 +33,7 @@ public final class OriginalGameView extends View {
             @Override public void prepareLevel(OriginalLevel next)throws IOException{Bitmap nextBlocks=bitmap("Data/Blocks"+next.theme+".pcx"),nextAnimate=bitmap("Data/Animate"+next.theme+".pcx");blocks=nextBlocks;animate=nextAnimate;}
             @Override public void sound(Sound sound){activity.play(sound);}
         });
-        particles=bitmap("Data/Particles.pcx");explode=bitmap("Data/explode.pcx");items=bitmap("Data/Items.pcx");mage=bitmap("Data/Creatures/Gnome1.pcx");warrior=bitmap("Data/Creatures/Gnome2_axe.pcx");skeleton=bitmap("Data/Creatures/SKEL.PCX");
+        particles=bitmap("Data/Particles.pcx");explode=bitmap("Data/explode.pcx");items=bitmap("Data/Items.pcx");skeleton=bitmap("Data/Creatures/SKEL.PCX");
         shots=bitmap("Data/Shots.pcx");SpriteFrames frames=new SpriteFrames(archive.read("Data/SHOTS.FRM"),shots.getWidth(),shots.getHeight());
         worm=bitmap("Data/Creatures/WORM.PCX");bat=bitmap("Data/Creatures/Bat.pcx");
         minoskel=bitmap("Data/Creatures/Minoskel.pcx");crawler=bitmap("Data/Creatures/Crawler.pcx");
@@ -58,6 +58,8 @@ public final class OriginalGameView extends View {
     }
     void load(int index){session.load(index);last=0;invalidate();
     }
+    /** Hero whose sheets are loaded, so that no weapon change stops the game to read one. */
+    private int sheetsOf;
     private long completedAt;
     private OriginalLevel musicLevel;private boolean musicEnding;
     void suspend(){session.save();background=true;session.paused=true;last=0;session.resetInput();}
@@ -152,9 +154,13 @@ public final class OriginalGameView extends View {
             if(bolt.kind==27)f=(bolt.speed>0?skullRight:skullLeft)[((int)(bolt.age*OriginalClock.HZ)/16)&1];
             c.drawBitmap(shots,new Rect(f.x,f.y,f.x+f.width,f.y+f.height),new RectF(bolt.x-f.width/2f,bolt.y-f.height/2f,bolt.x+f.width/2f,bolt.y+f.height/2f),paint);
         }
-        if(combat.swing>0){paint.setColor(0xffeddfad);paint.setStrokeWidth(5);c.drawLine(x+16+facing*28,y+10,x+16+facing*76,y+40,paint);}
-        int frame=HeroFrames.frame(facing,left||right,ground,climbing,up||down,vy,time);
-        if(combat.immunity<=0||((int)(combat.immunity*12))%2==0)tile(c,wizard?mage:warrior,frame,80,HeroFrames.drawLeft(x),HeroFrames.drawTop(y));
+        if(sheetsOf!=(wizard?1:7))try{for(int k=0;k<(wizard?1:4);k++)bitmap("Data/Creatures/"+HeroFrames.sheet(wizard,k,false,false));bitmap("Data/Creatures/"+HeroFrames.sheet(wizard,0,true,false));bitmap("Data/Creatures/"+HeroFrames.sheet(wizard,0,false,true));sheetsOf=wizard?1:7;last=0;}catch(IOException e){session.error=e.getMessage();}
+        int state=session.actorState();
+        if(!(state==4&&session.frames.dead())&&HeroFrames.visible(combat.immunity,time))try{
+            Bitmap sheet=bitmap("Data/Creatures/"+HeroFrames.sheet(wizard,combat.selectedSpell,combat.shield,state==4));int[] f=session.frames.source(wizard,state,facing,combat.selectedSpell);
+            float left0=HeroFrames.drawLeft(x,wizard),top0=HeroFrames.drawTop(y,wizard);paint.setColor(Color.WHITE);
+            c.drawBitmap(sheet,new Rect(f[0],f[1],f[0]+f[2],f[1]+f[3]),new RectF(left0,top0,left0+f[2],top0+f[3]),paint);
+        }catch(IOException e){session.error=e.getMessage();}
         drawLifts(c,true);
         paint.setColor(Color.WHITE); // 0x41f8d0: after every actor and shot
         for(Particles.Particle p:combat.particles.slots){
@@ -200,7 +206,7 @@ public final class OriginalGameView extends View {
             if(explore){button(c,"<",242,330,70,false);button(c,">",322,330,70,false);button(c,"MAPA",402,330,100,false);button(c,wizard?"MAG":"WOJOWNIK",512,330,206,false);}
         }
         if(!completed)completedAt=0;else if(completedAt==0)completedAt=now;else if(now-completedAt>1000000000L){completedAt=now;post(()->{if(session.completed)activity.showEnding(session.totalScore());});}
-        if(combat.health<=0){
+        if(combat.health<=0&&session.frames.dead()){
             if(session.retryState.canRetry()){fill(c,280,120,400,100,0xcc101c2c);txt(c,"UTRATA ŻYCIA",380,165,30,0xfff0e5ce);txt(c,"ZAPASOWE ŻYCIA: "+Math.max(0,session.retryState.lives),392,200,18,0xffe9cd86);button(c,"PONÓW",300,260,160,false);}
             else picture(c,"Data/GameOver.pcx",130);
             button(c,"MENU",500,260,160,false);
@@ -245,6 +251,7 @@ public final class OriginalGameView extends View {
         if(action==MotionEvent.ACTION_DOWN){
             menuTouch=true;
             if(s.completed){activity.showEnding(s.totalScore());return true;}
+            if(s.combat.health<=0&&!s.frames.dead())return true;
             if(s.combat.health<=0){if(b>=260&&b<320){if(a>=300&&a<460){s.retry();last=0;invalidate();}else if(a>=500&&a<660){if(s.retryState.terminalDeath)activity.endRun(s.totalScore());else activity.showHome();}}return true;}
             if(s.overview){s.overview=false;return true;}
             if(s.choosing){int spell=TouchControls.spellAt(a,b);if(spell<0||s.combat.selectSpell(spell))s.choosing=false;return true;}

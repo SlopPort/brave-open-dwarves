@@ -281,8 +281,8 @@ Zależy od F-02.
 - [x] U-09 Pomoc `Help/*.txt` — `0x428ed0`, 4 strony; `MenuTest`, 0.40.4, Huawei 328 PASS i obraz
 - [x] U-10 Zakończenie `HappyEnd` — `HappyEnd`, `0x427b90`, potem tabela wyników; `MenuTest`, 0.40.4, Huawei 328 PASS i obraz
 - [ ] U-11 Zdarzenia i skala czasu ANM — częściowo: FRAME/opcjonalna PAUSE/LOOP odtworzone w sampleNative i podłączone do minotaura oraz pająka (B-13/B-14; PC PASS880000, Huawei136/136, `analysis/TESTS-ANM-NATIVE-TIMING-2026-11-11.md`); ostatnią klatkę non-loop potwierdzono zerowym ogonem EXE (raport C-32); pozostałe animacje, jawne PAUSE/eventy i pełna kolejność wyboru nadal otwarte
-- [ ] U-12 Animacje bohaterów: walka i czary
-- [ ] U-13 Animacje: trafienie i śmierć
+- [x] U-12 Animacje bohaterów: walka i czary — chód, drabina, skok, spadanie, atak czterema broniami, arkusz tarczy; `0x40aff0`, `0x40cdc0`; `HeroFramesTest`, 0.40.6, Huawei 329 PASS i obrazy
+- [x] U-13 Animacje: trafienie i śmierć — trafienie (stan 5) i śmierć 39/59 kroków; mruganie co 2 kroki; `HeroFramesTest`, 0.40.6, Huawei 329 PASS i obrazy
 - [x] U-14 Efekty cząsteczkowe, efekt 254 — `Particles` (300 miejsc, wszystkie typy i wyzwalacze z EXE), `ParticlesTest`, 0.40.1, Huawei 325 PASS i obraz kontrolny
 - [x] U-15 Plusk i wybuchy — plusk `0x40b7b7`, wybuchy `0x413d90`
 - [x] U-16 Ekran wyboru czaru — `0x422600`, wybór dotykiem zatrzymuje świat i kasuje tarczę (`0x417a10`); `HudTest`, Huawei 326 PASS

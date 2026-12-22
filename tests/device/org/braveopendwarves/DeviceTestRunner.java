@@ -60,7 +60,7 @@ public final class DeviceTestRunner extends Instrumentation {
             main(()->{check((Float)get(game,"x")>before[0]+25,"two-finger movement advances hero");check((Boolean)get(game,"fire"),"second pointer holds attack");check((Float)get(get(game,"combat"),"cooldown")>0,"attack fires while moving");});
             pointer(start,MotionEvent.ACTION_POINTER_UP|(1<<MotionEvent.ACTION_POINTER_INDEX_SHIFT),new float[][]{right,attack});pointer(start,MotionEvent.ACTION_UP,new float[][]{right});
             main(()->{check(!(Boolean)get(game,"right")&&!(Boolean)get(game,"fire"),"releasing fingers clears movement and attack");});
-            main(()->{Object combat=get(game,"combat");set(combat,"health",0);game.invalidate();});Thread.sleep(120);tap(380,290);
+            main(()->{Object combat=get(game,"combat");set(combat,"health",0);game.invalidate();});Thread.sleep(1500);tap(380,290);
             main(()->{check((Integer)get(get(game,"combat"),"health")==20,"retry restores health after death");set(game,"paused",true);});
             main(()->{set(game,"x",128f);set(get(game,"combat"),"health",3);call(game,"save");set(game,"x",256f);set(get(game,"combat"),"health",1);call(game,"restore");check(Math.abs((Float)get(game,"x")-128)<.1f,"checkpoint restores position");check((Integer)get(get(game,"combat"),"health")==3,"checkpoint restores health");check((Boolean)get(game,"paused"),"restored game starts paused");});
             main(()->{
@@ -236,6 +236,12 @@ public final class DeviceTestRunner extends Instrumentation {
             Object worker=get(music,"worker");main(()->playMusic.invoke(activity,"Data/Music/happy_end.it"));check(get(music,"worker")==worker,"the same track does not restart");
             main(()->pauseMusic.invoke(music,true));Thread.sleep(400);long held=(Long)frames.invoke(music);Thread.sleep(400);check((Long)frames.invoke(music)==held,"paused music stands still");
             main(()->pauseMusic.invoke(music,false));Thread.sleep(600);check((Long)frames.invoke(music)>held,"music resumes");
+            // Hero pictures: warrior blows with every weapon, the shield sheet and death, stepped by hand on map 1.
+            Object pose=get(game,"session");Method step=pose.getClass().getMethod("step"),loadMap=pose.getClass().getMethod("load",int.class);
+            main(()->{loadMap.invoke(pose,0);set(game,"wizard",false);Object w=get(game,"combat");int[] levels=(int[])get(w,"abilityLevels"),energy=(int[])get(w,"energy");for(int k=0;k<4;k++){levels[k]=3;energy[k]=50;}game.invalidate();});
+            for(int k=0;k<4;k++){final int weapon=k;main(()->{set(get(game,"combat"),"selectedSpell",weapon);set(game,"paused",false);set(game,"fire",true);for(int i=0;i<14;i++)step.invoke(pose);set(game,"fire",false);set(game,"paused",true);game.invalidate();});screenshot("warrior-"+k+".png");main(()->{set(game,"paused",false);for(int i=0;i<60;i++)step.invoke(pose);set(game,"paused",true);});}
+            main(()->{set(get(game,"combat"),"health",0);set(game,"paused",false);for(int i=0;i<30;i++)step.invoke(pose);set(game,"paused",true);game.invalidate();});screenshot("warrior-death.png");
+            main(()->check(get(pose,"error")==null,"hero sheets load on device"));
             Method showEnding=activity.getClass().getDeclaredMethod("showEnding",int.class);showEnding.setAccessible(true);main(()->showEnding.invoke(activity,1234));Thread.sleep(9000);screenshot("ending.png");
             Object menuView=get(activity,"menu");main(()->{check((Integer)get(get(menuView,"ending"),"tick")>300,"the ending runs on device");check(get(menuView,"error")==null,"ending pictures and text load");});
         }catch(Throwable failure){code=Activity.RESULT_CANCELED;report.append("FAIL ").append(failure.toString()).append('\n');StringWriter s=new StringWriter();failure.printStackTrace(new PrintWriter(s));report.append(s);}

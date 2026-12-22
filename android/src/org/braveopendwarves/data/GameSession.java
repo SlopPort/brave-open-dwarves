@@ -136,6 +136,7 @@ public final class GameSession {
             error = null;
             accumulator = 0;
             hitStun = 0;
+            frames = new HeroFrames();
             resetInput();
             ground=false;rise=0;deathSaved=deathProcessed=false;
             combat.resetChapterEnergy(1,wizard);
@@ -209,8 +210,10 @@ public final class GameSession {
         previous.restoreInventory(combat);retryState=previous;wizard=previous.wizard;combat.health=maxHealth();bankedScore=score;
         save();return true;
     }
+    public HeroFrames frames = new HeroFrames();
     private void finishDeath(){
         resetInput();
+        frames.die(wizard);
         if(!deathProcessed){combat.particles.vanish(heroX,heroFeet);retryState.terminalDeath=retryState.lives<=0;retryState.awardScoreLife(totalScore());deathProcessed=true;}
         if(!deathSaved){save();deathSaved=error==null;}
     }
@@ -305,7 +308,8 @@ public final class GameSession {
         time += dt;
         combat.particles.update();
         combat.particles.ambient(level, combat.viewportX, combat.viewportY, combat.viewportWidth, combat.viewportHeight);
-        float startX = heroX;
+        float startX = heroX, startFeet = heroFeet;
+        int attacksBefore = combat.attacks;
         if (combat.health <= 0) { finishDeath(); return; }
         for (LiftWorld.Lift lift : lifts.lifts) lift.heroWidth = heroWidth();
         lifts.view(combat.viewportX, combat.viewportY, combat.viewportWidth, combat.viewportHeight);
@@ -318,6 +322,7 @@ public final class GameSession {
         if(combat.health<=0){finishDeath();return;}
         // 0x40a360: a web (+0x48) skips the state update altogether.
         if (combat.webbed <= 0) act(); else vy = 0;
+        frames.step(wizard, climbing ? heroX != startX || heroFeet != startFeet : (left || right) && (wizard || !fire), combat.attacks != attacksBefore);
         jump = false;
         combat.viewportX = Math.max(0, Math.min(level.width * 64 - 960, left() - 450));
         combat.viewportY = Math.max(0, Math.min(level.height * 64 - 540, top() - 240));
