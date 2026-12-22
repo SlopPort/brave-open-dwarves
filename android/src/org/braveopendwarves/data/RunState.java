@@ -181,7 +181,7 @@ public final class RunState {
         if(bankedScore<0||bankedScore>100000000)throw new IOException("Nieprawidlowy wynik kampanii");
         if(Float.isNaN(doorProgress)||Float.isInfinite(doorProgress)||doorProgress < -1||doorProgress>149)throw new IOException("Nieprawidlowy stan drzwi");
         if(!expectedName.equals(levelName)||!expectedDigest.equals(digest))throw new IOException("Zapis pochodzi z innej mapy lub wersji danych");
-        if(!coordinate(heroX-16,heroFeet-49,level)||heroFeet-49<0||health<(deadAllowed?0:1)||health>20||keys<0||keys>7||treasure<0||treasure>level.items.length||kills<0||kills>combat.foes.size()||(facing!=1&&facing!=-1)||taken.length!=level.items.length||foeX.length!=combat.foes.size())throw new IOException("Nieprawidlowy stan zapisu");
+        if(!coordinate(heroX-16,heroFeet-49,level)||heroFeet-49<0||health<(deadAllowed?0:1)||health>VitalStats.health(wizard?1:7)||keys<0||keys>7||treasure<0||treasure>level.items.length||kills<0||kills>combat.foes.size()||(facing!=1&&facing!=-1)||taken.length!=level.items.length||foeX.length!=combat.foes.size())throw new IOException("Nieprawidlowy stan zapisu");
         if(foeContact!=null){if(foeContact.length!=foeX.length)throw new IOException("Nieprawidlowy licznik flag kontaktu");for(int flag:foeContact)if(flag!=0&&flag!=1)throw new IOException("Nieprawidlowa flaga kontaktu");}
         if(foeAnimation!=null){if(foeAnimation.length!=foeX.length)throw new IOException("Nieprawidlowy licznik animacji");for(int i=0;i<foeAnimation.length;i++)if(!validFoeAnimation(combat.foes.get(i).type,foeAnimation[i]))throw new IOException("Nieprawidlowa animacja przeciwnika");}
         if(foeMotion!=null){

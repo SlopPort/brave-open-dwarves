@@ -871,3 +871,11 @@ Tabela `0x4ae108`: 300 miejsc po 30 bajtów (typ, tryb, klatka, x, y, vx, vy, ż
 - Wrogi pocisk (`0x405197..0x40533c`): pole bohatera 70x75 lub 80x75, nietykalny albo związany bohater jest pomijany i pocisk leci dalej. Pajęczyna zostaje na bohaterze (`0x40b490`); jeśli jej 129 kroków trwa dłużej niż 100 kroków związania, wiąże drugi raz.
 
 PORT: osobny generator losowy dla efektów i brak ich w zapisie; smugi powstają w kroku symulacji, w EXE przy rysowaniu; kolejność względem drugiej warstwy kafelków nie jest odtworzona.
+
+## HUD i panel czarów (0.40.3)
+
+- `*.fnt`: nagłówek 34 bajty, potem 256 znaków po 16 bajtów, 8x16, 1 bit na piksel, najstarszy bit z lewej.
+- `Data/fonts.frm` podaje tylko cyfrę 0; kolejne cyfry leżą w prawo w `Data/Fonts.pcx`. `0x422240` rysuje liczbę bez zer wiodących z odstępem szerokość+1.
+- HUD `0x4219b0`: zdrowie to `f_heart` odsłaniane od dołu, wysokość 43*zdrowie/maksimum; maksimum z `0x49ebd8` (typ 1: 20, typ 7: 25). Co dziesiąta mapa pokazuje `Boss_Panel` i `Boss_Life`.
+- Panel wyboru `0x422600`: 384x285 na środku, 12 ikon 40x40 co 96 i 60 pikseli od (31,109), kursor o (-7,-8) od ikony. Wybór czaru (`0x417a10`) kasuje tarczę.
+- PORT: sakiewka, głowa z numerem mapy i kamienie-klucze stoją wyżej niż w oryginale, bo dolne rogi zajmują przyciski dotykowe. Rozmiar obrazu 960x540 też jest wyborem portu.

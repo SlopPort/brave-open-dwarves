@@ -272,9 +272,9 @@ Zależy od F-02.
 
 - [ ] U-01 Parser `*.fnt`, `fonts.frm`
 - [ ] U-02 Rysowanie oryginalnym fontem
-- [ ] U-03 `PANEL.FRM` i `weapanel.frm`
-- [ ] U-04 HUD: zdrowie i klucze
-- [ ] U-05 HUD: energia i wybrany czar
+- [x] U-03 `PANEL.FRM` i `weapanel.frm` — `Hud`, ramki z `PANEL.FRM` i `weapanel.frm`, 0.40.2; `HudTest`, Huawei 326 PASS
+- [x] U-04 HUD: zdrowie i klucze — `0x4219b0`; kamienie-klucze przesunięte pod kulę czaru (PORT, dolne rogi zajmuje dotyk); zdrowie wojownika 25 z `0x49ebd8`; `HudTest`, Huawei 326 PASS
+- [x] U-05 HUD: energia i wybrany czar — kula żywiołu, ikona i energia; sakiewka i głowa przeniesione na górę (PORT); `HudTest`, Huawei 326 PASS
 - [ ] U-06 Loader TGA
 - [ ] U-07 Menu główne
 - [ ] U-08 Wybór postaci `selectdwarf.tga`
@@ -285,10 +285,10 @@ Zależy od F-02.
 - [ ] U-13 Animacje: trafienie i śmierć
 - [x] U-14 Efekty cząsteczkowe, efekt 254 — `Particles` (300 miejsc, wszystkie typy i wyzwalacze z EXE), `ParticlesTest`, 0.40.1, Huawei 325 PASS i obraz kontrolny
 - [x] U-15 Plusk i wybuchy — plusk `0x40b7b7`, wybuchy `0x413d90`
-- [ ] U-16 Ekran wyboru czaru
-- [ ] U-17 Przezroczysta nakładka sterowania
-- [ ] U-18 Układ przycisków w ustawieniach
-- [ ] U-19 Usunięcie demo `GameView`
+- [x] U-16 Ekran wyboru czaru — `0x422600`, wybór dotykiem zatrzymuje świat i kasuje tarczę (`0x417a10`); `HudTest`, Huawei 326 PASS
+- [x] U-17 Przezroczysta nakładka sterowania — `TouchControls`, obraz świata na pełne 960x540; `HudTest`, Huawei 326 PASS
+- [x] U-18 Układ przycisków w ustawieniach — menu STEROWANIE: rozmiar, widoczność, zamiana stron, 0.40.3; `HudTest`, Huawei 326 PASS
+- [x] U-19 Usunięcie demo `GameView` — klasa i przycisk usunięte; `HudTest`, Huawei 326 PASS
 - [ ] U-20 [RĘCZNIE] Czytelność i dotyk
 - [ ] U-21 Wydanie 0.41
 

@@ -49,7 +49,7 @@ public final class OriginalGameView extends View {
         fireMissiles=new SpriteFrames.Frame[]{frames.get("mis_8"),frames.get("mis_9"),frames.get("mis_6"),frames.get("mis_3"),frames.get("mis_2"),frames.get("mis_1"),frames.get("mis_4"),frames.get("mis_7")};rocks=new SpriteFrames.Frame[]{frames.get("rock_4"),frames.get("rock_3"),frames.get("rock_2"),frames.get("rock_1")};shard=frames.get("l_rock");for(int n=0;n<3;n++){flames[n]=frames.get("fla_"+(n+1)+"r");bigBolts[n]=frames.get("big_bolt"+(n+1));}for(int n=0;n<10;n++)vRocks[n]=frames.get("v_rock"+(10-n));rockFinger=frames.get("rock_finger");for(int n=0;n<4;n++){flameAxeLeft[n]=frames.get("flameaxe"+(n+1)+"_l");flameAxeRight[n]=frames.get("flameaxe"+(n+1)+"_r");}zelmanRight=frames.get("zelman_r");zelmanLeft=frames.get("zelman_l");stars=new SpriteFrames.Frame[]{frames.get("star_1"),frames.get("star_2"),frames.get("star_3"),frames.get("star_4")};
         enemyBoltRight=frames.get("crawler_right");enemyBoltLeft=frames.get("crawler_left");
         bossBoltRight=frames.get("zelman_r");bossBoltLeft=frames.get("zelman_l");
-        boltRight=frames.get("bt_right");boltLeft=frames.get("bt_left");load(0);if(session.level==null)throw new IOException(session.error);
+        boltRight=frames.get("bt_right");boltLeft=frames.get("bt_left");hud=new Hud(this);activity.loadControls(controls);load(0);if(session.level==null)throw new IOException(session.error);
     }
     Bitmap bitmap(String name) throws IOException {
         Bitmap cached=images.get(name);if(cached!=null)return cached;
@@ -76,7 +76,7 @@ public final class OriginalGameView extends View {
     void world(Canvas c){
         OriginalLevel level=session.level;CombatWorld combat=session.combat;ExitDoor door=session.door;boolean overview=session.overview,left=session.left,right=session.right,up=session.up,down=session.down,ground=session.ground,climbing=session.climbing,wizard=session.wizard;float x=session.left(),y=session.top(),vy=session.vy,time=session.time;int facing=session.facing;
         int firstX=overview?0:Math.max(0,(int)camX/64),lastX=overview?level.width:Math.min(level.width,(int)(camX+960)/64+2);
-        int firstY=overview?0:Math.max(0,(int)camY/64),lastY=overview?level.height:Math.min(level.height,(int)(camY+420)/64+2);
+        int firstY=overview?0:Math.max(0,(int)camY/64),lastY=overview?level.height:Math.min(level.height,(int)(camY+540)/64+2);
         for(int r=firstY;r<lastY;r++)for(int col=firstX;col<lastX;col++){
             int[] cell=level.cell(col,r);
             int background=BlinkTiles.background(cell,level.theme,col,r,level.height,(long)Math.floor(session.time*OriginalClock.HZ),blinkRandom.nextInt(2)); // W-10a
@@ -184,41 +184,89 @@ public final class OriginalGameView extends View {
         OriginalLevel level=session.level;CombatWorld combat=session.combat;EnvironmentWorld environment=session.environment;ArrayList<String> levels=session.levels;int selected=session.selected;boolean overview=session.overview,paused=session.paused,completed=session.completed,left=session.left,right=session.right,up=session.up,down=session.down,jump=session.jump,fire=session.fire,wizard=session.wizard;float x=session.left(),y=session.top();String error=session.error;
         scale=Math.min(getWidth()/960f,getHeight()/540f);ox=(getWidth()-960*scale)/2;oy=(getHeight()-540*scale)/2;
         c.drawColor(Color.BLACK);c.save();c.translate(ox,oy);c.scale(scale,scale);fill(c,0,0,960,540,0xff100e17);
-        if(level!=null){c.save();c.clipRect(0,50,960,470);
-            if(overview){float fit=Math.min(960f/(level.width*64),420f/(level.height*64));c.translate((960-level.width*64*fit)/2,50+(420-level.height*64*fit)/2);c.scale(fit,fit);}
-            else{camX=Math.max(0,Math.min(level.width*64-960,x-450));camY=Math.max(0,Math.min(level.height*64-420,y-180));if(combat.shakeTime>0){camX=Math.max(0,Math.min(level.width*64-960,camX+CombatWorld.shakeOffset()));camY=Math.max(0,Math.min(level.height*64-420,camY+CombatWorld.shakeOffset()));}c.translate(-camX,50-camY);}
+        if(level!=null){c.save();c.clipRect(0,0,960,540);
+            if(overview){float fit=Math.min(960f/(level.width*64),540f/(level.height*64));c.translate((960-level.width*64*fit)/2,(540-level.height*64*fit)/2);c.scale(fit,fit);}
+            else{camX=Math.max(0,Math.min(level.width*64-960,x-450));camY=Math.max(0,Math.min(level.height*64-540,y-240));if(combat.shakeTime>0){camX=Math.max(0,Math.min(level.width*64-960,camX+CombatWorld.shakeOffset()));camY=Math.max(0,Math.min(level.height*64-540,camY+CombatWorld.shakeOffset()));}c.translate(-camX,-camY);}
             world(c);c.restore();
         }
-        fill(c,0,0,960,50,0xff101c2c);txt(c,"ORYGINAL: "+levels.get(selected).replace("Data/Levels/", ""),14,32,19,0xffd8e4da);
-        txt(c,"HP "+combat.health+"  KLUCZE "+Integer.bitCount(session.keys)+"/3",360,32,17,0xffe9cd86);
-        if(environment.water)txt(c,"POD WODA",365,66,15,0xff89d9ff);
-        button(c,"<",560,0,48,false);button(c,">",614,0,48,false);button(c,"MAPA",670,0,92,overview);button(c,"PAUZA",770,0,102,paused);button(c,"MENU",880,0,80,false);
-        fill(c,0,470,960,70,0xff101c2c);button(c,"<",12,476,65,left);button(c,">",85,476,65,right);button(c,"GORA",170,476,92,up);button(c,"DOL",270,476,82,down);
-        button(c,wizard?"MAG":"WOJOWNIK",374,476,138,false);button(c,"SKOK",530,476,100,jump);
-        button(c,"ATAK",645,476,110,fire);txt(c,"Pok: "+combat.kills+"  Pkt: "+session.totalScore(),770,488,12,0xffe9cd86);txt(c,"CZAR "+(combat.selectedSpell+1)+"  >",770,507,14,0xffb4dbef);txt(c,"MANA "+combat.energy[0]+" | "+combat.energy[1]+" | "+combat.energy[2]+" | "+combat.energy[3],770,527,12,0xffb4dbef);
-        if(paused){fill(c,200,188,560,115,0xee101c2c);txt(c,error==null?"PAUZA — dotknij PAUZA, aby wrocic":error,220,250,22,0xfff0e5ce);}
-        if(session.lastPassword>=0)txt(c,String.format(java.util.Locale.ROOT,"HASŁO %05d",session.lastPassword),20,90,18,0xfff0e5ce); // W-04 item 34
+        if(overview){txt(c,levels.get(selected).replace("Data/Levels/","")+" — dotknij, aby wrócić",14,32,19,0xffd8e4da);c.restore();postInvalidateOnAnimation();return;}
+        try{hud.draw(c,session);if(session.choosing)hud.drawSpells(c,session);}catch(IOException e){session.error=e.getMessage();}
+        if(!session.choosing&&!paused&&!completed&&combat.health>0)drawControls(c);
+        if(session.lastPassword>=0)txt(c,String.format(java.util.Locale.ROOT,"HASŁO %05d",session.lastPassword),400,60,22,0xfff0e5ce); // W-04 item 34
+        if(paused&&!completed&&combat.health>0){
+            picture(c,"Data/pause.pcx",110);if(error!=null)txt(c,error,200,230,22,0xfff0e5ce);
+            button(c,"GRAJ DALEJ",322,250,150,false);button(c,"MENU",488,250,150,false);
+            if(explore){button(c,"<",242,330,70,false);button(c,">",322,330,70,false);button(c,"MAPA",402,330,100,false);button(c,wizard?"MAG":"WOJOWNIK",512,330,206,false);}
+        }
         if(completed){fill(c,200,188,560,115,0xff101c2c);txt(c,"KONIEC WYPRAWY — PUNKTY: "+session.totalScore(),220,250,22,0xfff0e5ce);}
-        if(combat.health<=0){fill(c,210,155,540,190,0xee101c2c);txt(c,session.retryState.canRetry()?"UTRATA ZYCIA":"KONIEC WYPRAWY",300,215,30,0xfff0e5ce);txt(c,"ZAPASOWE ZYCIA: "+Math.max(0,session.retryState.lives),300,242,18,0xffe9cd86);if(session.retryState.canRetry())button(c,"PONOW",300,260,160,false);button(c,"MENU",500,260,160,false);}
+        if(combat.health<=0){
+            if(session.retryState.canRetry()){fill(c,280,120,400,100,0xcc101c2c);txt(c,"UTRATA ŻYCIA",380,165,30,0xfff0e5ce);txt(c,"ZAPASOWE ŻYCIA: "+Math.max(0,session.retryState.lives),392,200,18,0xffe9cd86);button(c,"PONÓW",300,260,160,false);}
+            else picture(c,"Data/GameOver.pcx",130);
+            button(c,"MENU",500,260,160,false);
+        }
         c.restore();postInvalidateOnAnimation();
     }
     /** W-20: typed developer codes from a hardware keyboard, EXE 0x417c10. */
     @Override public boolean onKeyDown(int keyCode,android.view.KeyEvent event){int ch=event.getUnicodeChar();if(ch>0x1f&&ch<128){session.typeCode((char)ch);invalidate();return true;}return super.onKeyDown(keyCode,event);}
     private final java.util.Random blinkRandom=new java.util.Random();
+    private void picture(Canvas c,String name,float y){try{Bitmap b=bitmap(name);paint.setColor(Color.WHITE);c.drawBitmap(b,(960-b.getWidth())/2,y,paint);}catch(IOException e){session.error=e.getMessage();}}
+    final TouchControls controls=new TouchControls();
+    /** Level switching, the map view and the hero swap; off in a campaign. */
+    boolean explore;
+    private Hud hud;
+    private final Path glyph=new Path();
+    /** Centre of a button on the 960x540 picture; used by device tests. */
+    float[] centre(String name){TouchControls.Button b=TouchControls.Button.valueOf(name);return new float[]{controls.x(b),controls.y(b)};}
+    private void drawControls(Canvas c){
+        GameSession s=session;int alpha=255*controls.opacity()/100;
+        for(TouchControls.Button b:TouchControls.Button.values()){
+            if(b==TouchControls.Button.SPELL)continue; // the original spell bubble is the button
+            boolean held=b==TouchControls.Button.LEFT&&s.left||b==TouchControls.Button.RIGHT&&s.right||b==TouchControls.Button.UP&&s.up||b==TouchControls.Button.DOWN&&s.down||b==TouchControls.Button.JUMP&&s.jumpHeld||b==TouchControls.Button.FIRE&&s.fire;
+            float x=controls.x(b),y=controls.y(b),r=controls.radius(b),g=r*.45f;
+            paint.setColor(alpha/(held?1:2)<<24|(held?0x427d80:0x101c2c));c.drawCircle(x,y,r,paint);
+            paint.setStyle(Paint.Style.STROKE);paint.setStrokeWidth(2);paint.setColor(alpha<<24|0xf3eddb);c.drawCircle(x,y,r,paint);paint.setStyle(Paint.Style.FILL);
+            glyph.reset();
+            switch(b){
+                case LEFT:glyph.moveTo(x-g,y);glyph.lineTo(x+g*.7f,y-g);glyph.lineTo(x+g*.7f,y+g);break;
+                case RIGHT:glyph.moveTo(x+g,y);glyph.lineTo(x-g*.7f,y-g);glyph.lineTo(x-g*.7f,y+g);break;
+                case UP:glyph.moveTo(x,y-g);glyph.lineTo(x-g,y+g*.7f);glyph.lineTo(x+g,y+g*.7f);break;
+                case DOWN:glyph.moveTo(x,y+g);glyph.lineTo(x-g,y-g*.7f);glyph.lineTo(x+g,y-g*.7f);break;
+                case PAUSE:glyph.addRect(x-g,y-g,x-g*.25f,y+g,Path.Direction.CW);glyph.addRect(x+g*.25f,y-g,x+g,y+g,Path.Direction.CW);break;
+                default:
+            }
+            if(glyph.isEmpty()){paint.setTextAlign(Paint.Align.CENTER);txt(c,b==TouchControls.Button.JUMP?"SKOK":"ATAK",x,y+6,(int)(r*.42f),alpha<<24|0xf3eddb);paint.setTextAlign(Paint.Align.LEFT);}
+            else{glyph.close();c.drawPath(glyph,paint);}
+        }
+    }
     @Override public boolean onTouchEvent(MotionEvent event){
         GameSession s=session;int action=event.getActionMasked();float a=(event.getX()-ox)/scale,b=(event.getY()-oy)/scale;
+        boolean press=action==MotionEvent.ACTION_DOWN||action==MotionEvent.ACTION_POINTER_DOWN;
         if(action==MotionEvent.ACTION_DOWN){
-            if(s.combat.health<=0){if(b>=260&&b<320){if(a>=300&&a<460){s.retry();last=0;invalidate();}else if(a>=500&&a<660){if(s.retryState.terminalDeath)activity.endRun(s.totalScore());else activity.showHome();}}return true;}
+            menuTouch=true;
             if(s.completed){activity.endRun(s.totalScore());return true;} // W-18: campaign end goes to the hiscore table
-            if(b<60){s.resetInput();if(a>=880){activity.showHome();return true;}if(a>=770)s.paused=!s.paused;else if(a>=670)s.overview=!s.overview;else if(a>=614&&s.selected+1<s.levels.size())load(s.selected+1);else if(a>=560&&s.selected>0)load(s.selected-1);return true;}
-            if(b>=494&&b<516&&a>=770){s.combat.cycleSpell();return true;}
-            if(b>=470&&a>=374&&a<512){s.wizard=!s.wizard;return true;}
+            if(s.combat.health<=0){if(b>=260&&b<320){if(a>=300&&a<460){s.retry();last=0;invalidate();}else if(a>=500&&a<660){if(s.retryState.terminalDeath)activity.endRun(s.totalScore());else activity.showHome();}}return true;}
+            if(s.overview){s.overview=false;return true;}
+            if(s.choosing){int spell=TouchControls.spellAt(a,b);if(spell<0||s.combat.selectSpell(spell))s.choosing=false;return true;}
+            if(s.paused){
+                if(b>=250&&b<310){if(a>=322&&a<472){s.paused=false;last=0;}else if(a>=488&&a<638)activity.showHome();}
+                else if(explore&&b>=330&&b<390){if(a>=242&&a<312&&s.selected>0)load(s.selected-1);else if(a>=322&&a<392&&s.selected+1<s.levels.size())load(s.selected+1);else if(a>=402&&a<502){s.overview=true;s.paused=false;}else if(a>=512&&a<718){s.wizard=!s.wizard;s.combat.health=Math.min(s.combat.health,s.maxHealth());}}
+                return true;
+            }
+            menuTouch=false;
+        }
+        if(menuTouch)return true; // the finger that worked a menu does not steer the hero
+        if(press){
+            TouchControls.Button hit=controls.at((event.getX(event.getActionIndex())-ox)/scale,(event.getY(event.getActionIndex())-oy)/scale);
+            if(hit==TouchControls.Button.PAUSE||hit==TouchControls.Button.SPELL){s.resetInput();if(hit==TouchControls.Button.PAUSE)s.paused=true;else s.choosing=true;menuTouch=true;return true;}
+            if(hit==TouchControls.Button.JUMP)s.jump=true;
         }
         s.left=s.right=s.up=s.down=s.fire=s.jumpHeld=false;
         if(action!=MotionEvent.ACTION_CANCEL)for(int i=0;i<event.getPointerCount();i++){
             if((action==MotionEvent.ACTION_UP||action==MotionEvent.ACTION_POINTER_UP)&&i==event.getActionIndex())continue;
-            a=(event.getX(i)-ox)/scale;b=(event.getY(i)-oy)/scale;
-            if(b>=470){if(a<80)s.left=true;else if(a<160)s.right=true;else if(a<265)s.up=true;else if(a<360)s.down=true;else if(a>=645&&a<755)s.fire=true;else if(a>=530&&a<630&&true){s.jumpHeld=true;if((action==MotionEvent.ACTION_DOWN||action==MotionEvent.ACTION_POINTER_DOWN)&&i==event.getActionIndex())s.jump=true;}}
-        }return true;
+            TouchControls.Button hit=controls.at((event.getX(i)-ox)/scale,(event.getY(i)-oy)/scale);if(hit==null)continue;
+            switch(hit){case LEFT:s.left=true;break;case RIGHT:s.right=true;break;case UP:s.up=true;break;case DOWN:s.down=true;break;case FIRE:s.fire=true;break;case JUMP:s.jumpHeld=true;break;default:}
+        }
+        return true;
     }
+    private boolean menuTouch;
 }

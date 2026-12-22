@@ -413,7 +413,9 @@ public final class CombatWorld {
     private static final int[] SPELL_COST={1,2,2,1,5,3,5,5,7,3,7,7};
     /** Unlock rule from 0x417768: channel level must reach tier+1. */
     public boolean spellUnlocked(int id){return spellImplemented(id)&&abilityLevels[id%4]>=id/4+1;}
-    public void cycleSpell(){for(int step=1;step<=SPELL_COUNT;step++){int next=(selectedSpell+step)%SPELL_COUNT;if(spellUnlocked(next)){selectedSpell=next;return;}}}
+    /** 0x417a10: any choice ends the shield. */
+    public boolean selectSpell(int id){if(!spellUnlocked(id))return false;selectedSpell=id;shield=false;return true;}
+    public void cycleSpell(){for(int step=1;step<=SPELL_COUNT;step++){int next=(selectedSpell+step)%SPELL_COUNT;if(spellUnlocked(next)){selectSpell(next);return;}}}
 
     public float energyClock;
     public void regenerateEnergy(float dt,boolean wizard){
@@ -443,7 +445,7 @@ public final class CombatWorld {
     public static int shakeOffset(){return (randomBelow(6)-3)*2;}
     /** EXE4b0d74: item20, remaining global ticks; dead actors still update. */
     public float foeFreezeTicks;
-    public float viewportX,viewportY,viewportWidth=960,viewportHeight=420;
+    public float viewportX,viewportY,viewportWidth=960,viewportHeight=540;
     private final OriginalLevel level;
     private LiftWorld lifts;
     public void setLifts(LiftWorld world){lifts=world;}

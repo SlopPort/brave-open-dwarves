@@ -15,7 +15,7 @@ public final class FuzzTest {
         check(s.error == null, where + " error " + s.error);
         check(!Float.isNaN(s.left()) && !Float.isInfinite(s.left()) && !Float.isNaN(s.top()) && !Float.isInfinite(s.top()) && !Float.isNaN(s.vy), where + " non-finite position");
         check(s.left() >= 0 && s.left() <= s.level.width * 64 - 32 && s.top() >= 0 && s.top() <= s.level.height * 64 - 50, where + " outside map " + s.left() + "," + s.top());
-        check(s.combat.health <= 20, where + " health above maximum " + s.combat.health);
+        check(s.combat.health <= s.maxHealth(), where + " health above maximum " + s.combat.health);
         for (int e : s.combat.energy) check(e >= 0, where + " negative energy");
         check(s.combat.bolts.size() <= CombatWorld.MAX_SAVED_BOLTS, where + " too many bolts " + s.combat.bolts.size());
         check(CombatWorld.validTimers(s.combat.saveTimers()), where + " invalid attack timers");
@@ -33,7 +33,7 @@ public final class FuzzTest {
         s.fire = r.nextBoolean();
         s.jumpHeld = r.nextBoolean();
         s.jump = s.jumpHeld;
-        if (r.nextInt(8) == 0) s.wizard = !s.wizard;
+        if (r.nextInt(8) == 0) { s.wizard = !s.wizard; s.combat.health = Math.min(s.combat.health, s.maxHealth()); }
         if (r.nextInt(6) == 0) s.combat.cycleSpell();
         if (r.nextInt(3) == 0) { Arrays.fill(s.combat.abilityLevels, 3); Arrays.fill(s.combat.energy, 100); s.combat.selectedSpell = r.nextInt(12); s.combat.cooldown = 0; s.fire = true; }
         if (r.nextInt(30) == 0) { int channel = r.nextInt(4); s.combat.abilityLevels[channel] = Math.max(s.combat.abilityLevels[channel], 1 + r.nextInt(3)); s.combat.energy[r.nextInt(4)] = 100; }

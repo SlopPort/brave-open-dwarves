@@ -15,7 +15,6 @@ import java.util.*;
 import org.braveopendwarves.data.*;
 
 public final class MainActivity extends Activity {
-    private GameView game;
     private OriginalGameView original;
     private AnimationPreviewView preview;
     private GogArchive archive;
@@ -36,7 +35,7 @@ public final class MainActivity extends Activity {
     private void button(LinearLayout parent,String text,View.OnClickListener click){Button b=new Button(this);b.setText(text);b.setOnClickListener(click);parent.addView(b,new LinearLayout.LayoutParams(-1,-2));}
     void showHome(){
         if(preview!=null){preview.suspend();preview=null;}
-        if(original!=null){original.suspend();original=null;}if(game!=null){game.suspend();game=null;}
+        if(original!=null){original.suspend();original=null;}
         ScrollView scroll=new ScrollView(this);scroll.setBackgroundColor(0xff111e2e);
         LinearLayout root=new LinearLayout(this);root.setOrientation(1);root.setPadding(30,12,30,12);scroll.addView(root);
         String version="";try{version=getPackageManager().getPackageInfo(getPackageName(),0).versionName;}catch(Exception ignored){}
@@ -53,12 +52,12 @@ public final class MainActivity extends Activity {
             button(root,"WCZYTAJ ORYGINALNE HASŁO",v->openNativePassword());
             button(root,"TABELA WYNIKÓW",v->showHiscores(-1));
             button(root,"DŹWIĘK",v->showSoundSettings());
-            button(root,"EKSPLORUJ ORYGINALNE POZIOMY",v->{try{original=new OriginalGameView(this,archive);setContentView(original);}catch(IOException e){showError(e.getMessage());}});
+            button(root,"STEROWANIE",v->showControlSettings());
+            button(root,"EKSPLORUJ ORYGINALNE POZIOMY",v->{try{original=new OriginalGameView(this,archive);original.explore=true;setContentView(original);}catch(IOException e){showError(e.getMessage());}});
             button(root,"PRZEGLĄDAJ ORYGINALNE GRAFIKI",v->browseImages());
             button(root,"PRZEGLĄDAJ ORYGINALNE ANIMACJE",v->browseAnimations());
         }
-        button(root,"URUCHOM DEMO 0.1 (WŁASNA MAPA)",v->{game=new GameView(this);setContentView(game);});
-        root.addView(label("Etap: oryginalne mapy i eksperymentalna walka z pięcioma typami przeciwników. Pełna logika oryginału jest w budowie.",14));
+        root.addView(label("Etap: oryginalne mapy i walka, dźwięk i muzyka odtworzone z gry. Prace trwają.",14));
         setContentView(scroll);music(MusicRules.MENU);
     }
     private MusicPlayer musicPlayer;
@@ -74,6 +73,23 @@ public final class MainActivity extends Activity {
             @Override public void onStartTrackingTouch(SeekBar b){}
             @Override public void onStopTrackingTouch(SeekBar b){changed.run();}
         });
+    }
+    /** U-18: size, visibility and side of the touch buttons. */
+    void loadControls(TouchControls controls){android.content.SharedPreferences p=getSharedPreferences("controls",MODE_PRIVATE);controls.set(p.getInt("size",100),p.getInt("opacity",45),p.getBoolean("mirrored",false));}
+    private void showControlSettings(){
+        final TouchControls now=new TouchControls();loadControls(now);
+        LinearLayout box=new LinearLayout(this);box.setOrientation(1);box.setBackgroundColor(0xff111e2e);
+        final TextView sizeText=label("",17),opacityText=label("",17);final SeekBar size=new SeekBar(this),opacity=new SeekBar(this);final CheckBox swap=new CheckBox(this);
+        size.setMax(60);size.setProgress(now.size()-70);opacity.setMax(90);opacity.setProgress(now.opacity()-10);swap.setText("Zamień strony");swap.setTextColor(0xffe1e9e6);swap.setTextSize(17);swap.setChecked(now.mirrored());
+        final Runnable store=()->{now.set(size.getProgress()+70,opacity.getProgress()+10,swap.isChecked());sizeText.setText("Rozmiar: "+now.size()+"%");opacityText.setText("Widoczność: "+now.opacity()+"%");getSharedPreferences("controls",MODE_PRIVATE).edit().putInt("size",now.size()).putInt("opacity",now.opacity()).putBoolean("mirrored",now.mirrored()).apply();};
+        SeekBar.OnSeekBarChangeListener change=new SeekBar.OnSeekBarChangeListener(){
+            @Override public void onProgressChanged(SeekBar b,int value,boolean user){store.run();}
+            @Override public void onStartTrackingTouch(SeekBar b){}
+            @Override public void onStopTrackingTouch(SeekBar b){}
+        };
+        size.setOnSeekBarChangeListener(change);opacity.setOnSeekBarChangeListener(change);swap.setOnCheckedChangeListener((b,on)->store.run());store.run();
+        for(android.view.View v:new android.view.View[]{sizeText,size,opacityText,opacity,swap}){v.setPadding(40,14,40,14);box.addView(v);}
+        new AlertDialog.Builder(this).setTitle("Sterowanie").setView(box).setPositiveButton("OK",null).show();
     }
     private void showSoundSettings(){
         LinearLayout box=new LinearLayout(this);box.setOrientation(1);box.setBackgroundColor(0xff111e2e);
@@ -215,10 +231,10 @@ public final class MainActivity extends Activity {
         if(sounds!=null&&id!=0&&loadedSounds.contains(id)&&soundLimiter.start(sound,android.os.SystemClock.uptimeMillis()))sounds.play(id,effectVolume,effectVolume,1,0,1);
     }
     void playPickup(boolean key){play(key?Sound.KEY:Sound.GEM);}
-    @Override protected void onPause(){super.onPause();if(musicPlayer!=null)musicPlayer.setPaused(true);if(game!=null)game.suspend();if(original!=null)original.suspend();if(preview!=null)preview.suspend();}
+    @Override protected void onPause(){super.onPause();if(musicPlayer!=null)musicPlayer.setPaused(true);if(original!=null)original.suspend();if(preview!=null)preview.suspend();}
     @Override public void onWindowFocusChanged(boolean focus){super.onWindowFocusChanged(focus);if(focus)getWindow().getDecorView().setSystemUiVisibility(4102);}
-    @Override protected void onResume(){super.onResume();if(musicPlayer!=null)musicPlayer.setPaused(false);getWindow().getDecorView().setSystemUiVisibility(4102);if(game!=null)game.resume();if(original!=null)original.resume();if(preview!=null)preview.resume();}
-    @Override public void onBackPressed(){if(original!=null||preview!=null||game!=null){showHome();}else super.onBackPressed();}
+    @Override protected void onResume(){super.onResume();if(musicPlayer!=null)musicPlayer.setPaused(false);getWindow().getDecorView().setSystemUiVisibility(4102);if(original!=null)original.resume();if(preview!=null)preview.resume();}
+    @Override public void onBackPressed(){if(original!=null||preview!=null){showHome();}else super.onBackPressed();}
     @Override protected void onDestroy(){if(musicPlayer!=null)musicPlayer.stop();if(sounds!=null)sounds.release();if(archive!=null)try{archive.close();}catch(IOException ignored){}super.onDestroy();}
 }
 

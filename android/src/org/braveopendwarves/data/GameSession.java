@@ -54,6 +54,8 @@ public final class GameSession {
     public ExitDoor door;
     public EnvironmentWorld environment;
     public int selected, keys, treasure, facing = 1, bankedScore;
+    /** EXE 0x4b0464 == 1: the weapon panel is open and the world stands still. */
+    public boolean choosing;
     public boolean wizard = true, ground, paused, overview, completed;
     public boolean left, right, up, down, jump, fire, climbing;
     /** F-02: hero centre x and feet y, the EXE actor coordinates +0x10/+0x14 (feet = top + 49 in the port box). */
@@ -77,6 +79,8 @@ public final class GameSession {
     /** Top-left of the port hero box, for callers not yet moved to F-02 coordinates (F-03, F-04). */
     /** F-24: EXE actor state +0x24 dispatched by 0x40a360: 0 ground 0x40a5d0, 1 rise 0x40aa00, 2 ladder 0x40ab50, 3 fall 0x40adf0, 4 dead, 5 hit 0x40b620. Derived from the port fields. */
     public int actorState() { return combat.health <= 0 ? 4 : hitStun > 0 ? 5 : climbing ? 2 : rise > 0 ? 1 : ground ? 0 : 3; }
+    /** 0x49ebd8 types 1 and 7. */
+    public int maxHealth() { return VitalStats.health(wizard ? 1 : 7); }
     public int heroWidth() { return wizard ? HERO_WIDTH : SECOND_HERO_WIDTH; }
     public float left() { return heroX - 16; }
     public float top() { return heroFeet - 49; }
@@ -116,6 +120,7 @@ public final class GameSession {
             }
             lifts = new LiftWorld(next);if (levelType.lifts == 0) lifts.lifts.clear(); // W-13: 0x414750
             combat.setLifts(lifts);
+            combat.health = maxHealth();
             selected = index;
             bankedScore = 0;
             completed = false;
@@ -182,14 +187,14 @@ public final class GameSession {
     public void startCampaign(boolean asWizard)throws IOException{
         int index=levels.indexOf("Data/Levels/Level0001.dat");if(index<0)throw new IOException("Brak poziomu 1");
         wizard=asWizard;load(index);if(error!=null)throw new IOException(error);
-        wizard=asWizard;combat.selectedSpell=wizard?0:1;retryState=RetryState.capture(combat,wizard,3);
+        wizard=asWizard;combat.health=maxHealth();combat.selectedSpell=wizard?0:1;retryState=RetryState.capture(combat,wizard,3);
         bankedScore=0;paused=false;resetInput();save();
     }
     public void startFromPassword(NativePasswordSlots.Slot slot)throws IOException{
         if(slot==null)throw new IOException("Nie znaleziono hasla w wybranym pliku");
         int index=slot.levelIndex(levels); // Validate before changing the current session.
         load(index);if(error!=null)throw new IOException(error);
-        wizard=slot.wizard;
+        wizard=slot.wizard;combat.health=maxHealth();
         for(int channel=0;channel<4;channel++){combat.energy[channel]=slot.energy(channel);combat.abilityLevels[channel]=slot.ability(channel);}
         combat.selectedSpell=wizard?0:1;
         retryState=RetryState.capture(combat,wizard,slot.lives);
@@ -201,7 +206,7 @@ public final class GameSession {
         if(combat==null||combat.health>0||retryState==null||!retryState.canRetry())return false;
         RetryState previous=retryState;int score=totalScore();int index=selected;
         load(index);if(error!=null)return false;
-        previous.restoreInventory(combat);retryState=previous;wizard=previous.wizard;bankedScore=score;
+        previous.restoreInventory(combat);retryState=previous;wizard=previous.wizard;combat.health=maxHealth();bankedScore=score;
         save();return true;
     }
     private void finishDeath(){
@@ -295,8 +300,8 @@ public final class GameSession {
     /** Runs one fixed simulation step. */
     public void step() {
         float dt = STEP;
-        if (paused && level != null) combat.particles.update(); // 0x415510: a paused game still moves its particles
-        if (paused || overview || completed || level == null) return;
+        if ((paused || choosing) && level != null) combat.particles.update(); // 0x415510: a paused game still moves its particles
+        if (paused || choosing || overview || completed || level == null) return;
         time += dt;
         combat.particles.update();
         combat.particles.ambient(level, combat.viewportX, combat.viewportY, combat.viewportWidth, combat.viewportHeight);
@@ -315,7 +320,7 @@ public final class GameSession {
         if (combat.webbed <= 0) act(); else vy = 0;
         jump = false;
         combat.viewportX = Math.max(0, Math.min(level.width * 64 - 960, left() - 450));
-        combat.viewportY = Math.max(0, Math.min(level.height * 64 - 420, top() - 180));
+        combat.viewportY = Math.max(0, Math.min(level.height * 64 - 540, top() - 240));
         combat.viewportWidth = 960;
         if (combat.shield) {
             if (wizard) combat.particles.aura(heroX, heroFeet); else combat.particles.waterShield(heroX, heroFeet, facing, heroX - startX);
@@ -503,7 +508,7 @@ public final class GameSession {
             if(ItemRules.freezeTicks(item.type)>0)combat.foeFreezeTicks=ItemRules.freezeTicks(item.type);
             combat.collectPowerOrb(item.type);
             combat.replenishEnergy(item.type);
-            combat.health = Math.min(20, combat.health + ItemRules.healing(item.type));
+            combat.health = Math.min(maxHealth(), combat.health + ItemRules.healing(item.type));
             if (ItemRules.healing(item.type) > 0) environment.remainder = 0;
             if (ItemRules.protectionTicks(item.type) > 0) combat.immunity = Math.max(combat.immunity, OriginalClock.seconds(ItemRules.protectionTicks(item.type)));
             if (Sound.item(item.type) != null) host.sound(Sound.item(item.type));
