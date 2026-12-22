@@ -1,34 +1,101 @@
-# Brave Dwarves 2: plan
+# Brave Dwarves 2: plan do wydania 1.0
 
-Stan na 2026-12-22. Druga część to inna gra na tym samym formacie archiwum: krainy z ekranów, sklep, bronie i stwory opisane w plikach tekstowych.
+Stan na 2026-12-22. Inna gra na tym samym formacie archiwum: 12 krain złożonych z 1363 ekranów (Gold), sklep, mapa świata, 24 opisy postaci i stworów, 33 pliki broni.
+
+## Zasady pracy
+
+1. Zadania idą po kolei. Każde kończy się testem i commitem z numerem zadania.
+2. Najpierw dowód z danych albo programu, potem kod. Zgadywanie oznaczamy jako PORT, a rzeczy bez dowodu jako nierozstrzygnięte.
+3. Plików gry, obrazów z niej i zdekompilowanego kodu nie publikujemy. Gracz używa własnego pliku danych.
+4. Brave Dwarves 1 musi działać cały czas: jej testy przechodzą przy każdej zmianie.
+5. [RĘCZNIE] oznacza grę albo decyzję człowieka. Automat takich punktów nie odhacza.
 
 ## Etap 1: dane
 
-- [x] T-01 Wydobyć `BD2.dat` z instalatora bez uruchamiania go
-- [x] T-02 Czytnik archiwum i ekranów, test na wszystkich ekranach (`Bd2RoomTest`)
-- [ ] T-03 Grafiki BMP i JPEG z maską
-- [ ] T-04 Pliki `.ini` i `.anm`: elementy, stwory, bronie, przedmioty
-- [ ] T-05 Znaczenie nieustalonych pól ekranu
+- [x] T-01 `BD2.dat` wydobyty z instalatora bez uruchamiania go
+- [x] T-02 Czytnik archiwum i ekranów, test na obu wydaniach (`Bd2RoomTest`)
+- [ ] T-03 Obrazy: BMP 8 i 24 bity, JPEG pod nazwą `.bmp`, maska z pliku z końcówką `a`
+- [ ] T-04 Czytnik `.ini` i `.anm`: powierzchnie, klatki, czasy, zdarzenia, skoki `GOTO`
+- [ ] T-05 453 elementy: grupa, kolejność rysowania, przeszkoda, woda, drabina, wrogość, ukryty klejnot
+- [ ] T-06 Przedmioty, bronie, zdrowie stworów, sklep i mapa świata z plików tekstowych
+- [ ] T-07 Nieustalone pola ekranu: światła, stwory, dźwięki, rekordy końcowe, bit `0x100`
+- [ ] T-08 Układ krain: kierunek osi, ekran startowy, połączenia, pliki `.txt` przy ekranach
+- [ ] T-09 Różnice wydania polskiego i Gold; ustalić, które obsługujemy
 
-## Etap 2: podgląd na telefonie
+## Etap 2: skąd wziąć zasady
 
-- [ ] T-06 Import `BD2.dat` obok `Gnomes.dat`
-- [ ] T-07 Rysowanie ekranów, światła i przechodzenie między nimi
+Program jest spakowany, więc to decyduje o dokładności portu.
 
-## Etap 3: gra
+- [ ] T-10 Ustalić, czym spakowano program i co da się odczytać bez uruchamiania
+- [ ] T-11 [RĘCZNIE] Decyzja: czy właściciel chce pracy z rozpakowanym programem, czy tylko pomiarów z działającej gry
+- [ ] T-12 Porównanie z „Back for Treasures”: które zasady i formaty są wspólne
+- [ ] T-13 [RĘCZNIE] Nagrania z oryginału: chodzenie, skok, spadanie, schody, broń, obrażenia
+- [ ] T-14 Pomiary z nagrań zapisane jako tabela z dokładnością; każda wartość oznaczona źródłem
 
-- [ ] T-08 Bohater: chodzenie, skok, schody, drabiny, kolizje
-- [ ] T-09 Przedmioty, klucze, punkty, sklep
-- [ ] T-10 Bronie i stwory
-- [ ] T-11 Bossowie, przejścia między krainami, zapis
-- [ ] T-12 Muzyka MO3 i dźwięki OGG
+## Etap 3: podgląd na telefonie
+
+- [ ] T-15 Import `BD2.dat` i wybór gry (wspólne z X-10..X-12)
+- [ ] T-16 Rysowanie ekranu 800x600: tło, elementy, przedmioty, stwory
+- [ ] T-17 Światła i oświetlenie ekranu
+- [ ] T-18 Przechodzenie między ekranami i wczytywanie sąsiadów bez przycięć
+- [ ] T-19 Pamięć: limit grafik wczytanych naraz, pomiar na Huawei
+
+## Etap 4: bohater i świat
+
+- [ ] T-20 Kolizje z elementów i ich masek, w tym schody i skosy
+- [ ] T-21 Chodzenie, skok, spadanie, drabiny, woda
+- [ ] T-22 Obaj krasnale i ich animacje
+- [ ] T-23 Monety, klejnoty, butelki, skrzynie, worki, klucze i strzałki
+- [ ] T-24 Teleporty, windy z punktami trasy, kopanie i ukryte przedmioty
+- [ ] T-25 Sklep, ceny, pierścienie i automat do gry (tylko pieniądze z gry)
+- [ ] T-26 Mapa świata i przejścia między 12 krainami
+
+## Etap 5: walka
+
+- [ ] T-27 Rodzaje ruchu pocisków: prosty, balistyczny, śledzący, toczący, burza, wokół postaci i pozostałe
+- [ ] T-28 Wszystkie 33 pliki broni: siła, zasięg, prędkość, przeładowanie, efekty
+- [ ] T-29 Stwory chodzące, latające i pływające; zachowanie każdego typu
+- [ ] T-30 Bossowie: Golem, Golem2, Gribarus, Knight
+- [ ] T-31 Efekty trafień, cząsteczki, dźwięki
+
+## Etap 6: dźwięk i ekrany
+
+- [ ] T-32 Odtwarzacz MO3 (wspólny z X-29)
+- [ ] T-33 Dźwięki OGG i odgłosy otoczenia z ekranów
+- [ ] T-34 Menu, 14 epizodów z ustawień gry, pomoc, wyniki, napisy końcowe
+- [ ] T-35 Panel gry, wybór broni, podgląd mapy
+- [ ] T-36 Zapis odporny na przerwanie, wznowienie po ubiciu aplikacji
+- [ ] T-37 Bez rejestracji, reklam i łączenia z siecią
+
+## Etap 7: jakość
+
+- [ ] T-38 Automat sprawdza, że z ekranu startowego da się dojść do końca każdej krainy
+- [ ] T-39 Dotyk dla skoku, broni i sklepu; pad i klawiatura
+- [ ] T-40 Język polski i angielski interfejsu portu
+- [ ] T-41 60 kl./s na Huawei na najbogatszych ekranach
+- [ ] T-42 Dwie godziny automatycznej gry bez błędu i wzrostu pamięci
+- [ ] T-43 Emulatory Androida 5 i 15, uszkodzone pliki, brak miejsca, przerwany import
+
+## Etap 8: wydanie
+
+- [ ] T-44 Pierwsza wersja testowa: jedna kraina od początku do końca
+- [ ] T-45 [RĘCZNIE] Ocena fizyki i walki obok oryginału; poprawki
+- [ ] T-46 Druga wersja testowa: wszystkie krainy
+- [ ] T-47 [RĘCZNIE] Przejście wszystkich krain i 4 bossów
+- [ ] T-48 [RĘCZNIE] Dotyk, muzyka, sklep
+- [ ] T-49 Poprawki zgłoszeń z T-45..T-48
+- [ ] T-50 README, lista różnic, historia zmian i przegląd zgodności
+- [ ] T-51 [RĘCZNIE] Decyzja o wydaniu
+- [ ] T-52 Podpisane APK, suma kontrolna i wydanie z pełną obsługą tej gry
+
+## Gotowe, gdy
+
+- człowiek przeszedł grę od początku do napisów końcowych,
+- zasady dobrane z pomiarów, a nie z programu, są opisane jako przybliżone,
+- część pierwsza i „Back for Treasures” działają tak jak wcześniej.
 
 ## Ryzyka
 
-- Program dwójki jest spakowany, więc jego kodu nie widać tak jak w części pierwszej. Bez niego fizykę trzeba dobierać przez porównanie z działającą grą.
-- MO3 to inny format muzyki niż IT i wymaga osobnego odtwarzacza.
-- Instalator `.exe` nie jest wygodny na telefonie: gracz musi najpierw zainstalować grę na komputerze i skopiować `BD2.dat`.
-
-## Back for Treasures
-
-Osobna gra na silniku zbliżonym do części pierwszej: 50 map w tym samym formacie i niespakowany program. Port byłby łatwiejszy niż dwójki.
+- Bez kodu programu ruch, walka i zachowanie stworów będą przybliżone.
+- Gracz musi zainstalować grę na komputerze i skopiować `BD2.dat` na telefon.
+- Dużo grafik: słabsze telefony mogą wymagać mniejszej liczby obrazów w pamięci.

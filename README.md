@@ -76,6 +76,10 @@ Nie przerywaj testu na telefonie, bo dopiero na końcu przywraca on zapis gry.
 
 Pierwsze budowanie tworzy klucz podpisu w `build`. Możesz przenieść go poza projekt i wpisać jego ścieżkę do pliku `keystore.local`. Zrób kopię klucza: bez niego nie wydasz aktualizacji.
 
+## Następne gry
+
+Plany obsługi kolejnych części: [Back for Treasures](TODO-TREASURES.md) i [Brave Dwarves 2](TODO-BD2.md). Żadna z nich jeszcze nie działa w aplikacji.
+
 ## Pochodzenie i licencja
 
 Nowy kod jest na licencji [MIT](LICENSE). Licencja nie obejmuje Brave Dwarves ani jej zasobów.
