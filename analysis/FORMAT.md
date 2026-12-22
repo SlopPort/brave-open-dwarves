@@ -879,3 +879,12 @@ PORT: osobny generator losowy dla efektów i brak ich w zapisie; smugi powstają
 - HUD `0x4219b0`: zdrowie to `f_heart` odsłaniane od dołu, wysokość 43*zdrowie/maksimum; maksimum z `0x49ebd8` (typ 1: 20, typ 7: 25). Co dziesiąta mapa pokazuje `Boss_Panel` i `Boss_Life`.
 - Panel wyboru `0x422600`: 384x285 na środku, 12 ikon 40x40 co 96 i 60 pikseli od (31,109), kursor o (-7,-8) od ikony. Wybór czaru (`0x417a10`) kasuje tarczę.
 - PORT: sakiewka, głowa z numerem mapy i kamienie-klucze stoją wyżej niż w oryginale, bo dolne rogi zajmują przyciski dotykowe. Rozmiar obrazu 960x540 też jest wyborem portu.
+
+## Menu, pomoc, wyniki i zakończenie (0.40.4)
+
+- Wszystkie ekrany mają 640x480 i stoją na środku. TGA (`0x4107b0`): 16 bitów 555 po 18 bajtach nagłówka, od dolnego wiersza.
+- Menu `0x42f090`: krasnale w (110,221) i (286,226), napisy w (200,90), podświetlony wiersz to pas 250x50 z `menuitem.pcx`. Wybór postaci: napis (180,55), poświaty (85,190) i (350,200).
+- Tekst TrueType (`0x446310`): y to linia bazowa, następny wiersz niżej o rozmiar+2. Fonty `VIKINGN.TTF` i `AVGARDM.TTF` leżą w archiwum gracza. Znacznik `<0xRRGGBB>` zmienia kolor.
+- Fonty `*.fnt` (`0x43ee40`): wiersz 16 + dodatek z `0x43edf0`; proporcjonalne mierzą szerokość znaku (`0x43eb60`).
+- Zakończenie `0x427b90`: co 50 kroków nowy krasnal (30 miejsc sortowanych po y), krok 8 px co 4–8 kroków, co 16 kroków 60 iskier, tekst w górę 1 px co 12 kroków w pasie y 20–250.
+- PORT: tempo zakończenia przyjęto jak w grze (75 kroków/s); przycisk „Graj dalej”, dotyk i okno wpisywania imienia nie pochodzą z EXE. Po zapisaniu wyniku zakończona wyprawa jest usuwana.

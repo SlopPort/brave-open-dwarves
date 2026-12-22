@@ -17,6 +17,9 @@ import org.braveopendwarves.data.*;
 public final class MainActivity extends Activity {
     private OriginalGameView original;
     private AnimationPreviewView preview;
+    private MenuView menu;
+    private boolean titleShown,stopped;
+    boolean paused(){return stopped;}
     private GogArchive archive;
     private SoundPool sounds;
     private final Set<Integer> loadedSounds=new HashSet<Integer>();
@@ -33,9 +36,19 @@ public final class MainActivity extends Activity {
     }
     private TextView label(String text,int size){TextView t=new TextView(this);t.setText(text);t.setTextSize(size);t.setTextColor(0xffe1e9e6);t.setPadding(12,7,12,7);return t;}
     private void button(LinearLayout parent,String text,View.OnClickListener click){Button b=new Button(this);b.setText(text);b.setOnClickListener(click);parent.addView(b,new LinearLayout.LayoutParams(-1,-2));}
+    private void leaveGame(){if(preview!=null){preview.suspend();preview=null;}if(original!=null){original.suspend();original=null;}}
+    private File runFile(){return new File(getFilesDir(),"run.bod");}
+    /** The original menu; without the player's archive only the import page can be shown. */
     void showHome(){
-        if(preview!=null){preview.suspend();preview=null;}
-        if(original!=null){original.suspend();original=null;}
+        if(archive==null){showOptions();return;}
+        leaveGame();menu=new MenuView(this,archive,titleShown?MenuView.Screen.MENU:MenuView.Screen.TITLE,RunState.exists(runFile()));titleShown=true;setContentView(menu);music(MusicRules.MENU);
+    }
+    void continueRun(){
+        try{OriginalGameView restored=new OriginalGameView(this,archive);restored.restore();original=restored;menu=null;setContentView(original);}catch(IOException e){showError(e.getMessage());}
+    }
+    /** PORT: everything the original menu has no line for. */
+    void showOptions(){
+        leaveGame();menu=null;
         ScrollView scroll=new ScrollView(this);scroll.setBackgroundColor(0xff111e2e);
         LinearLayout root=new LinearLayout(this);root.setOrientation(1);root.setPadding(30,12,30,12);scroll.addView(root);
         String version="";try{version=getPackageManager().getPackageInfo(getPackageName(),0).versionName;}catch(Exception ignored){}
@@ -44,13 +57,7 @@ public final class MainActivity extends Activity {
         root.addView(label("Pliki gry są przechowywane osobno. APK zawiera tylko nowy kod silnika.",14));
         button(root,"WYBIERZ GNOMES.DAT",v->{if(importing)return;Intent intent=new Intent(Intent.ACTION_OPEN_DOCUMENT);intent.setType("*/*");intent.addCategory(Intent.CATEGORY_OPENABLE);startActivityForResult(intent,10);});
         if(archive!=null){
-            if(RunState.exists(new File(getFilesDir(),"run.bod")))button(root,"KONTYNUUJ ZAPISANĄ ROZGRYWKĘ",v->{
-                try{OriginalGameView restored=new OriginalGameView(this,archive);restored.restore();original=restored;setContentView(original);}catch(IOException e){showError(e.getMessage());}
-            });
-            button(root,"NOWA GRA: CZARODZIEJ",v->startCampaign(true));
-            button(root,"NOWA GRA: WOJOWNIK",v->startCampaign(false));
-            button(root,"WCZYTAJ ORYGINALNE HASŁO",v->openNativePassword());
-            button(root,"TABELA WYNIKÓW",v->showHiscores(-1));
+            button(root,"MENU GŁÓWNE",v->showHome());
             button(root,"DŹWIĘK",v->showSoundSettings());
             button(root,"STEROWANIE",v->showControlSettings());
             button(root,"EKSPLORUJ ORYGINALNE POZIOMY",v->{try{original=new OriginalGameView(this,archive);original.explore=true;setContentView(original);}catch(IOException e){showError(e.getMessage());}});
@@ -100,7 +107,7 @@ public final class MainActivity extends Activity {
         if(importing)return;
         Intent intent=new Intent(Intent.ACTION_OPEN_DOCUMENT);intent.setType("*/*");intent.addCategory(Intent.CATEGORY_OPENABLE);startActivityForResult(intent,11);
     }
-    private void openNativePassword(){
+    void openNativePassword(){
         if(importing)return;File saved=new File(getFilesDir(),"native-passwords.sav");
         if(!saved.isFile()){chooseNativeSave();return;}
         try{showPasswordPrompt(NativePasswordSlots.read(saved));}catch(IOException e){
@@ -121,11 +128,11 @@ public final class MainActivity extends Activity {
     }
     /** W-04: item 34 writes into the imported copy of the original password table, when there is one. */
     private void attachPasswords(GameSession session){File f=new File(getFilesDir(),"native-passwords.sav");if(f.isFile())try{session.passwords=NativePasswordSlots.read(f);session.passwordFile=f;}catch(IOException ignored){}}
-    private void startCampaign(boolean wizard){try{OriginalGameView view=new OriginalGameView(this,archive);view.session.startCampaign(wizard);attachPasswords(view.session);if(original!=null)original.suspend();original=view;setContentView(original);}catch(IOException e){showError(e.getMessage());}}
+    void startCampaign(boolean wizard){try{OriginalGameView view=new OriginalGameView(this,archive);view.session.startCampaign(wizard);attachPasswords(view.session);if(original!=null)original.suspend();original=view;menu=null;setContentView(original);}catch(IOException e){showError(e.getMessage());}}
     private void startNativeGame(NativePasswordSlots slots,int code)throws IOException{
         NativePasswordSlots.Slot slot=slots.find(code);if(slot==null)throw new IOException("Nie ma takiego hasła w tym pliku");
         OriginalGameView candidate=new OriginalGameView(this,archive);candidate.session.startFromPassword(slot);candidate.session.passwords=slots;candidate.session.passwordFile=new File(getFilesDir(),"native-passwords.sav");
-        if(original!=null)original.suspend();original=candidate;setContentView(original);
+        if(original!=null)original.suspend();original=candidate;menu=null;setContentView(original);
     }
     private void importNativeSave(Uri uri){
         if(importing)return;importing=true;if(status!=null)status.setText("Sprawdzanie zapisu oryginalnej gry…");
@@ -151,19 +158,20 @@ public final class MainActivity extends Activity {
     private void saveHiscores(HiscoreTable t){File tmp=new File(getFilesDir(),"hiscore.tmp");try(OutputStream out=new FileOutputStream(tmp)){out.write(t.bytes());}catch(IOException e){tmp.delete();return;}if(!tmp.renameTo(hiscoreFile())){hiscoreFile().delete();tmp.renameTo(hiscoreFile());}}
     /** Called when a run ends (no lives left or campaign finished). */
     void endRun(int score){
-        if(original!=null){original.suspend();original=null;}
+        leaveGame();runFile().delete();new File(runFile().getPath()+".bak").delete(); // a finished run cannot be continued
         HiscoreTable table=loadHiscores();int rank=table.insert(score);
-        if(rank<0){showHome();showHiscores(-1);return;}
+        if(rank<0){showHiscores(-1);return;}
         EditText input=new EditText(this);input.setSingleLine(true);input.setHint("Imię");input.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(HiscoreTable.NAME_LIMIT)});
         AlertDialog prompt=new AlertDialog.Builder(this).setTitle("Nowy wynik: "+score).setMessage("Miejsce "+(rank+1)+". Wpisz imię.").setView(input).setCancelable(false)
-            .setPositiveButton("ZAPISZ",(d,w)->{table.setName(rank,input.getText().toString());saveHiscores(table);showHome();showHiscores(rank);}).create();
+            .setPositiveButton("ZAPISZ",(d,w)->{table.setName(rank,input.getText().toString());saveHiscores(table);showHiscores(rank);}).create();
         prompt.show();
     }
-    private void showHiscores(int highlight){
-        HiscoreTable t=loadHiscores();StringBuilder b=new StringBuilder();
-        for(int i=0;i<HiscoreTable.ENTRIES;i++)b.append(i==highlight?"▶ ":"   ").append(i+1).append(". ").append(t.name(i)).append("  —  ").append(t.score(i)).append('\n');
-        new AlertDialog.Builder(this).setTitle("Tabela wyników").setMessage(b.toString()).setPositiveButton("OK",null).show();
+    void showHiscores(int highlight){
+        leaveGame();if(menu==null){menu=new MenuView(this,archive,MenuView.Screen.MENU,RunState.exists(runFile()));setContentView(menu);music(MusicRules.MENU);}
+        menu.scores(loadHiscores(),highlight);
     }
+    /** U-10: the last map leads to the ending, which leads to the scores. */
+    void showEnding(int score){leaveGame();menu=new MenuView(this,archive,MenuView.Screen.MENU,false);setContentView(menu);menu.ending(score);music(MusicRules.ENDING);}
     private void showError(String message){new AlertDialog.Builder(this).setTitle("Nie udało się odczytać danych").setMessage(message).setPositiveButton("OK",null).show();}
     private void browseImages(){
         ArrayList<String> names=new ArrayList<String>();for(GogArchive.Entry e:archive.entries())if(e.name.toLowerCase(Locale.ROOT).endsWith(".pcx"))names.add(e.name);
@@ -231,10 +239,13 @@ public final class MainActivity extends Activity {
         if(sounds!=null&&id!=0&&loadedSounds.contains(id)&&soundLimiter.start(sound,android.os.SystemClock.uptimeMillis()))sounds.play(id,effectVolume,effectVolume,1,0,1);
     }
     void playPickup(boolean key){play(key?Sound.KEY:Sound.GEM);}
-    @Override protected void onPause(){super.onPause();if(musicPlayer!=null)musicPlayer.setPaused(true);if(original!=null)original.suspend();if(preview!=null)preview.suspend();}
+    @Override protected void onPause(){super.onPause();stopped=true;if(musicPlayer!=null)musicPlayer.setPaused(true);if(original!=null)original.suspend();if(preview!=null)preview.suspend();}
     @Override public void onWindowFocusChanged(boolean focus){super.onWindowFocusChanged(focus);if(focus)getWindow().getDecorView().setSystemUiVisibility(4102);}
-    @Override protected void onResume(){super.onResume();if(musicPlayer!=null)musicPlayer.setPaused(false);getWindow().getDecorView().setSystemUiVisibility(4102);if(original!=null)original.resume();if(preview!=null)preview.resume();}
-    @Override public void onBackPressed(){if(original!=null||preview!=null){showHome();}else super.onBackPressed();}
+    @Override protected void onResume(){super.onResume();stopped=false;if(musicPlayer!=null)musicPlayer.setPaused(false);getWindow().getDecorView().setSystemUiVisibility(4102);if(original!=null)original.resume();if(preview!=null)preview.resume();}
+    @Override public void onBackPressed(){
+        if(menu!=null){if(!menu.back())super.onBackPressed();}
+        else if(archive!=null)showHome();else super.onBackPressed();
+    }
     @Override protected void onDestroy(){if(musicPlayer!=null)musicPlayer.stop();if(sounds!=null)sounds.release();if(archive!=null)try{archive.close();}catch(IOException ignored){}super.onDestroy();}
 }
 

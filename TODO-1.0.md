@@ -234,7 +234,7 @@ Zależy od F-02.
 - [x] W-15 Wpisy Marker typu 2 — winda pionowa: jak W-14, y = (wiersz+3)·64 (144 markery na 36 mapach). Innych typów markerów na mapach brak.
 - [x] W-16 Mapy 1001–1005: warunki wejścia — w kodzie gry nie ma przejścia na 1001: nowa gra startuje od 1 (`0x42f090`), wyjście ładuje numer+1 (`0x415510`, 51 = ekran końca), a nazwa pliku to wprost numer (`0x412c70`). Wejście tylko ze startu z rekordu hasła (`0x4180b0`) wskazującego mapę 1001+; w lokalnym dwarves.sav takiego rekordu nie ma. Z 1001 EXE idzie do 1002…1005; brak Level1006 zamyka grę, port kończy wtedy wyprawę. Test w `SessionTest`.
 - [x] W-17 Format `hiscore.dat` — `0x429730`/`0x429ed0`: dokładnie 240 B, 10 × 0x18 (imię z zerem na +0, do 10 znaków, wynik int32 na +0x14); inny rozmiar daje 10 × „Noname” 100..10; nowy wynik przed pierwszym mniejszym. `HiscoreTable`, `HiscoreTest`.
-- [ ] W-18 Tabela wyników — częściowo: przycisk „TABELA WYNIKÓW”, `MainActivity.endRun` po ostatecznej śmierci i końcu kampanii (wstawienie jak `0x429730`, imię do 10 znaków, zapis `hiscore.dat` w danych aplikacji). Brak: ekran w stylu oryginału (`HiscoreScreen`), sprawdzenie na telefonie.
+- [x] W-18 Tabela wyników — `MainActivity.endRun` (wstawienie jak `0x429730`, imię do 10 znaków, zapis `hiscore.dat`), ekran `0x429940` w `MenuView`, obejrzany na Huawei w 0.40.4. PORT: imię wpisuje się w okienku Androida.
 - [x] W-19 Wybór postaci i start kampanii — `0x42f090` → `0x411e90(typ 1/7, mapa 1)`: 3 życia, następne przy 50000, wynik 0, kanał postaci poziom 1 i energia 25. `GameSession.startCampaign`, przyciski „NOWA GRA: CZARODZIEJ/WOJOWNIK”, test w `SessionTest`. Ekran wyboru w stylu oryginału i sprawdzenie na telefonie — nie.
 - [x] W-20 Tryb deweloperski dla przełączania map i MAPY — EXE ma kody wpisywane `0x417c10` (gameovergamez, sesam, saveme, justonelife → `0x417d80`); port: `DeveloperCodes`, `GameSession.typeCode`, fizyczna klawiatura w widoku, `DeveloperCodeTest`. Przełączanie map i podgląd MAPY w porcie są w górnym pasku. Klawiatura ekranowa dla kodów — brak.
 - [ ] W-21 Bot przejścia map bez wrogów, raport blokad — częściowo: `tests/MapBot.java`, 15/55 ukończonych, raport `analysis/BOT-W21-2026-12-22.md`. Mapa 42 rozstrzygnięta (winda), przy okazji dodana blokada windy `0x417aa0`. Zostało: 11 map bez potwierdzenia, bot z czekaniem na windy w toku.
@@ -270,16 +270,16 @@ Zależy od F-02.
 
 ## 0.41: grafika i UI [PC, RĘCZNIE]
 
-- [ ] U-01 Parser `*.fnt`, `fonts.frm`
-- [ ] U-02 Rysowanie oryginalnym fontem
+- [x] U-01 Parser `*.fnt`, `fonts.frm` — `BitmapFont` i `SpriteFrames`; `MenuTest`, 0.40.4, Huawei 328 PASS i obraz
+- [x] U-02 Rysowanie oryginalnym fontem — cyfry w HUD, `cool.fnt` w zakończeniu, VikingN/AvantGarde z archiwum gracza w menu; `MenuTest`, 0.40.4, Huawei 328 PASS i obraz
 - [x] U-03 `PANEL.FRM` i `weapanel.frm` — `Hud`, ramki z `PANEL.FRM` i `weapanel.frm`, 0.40.2; `HudTest`, Huawei 326 PASS
 - [x] U-04 HUD: zdrowie i klucze — `0x4219b0`; kamienie-klucze przesunięte pod kulę czaru (PORT, dolne rogi zajmuje dotyk); zdrowie wojownika 25 z `0x49ebd8`; `HudTest`, Huawei 326 PASS
 - [x] U-05 HUD: energia i wybrany czar — kula żywiołu, ikona i energia; sakiewka i głowa przeniesione na górę (PORT); `HudTest`, Huawei 326 PASS
-- [ ] U-06 Loader TGA
-- [ ] U-07 Menu główne
-- [ ] U-08 Wybór postaci `selectdwarf.tga`
-- [ ] U-09 Pomoc `Help/*.txt`
-- [ ] U-10 Zakończenie `HappyEnd`
+- [x] U-06 Loader TGA — `TgaImage`, `0x4107b0`; `MenuTest`, 0.40.4, Huawei 328 PASS i obraz
+- [x] U-07 Menu główne — `MenuView`, `0x42f090`; OPTIONS otwiera ustawienia portu, „Graj dalej” to dodatek portu; `MenuTest`, 0.40.4, Huawei 328 PASS i obraz
+- [x] U-08 Wybór postaci `selectdwarf.tga` — dotknięcie krasnala zaczyna grę; `MenuTest`, 0.40.4, Huawei 328 PASS i obraz
+- [x] U-09 Pomoc `Help/*.txt` — `0x428ed0`, 4 strony; `MenuTest`, 0.40.4, Huawei 328 PASS i obraz
+- [x] U-10 Zakończenie `HappyEnd` — `HappyEnd`, `0x427b90`, potem tabela wyników; `MenuTest`, 0.40.4, Huawei 328 PASS i obraz
 - [ ] U-11 Zdarzenia i skala czasu ANM — częściowo: FRAME/opcjonalna PAUSE/LOOP odtworzone w sampleNative i podłączone do minotaura oraz pająka (B-13/B-14; PC PASS880000, Huawei136/136, `analysis/TESTS-ANM-NATIVE-TIMING-2026-11-11.md`); ostatnią klatkę non-loop potwierdzono zerowym ogonem EXE (raport C-32); pozostałe animacje, jawne PAUSE/eventy i pełna kolejność wyboru nadal otwarte
 - [ ] U-12 Animacje bohaterów: walka i czary
 - [ ] U-13 Animacje: trafienie i śmierć

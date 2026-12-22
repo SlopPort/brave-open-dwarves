@@ -58,6 +58,7 @@ public final class OriginalGameView extends View {
     }
     void load(int index){session.load(index);last=0;invalidate();
     }
+    private long completedAt;
     private OriginalLevel musicLevel;private boolean musicEnding;
     void suspend(){session.save();background=true;session.paused=true;last=0;session.resetInput();}
     void resume(){background=false;last=0;invalidate();}
@@ -198,7 +199,7 @@ public final class OriginalGameView extends View {
             button(c,"GRAJ DALEJ",322,250,150,false);button(c,"MENU",488,250,150,false);
             if(explore){button(c,"<",242,330,70,false);button(c,">",322,330,70,false);button(c,"MAPA",402,330,100,false);button(c,wizard?"MAG":"WOJOWNIK",512,330,206,false);}
         }
-        if(completed){fill(c,200,188,560,115,0xff101c2c);txt(c,"KONIEC WYPRAWY — PUNKTY: "+session.totalScore(),220,250,22,0xfff0e5ce);}
+        if(!completed)completedAt=0;else if(completedAt==0)completedAt=now;else if(now-completedAt>1000000000L){completedAt=now;post(()->{if(session.completed)activity.showEnding(session.totalScore());});}
         if(combat.health<=0){
             if(session.retryState.canRetry()){fill(c,280,120,400,100,0xcc101c2c);txt(c,"UTRATA ŻYCIA",380,165,30,0xfff0e5ce);txt(c,"ZAPASOWE ŻYCIA: "+Math.max(0,session.retryState.lives),392,200,18,0xffe9cd86);button(c,"PONÓW",300,260,160,false);}
             else picture(c,"Data/GameOver.pcx",130);
@@ -243,7 +244,7 @@ public final class OriginalGameView extends View {
         boolean press=action==MotionEvent.ACTION_DOWN||action==MotionEvent.ACTION_POINTER_DOWN;
         if(action==MotionEvent.ACTION_DOWN){
             menuTouch=true;
-            if(s.completed){activity.endRun(s.totalScore());return true;} // W-18: campaign end goes to the hiscore table
+            if(s.completed){activity.showEnding(s.totalScore());return true;}
             if(s.combat.health<=0){if(b>=260&&b<320){if(a>=300&&a<460){s.retry();last=0;invalidate();}else if(a>=500&&a<660){if(s.retryState.terminalDeath)activity.endRun(s.totalScore());else activity.showHome();}}return true;}
             if(s.overview){s.overview=false;return true;}
             if(s.choosing){int spell=TouchControls.spellAt(a,b);if(spell<0||s.combat.selectSpell(spell))s.choosing=false;return true;}

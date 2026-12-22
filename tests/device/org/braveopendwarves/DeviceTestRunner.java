@@ -236,6 +236,8 @@ public final class DeviceTestRunner extends Instrumentation {
             Object worker=get(music,"worker");main(()->playMusic.invoke(activity,"Data/Music/happy_end.it"));check(get(music,"worker")==worker,"the same track does not restart");
             main(()->pauseMusic.invoke(music,true));Thread.sleep(400);long held=(Long)frames.invoke(music);Thread.sleep(400);check((Long)frames.invoke(music)==held,"paused music stands still");
             main(()->pauseMusic.invoke(music,false));Thread.sleep(600);check((Long)frames.invoke(music)>held,"music resumes");
+            Method showEnding=activity.getClass().getDeclaredMethod("showEnding",int.class);showEnding.setAccessible(true);main(()->showEnding.invoke(activity,1234));Thread.sleep(9000);screenshot("ending.png");
+            Object menuView=get(activity,"menu");main(()->{check((Integer)get(get(menuView,"ending"),"tick")>300,"the ending runs on device");check(get(menuView,"error")==null,"ending pictures and text load");});
         }catch(Throwable failure){code=Activity.RESULT_CANCELED;report.append("FAIL ").append(failure.toString()).append('\n');StringWriter s=new StringWriter();failure.printStackTrace(new PrintWriter(s));report.append(s);}
         finally{
             try{if(activity!=null)main(()->call(activity,"showHome"));}catch(Exception e){code=Activity.RESULT_CANCELED;report.append(e);}
