@@ -117,7 +117,7 @@ Wymaga B-01 przed dalszą fizyką.
 - [x] F-20 Odpychanie: odczyt pól po trafieniu (EXE, `0x40b490`, `0x40b620`)
 - [x] F-21 Odpychanie: implementacja i blokada sterowania (EXE, `0x40b620`)
 - [x] F-22 Woda: plusk `0x40b7bb` jako zdarzenie (EXE; licznik zdarzeń, bez dźwięku)
-- [x] F-23 Woda: utrata osłony — implementacja `combat.shield=false` w `EnvironmentWorld`, commit `73aaf71`, komentarz EXE `0x40b85a`. Brak osobnej asercji tej reakcji w `EnvironmentTest`; zgodność dla drugiego bohatera wymaga sprawdzenia.
+- [x] F-23 Woda: utrata osłony — implementacja `combat.shield=false` w `EnvironmentWorld`, commit `9f15f67`, komentarz EXE `0x40b85a`. Brak osobnej asercji tej reakcji w `EnvironmentTest`; zgodność dla drugiego bohatera wymaga sprawdzenia.
 - [x] F-24 Stany aktora 0–5 — ruch bohatera przepisany na funkcje stanów EXE (`groundStep`, `riseStep`, `climbStep`, `fallStep`, `knockBack`; oba bohaterowie). Stan trzymają pola `hitStun`/`climbing`/`ground`/`rise`, więc zapis v28 bez zmian; opis różnic w `analysis/FORMAT.md`. Testy w `SessionTest`, Huawei 312 PASS (0.39.1).
 - [x] F-25 Stan skoku w zapisie (zapis v13)
 - [x] F-26 `ReachReport`: windy jako połączenia (41/55, model przybliżony)
@@ -174,8 +174,8 @@ Zależy od F-02.
 - [x] A-07 Typ 4: ruch
 - [x] A-08 Typ 4: atak
 - [x] A-09 Typ 5: ruch `0x40e810`
-- [x] A-10 Typ 5: zweryfikowano brak rzutów w odczytanej metodzie; zaimplementowano szarżę (korekta pierwotnego opisu, `3e2adce`)
-- [x] A-11 Zweryfikowano, że `0x40def0` aktualizuje typ 5 i nie tworzy szkieletów; `0x413d90` to cząstki (`3e2adce`)
+- [x] A-10 Typ 5: zweryfikowano brak rzutów w odczytanej metodzie; zaimplementowano szarżę (korekta pierwotnego opisu, `b670819`)
+- [x] A-11 Zweryfikowano, że `0x40def0` aktualizuje typ 5 i nie tworzy szkieletów; `0x413d90` to cząstki (`b670819`)
 - [x] A-12 Typ 6: ruch `0x409730` lub `0x409cc0`
 - [x] A-13 Typ 6: strzał
 - [x] A-14 Obrażenia kontaktowe według typów

@@ -1,6 +1,6 @@
 # Brave Open Dwarves — historyczne TODO bez telefonu
 
-> Aktualizacja 2026-11-11: lista powstała przy 0.32 i nie jest bieżącym planem. Aktualny kod: 0.37, zapis v20, HEAD `258b3b2`. Najnowsze zachowane wyniki: PC PASS (880 000 kroków), Huawei 169/169, ReachReport 42/55; APK `0.37-foe-contact-flag`. Aktualny plan: [TODO-1.0.md](TODO-1.0.md); wykonane prace, zakres i dowody testów: [STATUS.md](STATUS.md). Pozostawione niżej nieodhaczone punkty mogą być częściowo wykonane — stan oceniaj według nowszego planu i raportu.
+> Aktualizacja 2026-11-11: lista powstała przy 0.32 i nie jest bieżącym planem. Aktualny kod: 0.37, zapis v20, HEAD `fdffb01`. Najnowsze zachowane wyniki: PC PASS (880 000 kroków), Huawei 169/169, ReachReport 42/55; APK `0.37-foe-contact-flag`. Aktualny plan: [TODO-1.0.md](TODO-1.0.md); wykonane prace, zakres i dowody testów: [STATUS.md](STATUS.md). Pozostawione niżej nieodhaczone punkty mogą być częściowo wykonane — stan oceniaj według nowszego planu i raportu.
 
 
 Stan wyjściowy: wersja 0.32. Testy desktopowe (`.\test-readers.ps1`) przechodzą, 98 asercji na Huawei przeszło przy 0.32.
@@ -38,7 +38,7 @@ Zasada: mechaniki bierzemy z instrukcji EXE z podanym adresem VA. Czego nie da s
 - [ ] Czary/umiejętności wojownika
 - [x] Ustalono: kule mocy 55–58 zwiększają poziomy odpowiednich umiejętności; zaimplementowane od 0.31, rozszerzone później (patrz FORMAT.md)
 - [ ] Ładowanie maksymalnego zasięgu pocisków i energetyczne osłony
-- [x] Zapis pocisków w locie i timera ataku bohatera w checkpoincie (C-27/C-28, `a132a91`, format v14 i nowszy)
+- [x] Zapis pocisków w locie i timera ataku bohatera w checkpoincie (C-27/C-28, `ef49c06`, format v14 i nowszy)
 - [ ] Przedmiot 34: oryginalne informacje o haśle/checkpoincie
 
 ## 4. AI przeciwników i bossowie

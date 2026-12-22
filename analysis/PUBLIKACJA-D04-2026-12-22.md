@@ -10,6 +10,6 @@ To przegląd techniczny, nie porada prawna.
 
 Do decyzji właściciela przed publikacją:
 
-1. Oczyszczenie lokalnych, niewypchniętych commitów, w których stare TODO zawierało prywatne dane.
+1. Zrobione 2026-12-22: prywatne dane usunięte z niewypchniętych commitów.
 2. Czy usunąć wspomniany plik JSON także z historii opublikowanej wcześniej.
 3. Utworzenie klucza wydania (D-05).

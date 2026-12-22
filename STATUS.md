@@ -24,9 +24,9 @@ Sprawdzone: **2026-11-13**. Podstawa: bieżący kod i historia Git, nie tylko od
 
 ## Testy ponowione 2026-11-11
 
-Poniżej zachowano wyniki pierwszego audytu na `ffa4eb4`; nowsze wyniki B-10/B-11/B-12 są opisane na końcu i w bieżącym punkcie powyżej.
+Poniżej zachowano wyniki pierwszego audytu na `bfa2e9c`; nowsze wyniki B-10/B-11/B-12 są opisane na końcu i w bieżącym punkcie powyżej.
 
-1. **Pełny `test-all.ps1`: PASS** na HEAD `ffa4eb4`.
+1. **Pełny `test-all.ps1`: PASS** na HEAD `bfa2e9c`.
    - Archiwum: 244 wpisy, 114 obrazów PCX, 55 map; 19 odrzuconych nieprawidłowych przypadków.
    - Przeszły zestawy: walka, zapis, animacje, windy, drzwi, przedmioty, środowisko, klatki bohatera, bossowie, pociski i sesja.
    - Sesja: powtarzalność na 55 mapach, zegar 75 Hz, wejścia, zapis i koniec kampanii.
@@ -36,9 +36,9 @@ Poniżej zachowano wyniki pierwszego audytu na `ffa4eb4`; nowsze wyniki B-10/B-1
    - Model nie potwierdził: 5, 6, 8, 9, 25, 27, 29, 33, 38, 43, 45, 1002, 1004.
    - Nie jest to automatyczny dowód błędu map ani dowód grywalności pozostałych. Model nie zastępuje pełnej symulacji walki i ręcznego przejścia.
    - Pełny wynik: [analysis/status-2026-11-11-reach.txt](analysis/status-2026-11-11-reach.txt).
-3. **Huawei — dowód historyczny: 98/98** dla bramki 0.37 przy `550f242`.
+3. **Huawei — dowód historyczny: 98/98** dla bramki 0.37 przy `b170ad0`.
    - [analysis/huawei-037-device-tests.txt](analysis/huawei-037-device-tests.txt), bez wpisu FAIL.
-   - Po tej bramce doszła zmiana B-10 w `ffa4eb4`; dzisiaj potwierdzono ją na PC, bez ponowienia testów urządzenia.
+   - Po tej bramce doszła zmiana B-10 w `bfa2e9c`; dzisiaj potwierdzono ją na PC, bez ponowienia testów urządzenia.
    - Zielona bramka nie ocenia wszystkich nowych czarów/AI wizualnie ani całej kampanii. Część nowych mechanik ma tylko testy PC.
 
 ## Co nowego lub nieaktualnego w TODO
@@ -46,7 +46,7 @@ Poniżej zachowano wyniki pierwszego audytu na `ffa4eb4`; nowsze wyniki B-10/B-1
 - Nowszy plan obejmuje wydania 0.33–1.0; refaktor, dużą część fizyki, walkę 0.36 i AI 0.37 już wykonano.
 - Stare wpisy o nieustalonej progresji umiejętności, braku zapisu pocisków i braku odpychania były nieaktualne — skorygowano je.
 - Stwierdzenie, że czary 5/6/7/9/10/11 nadal są blokowane, było nieaktualne — obecny kod je implementuje.
-- F-23 miało jednocześnie `[x]` i opis „nierozstrzygnięte”. Kod już wyłącza osłonę w wodzie (`73aaf71`, `EnvironmentWorld`), więc poprawiono opis wykonania. Brakuje osobnej asercji tej reguły w `EnvironmentTest` i potwierdzenia wariantu drugiego bohatera.
+- F-23 miało jednocześnie `[x]` i opis „nierozstrzygnięte”. Kod już wyłącza osłonę w wodzie (`9f15f67`, `EnvironmentWorld`), więc poprawiono opis wykonania. Brakuje osobnej asercji tej reguły w `EnvironmentTest` i potwierdzenia wariantu drugiego bohatera.
 - A-10/A-11 mają teraz opis zgodny z analizą: szarża typu 5 oraz brak potwierdzonego rzucania/rodzenia szkieletów.
 - B-01 uzupełniono o dzisiejszą pełną listę 13 map niepotwierdzonych przez ReachReport.
 - `tools/package_sources.py` nadal ma domyślną wersję **0.33**, podczas gdy manifest/build wskazują **0.37**. Synchronizacja i ponowna kontrola paczki pozostają do wykonania.
@@ -136,7 +136,7 @@ Kontrolowane klatki Huawei ujawniły błędny wybór Shot zamiast Attack. Potwie
 ## C-33 — flaga aktywnego kontaktu
 Oddzielono contactActive od licznika nieaktywności, tak aby jego zero nie uruchamiało obrażeń przed aktualizacją aktora. Zapis v20 zachowuje flagę; migracja19 i walidacja sprawdzone. PC PASS880000 plus RunStateTest pliku PASS, Huawei169/169, ReachReport42/55; APK0.37-foe-contact-flag zachowany i zainstalowany. [Raport](analysis/TESTS-FOE-CONTACT-FLAG-2026-11-11.md).
 
-## Przegląd TODO i dowodów — 2026-11-11, HEAD 258b3b2
+## Przegląd TODO i dowodów — 2026-11-11, HEAD fdffb01
 
 Sprawdzono bieżący plan, ostatnie commity i zachowane logi. Nie uruchamiano ponownie gry ani testów; poniższe wyniki pochodzą z istniejących raportów. Brak nowszych zmian kodu w katalogu roboczym w chwili przeglądu.
 
