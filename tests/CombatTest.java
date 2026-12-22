@@ -36,8 +36,8 @@ public final class CombatTest {
         OriginalLevel blocked=map();blocked.cell(2,3)[0]=1;
         w=new CombatWorld(blocked);f=new CombatWorld.Foe(4,180,151);w.foes.add(f);
         f.x=140;w.selectedSpell=1;w.attack(100,206,1,false);for(int n=0;n<10;n++)w.update(1f/75,100,206);check(f.hp==15,"type 4 blow has no wall test");
-        w=new CombatWorld(blocked);w.attack(100,206,1,true);check(w.bolts.isEmpty(),"muzzle cannot spawn inside wall");
-        w=new CombatWorld(blocked);w.attack(50,206,1,true);w.update(.5f,50,206);check(w.bolts.isEmpty(),"projectile cannot tunnel through wall");
+        w=new CombatWorld(blocked);w.attack(100,206,1,true);check(w.bolts.size()==1,"a shot may start inside a wall");
+        w=new CombatWorld(blocked);w.attack(50,206,1,true);for(int n=0;n<30;n++)w.update(1f/75,50,206);check(w.bolts.size()==1&&w.bolts.get(0).x>128+64,"shots fly through rock, 0x403210");for(int n=0;n<10;n++)w.update(1f/75,50,206);check(w.bolts.isEmpty(),"until their way is used up");
         int[][] exeSize={{2,64,25},{3,44,54},{4,92,105},{5,96,90},{6,64,32}};for(int[] e:exeSize){CombatWorld.Foe sized=new CombatWorld.Foe(e[0],0,0);check(sized.width()==e[1]&&sized.height()==e[2],"EXE size of type "+e[0]);}
         w=new CombatWorld(map());f=new CombatWorld.Foe(2,200,231);w.foes.add(f);w.immunity=100;w.update(1f/75,0,0);check(Math.abs(f.x-201)<.01f&&f.y==231,"worm crawls one pixel per tick without gravity");
         OriginalLevel gap=map();gap.cell(3,4)[0]=0;w=new CombatWorld(gap);f=new CombatWorld.Foe(2,118,231);w.foes.add(f);w.immunity=100;float wormFar=0;for(int n=0;n<40;n++){w.update(1f/75,0,0);wormFar=Math.max(wormFar,f.center());}check(f.direction==-1&&wormFar==168,"worm turns when both 0x415ce0 points (centre+32+-8) are over the gap: centre 168");

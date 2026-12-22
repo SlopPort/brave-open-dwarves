@@ -49,10 +49,8 @@ final class ScriptSprites {
     void shot(Canvas c,CombatWorld.Bolt b)throws IOException{
         String text=GameKind.shotScript(b.kind);if(text==null)return;
         boolean right=b.speed>0||b.speed==0&&(b.kind==11||b.kind==16?b.variant>0:b.angle>0);
-        draw(c,text,b.kind==9?"GO"+(b.variant+1):b.kind==21?"GO"+heading(b):"GO",b.age,true,right,b.x,b.y,true);
+        draw(c,text,b.kind==9||b.kind==21?"GO"+(b.variant+1):"GO",b.age,true,right,b.x,b.y,true);
     }
-    /** Eighth of a turn of a homing star: 1 is up, then clockwise, as in the direction tables. */
-    private static int heading(CombatWorld.Bolt b){return Math.floorMod((int)Math.round(Math.atan2(b.speed,-b.verticalSpeed)*4/Math.PI),8)+1;}
     /** walked is the time spent walking or climbing. */
     void hero(Canvas c,GameSession s,float x,float feet)throws IOException{
         int state=s.actorState();if(state==4)return; // T0x40fca0 leaves out an actor in state 4

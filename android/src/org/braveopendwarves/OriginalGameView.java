@@ -54,7 +54,7 @@ public final class OriginalGameView extends View {
         enemyBoltRight=frames.get("crawler_right");enemyBoltLeft=frames.get("crawler_left");
         bossBoltRight=frames.get("zelman_r");bossBoltLeft=frames.get("zelman_l");
         boltRight=frames.get("bt_right");boltLeft=frames.get("bt_left");}
-        else{sprites.prepare(GameKind.actorFolder(1)+"creature.ini");sprites.prepare(GameKind.actorFolder(7)+"creature.ini");for(int shot=1;shot<28;shot++)if(GameKind.shotScript(shot)!=null)sprites.prepare(GameKind.shotScript(shot));}
+        else{sprites.prepare(GameKind.actorFolder(1)+"creature.ini");sprites.prepare(GameKind.actorFolder(7)+"creature.ini");for(int shot=1;shot<30;shot++)if(GameKind.shotScript(shot)!=null)sprites.prepare(GameKind.shotScript(shot));}
         hud=new Hud(this);activity.loadControls(controls);session.speed=activity.gameSpeed()/100f;load(0);if(session.level==null)throw new IOException(session.error);
     }
     Bitmap bitmap(String name) throws IOException {

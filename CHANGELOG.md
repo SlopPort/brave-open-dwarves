@@ -2,6 +2,17 @@
 
 Wersje 0.1–0.6 to początkowy prototyp: czytnik `Gnomes.dat`, mapy, ruch, pierwsze walki i zapis.
 
+## 0.47.0 (niewydana)
+
+Broń w obu grach poprawiona według programów oryginału:
+
+- Zwykłe pociski przelatują przez skałę. Ściany zatrzymują tylko głazy, płomienie i skalne palce, które mają własne zasady.
+- Ogniste pociski skręcają do celu, także te wystrzelone przez wrogów w bohatera.
+- Tornado zwalnia i wraca.
+- Fale wojownika otwierają się w wachlarz: trzy fale w pierwszym ataku, osiem w mocniejszym.
+- Czary startują z tych miejsc co w oryginale.
+- W Back for Treasures piorun stoi od razu na całej wysokości, a gwiazda skręca według zasad tej gry.
+
 ## 0.46.0 (niewydana)
 
 - Muzyka w Back for Treasures: wszystkie utwory z plików MO3.

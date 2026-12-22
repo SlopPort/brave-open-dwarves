@@ -120,7 +120,7 @@ public final class CombatWorld {
         public Foe(int type,float x,float y,GameKind game){this.type=type;this.game=game;this.x=x;this.y=y;spawnX=x;spawnY=y;hp=maxHealth();asleep=type==3;attackCooldown=(type==10||type==11||type==12)?fireDelay():type==4||type==5||type==6||type==9?0:.8f;if(type==10||type==11||type==12)teleportCooldown=OriginalClock.seconds(100+random.nextInt(200));}
     }
     /** EXE table 0x49e0e8, index = projectile type: damage, range budget, speed per tick. */
-    public static final int[][] BOLT_TABLE={{0,0,0},{10,256,8},{5,512,4},{4,512,10},{35,16,0},{13,384,8},{7,448,10},{2,32,4},{12,384,8},{5,512,4},{1,1920,6},{3,960,5},{10,320,5},{1,3200,5},{15,640,7},{2,64,2},{5,960,5},{1,384,8},{1,256,8},{1,6400,5},{1,512,8},{10,512,5},{1,256,1},{3,128,4},{5,512,8},{5,512,10},{1,1280,10},{3,512,4}};
+    public static final int[][] BOLT_TABLE={{0,0,0},{10,256,8},{5,512,4},{4,512,10},{35,16,0},{13,384,8},{7,448,10},{2,32,4},{12,384,8},{5,512,4},{1,1920,6},{3,960,5},{10,320,5},{1,3200,5},{15,640,7},{2,64,2},{5,960,5},{1,384,8},{1,256,8},{1,6400,5},{1,512,8},{10,512,5},{1,256,1},{3,128,4},{5,512,8},{5,512,10},{1,1280,10},{3,512,4},{12,384,8},{12,384,8},{3,960,5},{10,320,5}}; // 28..31 only in the later game, T0x4b8368
     /** EXE 0x40330a..0x403380: each tick budget -= speed (1 if speed is 0); the shot expires once budget < 0. */
     public static int lifeTicks(int kind){int speed=Math.max(1,BOLT_TABLE[kind][2]);return BOLT_TABLE[kind][1]/speed+1;}
     /** Table field +0x10: the shot keeps its damage when it intercepts (EXE 0x405609). */
@@ -139,10 +139,12 @@ public final class CombatWorld {
     /** Sizes of mis_8,9,6,3,2,1,4,7 (frame cache 0x4a614c, indexed by direction). */
     static final int[] MISSILE_W={12,25,30,25,12,24,30,25},MISSILE_H={30,23,12,23,30,23,12,23};
     private boolean spellFiveFlip;
+    /** Half of the hero's height in the tick of a shot: 80 of 0x40a330, 60 of T0x4080f0. */
+    private int bodyMiddle(){return game==GameKind.ONE?40:30;}
     /** EXE 0x404401: orbits the hero, radius grows for 64 ticks of budget, spirals out for the last 256. */
-    private static void orbit(Bolt b,float heroCenter,float heroFeet){
+    private void orbit(Bolt b,float heroCenter,float heroFeet){
         b.budget-=BOLT_TABLE[13][2];b.frame=(b.angle>>3)&3;b.angle+=3;double a=2*Math.PI*b.angle/360;
-        b.x=heroCenter+(float)(b.radius*Math.cos(a));b.y=heroFeet-40+(float)(b.radius*Math.sin(a));
+        b.x=heroCenter+(float)(b.radius*Math.cos(a));b.y=heroFeet-bodyMiddle()+(float)(b.radius*Math.sin(a));
         if(b.budget<256){b.radius+=5;b.angle-=2;}
         else if(b.budget>BOLT_TABLE[13][1]-64)b.radius=BOLT_TABLE[13][1]-b.budget;
         else b.radius=64;
@@ -166,7 +168,9 @@ public final class CombatWorld {
         float x=heroCx+(kind==4?0:pendingDirection*(game.heroWidth(false)/2)),y=heroFeet+a[1];
         if(kind==23){x=heroCx+pendingSkyX;y=heroFeet+pendingSkyY;}
         Bolt b=new Bolt(x,y,pendingDirection*OriginalClock.speed(BOLT_TABLE[kind][2]),false,kind);
-        if(kind==19||kind==22||kind==23){b.speed=0;b.angle=pendingDirection;b.budget=BOLT_TABLE[kind][1];b.variant=kind==22?12:kind==23?5:0;}
+        if(kind==19||kind==22||kind==23){b.speed=0;b.angle=pendingDirection;b.budget=BOLT_TABLE[kind][1];b.variant=kind==22?12:kind==23?(game==GameKind.ONE?5:13):0;}
+        if(kind==24){b.angle=pendingDirection;b.radius=BOLT_TABLE[24][2];b.generation=pendingAttack==4?7:pendingAttack==0?2:0;} // 0x40dbf0, T0x41ebc0
+        if(kind==21)b.variant=pendingDirection>0?2:6;
         if(kind==18){b.speed=0;b.variant=7;b.budget=BOLT_TABLE[18][1];b.angle=pendingDirection;}
         if(kind==12){b.speed=pendingDirection*OriginalClock.speed(15);b.verticalSpeed=-OriginalClock.speed(8);}
         bolts.add(b);
@@ -177,11 +181,41 @@ public final class CombatWorld {
     /** EXE 0x403b19 and 0x4058e0: after 64/speed ticks, re-aims at the nearest foe within the table range. */
     private void homeBlow(Bolt b){
         if(b.age*OriginalClock.HZ<=64f/BOLT_TABLE[21][2])return;
-        Foe best=null;float bestDist=BOLT_TABLE[21][1]*BOLT_TABLE[21][1];
-        for(Foe f:foes)if(f.hp>0){float dx=f.center()-b.x,dy=f.y+f.height()-b.y,d=dx*dx+dy*dy;if(d<bestDist){best=f;bestDist=d;}}
-        if(best==null)return;
+        Foe best=nearestFoe(b);if(best==null)return;
+        if(game==GameKind.TREASURES){steer(b,best.center(),best.y+best.height()/2,5);return;}
         float dx=best.center()-b.x,dy=best.y+best.height()/2-b.y,len=(float)Math.sqrt(dx*dx+dy*dy);if(len==0)return;
         b.speed=dx/len*OriginalClock.speed(5);b.verticalSpeed=dy/len*OriginalClock.speed(5);
+    }
+    /** EXE 0x4058e0 and T0x403080. */
+    private Foe nearestFoe(Bolt b){
+        Foe best=null;float bestDist=BOLT_TABLE[b.kind][1]*BOLT_TABLE[b.kind][1];
+        for(Foe f:foes)if(f.hp>0&&f.hiddenTime<=0){float dx=f.center()-b.x,dy=f.y+f.height()-b.y,d=dx*dx+dy*dy;if(d<bestDist){best=f;bestDist=d;}}
+        return best;
+    }
+    /**
+     * One eighth of a turn towards the target when it is more than 15 degrees off. T0x4038b9 multiplies the cosine by the
+     * speed before acos, so a star of the later game turns only when the target is nearly square to its path.
+     */
+    private static void steer(Bolt b,float targetX,float targetY,float factor){
+        double dx=targetX-b.x,dy=targetY-b.y,len=Math.sqrt(dx*dx+dy*dy),v=Math.sqrt((double)b.speed*b.speed+(double)b.verticalSpeed*b.verticalSpeed);if(len==0||v==0)return;
+        double cos=factor*(dx*b.speed+dy*b.verticalSpeed)/(len*v);if(cos>1.000001*factor||factor>1&&Math.abs(cos)>1)return;
+        int degrees=(int)Math.toDegrees(Math.acos(Math.max(-1,Math.min(1,cos))));if(degrees<=15)return;
+        b.variant=(b.variant+(dx*b.verticalSpeed-dy*b.speed<0?1:7))&7;float pace=OriginalClock.speed(BOLT_TABLE[b.kind][2]);b.speed=DIR_X[b.variant]*pace;b.verticalSpeed=DIR_Y[b.variant]*pace;
+    }
+    /** EXE 0x403210 case 8 and T0x403fa0: a fire missile looks for its target on every eighth tick; those of the foes follow the hero. */
+    private void homeMissile(Bolt b,float heroCx,float heroFeet){
+        if((ticks(b)&7)!=0)return;
+        if(b.hostile){steer(b,heroCx,heroFeet-game.heroHeight/2,1);return;}
+        Foe best=nearestFoe(b);if(best!=null)steer(b,best.center(),best.y+best.height()/2,1);
+    }
+    private static int ticks(Bolt b){return (int)(b.age*OriginalClock.HZ+.5f);}
+    /** EXE 0x40347e and T0x403456: a wave with charges left starts the next one above it, slower and rising; all within one tick. */
+    private static void fanWave(Bolt b,java.util.List<Bolt> born){
+        for(Bolt p=b;p.generation>0;){
+            Bolt n=new Bolt(p.x,p.y-p.height(),p.angle*OriginalClock.speed(p.radius),p.hostile,24);n.game=p.game;n.damage=p.damage;n.angle=p.angle;n.age=p.age+1/OriginalClock.HZ;
+            n.radius=p.radius-1;n.generation=p.generation-1;p.generation=0;n.verticalSpeed=p.verticalSpeed-OriginalClock.speed(1);
+            n.life=(BOLT_TABLE[24][1]/Math.max(1,n.radius)-.25f)/OriginalClock.HZ;n.x+=n.speed/OriginalClock.HZ;n.y+=n.verticalSpeed/OriginalClock.HZ;n.verticalSpeed+=.1f*OriginalClock.HZ;born.add(n);p=n;
+        }
     }
     /** EXE 0x416830 for the warrior projectiles: the real frame size instead of the port's old margins. */
     private static boolean exactHit(int kind){return kind==4||kind==17||kind==18||kind==19||kind==20||kind==21||kind==22||kind==23||kind==24;}
@@ -189,17 +223,17 @@ public final class CombatWorld {
     /** EXE 0x40408b: on even ticks emits a piercing type 8 shot in one of eight random directions. */
     private void sprayStars(Bolt b,java.util.List<Bolt> born){
         if(((int)(b.age*OriginalClock.HZ+.5f)&1)!=0)return;
-        spray(b,randomBelow(8),born);
+        spray(b,randomBelow(8),game==GameKind.ONE?8:28,born);
     }
-    private void spray(Bolt b,int d,java.util.List<Bolt> born){
-        Bolt s=new Bolt(b.x+SPRAY_X[d],b.y+SPRAY_Y[d],b.speed+SPRAY_X[d]/2f*OriginalClock.HZ,false,8);
+    private void spray(Bolt b,int d,int kind,java.util.List<Bolt> born){
+        Bolt s=new Bolt(b.x+SPRAY_X[d],b.y+SPRAY_Y[d],b.speed+SPRAY_X[d]/2f*OriginalClock.HZ,false,kind);
         s.verticalSpeed=b.verticalSpeed+SPRAY_Y[d]/2f*OriginalClock.HZ;s.damage=b.damage;s.pierce=true;s.life=(64/BOLT_TABLE[8][2]+1-.25f)/OriginalClock.HZ;born.add(s);
     }
     /** EXE 0x403e2d: at budget 0xb0 a finger with charges left starts the next one, 1.5 widths ahead, on solid ground only. */
     private void growFinger(Bolt b,java.util.List<Bolt> born){
         b.budget-=BOLT_TABLE[18][2];
         if(b.variant==0||b.budget!=0xb0)return;
-        Bolt next=new Bolt(b.x+b.angle*34*3/2,b.y,0,false,18);next.damage=b.damage;next.variant=b.variant-1;next.angle=b.angle;next.budget=BOLT_TABLE[18][1];b.variant=0;
+        Bolt next=new Bolt(b.x+b.angle*(b.width()*3/2),b.y,0,false,18);next.damage=b.damage;next.variant=b.variant-1;next.angle=b.angle;next.budget=BOLT_TABLE[18][1];b.variant=0;
         int[] cell=level.cell((int)(next.x/64),(int)((next.y+32)/64));
         if(cell!=null&&(cell[0]==1||(cell[5]&0x20)!=0))born.add(next);
     }
@@ -210,17 +244,17 @@ public final class CombatWorld {
         pendingSkyX=targetX-hx;pendingSkyY=viewportY-hy;
     }
     /** EXE 0x403ce1: bounces 0..40 px above the feet, 64 px ahead of the hero. */
-    private static void orbitRock(Bolt b,float heroCx,float heroFeet){
+    private void orbitRock(Bolt b,float heroCx,float heroFeet){
         b.budget-=BOLT_TABLE[19][2];b.frame=Math.max(0,Math.min(9,b.budget*9/BOLT_TABLE[19][1]));
-        int a=(int)(b.age*OriginalClock.HZ+.5f)*7,r=a%40,v=(a/40&1)!=0?r:40-r;
-        b.x=heroCx+b.angle*64;b.y=heroFeet-(40-v);
+        int half=bodyMiddle(),a=ticks(b)*7,r=a%half,v=(a/half&1)!=0?r:half-r;
+        b.x=heroCx+b.angle*64;b.y=heroFeet-(half-v);
     }
     /** EXE 0x40387e: dies on a ceiling or flag 0x80, falls over open cells, otherwise spreads along the ground. */
     private void spreadFlame(Bolt b,java.util.List<Bolt> born){
         b.budget-=BOLT_TABLE[22][2];int col=(int)(b.x/64);
-        int[] above=level.cell(col,(int)((b.y+14-1)/64));
+        int up=game==GameKind.ONE?14-1:40/5-1,down=game==GameKind.ONE?14+1:40/2+1;int[] above=level.cell(col,(int)((b.y+up)/64));
         if(above!=null&&(above[0]==1||(above[5]&0x80)!=0)){b.life=0;return;}
-        int[] below=level.cell(col,(int)((b.y+14+1)/64));
+        int[] below=level.cell(col,(int)((b.y+down)/64));
         if(below!=null&&below[0]==0&&(below[5]&0x20)==0){b.y+=4;return;}
         if(b.variant==0||b.budget>=250)return;
         Bolt next=new Bolt(b.x+(b.angle>0?30:-31),b.y,0,false,22);next.damage=b.damage;next.variant=b.variant-1;next.angle=b.angle;next.budget=BOLT_TABLE[22][1];b.variant=0;born.add(next);
@@ -228,9 +262,10 @@ public final class CombatWorld {
     /** EXE 0x4035f8: at budget 120 a column adds the next one below it and emits a piercing type 8 sideways. */
     private void chainLightning(Bolt b,java.util.List<Bolt> born){
         b.budget-=BOLT_TABLE[23][2];
-        if(b.variant==0||b.budget>120)return;
-        Bolt next=new Bolt(b.x,b.y+122,0,false,23);next.damage=b.damage;next.variant=b.variant-1;next.angle=b.angle;next.budget=BOLT_TABLE[23][1];next.age=b.age;b.variant=0;born.add(next);
-        spray(b,randomBelow(4)<2?3:5,born);
+        if(b.variant==0||b.budget>(game==GameKind.ONE?120:150))return; // T0x403563: the whole column stands in one tick
+        Bolt next=new Bolt(b.x,b.y+(game==GameKind.ONE?122:124),0,false,23);next.damage=b.damage;next.variant=b.variant-1;next.angle=b.angle;next.budget=BOLT_TABLE[23][1];next.age=b.age;b.variant=0;born.add(next);
+        spray(b,randomBelow(4)<2?3:5,game==GameKind.ONE?8:29,born);
+        if(game!=GameKind.ONE)chainLightning(next,born);
     }
     public static final int TIMER_FIELDS=10,BOLT_FIELDS=16,MAX_SAVED_BOLTS=2000;
     /** Port checkpoint of the attack timers; not an EXE structure. */
@@ -460,14 +495,6 @@ public final class CombatWorld {
     private final OriginalLevel level;
     private LiftWorld lifts;
     public void setLifts(LiftWorld world){lifts=world;}
-    private boolean clear(float x,float y,float endX,float endY){
-        int steps=Math.max(1,(int)(Math.max(Math.abs(endX-x),Math.abs(endY-y))/8)+1);
-        for(int i=0;i<=steps;i++){
-            float t=i/(float)steps;
-            if(level.solid((int)Math.floor((x+(endX-x)*t)/64),(int)Math.floor((y+(endY-y)*t)/64)))return false;
-        }
-        return true;
-    }
     /** EXE417e50 sums signed HP of boss types8..12, ignoring ordinary enemies. */
     public int bossHealth(){int total=0;for(Foe f:foes)if(f.type>=8&&f.type<=12)total+=f.hp;return total;}
     public final int levelNumber;
@@ -543,25 +570,12 @@ public final class CombatWorld {
     }
     public boolean attack(float x,float y,int direction,boolean wizard){
         if(game==GameKind.TREASURES)return attackTreasures(x+16,y+49,direction,wizard);
-        int cost=selectedSpell>=0&&selectedSpell<SPELL_COST.length?SPELL_COST[selectedSpell]:0;
+        if(wizard)return cast(x+16,y+49,direction);
         int attackId=selectedSpell>=0&&selectedSpell<=11?selectedSpell:1,warriorCost=attackId==1?0:WARRIOR_TABLE[attackId][0];
-        if(cooldown>0||health<=0||webbed>0||(wizard&&(!spellUnlocked(selectedSpell)||energy[selectedSpell%4]<cost))||(!wizard&&(meleeWindup>0||energy[attackId%4]<warriorCost)))return false;
-        if(!wizard)energy[attackId%4]-=warriorCost;
-        if(wizard)energy[selectedSpell%4]-=cost;
-        attacks++;
-        cooldown=wizard?OriginalClock.seconds(castTicks(selectedSpell)):OriginalClock.seconds(10);
-        Sound start=wizard?(selectedSpell==9&&!shield?null:Sound.spell(selectedSpell)):Sound.windUp(attackId);
-        if(start!=null)sounds.sound(start);
-        if(wizard&&selectedSpell==8){for(int i=0;i<7;i++){Bolt b=new Bolt(viewportX+10+random.nextInt(Math.max(1,(int)viewportWidth-20)),viewportY,0,false,14);b.damage=15;b.verticalSpeed=OriginalClock.speed(7+random.nextInt(4));bolts.add(b);}return true;}
-        if(wizard&&selectedSpell==5){spellFiveFlip=!spellFiveFlip;int[] rays=spellFiveFlip?new int[]{0,3,5}:new int[]{1,4,7};for(int ray:rays){Bolt b=new Bolt(x+16,y+24,DIR_X[ray]*OriginalClock.speed(4),false,9);b.variant=ray;b.verticalSpeed=DIR_Y[ray]*OriginalClock.speed(4);bolts.add(b);}return true;}
-        if(wizard&&selectedSpell==6){Bolt b=new Bolt(x+16+direction*35,y+24,direction*OriginalClock.speed(4),false,7);b.generation=7;bolts.add(b);return true;}
-        if(wizard&&selectedSpell==7){Bolt b=new Bolt(x+16+direction*35,y+14,direction*OriginalClock.speed(5),false,11);b.variant=direction;bolts.add(b);return true;}
-        if(wizard&&selectedSpell==9){if(!shield){shield=true;immunity=0;}else{int ray=direction>0?2:6;Bolt b=new Bolt(x+16,y+24,DIR_X[ray]*OriginalClock.speed(4),false,9);b.variant=ray;b.verticalSpeed=DIR_Y[ray]*OriginalClock.speed(4);bolts.add(b);}return true;}
-        if(wizard&&selectedSpell==10){for(int i=0;i<5;i++){Bolt b=new Bolt(x+16,y+14,0,false,13);b.angle=i*360/5;b.budget=BOLT_TABLE[13][1];bolts.add(b);}return true;}
-        if(wizard&&selectedSpell==11){castRockfall(y+49);shakeTime=OriginalClock.seconds(30);return true;}
-        if(wizard&&selectedSpell==4){float origin=x+16+direction*35,shotY=y+24;if(clear(x+16,y+24,origin,shotY)){Bolt b=new Bolt(origin,shotY,direction*OriginalClock.speed(6),false,10);bolts.add(b);}return true;}
-        if(wizard){float origin=x+16+direction*24,shotY=selectedSpell==3?y+30-random.nextInt(20):y+22;if(clear(x+16,y+22,origin,shotY))bolts.add(new Bolt(origin,shotY,direction*OriginalClock.speed(selectedSpell==3?10:8),false,selectedSpell==0?1:selectedSpell==1?5:selectedSpell==2?8:6));}
-        else{
+        if(cooldown>0||health<=0||webbed>0||meleeWindup>0||energy[attackId%4]<warriorCost)return false;
+        energy[attackId%4]-=warriorCost;attacks++;cooldown=OriginalClock.seconds(10);
+        Sound start=Sound.windUp(attackId);if(start!=null)sounds.sound(start);
+        {
             swing=.16f;
             pendingAttack=attackId;pendingDirection=direction;
             if(attackId==8){if(!shield){shield=true;immunity=0;}else bolts.add(new Bolt(x+16,y+24,direction*OriginalClock.speed(BOLT_TABLE[1][2]),false,1));}
@@ -587,7 +601,12 @@ public final class CombatWorld {
             else{if(id==10)aimFromSky(cx-16,feet-49);meleeWindup=OriginalClock.seconds(WARRIOR_ATTACK[id][2]==19?24:WARRIOR_ATTACK[id][2]);} // 0x18 replaces 0x13
             return true;
         }
-        if(!spellUnlocked(id)||energy[id%4]<SPELL_COST[id])return false;
+        return cast(cx,feet,direction);
+    }
+    /** EXE 0x40b940 and T0x41d630. */
+    private boolean cast(float cx,float feet,int direction){
+        int id=selectedSpell>=0&&selectedSpell<12?selectedSpell:0;
+        if(cooldown>0||health<=0||webbed>0||!spellUnlocked(id)||energy[id%4]<SPELL_COST[id])return false;
         energy[id%4]-=SPELL_COST[id];attacks++;cooldown=OriginalClock.seconds(castTicks(id));
         Sound start=id==9&&!shield?null:Sound.spell(id);if(start!=null)sounds.sound(start);
         int kind=CAST_KIND[id];float hand=cx+direction*(game.heroWidth(true)/2),height=feet+CAST_HEIGHT[id]+(id==0?randomBelow(10):id==3?-randomBelow(20):0);
@@ -596,7 +615,7 @@ public final class CombatWorld {
         else if(id==10)for(int i=0;i<5;i++){Bolt b=new Bolt(cx,height,0,false,13);b.angle=i*360/5;b.budget=BOLT_TABLE[13][1];bolts.add(b);}
         else if(id==5){spellFiveFlip=!spellFiveFlip;for(int ray:spellFiveFlip?new int[]{0,3,5}:new int[]{1,4,7})ray(cx,height,ray);}
         else if(id==9){if(!shield){shield=true;immunity=0;}else ray(cx,height,direction>0?2:6);}
-        else{Bolt b=new Bolt(hand,height,direction*OriginalClock.speed(BOLT_TABLE[kind][2]),false,kind);if(kind==7)b.generation=7;if(kind==11)b.variant=direction;bolts.add(b);}
+        else{Bolt b=new Bolt(hand,height,direction*OriginalClock.speed(BOLT_TABLE[kind][2]),false,kind);if(kind==7)b.generation=7;if(kind==11||kind==10)b.variant=direction;bolts.add(b);}
         return true;
     }
     private void ray(float x,float y,int ray){Bolt b=new Bolt(x,y,DIR_X[ray]*OriginalClock.speed(4),false,9);b.variant=ray;b.verticalSpeed=DIR_Y[ray]*OriginalClock.speed(4);bolts.add(b);}
@@ -813,7 +832,7 @@ public final class CombatWorld {
         }
         java.util.ArrayList<Bolt> born=new java.util.ArrayList<Bolt>();
         for(Bolt b:bolts){
-            b.life-=dt;b.age+=dt;if(b.kind==26&&b.damage!=0)b.verticalSpeed+=.5f*OriginalClock.HZ*OriginalClock.HZ*dt;float previous=b.x,previousY=b.y;b.x+=b.speed*dt;b.y+=b.verticalSpeed*dt;
+            b.game=game;b.life-=dt;b.age+=dt;if(b.kind==26&&b.damage!=0)b.verticalSpeed+=.5f*OriginalClock.HZ*OriginalClock.HZ*dt;float previous=b.x;b.x+=b.speed*dt;b.y+=b.verticalSpeed*dt;
             if(b.kind==13)orbit(b,heroCx,heroFeet);
             else if(b.kind==11)rollBoulder(b);
             else if(b.kind==16){int[] here=level.cell((int)(b.x/64),(int)(b.y/64));if(here!=null&&(here[5]&0x400)!=0)b.life=0;else rollBoulder(b);}
@@ -825,9 +844,12 @@ public final class CombatWorld {
             else if(b.kind==19)orbitRock(b,heroCx,heroFeet);
             else if(b.kind==22)spreadFlame(b,born);
             else if(b.kind==23)chainLightning(b,born);
-            else if(b.kind!=4&&b.kind!=24&&!clear(previous,previousY,b.x,b.y))b.life=0;
+            // EXE 0x403210 and T0x4032c0 have no wall test for the other types: such shots fly through rock.
+            else if(b.kind==9)homeMissile(b,heroCx,heroFeet);
+            else if(b.kind==10){if(ticks(b)%24==0)b.speed-=b.variant*OriginalClock.speed(1);} // case 9, T0x404468: slows down and comes back
+            else if(b.kind==24){b.verticalSpeed+=.1f*OriginalClock.HZ*OriginalClock.HZ*dt;fanWave(b,born);}
             // EXE 0x404dd9: when the budget reaches 28 a type 7 shot copies itself one frame ahead.
-            if(b.kind==7&&b.generation>0&&b.life>0&&b.life<=7.85f/OriginalClock.HZ){int gap=b.speed>0?62-8:4-62;Bolt copy=new Bolt(b.x+gap,b.y,b.speed,b.hostile,7);copy.damage=b.damage;copy.age=b.age;copy.generation=b.generation-1;b.generation=0;born.add(copy);}
+            if(b.kind==7&&b.generation>0&&b.life>0&&b.life<=7.85f/OriginalClock.HZ){int gap=b.speed>0?b.width()-8:4-b.width();Bolt copy=new Bolt(b.x+gap,b.y,b.speed,b.hostile,7);copy.damage=b.damage;copy.age=b.age;copy.generation=b.generation-1;b.generation=0;born.add(copy);}
         }
         bolts.addAll(born);bolts.addAll(foeShards);foeShards.clear();for(Bolt b:bolts)b.game=game;
         for(int i=bolts.size()-1;i>=0;i--){

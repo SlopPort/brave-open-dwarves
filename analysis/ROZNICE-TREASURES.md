@@ -74,9 +74,21 @@ Minotaur, żywiołak i lisz walczą tak samo. Rozmiar pocisku to rozmiar jego ob
 - Mapy 1001–1005 uruchamia tylko wiersz poleceń (`-r N`, `0x411210`). Bohaterowie „bonus” nie pojawiają się na żadnej mapie.
 - Rodzaje kafli 6 i 54 nie występują na mapach; wcześniejsza notatka była błędna.
 
+## Pociski
+
+Tabela `T0x4b8368` ma 32 wiersze; 0–27 są takie same jak w części pierwszej. Wspólne dla obu gier (`0x403210`, `T0x4032c0`): zwykły pocisk nie sprawdza ścian, pocisk 9 co 8 taktów skręca o 1/8 obrotu do celu, tornado (10) co 24 takty traci 1 piksel na takt, fala (24) ma 2 albo 7 pokoleń.
+
+| Pocisk | Część pierwsza | Back for Treasures |
+|---|---|---|
+| 13, 19 | środek obrotu 40 nad stopami | 30 nad stopami |
+| 17 | iskry rodzaju 8 | iskry rodzaju 28 (20×20) |
+| 18 | następny palec 51 dalej | 48 dalej |
+| 21 | celuje wprost po starcie | skręca o 1/8 obrotu na takt, gdy cel jest prawie w bok od toru lotu |
+| 23 | 6 kolumn co 122, po jednej na takt, iskry 8 | 14 kolumn co 124 w jednym takcie, iskry 29 (12×12) |
+| 4 | prostokąt 100×90 | taki sam |
+| 30, 31 | brak | śnieg stwora 15, którego nie ma na żadnej mapie |
+
 ## Do ustalenia
 
 - Dokładny czas wyrastania robaka z ziemi (wpisane 80 taktów bez ponownego odczytu).
-- Rozmiar pocisku 4 (bez obrazu; przyjęty z części pierwszej) i liczba pokoleń fali (pocisk 24).
-- Ruch pocisków 28–31 i to, kto ich używa.
 - Czas pokazywania obrazka rozdziału (2,5 s) jest wyborem portu: oryginał pokazuje go podczas wczytywania.

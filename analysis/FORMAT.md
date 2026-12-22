@@ -895,3 +895,12 @@ PORT: osobny generator losowy dla efektów i brak ich w zapisie; smugi powstają
 - Arkusz wojownika zależy od żywiołu: bicz, topór, morgensztern, młot (`0x422380`). Tarcza: `Gnome1Fire` / `Gnome2Water`, śmierć: `Gnome1Die` / `Gnome2Die`.
 - Klatka chodu trwa 8 kroków. Poza ataku trwa ponad 15 (czarodziej, `0x40af10`) lub 20 kroków (wojownik, `0x40d680`). Śmierć: 39 lub 59 kroków, 4 klatki szerokości 74.
 - PORT: przy ataku w powietrzu w lewo EXE wylicza dla wojownika komórkę poza arkuszem; port używa komórek z ziemi. Świat stoi podczas animacji śmierci. Dodatkowe skrócenia pozy z `0x40b940` nie są odtworzone.
+
+### Poprawka do C-20..C-22: pociski a ściany (2026-12-22)
+
+Przypadki `switch` w `0x403210` i `0x402a30` mają numer o jeden mniejszy od rodzaju pocisku (przypadek 0x17 to rodzaj 24). Po ponownym odczycie: żaden zwykły pocisk nie sprawdza ścian, ani przy starcie, ani w ruchu, ani przy trafieniu. Własne zasady mają tylko 11, 16, 18 i 22. Wcześniejsze usuwanie pocisku na ścianie było pomyłką portu.
+
+- 9 (przypadek 8, `0x4058e0`): gdy wiek dzieli się przez 8, a cel jest dalej niż 15 stopni od kierunku lotu, zmiana kierunku o 1/8 obrotu. Pociski wrogów szukają bohatera.
+- 10 (przypadek 9): co 24 takty prędkość spada o 1 przeciw kierunkowi rzutu, więc tornado zawraca.
+- 24 (`0x40347e`): prędkość pionowa rośnie o 0,1 na takt. Fala z zapasem pokoleń tworzy kopię o wysokość klatki wyżej, o 1 wolniejszą, z ruchem w górę o 1 szybszym. Kopia działa w tym samym takcie. Atak 0 ma 2 pokolenia, atak 4 ma 7 (`0x40dbc0`).
+- Starty czarów (`0x40b940`): ±35 od środka; nad stopami 0: 21–30, 1, 2, 6: 25, 3: 20–39, 4: 45, 7: 35; czar 5 startuje ze środka.

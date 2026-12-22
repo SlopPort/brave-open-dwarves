@@ -40,7 +40,7 @@ Stan na 2026-12-22. Gra bliska części pierwszej: 100 map i 5 dodatkowych w tym
 
 ## Etap 4: walka
 
-- [ ] X-20 Czary i bronie: tabela siły, zasięgu, prędkości i kosztu
+- [x] X-20 Czary i bronie: tabela siły, zasięgu, prędkości i kosztu (ruch pocisków w `ROZNICE-TREASURES.md`)
 - [ ] X-21 Zwykłe stwory: nietoperz, pełzacz, robak, szkielet, minoszkielet
 - [ ] X-22 Boss robak
 - [ ] X-23 Boss minotaur
