@@ -15,6 +15,8 @@ public final class MapSolver {
     static final int[] TURN = {6, 12, 20}; // jump sideways, back after n ticks (keys hanging over lava)
     static final class Node { float x, feet; boolean ground, climbing; int facing, keys; float[] lifts; Node from; int move, wait; }
 
+    /** -Dgx, -Dgy: size of a state cell in pixels; -Dcap: seconds per map. */
+    static final int GX = Integer.getInteger("gx", 8), GY = Integer.getInteger("gy", 4), CAP = Integer.getInteger("cap", 1500);
     static GameSession s; static Field rise;
     static HashSet<Long> seen; static ArrayDeque<Node>[] queue; static boolean solved; static int maxKeys, current;
 
@@ -39,7 +41,7 @@ public final class MapSolver {
         if (s.door.started || s.completed || s.selected != current) { solved = true; return false; }
         if (s.ground || s.climbing) {
             int ride = 0; if (s.ground && s.onLift) for (int i = 0; i < s.lifts.lifts.size(); i++) if (Math.abs(s.lifts.lifts.get(i).floor() - 1 - s.heroFeet) < 2 && s.lifts.lifts.get(i).overlaps(s.heroX)) ride = i + 1;
-            long key = ((((((long) (s.heroX / 8)) << 16 | (long) (s.heroFeet / 4)) << 1 | (s.climbing ? 1 : 0)) << 3 | s.keys) << 5) | ride;
+            long key = ((((((long) (s.heroX / GX)) << 16 | (long) (s.heroFeet / GY)) << 1 | (s.climbing ? 1 : 0)) << 3 | s.keys) << 5) | ride;
             if (seen.add(key)) { queue[Integer.bitCount(s.keys)].add(snap(from, move, wait)); maxKeys = Math.max(maxKeys, Integer.bitCount(s.keys)); }
         }
         return true;
@@ -84,7 +86,7 @@ public final class MapSolver {
                     Node n = null; for (int k = 3; k >= 0 && n == null; k--) n = queue[k].poll();
                     if (n == null) break;
                     nodes++;
-                    if (System.currentTimeMillis() - start > 1500000) { capped = true; break; }
+                    if (System.currentTimeMillis() - start > CAP * 1000L) { capped = true; break; }
                     for (int m = 0; m < moves && !solved; m++) { origin = n; restore(n); play(n, m, 0); }
                     // Lifts: sample a whole cycle of waiting, thinned to every fourth node.
                     if (!solved && n.ground && nearLift(n) && (nodes & 3) == 0) {
@@ -100,7 +102,7 @@ public final class MapSolver {
                 }
                 if (a.length > 3 && !solved) { // cells reached: highest number of keys held there; k marks keys, D the exit
                     int[][] best = new int[s.level.width][s.level.height]; HashMap<Integer, Integer> masks = new HashMap<>();
-                    for (long key : seen) { int keys = (int) (key >> 5) & 7, y = (int) (key >> 9) & 0xffff, x = (int) (key >> 25); best[x / 8][y / 16] = Math.max(best[x / 8][y / 16], 1 + Integer.bitCount(keys)); masks.merge(keys, 1, Integer::sum); }
+                    for (long key : seen) { int keys = (int) (key >> 5) & 7, y = (int) (key >> 9) & 0xffff, x = (int) (key >> 25); best[x * GX / 64][y * GY / 64] = Math.max(best[x * GX / 64][y * GY / 64], 1 + Integer.bitCount(keys)); masks.merge(keys, 1, Integer::sum); }
                     System.out.println("nodes per key mask " + masks);
                     for (int r = 0; r < s.level.height; r++) { StringBuilder b = new StringBuilder(String.format("%2d ", r)); for (int c = 0; c < s.level.width; c++) { int[] x = s.level.cell(c, r); char q = best[c][r] > 0 ? (char) ('0' + best[c][r] - 1) : (x[5] & 0x400) != 0 ? 'L' : (x[5] & 0x80) != 0 ? '~' : s.level.ladder(c, r) ? '#' : (x[5] & 0x20) != 0 ? '=' : x[0] != 0 ? 'X' : ' '; for (OriginalLevel.Item i : s.level.items) if (i.type >= 41 && i.type <= 43 && i.x / 64 == c && i.y / 64 == r) q = best[c][r] > 0 ? 'K' : 'k'; if (c >= s.level.exitX && c < s.level.exitX + 2 && r >= s.level.exitY && r < s.level.exitY + 2) q = 'D'; b.append(q); } System.out.println(b); }
                 }

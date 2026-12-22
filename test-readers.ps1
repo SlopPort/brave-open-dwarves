@@ -5,7 +5,7 @@ if(!$Jdk -and $env:JAVA_HOME){$Jdk=$env:JAVA_HOME}
 if(!$Jdk -or !(Test-Path "$Jdk\bin\javac.exe")){throw 'JDK 8 not found: pass -Jdk with its folder'}
 Set-Location $PSScriptRoot
 New-Item -ItemType Directory -Force build\reader-tests,analysis | Out-Null
-& "$Jdk\bin\javac.exe" -encoding UTF-8 -d build\reader-tests android\src\org\braveopendwarves\data\*.java tests\ReaderTest.java tests\CombatTest.java tests\RunStateTest.java tests\MigrationTest.java tests\AllocTest.java tests\AnimationTest.java tests\LiftTest.java tests\SoundTest.java tests\MusicTest.java tests\ParticlesTest.java tests\HudTest.java tests\MenuTest.java tests\DoorTest.java tests\ItemTest.java tests\TimeStopTest.java tests\NativePasswordTest.java tests\EnvironmentTest.java tests\HeroFramesTest.java tests\BossTest.java tests\BossVictoryTest.java tests\ProjectileTest.java tests\SessionTest.java tests\RetryTest.java tests\ScoreLifeTest.java tests\PasswordStartTest.java tests\HiscoreTest.java tests\DeveloperCodeTest.java tests\BlinkTilesTest.java tests\FuzzTest.java tests\ReachReport.java
+& "$Jdk\bin\javac.exe" -encoding UTF-8 -d build\reader-tests android\src\org\braveopendwarves\data\*.java tests\ReaderTest.java tests\CombatTest.java tests\RunStateTest.java tests\MigrationTest.java tests\AllocTest.java tests\SmoothTest.java tests\AnimationTest.java tests\LiftTest.java tests\SoundTest.java tests\MusicTest.java tests\ParticlesTest.java tests\HudTest.java tests\MenuTest.java tests\DoorTest.java tests\ItemTest.java tests\TimeStopTest.java tests\NativePasswordTest.java tests\EnvironmentTest.java tests\HeroFramesTest.java tests\BossTest.java tests\BossVictoryTest.java tests\ProjectileTest.java tests\SessionTest.java tests\RetryTest.java tests\ScoreLifeTest.java tests\PasswordStartTest.java tests\HiscoreTest.java tests\DeveloperCodeTest.java tests\BlinkTilesTest.java tests\FuzzTest.java tests\ReachReport.java
 if($LASTEXITCODE -ne 0){throw 'Reader compilation failed'}
 & "$Jdk\bin\java.exe" -cp build\reader-tests ReaderTest $Archive | Out-File analysis\reader-tests.txt -Encoding utf8
 if($LASTEXITCODE -ne 0){throw 'Reader tests failed'}
@@ -18,6 +18,8 @@ if($LASTEXITCODE -ne 0){throw 'Checkpoint tests failed'}
 if($LASTEXITCODE -ne 0){throw 'Migration tests failed'}
 & "$Jdk\bin\java.exe" -cp build\reader-tests AllocTest $Archive
 if($LASTEXITCODE -ne 0){throw 'Allocation test failed'}
+& "$Jdk\bin\java.exe" -cp build\reader-tests SmoothTest $Archive
+if($LASTEXITCODE -ne 0){throw 'Smooth drawing test failed'}
 & "$Jdk\bin\java.exe" -cp build\reader-tests AnimationTest
 if($LASTEXITCODE -ne 0){throw 'Animation tests failed'}
 & "$Jdk\bin\java.exe" -cp build\reader-tests LiftTest

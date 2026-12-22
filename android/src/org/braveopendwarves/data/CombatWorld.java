@@ -9,6 +9,8 @@ public final class CombatWorld {
     static int randomBelow(int bound){return random.nextInt(bound);}
     private static float fireDelay(){return OriginalClock.seconds(100+random.nextInt(400));}
     public static final class Foe {
+        /** Place before the last step, for drawing only. */
+        public float shownX=Float.NaN,shownY;
         public float x,y,vy,turnCooldown,attackCooldown,attackTime,teleportCooldown;
         public boolean teleportPending;
         /** EXE actor +0x4c bit2: retained independently of the state timer boundary. */
@@ -379,6 +381,8 @@ public final class CombatWorld {
         for(int i=0;i<5;i++){int r=randomBelow(16)-8;Bolt s=new Bolt(b.x+r,b.y+r,(randomBelow(10)-5)*OriginalClock.speed(3),false,12);s.verticalSpeed=-(2+randomBelow(4))*OriginalClock.speed(3);bolts.add(s);}
     }
     public static final class Bolt {
+        /** Place before the last step, for drawing only. */
+        public float shownX=Float.NaN,shownY;
         public float x,y,life=1.5f;
         public float verticalSpeed,age;
         public int damage,variant,generation,angle,radius,budget,frame;

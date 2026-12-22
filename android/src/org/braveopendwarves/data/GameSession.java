@@ -304,8 +304,26 @@ public final class GameSession {
         }
     }
 
+    /** V-02, PORT: 75 steps meet a 60 Hz screen, so pictures are drawn between the last two steps. Only for drawing; never saved. */
+    private float shownX = Float.NaN, shownFeet;
+    private void rememberPositions() {
+        shownX = heroX; shownFeet = heroFeet;
+        if (combat == null) return;
+        for (int i = 0; i < combat.foes.size(); i++) { CombatWorld.Foe f = combat.foes.get(i); f.shownX = f.x; f.shownY = f.y; }
+        for (int i = 0; i < combat.bolts.size(); i++) { CombatWorld.Bolt b = combat.bolts.get(i); b.shownX = b.x; b.shownY = b.y; }
+        if (lifts != null) for (int i = 0; i < lifts.lifts.size(); i++) { LiftWorld.Lift l = lifts.lifts.get(i); l.shownX = l.x; l.shownY = l.y; }
+    }
+    /** What to add to the current coordinate; a jump of more than 48 px (door, teleport, return) is not smoothed. */
+    public float between(float before, float now) {
+        float back = before - now;
+        return Float.isNaN(back) || Math.abs(back) > 48 ? 0 : back * (1 - Math.min(1, accumulator / STEP));
+    }
+    public float shiftX() { return between(shownX, heroX); }
+    public float shiftY() { return Float.isNaN(shownX) ? 0 : between(shownFeet, heroFeet); }
+
     /** Runs one fixed simulation step. */
     public void step() {
+        rememberPositions();
         float dt = STEP;
         if ((paused || choosing) && level != null) combat.particles.update(); // 0x415510: a paused game still moves its particles
         if (paused || choosing || overview || completed || level == null) return;

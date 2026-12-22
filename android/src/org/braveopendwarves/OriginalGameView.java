@@ -77,7 +77,7 @@ public final class OriginalGameView extends View {
         c.drawBitmap(image,cut(index%col*size,index/col*size,index%col*size+size,index/col*size+size),place(x,y,x+size,y+size),paint);
     }
     void world(Canvas c){
-        OriginalLevel level=session.level;CombatWorld combat=session.combat;ExitDoor door=session.door;boolean overview=session.overview,left=session.left,right=session.right,up=session.up,down=session.down,ground=session.ground,climbing=session.climbing,wizard=session.wizard;float x=session.left(),y=session.top(),vy=session.vy,time=session.time;int facing=session.facing;
+        OriginalLevel level=session.level;CombatWorld combat=session.combat;ExitDoor door=session.door;boolean overview=session.overview,left=session.left,right=session.right,up=session.up,down=session.down,ground=session.ground,climbing=session.climbing,wizard=session.wizard;float x=session.left()+session.shiftX(),y=session.top()+session.shiftY(),vy=session.vy,time=session.time;int facing=session.facing;
         int firstX=overview?0:Math.max(0,(int)camX/64),lastX=overview?level.width:Math.min(level.width,(int)(camX+960)/64+2);
         int firstY=overview?0:Math.max(0,(int)camY/64),lastY=overview?level.height:Math.min(level.height,(int)(camY+540)/64+2);
         for(int r=firstY;r<lastY;r++)for(int col=firstX;col<lastX;col++){
@@ -90,59 +90,8 @@ public final class OriginalGameView extends View {
         }
         drawLifts(c,false);
         for(OriginalLevel.Item item:level.items)if(!item.taken&&item.type>=1&&item.type<=100)tile(c,items,ItemRules.sheetIndex(item.type,(long)Math.floor(session.time*OriginalClock.HZ),blinkRandom.nextInt(3)),32,item.x,item.y-10); // 0x41fe60
-        for(CombatWorld.Foe enemy:combat.foes)if(enemy.hp>0||enemy.type==4||enemy.type==5||enemy.type==8||enemy.type==9||enemy.type==10||enemy.type==11||enemy.type==12){
-            if(enemy.type==8||enemy.type==9||enemy.type==10||enemy.type==11||enemy.type==12){
-                Bitmap sheet=enemy.type==12?lich:enemy.type==11?fireElemental:enemy.type==8?bossSpider:enemy.type==10?bossMino:bossWorm;
-                AnmAnimations.Frame f=enemy.type==12?enemy.lichFrame():enemy.type==11?enemy.fireFrame():enemy.type==10?enemy.minotaurFrame():enemy.type==9?enemy.wormFrame():enemy.spiderFrame();
-                if(f!=null){paint.setColor(Color.WHITE);c.drawBitmap(sheet,cut(f.x,f.y,f.x+f.width,f.y+f.height),place(enemy.center()-f.width/2f,enemy.y+enemy.height()-f.height,enemy.center()+f.width/2f,enemy.y+enemy.height()),paint);}
-                if(enemy.hp>0){fill(c,enemy.x,enemy.y-12,enemy.width(),5,0xff421f28);fill(c,enemy.x,enemy.y-12,enemy.width()*enemy.hp/enemy.maxHealth(),5,0xffd65c51);}continue;
-            }
-            if(enemy.type==5){
-                int[] frame=enemy.bruteFrame();int column=frame[0],row=frame[1];
-                paint.setColor(Color.WHITE);c.drawBitmap(minoskel,cut(column*96,row*90,column*96+96,row*90+90),place(enemy.x,enemy.y,enemy.x+96,enemy.y+90),paint);continue;
-            }
-            if(enemy.type==6){
-                int[] frame=enemy.crawlFrame();int column=frame[0];paint.setColor(Color.WHITE);
-                c.drawBitmap(crawler,cut(column*64,frame[1]*32,column*64+64,frame[1]*32+32),place(enemy.x,enemy.y,enemy.x+64,enemy.y+32),paint);continue;
-            }
-            if(enemy.type==2){
-                int[] frame=enemy.crawlFrame();int column=frame[0];paint.setColor(Color.WHITE);
-                c.drawBitmap(worm,cut(column*64,frame[1]*25,column*64+64,frame[1]*25+25),place(enemy.x,enemy.y,enemy.x+64,enemy.y+25),paint);continue;
-            }
-            if(enemy.type==3){
-                int[] cell=enemy.sheetFrame();paint.setColor(Color.WHITE);
-                
-                c.drawBitmap(bat,cut(cell[0],cell[1],cell[0]+44,cell[1]+54),place(enemy.x,enemy.y,enemy.x+44,enemy.y+54),paint);continue;
-            }
-            // EXE 0x40e7b0: this sheet has 92x105 cells, unlike the hero's 80x80 sheet.
-            int[] cell=enemy.sheetFrame();
-            paint.setColor(Color.WHITE);
-            c.drawBitmap(skeleton,cut(cell[0],cell[1],cell[0]+92,cell[1]+105),place(enemy.x,enemy.y,enemy.x+92,enemy.y+105),paint);
-        }
-        for(CombatWorld.Bolt bolt:combat.bolts){
-            SpriteFrames.Frame f=bolt.hostile?(bolt.speed>0?enemyBoltRight:enemyBoltLeft):(bolt.speed>0?boltRight:boltLeft);paint.setColor(Color.WHITE);
-            if(bolt.kind==6)f=(bolt.speed>0?earthRight:earthLeft)[((int)(bolt.age*OriginalClock.HZ)/4)&1];
-            if(bolt.kind==5)f=(bolt.speed>0?fireballRight:fireballLeft)[((int)(bolt.age*OriginalClock.HZ)/4)%3];
-            if(bolt.kind==8||bolt.kind==7)f=lightning[((int)(bolt.age*OriginalClock.HZ)/4)%3];
-            if(bolt.kind==10)f=tornado[((int)(bolt.age*OriginalClock.HZ)/4)%4];
-            if(bolt.kind==14)f=icicle;
-            if(bolt.kind==9)f=fireMissiles[bolt.variant];
-            if(bolt.kind==11){int frame=((int)(bolt.age*OriginalClock.HZ)/2)%4;f=rocks[bolt.variant<0?3-frame:frame];}
-            if(bolt.kind==4)continue;
-            if(bolt.kind==24)f=bolt.speed>0?zelmanRight:zelmanLeft;
-            if(bolt.kind==18)f=rockFinger;
-            if(bolt.kind==19)f=vRocks[bolt.frame];
-            if(bolt.kind==22)f=flames[((int)(bolt.age*OriginalClock.HZ)/4)%3];
-            if(bolt.kind==23)f=bigBolts[((int)(bolt.age*OriginalClock.HZ)/4)%3];
-            if(bolt.kind==20)f=(bolt.speed>0?flameAxeRight:flameAxeLeft)[Math.min(3,(int)(bolt.age*OriginalClock.HZ)/5)];
-            if(bolt.kind==21||bolt.kind==17)f=stars[((int)(bolt.age*OriginalClock.HZ)/4)&3];
-            if(bolt.kind==12||bolt.kind==16)f=shard;
-            if(bolt.kind==13)f=stars[bolt.frame];
-            if(bolt.kind==26)f=webFrame;
-            if(bolt.kind==25)f=bolt.speed>0?bossBoltRight:bossBoltLeft;
-            if(bolt.kind==27)f=(bolt.speed>0?skullRight:skullLeft)[((int)(bolt.age*OriginalClock.HZ)/16)&1];
-            c.drawBitmap(shots,cut(f.x,f.y,f.x+f.width,f.y+f.height),place(bolt.x-f.width/2f,bolt.y-f.height/2f,bolt.x+f.width/2f,bolt.y+f.height/2f),paint);
-        }
+        for(int i=0;i<combat.foes.size();i++){CombatWorld.Foe f=combat.foes.get(i);c.save();c.translate(session.between(f.shownX,f.x),Float.isNaN(f.shownX)?0:session.between(f.shownY,f.y));drawFoe(c,f);c.restore();}
+        for(int i=0;i<combat.bolts.size();i++){CombatWorld.Bolt b=combat.bolts.get(i);c.save();c.translate(session.between(b.shownX,b.x),Float.isNaN(b.shownX)?0:session.between(b.shownY,b.y));drawBolt(c,b);c.restore();}
         if(sheetsOf!=(wizard?1:7))try{for(int k=0;k<(wizard?1:4);k++)bitmap("Data/Creatures/"+HeroFrames.sheet(wizard,k,false,false));bitmap("Data/Creatures/"+HeroFrames.sheet(wizard,0,true,false));bitmap("Data/Creatures/"+HeroFrames.sheet(wizard,0,false,true));sheetsOf=wizard?1:7;last=0;}catch(IOException e){session.error=e.getMessage();}
         int state=session.actorState();
         if(!(state==4&&session.frames.dead())&&HeroFrames.visible(combat.immunity,time))try{
@@ -163,17 +112,71 @@ public final class OriginalGameView extends View {
     /** R-09: the drawing loop reuses one pair of rectangles. */
     Rect cut(int left,int top,int right,int bottom){source.set(left,top,right,bottom);return source;}
     RectF place(float left,float top,float right,float bottom){area.set(left,top,right,bottom);return area;}
+    private void drawFoe(Canvas c,CombatWorld.Foe enemy){
+        if(!(enemy.hp>0||enemy.type==4||enemy.type==5||enemy.type==8||enemy.type==9||enemy.type==10||enemy.type==11||enemy.type==12))return;
+            if(enemy.type==8||enemy.type==9||enemy.type==10||enemy.type==11||enemy.type==12){
+                Bitmap sheet=enemy.type==12?lich:enemy.type==11?fireElemental:enemy.type==8?bossSpider:enemy.type==10?bossMino:bossWorm;
+                AnmAnimations.Frame f=enemy.type==12?enemy.lichFrame():enemy.type==11?enemy.fireFrame():enemy.type==10?enemy.minotaurFrame():enemy.type==9?enemy.wormFrame():enemy.spiderFrame();
+                if(f!=null){paint.setColor(Color.WHITE);c.drawBitmap(sheet,cut(f.x,f.y,f.x+f.width,f.y+f.height),place(enemy.center()-f.width/2f,enemy.y+enemy.height()-f.height,enemy.center()+f.width/2f,enemy.y+enemy.height()),paint);}
+                if(enemy.hp>0){fill(c,enemy.x,enemy.y-12,enemy.width(),5,0xff421f28);fill(c,enemy.x,enemy.y-12,enemy.width()*enemy.hp/enemy.maxHealth(),5,0xffd65c51);}return;
+            }
+            if(enemy.type==5){
+                int[] frame=enemy.bruteFrame();int column=frame[0],row=frame[1];
+                paint.setColor(Color.WHITE);c.drawBitmap(minoskel,cut(column*96,row*90,column*96+96,row*90+90),place(enemy.x,enemy.y,enemy.x+96,enemy.y+90),paint);return;
+            }
+            if(enemy.type==6){
+                int[] frame=enemy.crawlFrame();int column=frame[0];paint.setColor(Color.WHITE);
+                c.drawBitmap(crawler,cut(column*64,frame[1]*32,column*64+64,frame[1]*32+32),place(enemy.x,enemy.y,enemy.x+64,enemy.y+32),paint);return;
+            }
+            if(enemy.type==2){
+                int[] frame=enemy.crawlFrame();int column=frame[0];paint.setColor(Color.WHITE);
+                c.drawBitmap(worm,cut(column*64,frame[1]*25,column*64+64,frame[1]*25+25),place(enemy.x,enemy.y,enemy.x+64,enemy.y+25),paint);return;
+            }
+            if(enemy.type==3){
+                int[] cell=enemy.sheetFrame();paint.setColor(Color.WHITE);
+                
+                c.drawBitmap(bat,cut(cell[0],cell[1],cell[0]+44,cell[1]+54),place(enemy.x,enemy.y,enemy.x+44,enemy.y+54),paint);return;
+            }
+            // EXE 0x40e7b0: this sheet has 92x105 cells, unlike the hero's 80x80 sheet.
+            int[] cell=enemy.sheetFrame();
+            paint.setColor(Color.WHITE);
+            c.drawBitmap(skeleton,cut(cell[0],cell[1],cell[0]+92,cell[1]+105),place(enemy.x,enemy.y,enemy.x+92,enemy.y+105),paint);
+    }
+    private void drawBolt(Canvas c,CombatWorld.Bolt bolt){
+            SpriteFrames.Frame f=bolt.hostile?(bolt.speed>0?enemyBoltRight:enemyBoltLeft):(bolt.speed>0?boltRight:boltLeft);paint.setColor(Color.WHITE);
+            if(bolt.kind==6)f=(bolt.speed>0?earthRight:earthLeft)[((int)(bolt.age*OriginalClock.HZ)/4)&1];
+            if(bolt.kind==5)f=(bolt.speed>0?fireballRight:fireballLeft)[((int)(bolt.age*OriginalClock.HZ)/4)%3];
+            if(bolt.kind==8||bolt.kind==7)f=lightning[((int)(bolt.age*OriginalClock.HZ)/4)%3];
+            if(bolt.kind==10)f=tornado[((int)(bolt.age*OriginalClock.HZ)/4)%4];
+            if(bolt.kind==14)f=icicle;
+            if(bolt.kind==9)f=fireMissiles[bolt.variant];
+            if(bolt.kind==11){int frame=((int)(bolt.age*OriginalClock.HZ)/2)%4;f=rocks[bolt.variant<0?3-frame:frame];}
+            if(bolt.kind==4)return;
+            if(bolt.kind==24)f=bolt.speed>0?zelmanRight:zelmanLeft;
+            if(bolt.kind==18)f=rockFinger;
+            if(bolt.kind==19)f=vRocks[bolt.frame];
+            if(bolt.kind==22)f=flames[((int)(bolt.age*OriginalClock.HZ)/4)%3];
+            if(bolt.kind==23)f=bigBolts[((int)(bolt.age*OriginalClock.HZ)/4)%3];
+            if(bolt.kind==20)f=(bolt.speed>0?flameAxeRight:flameAxeLeft)[Math.min(3,(int)(bolt.age*OriginalClock.HZ)/5)];
+            if(bolt.kind==21||bolt.kind==17)f=stars[((int)(bolt.age*OriginalClock.HZ)/4)&3];
+            if(bolt.kind==12||bolt.kind==16)f=shard;
+            if(bolt.kind==13)f=stars[bolt.frame];
+            if(bolt.kind==26)f=webFrame;
+            if(bolt.kind==25)f=bolt.speed>0?bossBoltRight:bossBoltLeft;
+            if(bolt.kind==27)f=(bolt.speed>0?skullRight:skullLeft)[((int)(bolt.age*OriginalClock.HZ)/16)&1];
+            c.drawBitmap(shots,cut(f.x,f.y,f.x+f.width,f.y+f.height),place(bolt.x-f.width/2f,bolt.y-f.height/2f,bolt.x+f.width/2f,bolt.y+f.height/2f),paint);
+    }
     void drawLifts(Canvas c,boolean front){
         paint.setColor(Color.WHITE);
-        for(LiftWorld.Lift lift:session.lifts.lifts){
+        for(LiftWorld.Lift lift:session.lifts.lifts){float liftX=lift.x+session.between(lift.shownX,lift.x),liftY=lift.y+(Float.isNaN(lift.shownX)?0:session.between(lift.shownY,lift.y));
             int sx=lift.type==1?(front?384:480):(front?256:352),sy=lift.type==1?128:256,w=lift.type==1?96:64,h=lift.type==1?128:112;
             if(sx+w>animate.getWidth()||sy+h>animate.getHeight())continue;
             if(!front&&lift.type==2){
-                float bottom=lift.y-102;
-                for(float top=(lift.row+1)*64;top<bottom;top+=64){int height=(int)Math.min(64,bottom-top);if(height>0&&animate.getWidth()>=640&&animate.getHeight()>=196)c.drawBitmap(animate,cut(576,128+lift.phase,640,128+lift.phase+height),place(lift.x-32,top,lift.x+32,top+height),paint);}
+                float bottom=liftY-102;
+                for(float top=(lift.row+1)*64;top<bottom;top+=64){int height=(int)Math.min(64,bottom-top);if(height>0&&animate.getWidth()>=640&&animate.getHeight()>=196)c.drawBitmap(animate,cut(576,128+lift.phase,640,128+lift.phase+height),place(liftX-32,top,liftX+32,top+height),paint);}
             }
-            float top=lift.y-(lift.type==1?90:112);
-            c.drawBitmap(animate,cut(sx,sy,sx+w,sy+h),place(lift.x-w/2f,top,lift.x+w/2f,top+h),paint);
+            float top=liftY-(lift.type==1?90:112);
+            c.drawBitmap(animate,cut(sx,sy,sx+w,sy+h),place(liftX-w/2f,top,liftX+w/2f,top+h),paint);
         }
     }
     private boolean broken;
@@ -190,12 +193,12 @@ public final class OriginalGameView extends View {
         // Substeps avoid skipping thin collision boundaries when the device is busy.
         session.tick(dt);
         if(musicLevel!=session.level||musicEnding!=session.completed){musicLevel=session.level;musicEnding=session.completed;activity.music(musicEnding?MusicRules.ENDING:MusicRules.track(session.combat.levelNumber,session.level.theme));}
-        OriginalLevel level=session.level;CombatWorld combat=session.combat;EnvironmentWorld environment=session.environment;ArrayList<String> levels=session.levels;int selected=session.selected;boolean overview=session.overview,paused=session.paused,completed=session.completed,left=session.left,right=session.right,up=session.up,down=session.down,jump=session.jump,fire=session.fire,wizard=session.wizard;float x=session.left(),y=session.top();String error=session.error;
+        OriginalLevel level=session.level;CombatWorld combat=session.combat;EnvironmentWorld environment=session.environment;ArrayList<String> levels=session.levels;int selected=session.selected;boolean overview=session.overview,paused=session.paused,completed=session.completed,left=session.left,right=session.right,up=session.up,down=session.down,jump=session.jump,fire=session.fire,wizard=session.wizard;float x=session.left()+session.shiftX(),y=session.top()+session.shiftY();String error=session.error;
         scale=Math.min(getWidth()/960f,getHeight()/540f);ox=(getWidth()-960*scale)/2;oy=(getHeight()-540*scale)/2;
         c.drawColor(Color.BLACK);c.save();c.translate(ox,oy);c.scale(scale,scale);fill(c,0,0,960,540,0xff100e17);
         if(level!=null){c.save();c.clipRect(0,0,960,540);
             if(overview){float fit=Math.min(960f/(level.width*64),540f/(level.height*64));c.translate((960-level.width*64*fit)/2,(540-level.height*64*fit)/2);c.scale(fit,fit);}
-            else{camX=Math.max(0,Math.min(level.width*64-960,x-450));camY=Math.max(0,Math.min(level.height*64-540,y-240));if(combat.shakeTime>0){camX=Math.max(0,Math.min(level.width*64-960,camX+CombatWorld.shakeOffset()));camY=Math.max(0,Math.min(level.height*64-540,camY+CombatWorld.shakeOffset()));}c.translate(-camX,-camY);}
+            else{camX=Math.max(0,Math.min(level.width*64-960,x-450));camY=Math.max(0,Math.min(level.height*64-540,y-240));if(combat.shakeTime>0){camX=Math.max(0,Math.min(level.width*64-960,camX+CombatWorld.shakeOffset()));camY=Math.max(0,Math.min(level.height*64-540,camY+CombatWorld.shakeOffset()));}camX=Math.round(camX*scale)/scale;camY=Math.round(camY*scale)/scale;c.translate(-camX,-camY);}
             world(c);c.restore();
         }
         if(overview){txt(c,levels.get(selected).replace("Data/Levels/","")+" — dotknij, aby wrócić",14,32,19,0xffd8e4da);c.restore();postInvalidateOnAnimation();return;}

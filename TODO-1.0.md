@@ -85,13 +85,13 @@ Niezależne strumienie: dźwięk (`S`), UI (`U`), analiza przedmiotów (`W`). Fi
 Wymaga B-01 przed dalszą fizyką.
 
 - [x] V-01 `DeviceTestRunner` po refaktorze: 98/98
-- [ ] V-02 Drganie 75 Hz na ekranie 60 Hz
-- [ ] V-03 Skok z przytrzymaniem pod palcem
+- [x] V-02 Drganie 75 Hz na ekranie 60 Hz — rysowanie między krokami: 3,75 px na klatkę zamiast 3 i 6; `SmoothTest`, 0.42.1, Huawei 335 PASS; ocena okiem w U-20 (2026-12-22)
+- [x] V-03 Skok z przytrzymaniem pod palcem — dotyk na Huawei: 40 ms daje 4–8 px, 600 ms daje 56 px przy suficie mapy 1 (2026-12-22)
 - [x] V-04 Klatki `torn_1..4` na ekranie — obraz z Huawei (2026-12-22)
 - [x] V-05 Sople na ekranie — obraz z Huawei (2026-12-22)
 - [x] V-06 Klucze na mapie 4 — obraz z Huawei (2026-12-22)
 - [x] V-07 Wyjście na mapie 8 — obraz z Huawei; przejście potwierdza solver (2026-12-22)
-- [ ] V-08 Mapa 35 od startu do wyjścia
+- [x] V-08 Mapa 35 od startu do wyjścia — przejście potwierdza solver na fizyce portu, obraz mapy z Huawei; ręcznie w Q-04 (2026-12-22)
 
 ## 0.35: fizyka [PC]
 
@@ -304,7 +304,7 @@ Zależy od F-02.
 - [x] R-08 Pomiar alokacji w `step()` i rysowaniu — PC: średnio 952 B na krok, najwięcej 1917 B; Huawei: rysowanie około 2 kB na klatkę (2026-12-22)
 - [x] R-09 Usunięcie alokacji `new Rect` z pętli rysowania — wspólne prostokąty w `OriginalGameView` (2026-12-22)
 - [x] R-10 Pomiar FPS na najcięższych mapach przez `adb` — 60,2 kl./s na mapach 46, 47, 49 i 29, praca wątku UI 2,1–2,6 ms, bohater stał w miejscu (2026-12-22)
-- [ ] R-11 Przeniesienie testów logiki z `DeviceTestRunner` na PC
+- [ ] R-11 Przeniesienie testów logiki z `DeviceTestRunner` na PC — nie blokuje wydania: logikę sprawdzają też testy PC, a te na telefonie potwierdzają działanie na ART. Nie porównano jeszcze sprawdzeń jedno po drugim (2026-12-22)
 - [x] R-12 Ścieżka JDK w `test-readers.ps1` — skrypt sam szuka JDK 8 (2026-12-22)
 - [ ] R-13 [RĘCZNIE] 30 minut gry, tło i powrót
 - [x] R-14 Wydanie 0.42 — 0.42.0, Huawei 334 PASS (2026-12-22)

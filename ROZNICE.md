@@ -8,6 +8,7 @@ Oryginał to `Gnomes.exe` dla Windows. Lista obejmuje świadome wybory portu. Ni
 - Sakiewka, głowa z numerem mapy i kamienie-klucze są u góry, bo dolne rogi zajmują przyciski.
 - Sterowanie dotykowe, jego ustawienia i okno wpisywania imienia należą do portu.
 - Menu ma dodatkowe pozycje: „Graj dalej” i stronę OPTIONS z importem, dźwiękiem, sterowaniem, eksploracją map i przeglądarką grafik.
+- Postacie, pociski, windy i kamera są rysowane między dwoma ostatnimi krokami gry, najwyżej o jeden krok (13 ms) później. Oryginał pokazuje same kroki.
 
 ## Zapis
 

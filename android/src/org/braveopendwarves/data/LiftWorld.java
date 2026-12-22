@@ -15,7 +15,7 @@ public final class LiftWorld {
     void smoke(Particles particles){if(level.theme==4)for(Lift l:lifts){int c=Math.floorDiv((int)l.x,64),r=Math.floorDiv((int)l.y,64);if(l.type==2&&l.wait<=0&&c>=firstColumn&&c<endColumn&&r>=firstRow&&r<endRow)particles.lift(l.x,l.y);}}
     public static final class Lift {
         public final int type,column,row;
-        public float x,y,previousX,previousY,wait=(2000+CombatWorld.randomBelow(8000))/1000f,clock;
+        public float shownX=Float.NaN,shownY,x,y,previousX,previousY,wait=(2000+CombatWorld.randomBelow(8000))/1000f,clock;
         public int direction=1,phase,heroWidth=GameSession.HERO_WIDTH;
         Lift(OriginalLevel.Marker m){type=m.type;column=m.x;row=m.y;x=column*64+32;y=type==1?(row+1)*64-1:(row+3)*64;previousX=x;previousY=y;}
         public float floor(){return y+(type==1?32:0);}

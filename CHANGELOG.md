@@ -2,6 +2,10 @@
 
 Wersje 0.1–0.6 to początkowy prototyp: czytnik `Gnomes.dat`, mapy, ruch, pierwsze walki i zapis.
 
+## 0.42.1 (2026-12-22)
+
+- Płynniejszy ruch: obraz jest rysowany między krokami gry, więc postać nie przeskakuje na ekranach 60 Hz. Zasady gry bez zmian.
+
 ## 0.42.0 (2026-12-22)
 
 Pierwsze publiczne APK, wersja testowa.

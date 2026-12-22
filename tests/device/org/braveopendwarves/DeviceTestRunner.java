@@ -256,6 +256,14 @@ public final class DeviceTestRunner extends Instrumentation {
             for(int k=0;k<4;k++){final int weapon=k;main(()->{set(get(game,"combat"),"selectedSpell",weapon);set(game,"paused",false);set(game,"fire",true);for(int i=0;i<14;i++)step.invoke(pose);set(game,"fire",false);set(game,"paused",true);game.invalidate();});screenshot("warrior-"+k+".png");main(()->{set(game,"paused",false);for(int i=0;i<60;i++)step.invoke(pose);set(game,"paused",true);});}
             main(()->{set(get(game,"combat"),"health",0);set(game,"paused",false);for(int i=0;i<30;i++)step.invoke(pose);set(game,"paused",true);game.invalidate();});screenshot("warrior-death.png");
             main(()->check(get(pose,"error")==null,"hero sheets load on device"));
+            // V-03: a real finger on JUMP; holding it longer lifts the hero higher.
+            final float[] jumpAt=new float[2],highest=new float[2];
+            for(int k=0;k<2;k++){final int hold=k==0?40:600,n=k;
+                main(()->{loadMap.invoke(pose,0);((List<?>)get(get(game,"combat"),"foes")).clear();set(game,"overview",false);set(game,"paused",false);float[] at=key("JUMP");jumpAt[0]=at[0];jumpAt[1]=at[1];game.invalidate();});Thread.sleep(500);
+                final float[] from={0};main(()->{from[0]=(Float)get(game,"y");highest[n]=0;});float[][] finger={{jumpAt[0],jumpAt[1]}};long touch=SystemClock.uptimeMillis();pointer(touch,MotionEvent.ACTION_DOWN,finger);boolean down=true;
+                while(SystemClock.uptimeMillis()-touch<1500){if(down&&SystemClock.uptimeMillis()-touch>=hold){pointer(touch,MotionEvent.ACTION_UP,finger);down=false;}main(()->{highest[n]=Math.max(highest[n],from[0]-(Float)get(game,"y"));});Thread.sleep(8);}
+            }
+            report.append(String.format(Locale.ROOT,"MEASURE jump: short press %.0f px, long press %.0f px%n",highest[0],highest[1]));check(highest[0]>0&&highest[1]>highest[0]+30,"holding the jump button gives a higher jump");
             // V-04..V-07: pictures of what no other check shows.
             Object shots=get(game,"combat");Class<?> boltClass=null;for(Class<?> k:shots.getClass().getDeclaredClasses())if(k.getSimpleName().equals("Bolt"))boltClass=k;final Constructor<?> bolt=boltClass.getDeclaredConstructor(float.class,float.class,float.class,boolean.class,int.class);bolt.setAccessible(true);
             main(()->{loadMap.invoke(pose,0);Object w=get(game,"combat");float hx=(Float)get(game,"x"),hy=(Float)get(game,"y");List<Object> all=(List<Object>)get(w,"bolts");
