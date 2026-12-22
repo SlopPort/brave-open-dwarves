@@ -4,6 +4,9 @@ package org.braveopendwarves.data;
 public final class MusicRules {
     private static final String[] THEMES = {"GNOM3.IT", "GNOM2.IT", "GNOM7.IT", "GNOM9.IT", "GNOM8.IT"};
 
+    /** 0x42eca0 and 0x427b20. */
+    public static final String MENU = "Data/Music/GNOM2.IT", ENDING = "Data/Music/happy_end.it";
+
     private MusicRules() {}
 
     /** Every tenth map uses the boss theme; other maps select by level theme 1..5. */

@@ -58,6 +58,7 @@ public final class OriginalGameView extends View {
     }
     void load(int index){session.load(index);last=0;invalidate();
     }
+    private OriginalLevel musicLevel;private boolean musicEnding;
     void suspend(){session.save();background=true;session.paused=true;last=0;session.resetInput();}
     void resume(){background=false;last=0;invalidate();}
     void togglePause(){session.paused=!session.paused;session.resetInput();invalidate();}
@@ -173,6 +174,7 @@ public final class OriginalGameView extends View {
         if(background)return;long now=System.nanoTime();float dt=last==0?0:Math.min(.05f,(now-last)/1e9f);last=now;
         // Substeps avoid skipping thin collision boundaries when the device is busy.
         session.tick(dt);
+        if(musicLevel!=session.level||musicEnding!=session.completed){musicLevel=session.level;musicEnding=session.completed;activity.music(musicEnding?MusicRules.ENDING:MusicRules.track(session.combat.levelNumber,session.level.theme));}
         OriginalLevel level=session.level;CombatWorld combat=session.combat;EnvironmentWorld environment=session.environment;ArrayList<String> levels=session.levels;int selected=session.selected;boolean overview=session.overview,paused=session.paused,completed=session.completed,left=session.left,right=session.right,up=session.up,down=session.down,jump=session.jump,fire=session.fire,wizard=session.wizard;float x=session.left(),y=session.top();String error=session.error;
         scale=Math.min(getWidth()/960f,getHeight()/540f);ox=(getWidth()-960*scale)/2;oy=(getHeight()-540*scale)/2;
         c.drawColor(Color.BLACK);c.save();c.translate(ox,oy);c.scale(scale,scale);fill(c,0,0,960,540,0xff100e17);

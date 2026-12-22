@@ -52,13 +52,33 @@ public final class MainActivity extends Activity {
             button(root,"NOWA GRA: WOJOWNIK",v->startCampaign(false));
             button(root,"WCZYTAJ ORYGINALNE HASŁO",v->openNativePassword());
             button(root,"TABELA WYNIKÓW",v->showHiscores(-1));
+            button(root,"DŹWIĘK",v->showSoundSettings());
             button(root,"EKSPLORUJ ORYGINALNE POZIOMY",v->{try{original=new OriginalGameView(this,archive);setContentView(original);}catch(IOException e){showError(e.getMessage());}});
             button(root,"PRZEGLĄDAJ ORYGINALNE GRAFIKI",v->browseImages());
             button(root,"PRZEGLĄDAJ ORYGINALNE ANIMACJE",v->browseAnimations());
         }
         button(root,"URUCHOM DEMO 0.1 (WŁASNA MAPA)",v->{game=new GameView(this);setContentView(game);});
         root.addView(label("Etap: oryginalne mapy i eksperymentalna walka z pięcioma typami przeciwników. Pełna logika oryginału jest w budowie.",14));
-        setContentView(scroll);
+        setContentView(scroll);music(MusicRules.MENU);
+    }
+    private MusicPlayer musicPlayer;
+    void music(String track){if(musicPlayer!=null)musicPlayer.play(track);}
+    /** S-20: percentages kept in the app preferences; the EXE starts with 99 for both (0x4a0b04, 0x4a0b08). */
+    private int volumeOf(String key){return Math.max(0,Math.min(100,getSharedPreferences("audio",MODE_PRIVATE).getInt(key,99)));}
+    private void applyVolume(){effectVolume=volumeOf("effects")/100f;if(musicPlayer!=null)musicPlayer.setVolume(volumeOf("music")/100f);}
+    private void volumeBar(LinearLayout parent,String text,String key,Runnable changed){
+        TextView title=label(text+": "+volumeOf(key),17);parent.addView(title);
+        SeekBar bar=new SeekBar(this);bar.setMax(100);bar.setProgress(volumeOf(key));bar.setPadding(40,20,40,20);parent.addView(bar);
+        bar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener(){
+            @Override public void onProgressChanged(SeekBar b,int value,boolean user){getSharedPreferences("audio",MODE_PRIVATE).edit().putInt(key,value).apply();title.setText(text+": "+value);applyVolume();}
+            @Override public void onStartTrackingTouch(SeekBar b){}
+            @Override public void onStopTrackingTouch(SeekBar b){changed.run();}
+        });
+    }
+    private void showSoundSettings(){
+        LinearLayout box=new LinearLayout(this);box.setOrientation(1);box.setBackgroundColor(0xff111e2e);
+        volumeBar(box,"Muzyka","music",()->{});volumeBar(box,"Efekty","effects",()->play(Sound.GEM));
+        new AlertDialog.Builder(this).setTitle("Dźwięk").setView(box).setPositiveButton("OK",null).show();
     }
     private void chooseNativeSave(){
         if(importing)return;
@@ -187,17 +207,19 @@ public final class MainActivity extends Activity {
             File copy=new File(getCacheDir(),"sound-"+sound.ordinal()+".wav");try(OutputStream out=new FileOutputStream(copy)){out.write(wav);}
             soundIds[sound.ordinal()]=sounds.load(copy.getPath(),1);
         }catch(IOException e){android.util.Log.w("BraveOpenDwarves","Brak probki "+sound.file+": "+e.getMessage());}
+        if(musicPlayer!=null)musicPlayer.stop();musicPlayer=new MusicPlayer(archive);applyVolume();
     }
+    private float effectVolume=.99f;
     void play(Sound sound){
         int id=soundIds[sound.ordinal()];
-        if(sounds!=null&&id!=0&&loadedSounds.contains(id)&&soundLimiter.start(sound,android.os.SystemClock.uptimeMillis()))sounds.play(id,.99f,.99f,1,0,1); // 0x4a0b04 = 99
+        if(sounds!=null&&id!=0&&loadedSounds.contains(id)&&soundLimiter.start(sound,android.os.SystemClock.uptimeMillis()))sounds.play(id,effectVolume,effectVolume,1,0,1);
     }
     void playPickup(boolean key){play(key?Sound.KEY:Sound.GEM);}
-    @Override protected void onPause(){super.onPause();if(game!=null)game.suspend();if(original!=null)original.suspend();if(preview!=null)preview.suspend();}
+    @Override protected void onPause(){super.onPause();if(musicPlayer!=null)musicPlayer.setPaused(true);if(game!=null)game.suspend();if(original!=null)original.suspend();if(preview!=null)preview.suspend();}
     @Override public void onWindowFocusChanged(boolean focus){super.onWindowFocusChanged(focus);if(focus)getWindow().getDecorView().setSystemUiVisibility(4102);}
-    @Override protected void onResume(){super.onResume();getWindow().getDecorView().setSystemUiVisibility(4102);if(game!=null)game.resume();if(original!=null)original.resume();if(preview!=null)preview.resume();}
+    @Override protected void onResume(){super.onResume();if(musicPlayer!=null)musicPlayer.setPaused(false);getWindow().getDecorView().setSystemUiVisibility(4102);if(game!=null)game.resume();if(original!=null)original.resume();if(preview!=null)preview.resume();}
     @Override public void onBackPressed(){if(original!=null||preview!=null||game!=null){showHome();}else super.onBackPressed();}
-    @Override protected void onDestroy(){if(sounds!=null)sounds.release();if(archive!=null)try{archive.close();}catch(IOException ignored){}super.onDestroy();}
+    @Override protected void onDestroy(){if(musicPlayer!=null)musicPlayer.stop();if(sounds!=null)sounds.release();if(archive!=null)try{archive.close();}catch(IOException ignored){}super.onDestroy();}
 }
 
 

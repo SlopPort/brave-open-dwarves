@@ -252,20 +252,20 @@ Zależy od F-02.
 - [x] S-06 Dźwięki przedmiotów, drzwi i wind — klejnoty 1..6, skrzynie, zegar, klucze; reszta przedmiotów jest cicha (port grał je błędnie). Windy tylko w kadrze, pionowe w motywie 4 ciche
 - [x] S-07 Dźwięki czarów — `0x40b940`, `0x40d760`, `0x40dbc0`; tarcza przy podniesieniu jest cicha
 - [x] S-08 Dźwięki przeciwników i bossów — rzuty typów 4, 6, 8–12, teleport 10 i 12, powrót 4, 5, 8 w kadrze, dotyk z tarczą, rozpad głazu
-- [ ] S-09 Parser IT: nagłówek i rozkazy
-- [ ] S-10 Parser IT: instrumenty i próbki
-- [ ] S-11 Dekompresja IT214/IT215
-- [ ] S-12 Dekoder wzorców
-- [ ] S-13 Mikser: interpolacja i głośność
-- [ ] S-14 Spis efektów użytych w 7 utworach
-- [ ] S-15 Efekty: po jednym zadaniu na grupę
-- [ ] S-16 Render utworów do WAV i test sumy kontrolnej
-- [ ] S-17 `AudioTrack` na wątku tła
-- [ ] S-18 Podpięcie `MusicRules`, flaga `0x4b0460`
-- [ ] S-19 Muzyka menu i `happy_end.it`
-- [ ] S-20 Ustawienia głośności
+- [x] S-09 Parser IT: nagłówek i rozkazy — `ItModule`
+- [x] S-10 Parser IT: instrumenty i próbki — `ItModule`
+- [x] S-11 Dekompresja IT214/IT215 — `ItModule.unpack`
+- [x] S-12 Dekoder wzorców — `ItModule.pattern`
+- [x] S-13 Mikser: interpolacja i głośność — `ItPlayer`, interpolacja liniowa
+- [x] S-14 Spis efektów użytych w 7 utworach — A B C D G M O T V W X; `analysis/MUSIC-S14-2026-12-22.md`
+- [x] S-15 Efekty: po jednym zadaniu na grupę — wszystkie użyte efekty; czas i widmo zgodne z `mpp.dll` gry, `analysis/MUSIC-S14-2026-12-22.md`
+- [x] S-16 Render utworów do WAV i test sumy kontrolnej — sumy kontrolne 20 s w `MusicTest`; nagrania wzorcowe tylko lokalnie
+- [x] S-17 `AudioTrack` na wątku tła — `MusicPlayer`
+- [x] S-18 Podpięcie `MusicRules`, flaga `0x4b0460` — flaga = mapa jako tło menu
+- [x] S-19 Muzyka menu i `happy_end.it` — menu GNOM2, koniec kampanii happy_end
+- [x] S-20 Ustawienia głośności — przycisk DŹWIĘK, domyślnie 99
 - [ ] S-21 [RĘCZNIE] Odsłuch 7 utworów i trzaski
-- [ ] S-22 Wydanie 0.40
+- [x] S-22 Wydanie 0.40 — APK 0.40, PC i Huawei 324 PASS; bez odsłuchu (S-21)
 - [x] S-23 Dźwięki rzucania czarów przez `0x4447d0` (np. czar 10: próbka `DAT_004a671c`, głośność 100, parametr 0x32; czar 11: `DAT_004a6740`) — z C-17 — razem z S-07
 
 ## 0.41: grafika i UI [PC, RĘCZNIE]

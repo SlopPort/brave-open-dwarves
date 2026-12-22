@@ -216,6 +216,16 @@ public final class DeviceTestRunner extends Instrumentation {
             main(()->{Method l=game.getClass().getDeclaredMethod("load",int.class);l.setAccessible(true);l.invoke(game,20);set(game,"overview",false);set(game,"x",2*64f);set(game,"y",2*64f);set(get(game,"session"),"time",0f);renderFrame("blink-theme3-a.png");});
             main(()->{Method l=game.getClass().getDeclaredMethod("load",int.class);l.setAccessible(true);l.invoke(game,20);set(game,"overview",false);set(game,"x",2*64f);set(game,"y",2*64f);set(get(game,"session"),"time",132f/75);renderFrame("blink-theme3-b.png");});
             main(()->{Method l=game.getClass().getDeclaredMethod("load",int.class);l.setAccessible(true);l.invoke(game,0);set(game,"overview",false);set(game,"x",1*64f);set(game,"y",1*64f);set(get(game,"session"),"time",0f);renderFrame("blink-theme1.png");});main(()->{Method l=game.getClass().getDeclaredMethod("load",int.class);l.setAccessible(true);l.invoke(game,2);set(game,"overview",false);set(game,"x",128f);set(game,"y",846f);renderFrame("items-map3.png");});for(int wait=0;wait<100&&((Set<?>)get(activity,"loadedSounds")).size()<30;wait++)Thread.sleep(100);check(((Set<?>)get(activity,"loadedSounds")).size()==30,"all thirty samples load on device");
+            Object music=get(activity,"musicPlayer");Method playMusic=activity.getClass().getDeclaredMethod("music",String.class),frames=music.getClass().getDeclaredMethod("framesWritten"),pauseMusic=music.getClass().getDeclaredMethod("setPaused",boolean.class);
+            playMusic.setAccessible(true);frames.setAccessible(true);pauseMusic.setAccessible(true);
+            for(String track:new String[]{"boss_theme.it","GNOM2.IT","GNOM3.IT","GNOM7.IT","GNOM8.IT","GNOM9.IT","happy_end.it"}){
+                main(()->playMusic.invoke(activity,"Data/Music/"+track));long since=System.currentTimeMillis();
+                while((Long)frames.invoke(music)<44100&&System.currentTimeMillis()-since<8000)Thread.sleep(20);
+                check((Long)frames.invoke(music)>=44100,"music plays "+track+" on device");
+            }
+            Object worker=get(music,"worker");main(()->playMusic.invoke(activity,"Data/Music/happy_end.it"));check(get(music,"worker")==worker,"the same track does not restart");
+            main(()->pauseMusic.invoke(music,true));Thread.sleep(400);long held=(Long)frames.invoke(music);Thread.sleep(400);check((Long)frames.invoke(music)==held,"paused music stands still");
+            main(()->pauseMusic.invoke(music,false));Thread.sleep(600);check((Long)frames.invoke(music)>held,"music resumes");
         }catch(Throwable failure){code=Activity.RESULT_CANCELED;report.append("FAIL ").append(failure.toString()).append('\n');StringWriter s=new StringWriter();failure.printStackTrace(new PrintWriter(s));report.append(s);}
         finally{
             try{if(activity!=null)main(()->call(activity,"showHome"));}catch(Exception e){code=Activity.RESULT_CANCELED;report.append(e);}
