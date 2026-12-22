@@ -62,7 +62,7 @@ Program jest spakowany, więc to decyduje o dokładności portu.
 
 - [ ] T-32 Odtwarzacz MO3 (wspólny z X-29)
 - [ ] T-33 Dźwięki OGG i odgłosy otoczenia z ekranów
-- [ ] T-34 Menu, 14 epizodów z ustawień gry, pomoc, wyniki, napisy końcowe
+- [ ] T-34 Menu, 16 epizodów z ustawień gry (krain w danych jest 12, różnicę trzeba wyjaśnić), pomoc, wyniki, napisy końcowe
 - [ ] T-35 Panel gry, wybór broni, podgląd mapy
 - [ ] T-36 Zapis odporny na przerwanie, wznowienie po ubiciu aplikacji
 - [ ] T-37 Bez rejestracji, reklam i łączenia z siecią
