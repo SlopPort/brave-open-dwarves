@@ -30,7 +30,8 @@ public final class MainActivity extends Activity {
         super.onCreate(state);
         getWindow().getDecorView().setSystemUiVisibility(4102);
         getWindow().addFlags(128);
-        File data=new File(getFilesDir(),"Gnomes.dat");
+        new File(getFilesDir(),"Gnomes.importing").delete();new File(getFilesDir(),"native-passwords.importing").delete(); // left by an import that was cut off
+        File data=dataFile();
         if(data.isFile())try{archive=new GogArchive(data);prepareSound();}catch(IOException e){archive=null;}
         showHome();
     }
@@ -60,12 +61,36 @@ public final class MainActivity extends Activity {
             button(root,"MENU GŁÓWNE",v->showHome());
             button(root,"DŹWIĘK",v->showSoundSettings());
             button(root,"STEROWANIE",v->showControlSettings());
-            button(root,"EKSPLORUJ ORYGINALNE POZIOMY",v->{try{original=new OriginalGameView(this,archive);original.explore=true;setContentView(original);}catch(IOException e){showError(e.getMessage());}});
+            button(root,"EKSPLORUJ ORYGINALNE POZIOMY",v->{try{original=new OriginalGameView(this,archive);original.explore();setContentView(original);}catch(IOException e){showError(e.getMessage());}});
             button(root,"PRZEGLĄDAJ ORYGINALNE GRAFIKI",v->browseImages());
             button(root,"PRZEGLĄDAJ ORYGINALNE ANIMACJE",v->browseAnimations());
+            button(root,"USUŃ ZAIMPORTOWANE PLIKI GRY",v->confirmRemoveData());
         }
         root.addView(label("Etap: oryginalne mapy i walka, dźwięk i muzyka odtworzone z gry. Prace trwają.",14));
         setContentView(scroll);music(MusicRules.MENU);
+    }
+    /** R-07: shown instead of a crash; the checkpoint from before the defect stays. */
+    void showCrash(Throwable e){
+        if(isFinishing()||isDestroyed())return;
+        showOptions();showError("Gra zatrzymała się przez błąd. Ostatni zapis został zachowany.\n\n"+e.getClass().getSimpleName()+(e.getMessage()==null?"":": "+e.getMessage()));
+    }
+    private void confirmRemoveData(){
+        if(importing)return;
+        new AlertDialog.Builder(this).setTitle("Usunąć pliki gry?").setMessage("Aplikacja usunie swoją kopię Gnomes.dat. Zapis gry i wyniki zostaną. Aby grać dalej, trzeba będzie ponownie wybrać plik.")
+            .setPositiveButton("USUŃ",(dialog,which)->removeData()).setNegativeButton("ANULUJ",null).show();
+    }
+    /** R-06: the copied archive and everything unpacked from it; the player's saves stay. */
+    void removeData(){
+        leaveGame();menu=null;if(musicPlayer!=null){musicPlayer.stop();musicPlayer=null;}if(sounds!=null){sounds.release();sounds=null;}loadedSounds.clear();
+        if(archive!=null)try{archive.close();}catch(IOException ignored){}archive=null;titleShown=false;
+        boolean gone=!dataFile().exists()||dataFile().delete();
+        File[] cached=getCacheDir().listFiles();if(cached!=null)for(File f:cached)if(f.isFile())f.delete();
+        showOptions();if(!gone)showError("Nie można usunąć pliku gry");
+    }
+    private File dataFile(){return new File(getFilesDir(),"Gnomes.dat");}
+    private String importError(Exception e){
+        if(getFilesDir().getUsableSpace()<1<<20)return "Za mało wolnego miejsca w telefonie. Zwolnij miejsce i spróbuj ponownie.";
+        return "Nie można zaimportować tego pliku: "+(e.getMessage()==null?"plik jest uszkodzony":e.getMessage());
     }
     private MusicPlayer musicPlayer;
     void music(String track){if(musicPlayer!=null)musicPlayer.play(track);}
@@ -213,9 +238,9 @@ public final class MainActivity extends Activity {
                         File target=new File(getFilesDir(),"Gnomes.dat");
                         if(!incoming.renameTo(target))throw new IOException("Nie można zapisać zaimportowanego pliku");
                         archive=new GogArchive(target);prepareSound();importing=false;showHome();
-                    }catch(IOException e){importing=false;showHome();showError(e.getMessage());}
+                    }catch(IOException e){incoming.delete();if(archive==null&&dataFile().isFile())try{archive=new GogArchive(dataFile());}catch(IOException ignored){}importing=false;showOptions();showError(e.getMessage());}
                 });
-            }catch(Exception e){incoming.delete();runOnUiThread(()->{if(isFinishing()||isDestroyed())return;importing=false;showHome();showError(e.getMessage());});}
+            }catch(Exception e){String reason=importError(e);incoming.delete();runOnUiThread(()->{if(isFinishing()||isDestroyed())return;importing=false;showOptions();showError(reason);});}
         },"Gnomes import").start();
     }
     /** PORT: total streams for all samples; the EXE has a limit per sample only. */

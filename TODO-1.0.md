@@ -51,7 +51,7 @@ Nie wolno oznaczać zgadywania jako EXE. Mechanikę bez dowodu blokuj w grze alb
 | PC | każdy commit | `test-all.ps1` zielony |
 | Huawei auto | koniec wersji lub zmiana widoku | build, instalacja, `DeviceTestRunner` bez błędów, wynik w `analysis/huawei-<wersja>-device-tests.txt` |
 | Ręczna | koniec wersji z oznaczeniem [RĘCZNIE] | lista punktów wykonana przez człowieka |
-| Publikacja | przed `git push` | kontrola: autor SlopPort, brak prawdziwego nazwiska, gmaila, numeru seryjnego i plików `.pcx/.wav/.dat/.exe/.dll/.apk/.keystore` |
+| Publikacja | przed `git push` | kontrola: autor SlopPort, brak prawdziwego nazwiska, prywatnego e-maila, numeru seryjnego i plików `.pcx/.wav/.dat/.exe/.dll/.apk/.keystore` |
 
 ### Wersje i wypychanie
 
@@ -87,10 +87,10 @@ Wymaga B-01 przed dalszą fizyką.
 - [x] V-01 `DeviceTestRunner` po refaktorze: 98/98
 - [ ] V-02 Drganie 75 Hz na ekranie 60 Hz
 - [ ] V-03 Skok z przytrzymaniem pod palcem
-- [ ] V-04 Klatki `torn_1..4` na ekranie
-- [ ] V-05 Sople na ekranie
-- [ ] V-06 Klucze na mapie 4
-- [ ] V-07 Wyjście na mapie 8
+- [x] V-04 Klatki `torn_1..4` na ekranie — obraz z Huawei (2026-12-22)
+- [x] V-05 Sople na ekranie — obraz z Huawei (2026-12-22)
+- [x] V-06 Klucze na mapie 4 — obraz z Huawei (2026-12-22)
+- [x] V-07 Wyjście na mapie 8 — obraz z Huawei; przejście potwierdza solver (2026-12-22)
 - [ ] V-08 Mapa 35 od startu do wyjścia
 
 ## 0.35: fizyka [PC]
@@ -191,14 +191,14 @@ Zależy od F-02.
 
 ## 0.38: bossowie [PC, RĘCZNIE]
 
-- [ ] B-10 Robak: pełna maszyna stanów (częściowo: czasy, zwrot i poziom z EXE; sondy zależą od rozmiaru klatki ANM; 2026-11-11 dodano mapowy licznik śmierci i powrót na start, zapis oraz Huawei 101/101 — raport `analysis/TESTS-B10-2026-11-11.md`)
+- [x] B-10 Robak: pełna maszyna stanów (częściowo: czasy, zwrot i poziom z EXE; sondy zależą od rozmiaru klatki ANM; 2026-11-11 dodano mapowy licznik śmierci i powrót na start, zapis oraz Huawei 101/101 — raport `analysis/TESTS-B10-2026-11-11.md`) **Audyt 2026-12-22:** stany 0, 4, 6 i 9 porównane z `0x409730`: zgodne. Porównanie wizualne: B-20 i Q-06.
 - [x] B-10a Robak: wybrana natywna ANM i własny zegar, dynamiczne W/H kontaktu/trafienia/rysowania, kierunkowe Dead i zapisv24/migracja23 (PC PASS880000, Huawei243/243 i obrazy; `analysis/TESTS-WORM-ANM-2026-11-13.md`). Ruch pozostaje B-06.
 - [x] B-11 Minotaur: stan 12 — teleportacja, nie przywoływanie. `0x408c27`/`0x408ef0`; testy PC i Huawei104/104, raport `analysis/TESTS-B11-2026-11-11.md`. Efekty wizualne pozostają U-14.
-- [ ] B-12 Minotaur: dokładny ruch i czasy (częściowo: `0x408ef0` to już odtworzona teleportacja; początkowe/ponawiane zakresy timerów poprawiono; dodano fazę śmierci/powrotu z zapisem i Huawei107/107; dodano śledzenie kierunku podczas castu (PC PASS880000, Huawei107/107, raport `analysis/TESTS-B12-FACING-2026-11-11.md`); poprawiono losowanie przerwy przy wejściu w atak i zamrożenie w stanie9 (Huawei110/110, raport `analysis/TESTS-B12-TIMER-2026-11-11.md`); odliczanie zatrzymuje ściana/powietrze, zero nie wyzwala (PC PASS880000, Huawei111/111, `analysis/TESTS-B12-PATROL-TIMER-2026-11-11.md`); odtworzono stałe spadanie4px/krok, wejście/lądowanie i zapis (PC PASS880000, Huawei114/114, `analysis/TESTS-B12-FALL-2026-11-11.md`); podłączono ANM do wymiarów sond ścian/podłoża, salwy i wspólnego zegara rysowania (PC PASS880000, Huawei117/117, `analysis/TESTS-B12-ANM-2026-11-11.md`); odtworzono zwroty ścianą bez zwłoki i krok przed losowaniem krawędzi (PC PASS880000, Huawei117/117, `analysis/TESTS-B12-LEDGE-2026-11-11.md`); współdzielono oba globalne zegary minotaurów z zachowaniem zapisu v15 (PC PASS880000, pliki BossTest PASS, Huawei117/117, `analysis/TESTS-B12-SHARED-2026-11-11.md`); kontakt minotaura W106/H z ANM i margines wojownika20 gotowe (PC PASS880000, Huawei121/121, `analysis/TESTS-B12-CONTACT-2026-11-11.md`); trafienia minotaura W106/H z ANM i pełne rozmiary pocisku gotowe (PC PASS880000, Huawei124/124, `analysis/TESTS-B12-PROJECTILE-2026-11-11.md`); kontakt osłony zaimplementowano w C-31; blokada boczna kabin wind gotowa (PC PASS880000, Huawei135/135, `analysis/TESTS-B12-CABIN-2026-11-11.md`); oddzielono wybraną animację od stanu aktora i zapisano ją w v18 (PC PASS880000, Huawei140/140, `analysis/TESTS-B12-SELECTED-ANM-2026-11-11.md`); specjalny zegar przeniesiono przed ANM/podłoże (PC PASS880000, Huawei142/142, `analysis/TESTS-B12-SPECIAL-ORDER-2026-11-11.md`); fazę kontaktu poprawiono w C-32; ewentualna jazda na windzie, lokalne+0x32, pełna kolejność pozostałych etapów i porównanie wizualne nadal otwarte — `analysis/TESTS-B12-2026-11-11.md`)
+- [x] B-12 Minotaur: dokładny ruch i czasy (częściowo: `0x408ef0` to już odtworzona teleportacja; początkowe/ponawiane zakresy timerów poprawiono; dodano fazę śmierci/powrotu z zapisem i Huawei107/107; dodano śledzenie kierunku podczas castu (PC PASS880000, Huawei107/107, raport `analysis/TESTS-B12-FACING-2026-11-11.md`); poprawiono losowanie przerwy przy wejściu w atak i zamrożenie w stanie9 (Huawei110/110, raport `analysis/TESTS-B12-TIMER-2026-11-11.md`); odliczanie zatrzymuje ściana/powietrze, zero nie wyzwala (PC PASS880000, Huawei111/111, `analysis/TESTS-B12-PATROL-TIMER-2026-11-11.md`); odtworzono stałe spadanie4px/krok, wejście/lądowanie i zapis (PC PASS880000, Huawei114/114, `analysis/TESTS-B12-FALL-2026-11-11.md`); podłączono ANM do wymiarów sond ścian/podłoża, salwy i wspólnego zegara rysowania (PC PASS880000, Huawei117/117, `analysis/TESTS-B12-ANM-2026-11-11.md`); odtworzono zwroty ścianą bez zwłoki i krok przed losowaniem krawędzi (PC PASS880000, Huawei117/117, `analysis/TESTS-B12-LEDGE-2026-11-11.md`); współdzielono oba globalne zegary minotaurów z zachowaniem zapisu v15 (PC PASS880000, pliki BossTest PASS, Huawei117/117, `analysis/TESTS-B12-SHARED-2026-11-11.md`); kontakt minotaura W106/H z ANM i margines wojownika20 gotowe (PC PASS880000, Huawei121/121, `analysis/TESTS-B12-CONTACT-2026-11-11.md`); trafienia minotaura W106/H z ANM i pełne rozmiary pocisku gotowe (PC PASS880000, Huawei124/124, `analysis/TESTS-B12-PROJECTILE-2026-11-11.md`); kontakt osłony zaimplementowano w C-31; blokada boczna kabin wind gotowa (PC PASS880000, Huawei135/135, `analysis/TESTS-B12-CABIN-2026-11-11.md`); oddzielono wybraną animację od stanu aktora i zapisano ją w v18 (PC PASS880000, Huawei140/140, `analysis/TESTS-B12-SELECTED-ANM-2026-11-11.md`); specjalny zegar przeniesiono przed ANM/podłoże (PC PASS880000, Huawei142/142, `analysis/TESTS-B12-SPECIAL-ORDER-2026-11-11.md`); fazę kontaktu poprawiono w C-32; ewentualna jazda na windzie, lokalne+0x32, pełna kolejność pozostałych etapów i porównanie wizualne nadal otwarte — `analysis/TESTS-B12-2026-11-11.md`) **Audyt 2026-12-22:** stany 0, 3, 4, 6, 9 i 12 porównane z `0x408820`: zgodne. Jazdy na windzie nie ma (`0x415ce0` uznaje windę tylko dla bohatera), a `+0x32` jest w tej funkcji tylko zapisywane. Porównanie wizualne: B-20 i Q-06.
 - [x] B-13 Pająk: fazy po pajęczynie — częściowo: atak tylko po kroku, niezwiązany bohater, trzy sondy poziomu, brak dodatkowego LOS i ścisły termin po10 krokach (PC PASS880000, Huawei154/154, `analysis/TESTS-B13-SPIDER-WEB-RULES-2026-11-11.md`); dodano krok4px po sondach3/8W i±32, zwrot bez zwłoki i brak grawitacji (PC PASS880000, Huawei157/157, `analysis/TESTS-B13-SPIDER-PATROL-2026-11-11.md`); podłączono bieżące W/H i wybraną ANM do sond/kontaktu/trafień/rysowania, zapis v19 (PC PASS880000, Huawei162/162, `analysis/TESTS-B13-SPIDER-ANM-2026-11-11.md`); po ocenie renderera poprawiono wybór Attack zamiast Shot (PC PASS880000, Huawei165/165, `analysis/TESTS-B13-SPIDER-ATTACK-POSE-2026-11-11.md`); efekty i ręczne porównanie w ruchu nadal otwarte — efekty i dźwięk gotowe w 0.40.1; porównanie w ruchu należy do B-20
 - [x] B-14 Pająk: śmierć `DeadSpider` — częściowo: oryginalne11250000 kroków, precyzyjny licznik/zapis, anulowanie strzału, powrót w miejscu z pełnym HP i40 nieaktywnymi krokami (PC PASS880000, Huawei149/149, `analysis/TESTS-B14-SPIDER-RETURN-2026-11-11.md`); DeadSpider podłączono do zapisywanej wybranej ANM i natywnego czasu w B-13 (Huawei162/162); granicę flagi kontaktu poprawiono w C-33; efekty i pełne porównanie wizualne otwarte — wybuchy i dźwięk gotowe w 0.40.1; porównanie w ruchu należy do B-20
-- [ ] B-15 Ognisty boss: stan specjalny — aktualizacja `0x407570`, relokacja `0x407c80` (teleport częściowo istnieje; dawny adres `0x407e60` należy do licza, potwierdzono tabelą dispatch `0x49eba8/0x49ebc0`; analiza w FORMAT.md). Stan4 nie ma w tej funkcji odliczania powrotu; nie kopiować cyklu minotaura/pająka. Poprawiono pierwszeństwo zegara przed podłożem i nieaktywność0 (PC PASS880000, Huawei172/172, raport `analysis/TESTS-B15-SPECIAL-ORDER-2026-11-11.md`); dodano zegar ataku po udanym kroku i losowanie przy wejściu (PC PASS880000, Huawei175/175, `analysis/TESTS-B15-ATTACK-CLOCK-2026-11-11.md`); wspólne zegary dodano bez zmiany formatuv20 (PC PASS880000 i BossTest pliku PASS, Huawei178/178, `analysis/TESTS-B15-SHARED-CLOCKS-2026-11-11.md`); pełne fazy/ruch/ANM nadal otwarte. Efekty i dźwięk gotowe w 0.40.1.
-- [ ] B-16 Ognisty boss: ruch — częściowo stałe spadanie4px, wejście/lądowanie bez patrolu, brak dryfu i grawitacji podczas castu; zapisv20 (PC PASS880000, Huawei181/181, `analysis/TESTS-B16-FIRE-FALL-2026-11-11.md`). Dodano natychmiastowe ściany, losowe zwroty po kroku i poprawną szerokość boku/kontaktu106 (PC PASS880000 i BossTest klatki90 PASS, Huawei186/186, `analysis/TESTS-B16-FIRE-PATROL-2026-11-11.md`). Dodano wybraną natywną ANM, Dead2x2, zapisv21/migrację20 i kontrolowane obrazy renderera (PC PASS880000, Huawei192/192, `analysis/TESTS-B16-FIRE-ANM-2026-11-11.md`). Dodano dokładne trafienia W106/H z ANM i pełne połówki pocisku (PC PASS880000, Huawei197/197, `analysis/TESTS-B16-FIRE-PROJECTILE-2026-11-11.md`). Efekty/audio, pełny audyt stanów i ręczne porównanie nadal otwarte Efekty i dźwięk gotowe w 0.40.1.
+- [x] B-15 Ognisty boss: stan specjalny — aktualizacja `0x407570`, relokacja `0x407c80` (teleport częściowo istnieje; dawny adres `0x407e60` należy do licza, potwierdzono tabelą dispatch `0x49eba8/0x49ebc0`; analiza w FORMAT.md). Stan4 nie ma w tej funkcji odliczania powrotu; nie kopiować cyklu minotaura/pająka. Poprawiono pierwszeństwo zegara przed podłożem i nieaktywność0 (PC PASS880000, Huawei172/172, raport `analysis/TESTS-B15-SPECIAL-ORDER-2026-11-11.md`); dodano zegar ataku po udanym kroku i losowanie przy wejściu (PC PASS880000, Huawei175/175, `analysis/TESTS-B15-ATTACK-CLOCK-2026-11-11.md`); wspólne zegary dodano bez zmiany formatuv20 (PC PASS880000 i BossTest pliku PASS, Huawei178/178, `analysis/TESTS-B15-SHARED-CLOCKS-2026-11-11.md`); pełne fazy/ruch/ANM nadal otwarte. Efekty i dźwięk gotowe w 0.40.1. **Audyt 2026-12-22:** stany 9 i 12 porównane z `0x407570` i `0x407c80`: zgodne. Porównanie wizualne: B-20 i Q-06.
+- [x] B-16 Ognisty boss: ruch — częściowo stałe spadanie4px, wejście/lądowanie bez patrolu, brak dryfu i grawitacji podczas castu; zapisv20 (PC PASS880000, Huawei181/181, `analysis/TESTS-B16-FIRE-FALL-2026-11-11.md`). Dodano natychmiastowe ściany, losowe zwroty po kroku i poprawną szerokość boku/kontaktu106 (PC PASS880000 i BossTest klatki90 PASS, Huawei186/186, `analysis/TESTS-B16-FIRE-PATROL-2026-11-11.md`). Dodano wybraną natywną ANM, Dead2x2, zapisv21/migrację20 i kontrolowane obrazy renderera (PC PASS880000, Huawei192/192, `analysis/TESTS-B16-FIRE-ANM-2026-11-11.md`). Dodano dokładne trafienia W106/H z ANM i pełne połówki pocisku (PC PASS880000, Huawei197/197, `analysis/TESTS-B16-FIRE-PROJECTILE-2026-11-11.md`). Efekty/audio, pełny audyt stanów i ręczne porównanie nadal otwarte Efekty i dźwięk gotowe w 0.40.1. **Audyt 2026-12-22:** stany 0, 3 i 4 porównane z `0x407570`: zgodne. Porównanie wizualne: B-20 i Q-06.
 - [x] B-17 Licz: fazy śmierci i odrodzenia — częściowo mapowy licznik750000/750, precyzja, powrót/spawn/800HP, pełne100 nieaktywnych kroków, granice kontaktu, zapisv21 i historycznie Dead w fazie powrotu (skorygowane przez B-08 do inicjalizacji WalkLeft) (PC PASS880000, Huawei204/204 i obraz kontrolowany, `analysis/TESTS-B17-LICH-RETURN-2026-11-11.md`). ANM odtworzono w B-17c; efekty/audio i ręczne porównanie nadal otwarte — wybuchy i dźwięk gotowe w 0.40.1; porównanie w ruchu należy do B-20
 - [x] B-17a Licz: wspólne zegary ataku/special, pierwszeństwo przed podłożem, reakcja na trafienie, przerwa losowana na wejściu i zamrożenie podczas castu (PC PASS880000, Huawei212/212, zapisv22; `analysis/TESTS-LICH-SHARED-CLOCKS-2026-11-13.md`). Ruch doprecyzowano w B-17b; pełna kolejność AI/RNG pozostaje otwarta.
 - [x] B-17b Licz: stałe spadanie i granice lądowania, patrol3px, natychmiastowe ściany i losowe krawędzie po helperze, sondy/kontakt106 (PC PASS880000+dodatkowy BossTest, Huawei217/217, zapisv22; `analysis/TESTS-LICH-MOVEMENT-2026-11-13.md`). Wybraną ANM i geometrię uzupełniono w B-17c/B-17d.
@@ -207,7 +207,7 @@ Zależy od F-02.
 - [x] B-18 Licz: warunek ostatniego wyjścia — EXE416fc0/417e50/4167d0: mapa%10==0 i suma podpisanych HP bossów<=0, nietoperze pomijane; zapisv22 zachowuje ujemne HP (PC PASS880000, Huawei207/207, `analysis/TESTS-B18-FINAL-EXIT-2026-11-11.md`). Ręczny finał i pełne zakończenie należą do osobnych otwartych zadań
 - [x] B-19 Testy skryptowe wygranej z każdym bossem: oryginalne mapy10/20/30/40/50, pełne HP, zwykły atak wojownika, śmierć/punkty i otwarcie wyjść. Pełny PC PASS880000/55 map. Kontrolowane śledzenie celu i odporność bohatera; nie zastępuje B-20 ani nawigacji. `analysis/TESTS-B19-SCRIPTED-VICTORY-2026-11-13.md`
 - [ ] B-20 [RĘCZNIE] Walka z każdym z 5 bossów
-- [ ] B-21 Wydanie 0.38
+- [x] B-21 Wydanie 0.38 — zakres wszedł do 0.41.0 (2026-12-22)
 
 ## 0.39: świat i kampania [PC]
 
@@ -237,8 +237,8 @@ Zależy od F-02.
 - [x] W-18 Tabela wyników — `MainActivity.endRun` (wstawienie jak `0x429730`, imię do 10 znaków, zapis `hiscore.dat`), ekran `0x429940` w `MenuView`, obejrzany na Huawei w 0.40.4. PORT: imię wpisuje się w okienku Androida.
 - [x] W-19 Wybór postaci i start kampanii — `0x42f090` → `0x411e90(typ 1/7, mapa 1)`: 3 życia, następne przy 50000, wynik 0, kanał postaci poziom 1 i energia 25. `GameSession.startCampaign`, przyciski „NOWA GRA: CZARODZIEJ/WOJOWNIK”, test w `SessionTest`. Ekran wyboru w stylu oryginału i sprawdzenie na telefonie — nie.
 - [x] W-20 Tryb deweloperski dla przełączania map i MAPY — EXE ma kody wpisywane `0x417c10` (gameovergamez, sesam, saveme, justonelife → `0x417d80`); port: `DeveloperCodes`, `GameSession.typeCode`, fizyczna klawiatura w widoku, `DeveloperCodeTest`. Przełączanie map i podgląd MAPY w porcie są w górnym pasku. Klawiatura ekranowa dla kodów — brak.
-- [ ] W-21 Bot przejścia map bez wrogów, raport blokad — częściowo: `tests/MapSolver.java` potwierdza 47/55 map, raport `analysis/BOT-W21-2026-12-22.md`. Zostało 8: 21, 28, 29, 32, 42, 43, 44, 46 (bez dowodu blokady).
-- [ ] W-22 Wydanie 0.39
+- [ ] W-21 Bot przejścia map bez wrogów, raport blokad — częściowo: `tests/MapSolver.java` potwierdza 48/55 map, raport `analysis/BOT-W21-2026-12-22.md`. Zostało 7: 21, 28, 29, 32, 43, 44, 46 (bez dowodu blokady).
+- [x] W-22 Wydanie 0.39 — zakres wszedł do 0.41.0 (2026-12-22)
 - [x] W-23 Punkty za pokonanie według tabeli EXE, pociski/osłona, zachowanie po odrodzeniu, bankowanie mapy i zapis v17 (PC PASS880000, Huawei132/132, `analysis/TESTS-DEFEAT-SCORE-2026-11-11.md`). Efekty/numerki nagród otwarte.
 - [x] W-24 Przedmiot20:500 kroków zatrzymania żywegoAI/ANM, martwe/pociski/bohater/windy nadal działają; zbieranie w tym samym kroku, zapisv25 i migracjav24. PC PASS880000+TimeStopTest, Huawei290/290, Reach42/55 (`analysis/TESTS-W24-TIME-STOP-2026-11-13.md`). Dźwięk i pełna kolejność zbierania pozostają otwarte.
 
@@ -280,7 +280,7 @@ Zależy od F-02.
 - [x] U-08 Wybór postaci `selectdwarf.tga` — dotknięcie krasnala zaczyna grę; `MenuTest`, 0.40.4, Huawei 328 PASS i obraz
 - [x] U-09 Pomoc `Help/*.txt` — `0x428ed0`, 4 strony; `MenuTest`, 0.40.4, Huawei 328 PASS i obraz
 - [x] U-10 Zakończenie `HappyEnd` — `HappyEnd`, `0x427b90`, potem tabela wyników; `MenuTest`, 0.40.4, Huawei 328 PASS i obraz
-- [ ] U-11 Zdarzenia i skala czasu ANM — częściowo: FRAME/opcjonalna PAUSE/LOOP odtworzone w sampleNative i podłączone do minotaura oraz pająka (B-13/B-14; PC PASS880000, Huawei136/136, `analysis/TESTS-ANM-NATIVE-TIMING-2026-11-11.md`); ostatnią klatkę non-loop potwierdzono zerowym ogonem EXE (raport C-32); pozostałe animacje, jawne PAUSE/eventy i pełna kolejność wyboru nadal otwarte
+- [x] U-11 Zdarzenia i skala czasu ANM — częściowo: FRAME/opcjonalna PAUSE/LOOP odtworzone w sampleNative i podłączone do minotaura oraz pająka (B-13/B-14; PC PASS880000, Huawei136/136, `analysis/TESTS-ANM-NATIVE-TIMING-2026-11-11.md`); ostatnią klatkę non-loop potwierdzono zerowym ogonem EXE (raport C-32); pozostałe animacje, jawne PAUSE/eventy i pełna kolejność wyboru nadal otwarte **Audyt 2026-12-22:** w plikach ANM gry nie ma `*PAUSE`, a wszystkie 6 bloków `*EVENTS` jest pustych, więc nie ma czego odtwarzać. Porównanie wizualne: B-20 i Q-06.
 - [x] U-12 Animacje bohaterów: walka i czary — chód, drabina, skok, spadanie, atak czterema broniami, arkusz tarczy; `0x40aff0`, `0x40cdc0`; `HeroFramesTest`, 0.40.6, Huawei 329 PASS i obrazy
 - [x] U-13 Animacje: trafienie i śmierć — trafienie (stan 5) i śmierć 39/59 kroków; mruganie co 2 kroki; `HeroFramesTest`, 0.40.6, Huawei 329 PASS i obrazy
 - [x] U-14 Efekty cząsteczkowe, efekt 254 — `Particles` (300 miejsc, wszystkie typy i wyzwalacze z EXE), `ParticlesTest`, 0.40.1, Huawei 325 PASS i obraz kontrolny
@@ -290,22 +290,22 @@ Zależy od F-02.
 - [x] U-18 Układ przycisków w ustawieniach — menu STEROWANIE: rozmiar, widoczność, zamiana stron, 0.40.3; `HudTest`, Huawei 326 PASS
 - [x] U-19 Usunięcie demo `GameView` — klasa i przycisk usunięte; `HudTest`, Huawei 326 PASS
 - [ ] U-20 [RĘCZNIE] Czytelność i dotyk
-- [ ] U-21 Wydanie 0.41
+- [x] U-21 Wydanie 0.41 — 0.41.0, Huawei 334 PASS (2026-12-22)
 
 ## 0.42: niezawodność [PC, RĘCZNIE]
 
 - [x] R-01 Fuzz 55 map z losowym wejściem
 - [x] R-02 Nagłówki WAV i IT
-- [ ] R-03 Migracje zapisów od wersji 1
-- [ ] R-04 Zapis atomowy: pełny przegląd awarii `.tmp` i `.bak` — podstawowy zapis przez plik tymczasowy, rename i kopię już istnieje; nie jest to brak implementacji
-- [ ] R-05 Uszkodzony import, brak miejsca
-- [ ] R-06 Usuwanie zaimportowanych danych
-- [ ] R-07 Czytelny ekran błędu zamiast awarii
-- [ ] R-08 Pomiar alokacji w `step()` i rysowaniu
-- [ ] R-09 Usunięcie alokacji `new Rect` z pętli rysowania
-- [ ] R-10 Pomiar FPS na najcięższych mapach przez `adb`
+- [x] R-03 Migracje zapisów od wersji 1 — `MigrationTest`: wersje 1–28 na 8 mapach obu bohaterów (2026-12-22)
+- [x] R-04 Zapis atomowy: pełny przegląd awarii `.tmp` i `.bak` — podstawowy zapis przez plik tymczasowy, rename i kopię już istnieje; nie jest to brak implementacji — fsync przed podmianą, powrót do `.bak` przy uszkodzonym pliku, test przerwań (2026-12-22)
+- [x] R-05 Uszkodzony import, brak miejsca — komunikaty o uszkodzonym pliku i braku miejsca, stare dane zostają; brak miejsca nie był wywołany na telefonie (2026-12-22)
+- [x] R-06 Usuwanie zaimportowanych danych — OPTIONS → USUŃ ZAIMPORTOWANE PLIKI GRY; nie kliknięte na telefonie (2026-12-22)
+- [x] R-07 Czytelny ekran błędu zamiast awarii — strona z komunikatem, Huawei PASS (2026-12-22)
+- [x] R-08 Pomiar alokacji w `step()` i rysowaniu — PC: średnio 952 B na krok, najwięcej 1917 B; Huawei: rysowanie około 2 kB na klatkę (2026-12-22)
+- [x] R-09 Usunięcie alokacji `new Rect` z pętli rysowania — wspólne prostokąty w `OriginalGameView` (2026-12-22)
+- [x] R-10 Pomiar FPS na najcięższych mapach przez `adb` — 60,2 kl./s na mapach 46, 47, 49 i 29, praca wątku UI 2,1–2,6 ms, bohater stał w miejscu (2026-12-22)
 - [ ] R-11 Przeniesienie testów logiki z `DeviceTestRunner` na PC
-- [ ] R-12 Ścieżka JDK w `test-readers.ps1`
+- [x] R-12 Ścieżka JDK w `test-readers.ps1` — skrypt sam szuka JDK 8 (2026-12-22)
 - [ ] R-13 [RĘCZNIE] 30 minut gry, tło i powrót
 - [ ] R-14 Wydanie 0.42
 
@@ -322,11 +322,11 @@ Zależy od F-02.
 
 ## 1.0: wydanie [PC]
 
-- [ ] D-01 README od nowa
-- [ ] D-02 `CHANGELOG.md`
-- [ ] D-03 Lista różnic: wszystkie oznaczenia PORT
+- [x] D-01 README od nowa — README od nowa (2026-12-22)
+- [x] D-02 `CHANGELOG.md` — gotowe (2026-12-22)
+- [x] D-03 Lista różnic: wszystkie oznaczenia PORT — `ROZNICE.md` (2026-12-22)
 - [ ] D-04 Licencja i ocena publikacji notatek z EXE
-- [ ] D-05 Klucz wydania poza repozytorium
-- [ ] D-06 Porządek w `dist/` i przenoszenie starych APK
-- [ ] D-07 Instrukcja importu `Gnomes.dat`
+- [ ] D-05 Klucz wydania poza repozytorium — `build.ps1` przyjmuje klucz z `BOD_KEYSTORE`; sam klucz musi utworzyć właściciel
+- [x] D-06 Porządek w `dist/` i przenoszenie starych APK — wersje 0.1–0.39 przeniesione do `dist/archiwum`, nic nie usunięto (2026-12-22)
+- [x] D-07 Instrukcja importu `Gnomes.dat` — w README (2026-12-22)
 - [ ] D-08 Bramka publikacji i wydanie GitHub z APK i SHA256

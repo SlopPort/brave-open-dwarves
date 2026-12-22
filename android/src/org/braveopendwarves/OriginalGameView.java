@@ -74,7 +74,7 @@ public final class OriginalGameView extends View {
     void tile(Canvas c,Bitmap image,int index,int size,float x,float y){
         if(index<0||index>=(image.getWidth()/size)*(image.getHeight()/size))return;
         int col=image.getWidth()/size;paint.setColor(Color.WHITE);
-        c.drawBitmap(image,new Rect(index%col*size,index/col*size,index%col*size+size,index/col*size+size),new RectF(x,y,x+size,y+size),paint);
+        c.drawBitmap(image,cut(index%col*size,index/col*size,index%col*size+size,index/col*size+size),place(x,y,x+size,y+size),paint);
     }
     void world(Canvas c){
         OriginalLevel level=session.level;CombatWorld combat=session.combat;ExitDoor door=session.door;boolean overview=session.overview,left=session.left,right=session.right,up=session.up,down=session.down,ground=session.ground,climbing=session.climbing,wizard=session.wizard;float x=session.left(),y=session.top(),vy=session.vy,time=session.time;int facing=session.facing;
@@ -92,43 +92,32 @@ public final class OriginalGameView extends View {
         for(OriginalLevel.Item item:level.items)if(!item.taken&&item.type>=1&&item.type<=100)tile(c,items,ItemRules.sheetIndex(item.type,(long)Math.floor(session.time*OriginalClock.HZ),blinkRandom.nextInt(3)),32,item.x,item.y-10); // 0x41fe60
         for(CombatWorld.Foe enemy:combat.foes)if(enemy.hp>0||enemy.type==4||enemy.type==5||enemy.type==8||enemy.type==9||enemy.type==10||enemy.type==11||enemy.type==12){
             if(enemy.type==8||enemy.type==9||enemy.type==10||enemy.type==11||enemy.type==12){
-                String sequence=(enemy.hp<=0?"Dead":enemy.attackTime>0?(enemy.type==10?"Kick":"Attack"):(enemy.type==10&&enemy.vy>1?"Fall":"Walk"))+(enemy.direction>0?"Right":"Left");
-                if(enemy.type==9&&enemy.hiddenTime>0)sequence="Dead"+(enemy.direction>0?"Right":"Left");
-                if(enemy.type==10&&(enemy.hp<=0||enemy.hiddenTime>0))sequence="Dead";
-                if(enemy.type==8)sequence=enemy.hp<=0||enemy.hiddenTime>0?"DeadSpider":(enemy.attackTime>0?"Attack":"Walk")+(enemy.direction>0?"Right":"Left");
-                if(enemy.type==11)sequence=enemy.hp<=0?"Dead":(enemy.attackTime>0?"Cast":enemy.vy>1?"Fall":"Walk")+(enemy.direction>0?"Right":"Left");
-                if(enemy.type==12)sequence=enemy.hp<=0||enemy.hiddenTime>0?"Dead":(enemy.attackTime>0?"Cast":"Walk")+(enemy.direction>0?"Right":"Left");
-                AnmAnimations animations=enemy.type==12?lichAnimations:enemy.type==11?fireElementalAnimations:enemy.type==8?bossSpiderAnimations:enemy.type==10?bossMinoAnimations:bossWormAnimations;Bitmap sheet=enemy.type==12?lich:enemy.type==11?fireElemental:enemy.type==8?bossSpider:enemy.type==10?bossMino:bossWorm;
-                AnmAnimations.Frame f=animations.sample(sequence,enemy.attackTime>0?(OriginalClock.seconds(enemy.type==8?29:79)-enemy.attackTime)*OriginalClock.HZ:time*OriginalClock.HZ);
-                if(enemy.type==10)f=enemy.minotaurFrame();
-                if(enemy.type==8)f=enemy.spiderFrame();
-                if(enemy.type==11)f=enemy.fireFrame();
-                if(enemy.type==12)f=enemy.lichFrame();
-                if(enemy.type==9)f=enemy.wormFrame();
-                if(f!=null){paint.setColor(Color.WHITE);c.drawBitmap(sheet,new Rect(f.x,f.y,f.x+f.width,f.y+f.height),new RectF(enemy.center()-f.width/2f,enemy.y+enemy.height()-f.height,enemy.center()+f.width/2f,enemy.y+enemy.height()),paint);}
+                Bitmap sheet=enemy.type==12?lich:enemy.type==11?fireElemental:enemy.type==8?bossSpider:enemy.type==10?bossMino:bossWorm;
+                AnmAnimations.Frame f=enemy.type==12?enemy.lichFrame():enemy.type==11?enemy.fireFrame():enemy.type==10?enemy.minotaurFrame():enemy.type==9?enemy.wormFrame():enemy.spiderFrame();
+                if(f!=null){paint.setColor(Color.WHITE);c.drawBitmap(sheet,cut(f.x,f.y,f.x+f.width,f.y+f.height),place(enemy.center()-f.width/2f,enemy.y+enemy.height()-f.height,enemy.center()+f.width/2f,enemy.y+enemy.height()),paint);}
                 if(enemy.hp>0){fill(c,enemy.x,enemy.y-12,enemy.width(),5,0xff421f28);fill(c,enemy.x,enemy.y-12,enemy.width()*enemy.hp/enemy.maxHealth(),5,0xffd65c51);}continue;
             }
             if(enemy.type==5){
                 int[] frame=enemy.bruteFrame();int column=frame[0],row=frame[1];
-                paint.setColor(Color.WHITE);c.drawBitmap(minoskel,new Rect(column*96,row*90,column*96+96,row*90+90),new RectF(enemy.x,enemy.y,enemy.x+96,enemy.y+90),paint);continue;
+                paint.setColor(Color.WHITE);c.drawBitmap(minoskel,cut(column*96,row*90,column*96+96,row*90+90),place(enemy.x,enemy.y,enemy.x+96,enemy.y+90),paint);continue;
             }
             if(enemy.type==6){
                 int[] frame=enemy.crawlFrame();int column=frame[0];paint.setColor(Color.WHITE);
-                c.drawBitmap(crawler,new Rect(column*64,frame[1]*32,column*64+64,frame[1]*32+32),new RectF(enemy.x,enemy.y,enemy.x+64,enemy.y+32),paint);continue;
+                c.drawBitmap(crawler,cut(column*64,frame[1]*32,column*64+64,frame[1]*32+32),place(enemy.x,enemy.y,enemy.x+64,enemy.y+32),paint);continue;
             }
             if(enemy.type==2){
                 int[] frame=enemy.crawlFrame();int column=frame[0];paint.setColor(Color.WHITE);
-                c.drawBitmap(worm,new Rect(column*64,frame[1]*25,column*64+64,frame[1]*25+25),new RectF(enemy.x,enemy.y,enemy.x+64,enemy.y+25),paint);continue;
+                c.drawBitmap(worm,cut(column*64,frame[1]*25,column*64+64,frame[1]*25+25),place(enemy.x,enemy.y,enemy.x+64,enemy.y+25),paint);continue;
             }
             if(enemy.type==3){
                 int[] cell=enemy.sheetFrame();paint.setColor(Color.WHITE);
                 
-                c.drawBitmap(bat,new Rect(cell[0],cell[1],cell[0]+44,cell[1]+54),new RectF(enemy.x,enemy.y,enemy.x+44,enemy.y+54),paint);continue;
+                c.drawBitmap(bat,cut(cell[0],cell[1],cell[0]+44,cell[1]+54),place(enemy.x,enemy.y,enemy.x+44,enemy.y+54),paint);continue;
             }
             // EXE 0x40e7b0: this sheet has 92x105 cells, unlike the hero's 80x80 sheet.
             int[] cell=enemy.sheetFrame();
             paint.setColor(Color.WHITE);
-            c.drawBitmap(skeleton,new Rect(cell[0],cell[1],cell[0]+92,cell[1]+105),new RectF(enemy.x,enemy.y,enemy.x+92,enemy.y+105),paint);
+            c.drawBitmap(skeleton,cut(cell[0],cell[1],cell[0]+92,cell[1]+105),place(enemy.x,enemy.y,enemy.x+92,enemy.y+105),paint);
         }
         for(CombatWorld.Bolt bolt:combat.bolts){
             SpriteFrames.Frame f=bolt.hostile?(bolt.speed>0?enemyBoltRight:enemyBoltLeft):(bolt.speed>0?boltRight:boltLeft);paint.setColor(Color.WHITE);
@@ -152,14 +141,14 @@ public final class OriginalGameView extends View {
             if(bolt.kind==26)f=webFrame;
             if(bolt.kind==25)f=bolt.speed>0?bossBoltRight:bossBoltLeft;
             if(bolt.kind==27)f=(bolt.speed>0?skullRight:skullLeft)[((int)(bolt.age*OriginalClock.HZ)/16)&1];
-            c.drawBitmap(shots,new Rect(f.x,f.y,f.x+f.width,f.y+f.height),new RectF(bolt.x-f.width/2f,bolt.y-f.height/2f,bolt.x+f.width/2f,bolt.y+f.height/2f),paint);
+            c.drawBitmap(shots,cut(f.x,f.y,f.x+f.width,f.y+f.height),place(bolt.x-f.width/2f,bolt.y-f.height/2f,bolt.x+f.width/2f,bolt.y+f.height/2f),paint);
         }
         if(sheetsOf!=(wizard?1:7))try{for(int k=0;k<(wizard?1:4);k++)bitmap("Data/Creatures/"+HeroFrames.sheet(wizard,k,false,false));bitmap("Data/Creatures/"+HeroFrames.sheet(wizard,0,true,false));bitmap("Data/Creatures/"+HeroFrames.sheet(wizard,0,false,true));sheetsOf=wizard?1:7;last=0;}catch(IOException e){session.error=e.getMessage();}
         int state=session.actorState();
         if(!(state==4&&session.frames.dead())&&HeroFrames.visible(combat.immunity,time))try{
             Bitmap sheet=bitmap("Data/Creatures/"+HeroFrames.sheet(wizard,combat.selectedSpell,combat.shield,state==4));int[] f=session.frames.source(wizard,state,facing,combat.selectedSpell);
             float left0=HeroFrames.drawLeft(x,wizard),top0=HeroFrames.drawTop(y,wizard);paint.setColor(Color.WHITE);
-            c.drawBitmap(sheet,new Rect(f[0],f[1],f[0]+f[2],f[1]+f[3]),new RectF(left0,top0,left0+f[2],top0+f[3]),paint);
+            c.drawBitmap(sheet,cut(f[0],f[1],f[0]+f[2],f[1]+f[3]),place(left0,top0,left0+f[2],top0+f[3]),paint);
         }catch(IOException e){session.error=e.getMessage();}
         drawLifts(c,true);
         paint.setColor(Color.WHITE); // 0x41f8d0: after every actor and shot
@@ -170,6 +159,10 @@ public final class OriginalGameView extends View {
         }
     }
     private final Rect source=new Rect(),target=new Rect();
+    private final RectF area=new RectF();
+    /** R-09: the drawing loop reuses one pair of rectangles. */
+    Rect cut(int left,int top,int right,int bottom){source.set(left,top,right,bottom);return source;}
+    RectF place(float left,float top,float right,float bottom){area.set(left,top,right,bottom);return area;}
     void drawLifts(Canvas c,boolean front){
         paint.setColor(Color.WHITE);
         for(LiftWorld.Lift lift:session.lifts.lifts){
@@ -177,13 +170,22 @@ public final class OriginalGameView extends View {
             if(sx+w>animate.getWidth()||sy+h>animate.getHeight())continue;
             if(!front&&lift.type==2){
                 float bottom=lift.y-102;
-                for(float top=(lift.row+1)*64;top<bottom;top+=64){int height=(int)Math.min(64,bottom-top);if(height>0&&animate.getWidth()>=640&&animate.getHeight()>=196)c.drawBitmap(animate,new Rect(576,128+lift.phase,640,128+lift.phase+height),new RectF(lift.x-32,top,lift.x+32,top+height),paint);}
+                for(float top=(lift.row+1)*64;top<bottom;top+=64){int height=(int)Math.min(64,bottom-top);if(height>0&&animate.getWidth()>=640&&animate.getHeight()>=196)c.drawBitmap(animate,cut(576,128+lift.phase,640,128+lift.phase+height),place(lift.x-32,top,lift.x+32,top+height),paint);}
             }
             float top=lift.y-(lift.type==1?90:112);
-            c.drawBitmap(animate,new Rect(sx,sy,sx+w,sy+h),new RectF(lift.x-w/2f,top,lift.x+w/2f,top+h),paint);
+            c.drawBitmap(animate,cut(sx,sy,sx+w,sy+h),place(lift.x-w/2f,top,lift.x+w/2f,top+h),paint);
         }
     }
+    private boolean broken;
+    /** R-10: read by the device test. */
+    long framesDrawn,workNanos,worstNanos;
+    /** R-07: a defect ends in a readable page with the last checkpoint kept, not in a closed program. */
     @Override protected void onDraw(Canvas c){
+        if(broken)return;
+        long began=System.nanoTime();
+        try{frame(c);long spent=System.nanoTime()-began;framesDrawn++;workNanos+=spent;worstNanos=Math.max(worstNanos,spent);}catch(RuntimeException|OutOfMemoryError e){broken=true;session.readOnly=true;android.util.Log.e("BraveOpenDwarves","Blad gry",e);post(()->activity.showCrash(e));}
+    }
+    private void frame(Canvas c){
         if(background)return;long now=System.nanoTime();float dt=last==0?0:Math.min(.05f,(now-last)/1e9f);last=now;
         // Substeps avoid skipping thin collision boundaries when the device is busy.
         session.tick(dt);
@@ -220,6 +222,7 @@ public final class OriginalGameView extends View {
     final TouchControls controls=new TouchControls();
     /** Level switching, the map view and the hero swap; off in a campaign. */
     boolean explore;
+    void explore(){explore=true;session.readOnly=true;}
     private Hud hud;
     private final Path glyph=new Path();
     /** Centre of a button on the 960x540 picture; used by device tests. */

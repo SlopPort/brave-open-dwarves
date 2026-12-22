@@ -86,7 +86,21 @@ public final class RunState {
     }
     public void write(File target)throws IOException{
         File temp=new File(target.getParentFile(),target.getName()+".tmp");
-        try(DataOutputStream out=new DataOutputStream(new BufferedOutputStream(new FileOutputStream(temp)))){
+        try{writeTo(temp);}catch(IOException e){temp.delete();throw e;}
+        File backup=new File(target.getPath()+".bak");
+        if(target.exists()){
+            if(backup.exists()&&!backup.delete())throw new IOException("Nie mozna odswiezyc kopii zapisu");
+            if(!target.renameTo(backup))throw new IOException("Nie mozna zachowac poprzedniego zapisu");
+        }
+        if(!temp.renameTo(target)){
+            if(backup.exists()&&!backup.renameTo(target))throw new IOException("Poprzedni zapis pozostaje w kopii .bak");
+            throw new IOException("Nie mozna zapisac punktu kontrolnego");
+        }
+        if(backup.exists())backup.delete();
+    }
+    private void writeTo(File temp)throws IOException{
+        FileOutputStream file=new FileOutputStream(temp);
+        try(DataOutputStream out=new DataOutputStream(new BufferedOutputStream(file))){
             out.writeInt(0x424f4431);out.writeInt(28);out.writeUTF(levelName);out.writeUTF(digest);
             out.writeFloat(heroX);out.writeFloat(heroFeet);out.writeInt(health);out.writeInt(keys);out.writeInt(treasure);out.writeInt(kills);out.writeInt(facing);out.writeBoolean(wizard);
             out.writeInt(taken.length);for(boolean t:taken)out.writeBoolean(t);
@@ -106,21 +120,17 @@ public final class RunState {
             for(int i=0;i<foeX.length;i++)out.writeByte(foeContact==null?1:foeContact[i]);
             out.writeFloat(foeFreezeTicks);
             out.writeInt(retryState.length);out.write(retryState);
+            out.flush();file.getFD().sync(); // R-04: the bytes reach the disk before the rename
         }
-        File backup=new File(target.getPath()+".bak");
-        if(target.exists()){
-            if(backup.exists()&&!backup.delete())throw new IOException("Nie mozna odswiezyc kopii zapisu");
-            if(!target.renameTo(backup))throw new IOException("Nie mozna zachowac poprzedniego zapisu");
-        }
-        if(!temp.renameTo(target)){
-            if(backup.exists()&&!backup.renameTo(target))throw new IOException("Poprzedni zapis pozostaje w kopii .bak");
-            throw new IOException("Nie mozna zapisac punktu kontrolnego");
-        }
-        if(backup.exists())backup.delete();
     }
     public static boolean exists(File source){return source.isFile()||new File(source.getPath()+".bak").isFile();}
+    /** The copy exists only after an interrupted write; it is used when the main file is missing or cannot be read. */
     public static RunState read(File source)throws IOException{
-        if(!source.isFile())source=new File(source.getPath()+".bak");
+        File backup=new File(source.getPath()+".bak");
+        if(!source.isFile())return readFile(backup);
+        try{return readFile(source);}catch(IOException e){if(!backup.isFile())throw e;try{return readFile(backup);}catch(IOException both){throw e;}}
+    }
+    private static RunState readFile(File source)throws IOException{
         if(source.length()>1000000)throw new IOException("Punkt kontrolny jest za duzy");
         try(DataInputStream in=new DataInputStream(new BufferedInputStream(new FileInputStream(source)))){
             if(in.readInt()!=0x424f4431)throw new IOException("Nieobslugiwany zapis");

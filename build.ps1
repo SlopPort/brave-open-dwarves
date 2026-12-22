@@ -1,4 +1,4 @@
-param([string]$Sdk = "$env:LOCALAPPDATA\Android\Sdk", [string]$Jdk = 'C:\Program Files\Android\Android Studio\jbr', [string]$Version = '0.40.6')
+param([string]$Sdk = "$env:LOCALAPPDATA\Android\Sdk", [string]$Jdk = 'C:\Program Files\Android\Android Studio\jbr', [string]$Version = '0.41.0')
 $ErrorActionPreference = 'Stop'
 Set-Location $PSScriptRoot
 $env:JAVA_HOME = $Jdk
@@ -26,7 +26,14 @@ if (!(Test-Path build\debug.keystore)) {
     & "$Jdk\bin\keytool.exe" -genkeypair -keystore build\debug.keystore -storepass android -keypass android -alias androiddebugkey -dname 'CN=Brave Open Dwarves Development' -keyalg RSA -keysize 2048 -validity 10000
     Check
 }
-& "$bt\apksigner.bat" sign --ks build\debug.keystore --ks-pass pass:android --key-pass pass:android --out "dist\Brave-Open-Dwarves-$Version.apk" build\aligned.apk
+if ($env:BOD_KEYSTORE) {
+    # D-05: the release key stays outside the repository; apksigner reads the password from the environment.
+    if (!(Test-Path $env:BOD_KEYSTORE) -or !$env:BOD_KEYSTORE_PASSWORD) { throw 'BOD_KEYSTORE needs an existing file and BOD_KEYSTORE_PASSWORD' }
+    $alias = @(); if ($env:BOD_KEY_ALIAS) { $alias = @('--ks-key-alias', $env:BOD_KEY_ALIAS) }
+    & "$bt\apksigner.bat" sign --ks $env:BOD_KEYSTORE --ks-pass env:BOD_KEYSTORE_PASSWORD @alias --out "dist\Brave-Open-Dwarves-$Version.apk" build\aligned.apk
+} else {
+    & "$bt\apksigner.bat" sign --ks build\debug.keystore --ks-pass pass:android --key-pass pass:android --out "dist\Brave-Open-Dwarves-$Version.apk" build\aligned.apk
+}
 Check
 & "$bt\apksigner.bat" verify --verbose "dist\Brave-Open-Dwarves-$Version.apk"
 Check

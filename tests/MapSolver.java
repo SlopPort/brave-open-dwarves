@@ -12,6 +12,7 @@ public final class MapSolver {
         {-1,0,0,6},{1,0,0,6},{-1,0,0,30},{1,0,0,30},{0,-1,0,40},{0,1,0,40},{0,0,31,40},{-1,0,31,60},{1,0,31,60},{-1,0,12,40},{1,0,12,40},{-1,0,20,45},{1,0,20,45},
         {-1,0,62,70},{1,0,62,70},{0,0,0,40}};
     static final int[] LATE = {8, 16, 24}; // vertical jump first, sideways after n ticks
+    static final int[] TURN = {6, 12, 20}; // jump sideways, back after n ticks (keys hanging over lava)
     static final class Node { float x, feet; boolean ground, climbing; int facing, keys; float[] lifts; Node from; int move, wait; }
 
     static GameSession s; static Field rise;
@@ -52,10 +53,10 @@ public final class MapSolver {
     }
     /** Returns how many steps the hero kept falling after the move. */
     static int fall(Node n, int m, int wait, int tail) {
-        boolean late = m >= MOVES.length; int l = m - MOVES.length;
-        int[] v = late ? new int[]{l % 2 == 0 ? -1 : 1, 0, 31, 60} : MOVES[m]; int delay = late ? LATE[l / 2] : 0;
+        boolean turn = m >= MOVES.length + LATE.length * 2, late = m >= MOVES.length && !turn; int l = turn ? m - MOVES.length - LATE.length * 2 : m - MOVES.length;
+        int[] v = late || turn ? new int[]{l % 2 == 0 ? -1 : 1, 0, 31, 60} : MOVES[m]; int delay = late ? LATE[l / 2] : 0, back = turn ? TURN[l / 2] : Integer.MAX_VALUE;
         for (int i = 0; i < v[3] && !solved; i++) {
-            s.left = v[0] < 0 && i >= delay; s.right = v[0] > 0 && i >= delay; s.up = v[1] < 0; s.down = v[1] > 0; s.jumpHeld = i < v[2];
+            int d = i >= back ? -v[0] : v[0]; s.left = d < 0 && i >= delay; s.right = d > 0 && i >= delay; s.up = v[1] < 0; s.down = v[1] > 0; s.jumpHeld = i < v[2];
             if (!tick(n, m, wait)) return 0;
         }
         s.resetInput(); s.left = tail < 0; s.right = tail > 0;
@@ -69,7 +70,7 @@ public final class MapSolver {
     @SuppressWarnings("unchecked")
     public static void main(String[] a) throws Exception {
         rise = GameSession.class.getDeclaredField("rise"); rise.setAccessible(true);
-        int part = Integer.parseInt(a[1]), parts = Integer.parseInt(a[2]), moves = MOVES.length + LATE.length * 2;
+        int part = Integer.parseInt(a[1]), parts = Integer.parseInt(a[2]), moves = MOVES.length + LATE.length * 2 + TURN.length * 2;
         File save = File.createTempFile("solver", ".sav"); save.deleteOnExit();
         try (GogArchive archive = new GogArchive(new File(a[0]))) {
             s = new GameSession(archive, save, MapBot.HOST);

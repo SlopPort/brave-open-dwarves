@@ -2,14 +2,10 @@
 
 Sprawdzone: **2026-11-13**. Podstawa: bieżący kod i historia Git, nie tylko odhaczenia w TODO.
 
-## Bieżący punkt
+## Bieżący punkt (2026-12-22)
 
-- Manifest i `build.ps1`: **0.37**; zapis portu: **v27**.
-- Bieżący zakres: częściowe prace nad pięcioma bossami, punkty W-23, kontakt C-31–C-33, trafienia C-34 i odrodzenia B-09. Historia kodu i szczegółowe raporty poniżej.
-- W repozytorium są nowsze prace niż wersja 0.32 opisana w starszym TODO i w historii rozmowy.
-- Bieżący plan: [TODO-1.0.md](TODO-1.0.md). [TODO.md](TODO.md) zachowano jako starszą listę.
-- Najnowszy zapisany wynik: APK **0.37-w05b-score-lives** (manifest0.37.0), PC **PASS /880000 kroków**, Huawei **309/309 PASS**, ReachReport **42/55**. [Raport W-05b](analysis/TESTS-W05B-SCORE-LIVES-2026-11-13.md).
-- Ten przegląd dokumentacji sprawdza istniejące raporty i historię kodu; nie oznacza ponownego uruchomienia testów ani nowego wydania.
+- Wersja **0.41.0**, zapis portu v28. Testy PC: PASS. Huawei P9 Lite: 334/334 PASS.
+- Aktualny zakres opisują [README.md](README.md), [ROZNICE.md](ROZNICE.md) i [TODO-1.0.md](TODO-1.0.md). Reszta tego pliku to historia z listopada 2026 i nie opisuje obecnych braków.
 
 ## Wykonane i objęte testami komputerowymi
 

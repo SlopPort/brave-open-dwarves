@@ -217,7 +217,11 @@ public final class GameSession {
         if(!deathProcessed){combat.particles.vanish(heroX,heroFeet);retryState.terminalDeath=retryState.lives<=0;retryState.awardScoreLife(totalScore());deathProcessed=true;}
         if(!deathSaved){save();deathSaved=error==null;}
     }
+    /** Exploring the maps must not replace the campaign checkpoint. */
+    public boolean readOnly;
+
     public void save() {
+        if (readOnly) return;
         if (level == null) return;
         RunState state = new RunState();
         state.levelName = levels.get(selected);
