@@ -4,7 +4,7 @@ import java.nio.charset.Charset;
 import java.util.*;
 import java.util.zip.*;
 
-/** Read-only reader for the observed GaveOverGames v3 sequential archive. */
+/** Read-only reader for the observed GaveOverGames v3 sequential archive. Records of Brave Dwarves 2 Gold carry the tag 0x149820. */
 public final class GogArchive implements Closeable {
     public static final int MAX_FILE=128*1024*1024, MAX_ENTRY=32*1024*1024;
     public static final class Entry {
@@ -35,7 +35,7 @@ public final class GogArchive implements Closeable {
                 file.seek(position);byte[] record=new byte[22];file.readFully(record);
                 long start=uint(le32(record,0)),end=uint(le32(record,8));
                 int tag=le32(record,4),raw=le32(record,12),packed=le32(record,16);
-                if(start!=position+22||tag!=(savedGames?0:0x001420a0)||savedGames&&le16(record,20)!=2||raw<0||raw>MAX_ENTRY||packed<1||packed>MAX_ENTRY||end<=start||end>length)
+                if(start!=position+22||!(savedGames?tag==0:tag==0x001420a0||tag==0x00149820)||savedGames&&le16(record,20)!=2||raw<0||raw>MAX_ENTRY||packed<1||packed>MAX_ENTRY||end<=start||end>length)
                     throw new IOException("Nieprawidlowy rekord "+i);
                 ByteArrayOutputStream nameBytes=new ByteArrayOutputStream();int ch;
                 while((ch=file.read())!=0){
