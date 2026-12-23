@@ -56,20 +56,20 @@ Program jest spakowany, więc to decyduje o dokładności portu.
 - [x] T-28 Wszystkie 33 pliki broni: siła, zasięg, prędkość, przeładowanie, efekty, pomocnicy i zmiana broni
 - [x] T-29 Stwory chodzące, latające i pływające; zachowanie każdego typu
 - [x] T-30 Bossowie: Golem, Golem2, Gribarus, Knight
-- [ ] T-31 Efekty trafień i cząsteczki. Wybuch jest na razie zwykłym okręgiem
+- [x] T-31 Efekty trafień i cząsteczki
 
 ## Etap 6: dźwięk i ekrany
 
 - [ ] T-32 Odtwarzacz MO3 (wspólny z X-29)
 - [x] T-33 Dźwięki OGG i odgłosy otoczenia z ekranów
-- [ ] T-34 Menu, 16 epizodów z ustawień gry (krain w danych jest 12, różnicę trzeba wyjaśnić), pomoc, wyniki, napisy końcowe
+- [x] T-34 Menu, 16 epizodów z ustawień gry (krain w danych jest 12, różnicę trzeba wyjaśnić), pomoc, wyniki, napisy końcowe
 - [x] T-35 Panel gry, wybór broni, podgląd mapy
 - [x] T-36 Zapis odporny na przerwanie, wznowienie po ubiciu aplikacji
-- [ ] T-37 Bez rejestracji, reklam i łączenia z siecią
+- [x] T-37 Bez rejestracji, reklam i łączenia z siecią
 
 ## Etap 7: jakość
 
-- [ ] T-38 Automat sprawdza, że z ekranu startowego da się dojść do końca każdej krainy
+- [x] T-38 Automat sprawdza, że z ekranu startowego da się dojść do końca każdej krainy. Gold: 12 z 12 krain. Polskie wydanie: 6 z 7, bo jego Winter ma tylko 17 ekranów i żadnego końcowego. Automat pomija stwory (`tests/reach`)
 - [ ] T-39 Dotyk dla skoku, broni i sklepu oraz klawiatura (gotowe); zostaje sprawdzenie z prawdziwym padem
 - [ ] T-40 Język polski i angielski interfejsu portu
 - [ ] T-41 60 kl./s na Huawei na najbogatszych ekranach
