@@ -90,8 +90,15 @@ Odczytane z programu wydania Gold należącego do właściciela, na jego kompute
 | Klejnot w skale | jeden w każdej widocznej przeszkodzie grupy `GEM_INSIDE` większej niż 16x16; wyrzuca go pocisk z `SHOW_HIDDEN_ITEMS`; leży 30 s | `B0x408d90`, `B0x40ad00`, `B0x40bbf0`, `B0x4086a0` |
 | Automat | bez obrazka 0: trójka 1–5 płaci 5, 8, 10, 12, 20 stawek; obrazek 0 raz, dwa lub trzy razy płaci 1, 2 lub 4 stawki | `B0x41f970` |
 | Dźwięk | `Grupa.Nazwa` z `Sound/<Grupa>.ini`; gdy gra już `MAX_SOURCES` kopii, następna się nie zaczyna; położenie x daje stronę | `B0x419380`, `B0x4193b0` |
+| Cząsteczki | najwyżej 300; wybuch to 170 czerwonych punktów; ślady pocisków `RED`, `BLUE`, `GREEN` i `WHITE_PARTICLES`; dym po śmierci stwora; 4 obłoki przy odkrytym lub rozbitym bloku; bąbelki z wody co 4 kroki; gwiazdki na przedmiotach według `shine` | `B0x402f40`–`B0x403090`, `B0x410260`, `B0x40f110`–`B0x40f370`, `B0x41cb00` |
+| Punkty nad krasnalem | cyfry `digits1`; odjęte punkty są czerwone | `B0x40de30`, `B0x40dee0`, `B0x40df50` |
+| Kolejność krain | z `Levels.txt`; kraina otwiera się po ukończeniu poprzedniej | `B0x41bcb0` |
+| Podsumowanie krainy | czas podróży, przedmioty bez kluczy, sekretne klejnoty, automat, wynik; potem tabela wyników | `B0x41ab20` |
+| Zakończenie | program pokazuje je po krainie o numerze 15, a wydanie Gold ma ich 12; „16 epizodów” to tylko 16 miejsc w pliku ustawień | `B0x41ab20` |
 | Mapa | odwiedzone ekrany, wszystkie z mapą, klucze z kompasem, przejścia z młotem dróg | `B0x41cdf0` |
 
-Wybory portu, nie z programu: układ stron sklepu, automatu i mapy, liczby na pasie rysowane zwykłą czcionką, równe szanse obrazków automatu, głośność strony dźwięku. Format zapisu jest własny; w odróżnieniu od programu trzyma też rozbite kamienie i odkryte platformy. Stwory ruszają się tylko na ekranie krasnala, a na innych liczy się sam czas; brakujący ekran jest ścianą, a upadek w niego oddaje krasnala na ostatni grunt; wybuch to okrąg zamiast cząsteczek; pasek zdrowia bossa i miganie krasnala. Nieustalone: czy program rusza też stwory na sąsiednich, zapamiętanych ekranach.
+Numery stworów pochodzą z kolejności wpisów w `Monsters.ini`. Liczby wpisów różnią się między krainami (22 lub 23), ale początek jest wszędzie ten sam.
+
+Wybory portu, nie z programu: zakończenie po ostatniej krainie wydania, czas podróży jako czas samej gry, lokalna tabela wyników, pomoc własnymi słowami, cząsteczki rysowane po świetle, układ stron sklepu, automatu i mapy, liczby na pasie rysowane zwykłą czcionką, równe szanse obrazków automatu, głośność strony dźwięku. Format zapisu jest własny; w odróżnieniu od programu trzyma też rozbite kamienie i odkryte platformy. Stwory ruszają się tylko na ekranie krasnala, a na innych liczy się sam czas; brakujący ekran jest ścianą, a upadek w niego oddaje krasnala na ostatni grunt; wybuch to okrąg zamiast cząsteczek; pasek zdrowia bossa i miganie krasnala. Nieustalone: czy program rusza też stwory na sąsiednich, zapamiętanych ekranach.
 
 Prędkość `WALK_SPEED` z plików postaci nie jest używana do ruchu krasnala. Bez sąsiedniego ekranu gra tworzy pusty; port traktuje brak ekranu jak ścianę (PORT).

@@ -377,7 +377,7 @@ public final class Bd2Life {
     /** B0x415880 */
     private void hurt(Beast b, float v) { if (!b.alive) return; b.health -= v; if (b.health <= 0) die(b); else if (b.pack) alarm(b); }
     /** B0x4157b0: half of the health is the score; they come back after three minutes when the hero is elsewhere. */
-    private void die(Beast b) { b.state = DEAD; b.back = now() + 180000; b.striking = b.alive = false; if (b.summoned) b.gone = true; bursts.add(new float[]{b.x, b.y - b.height / 2, now()}); if (!b.summoned) world.score += (int) (b.most * .5f); }
+    private void die(Beast b) { b.state = DEAD; b.back = now() + 180000; b.striking = b.alive = false; if (b.summoned) b.gone = true; world.dust.smoke(Bd2Dust.LARGE, b.x, b.y); if (!b.summoned) { world.score += (int) (b.most * .5f); world.dust.points(b.x, b.y, (int) (b.most * .5f)); } }
     /** Anything left that the end of the land waits for. */
     boolean cleared() { for (Beast b : beasts) if (b.state != DEAD && !b.summoned) return false; return true; }
 
@@ -481,18 +481,16 @@ public final class Bd2Life {
             Shot s = shots.get(i); if (!s.invisible) picture(s); if (s.speed * 2 != s.range) move(s); boolean end = false; if (s.weapon.showsHidden) world.free(s.x, s.y, Math.max(s.width, s.height));
             if (s.side == 0 && stone(s)) end = !s.through; else if (!s.through && s.x >= 0 && s.x < WIDTH && s.y >= 0 && s.y < HEIGHT && solid((int) s.x, (int) s.y)) end = true;
             if (!end) if (pass == 1) end = s.through ? s.x < -800 || s.x >= 1600 || s.y < -600 || s.y >= 1200 : s.x < 0 || s.x >= 800 || s.y < 0 || s.y >= 600;
-            else { if (s.count != 0) { s.range -= Math.max(1, (int) s.speed); end = s.life <= s.count; } if (!end) s.count++; }
+            else { if (s.count != 0) { s.range -= Math.max(1, (int) s.speed); end = s.life <= s.count; } if (!end) { s.count++; if (s.weapon.moveEffect != null) world.dust.trail(s.weapon.moveEffect, s.x, s.y, s.angle, s.speed, s.count); } }
             if (end || s.caught) burst(i); else i++;
         }
     }
     private void picture(Shot s) { int n = s.clip.script.animations.size(); s.clip.play("GO" + (n < 1 ? 0 : (360 / n / 2 + (int) s.angle) % 360 * n / 360), now()); }
     /** B0x411760: the shot at this place goes out, with its effect. */
     private void burst(int i) throws IOException {
-        Shot s = shots.remove(i); if (s.effect.equalsIgnoreCase("explode")) { Bd2Catalog.Weapon w = catalog.weapons.get("bt_explode0"); if (w != null) { if (w.sound != null) world.sounds.add(w.sound); add(w, (int) s.x, (int) s.y, 0, s.side); bursts.add(new float[]{s.x, s.y, now()}); } }
+        Shot s = shots.remove(i); if (s.effect.equalsIgnoreCase("explode")) { Bd2Catalog.Weapon w = catalog.weapons.get("bt_explode0"); if (w != null) { if (w.sound != null) world.sounds.add(w.sound); add(w, (int) s.x, (int) s.y, 0, s.side); world.dust.explosion(s.x, s.y); } }
         else if (s.effect.equalsIgnoreCase("drainGold") && world.state != Bd2World.DEAD && Math.hypot(world.x - s.x, world.y - Bd2World.BODY_HEIGHT / 2 - s.y) < 50) world.score = Math.max(0, world.score - 1 - roll(4)); // B0x410340
     }
-    /** Explosions for the view: place and time in milliseconds. */
-    public final List<float[]> bursts = new ArrayList<float[]>();
     private static boolean touch(float l, float t, float r, float b, float x, float y) { return l <= x && x < r && t <= y && y < b; }
     private static boolean touch(Shot s, float x, float y, int w, int h) {
         float hw = w / 2 * 80 / 100, hh = h / 2 * 80 / 100, l = (int) s.x - s.width / 2, r = l + s.width / 2 * 2, t = (int) s.y - s.height / 2, b = t + s.height / 2 * 2; y -= h / 2;
@@ -515,7 +513,7 @@ public final class Bd2Life {
         Bd2World.Screen w = world.screen; for (int i = 0; i < w.room.elements.length; i++) { Bd2Room.Element e = w.room.elements[i]; if ((e.flags & Bd2Room.BREAKABLE) == 0 || w.broken[i]) continue; int[] z = world.size(e.name); float r = e.x + z[0], b = e.y + z[1]; boolean hit = false;
             for (int k = 0; k < 5 && !hit; k++) hit = touch(e.x, e.y, r, b, s.x + (k == 1 ? 16 : k == 2 ? -16 : 0), s.y + (k == 3 ? 16 : k == 4 ? -16 : 0));
             for (int d = 2; d <= 8 && !hit; d *= 2) for (int k = 0; k < 4 && !hit; k++) hit = touch(e.x, e.y, r, b, s.x + ((k & 1) == 0 ? -1 : 1) * (s.width / d), s.y + ((k & 2) == 0 ? -1 : 1) * (s.height / d));
-            if (hit) { if (++w.blows[i] >= 5) world.breakStone(i); else world.sounds.add("Level.EmptyBlockHit"); return true; } }
+            if (hit) { if (++w.blows[i] >= 5) world.breakStone(i); else { world.dust.smoke(Bd2Dust.MIDDLE, s.x, s.y); world.sounds.add("Level.EmptyBlockHit"); } return true; } }
         return false;
     }
 }

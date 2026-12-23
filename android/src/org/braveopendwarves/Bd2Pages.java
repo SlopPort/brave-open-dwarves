@@ -6,14 +6,32 @@ import org.braveopendwarves.data.*;
 
 /** T-25, T-26, T-35: pages over the game of Brave Dwarves 2: pause with the map, the shop and the slot machine. */
 final class Bd2Pages {
-    enum Page{NONE,PAUSE,SHOP,SLOTS}
+    enum Page{NONE,PAUSE,SHOP,SLOTS,DONE,HAPPY,SCORES}
     private static final class Choice{final RectF at;final String label;final Runnable act;Choice(float l,float t,float r,float b,String s,Runnable a){at=new RectF(l,t,r,b);label=s;act=a;}}
     private static final int[] STAKES={100,500,1000,5000,10000};
     private final Bd2View view;private final List<Choice> choices=new ArrayList<Choice>();private final Paint ink=new Paint(Paint.ANTI_ALIAS_FLAG|Paint.FILTER_BITMAP_FLAG);
-    Page page=Page.NONE;int selected;private int stake=100;private int[] reels;private String note="";
+    Page page=Page.NONE;int selected,place=-1;private int stake=100;private int[] reels;private String note="";
     Bd2Pages(Bd2View v){view=v;}
     boolean open(){return page!=Page.NONE;}
 
+    /** The game keeps the names of lands in its texts, by the name of the folder. */
+    static String land(String folder,String other){
+        switch(folder.toLowerCase(Locale.ROOT)){
+            case "forest2":return Texts.of("Księżycowy spacer");
+            case "forest":return Texts.of("Magiczny las");
+            case "mines2":return Texts.of("Diamentowa jaskinia");
+            case "mines":return Texts.of("Stara kopalnia");
+            case "castle2":return Texts.of("Wieża kamiennych rycerzy");
+            case "castle":return Texts.of("Zły zamek");
+            case "winter2":return Texts.of("Śnieżne wzgórza");
+            case "winter":return Texts.of("Zima");
+            case "dark1":return Texts.of("Mroczne ruiny");
+            case "dark2":return Texts.of("Srebrna ścieżka");
+            case "last1":return Texts.of("Leśne jeziora");
+            case "last2":return Texts.of("Lodowe rzeki");
+            default:return other;
+        }
+    }
     private static String[] goods(String name){
         switch(name.toLowerCase(Locale.ROOT)){
             case "weaponcrescent":return new String[]{Texts.of("Półksiężyc"),Texts.of("osiem ostrzy, odkrywa klejnoty w skale")};case "weaponfireball":return new String[]{Texts.of("Ognista kula"),Texts.of("sama szuka wroga")};
@@ -40,10 +58,16 @@ final class Bd2Pages {
             case SLOTS:
                 reels=null;for(int i=0;i<STAKES.length;i++){final int v=STAKES[i];choices.add(new Choice(90+i*125,390,205+i*125,440,String.valueOf(v),()->{stake=v;note="";}));}
                 choices.add(new Choice(130,520,390,570,Texts.of("ZAKRĘĆ"),this::spin));choices.add(new Choice(410,520,670,570,Texts.of("DO SKLEPU"),()->show(Page.SHOP)));selected=STAKES.length;break;
+            case DONE:choices.add(new Choice(270,520,530,570,Texts.of("DALEJ"),this::next));break;
+            case HAPPY:choices.add(new Choice(270,540,530,588,Texts.of("DALEJ"),this::next));break;
+            case SCORES:choices.add(new Choice(270,520,530,570,Texts.of("DO KRAIN"),()->view.leave()));break;
             default:view.save();
         }
         view.invalidate();
     }
+    /** B0x41aa90: after a land comes its page, after the last one the happy end, then the scores. PORT: the game shows the end after a sixteenth land, which it does not have. */
+    private void next(){if(page==Page.DONE&&view.lastLand())show(Page.HAPPY);else if(page==Page.SCORES)view.leave();else show(Page.SCORES);}
+    static String time(int s){return s/3600+":"+(s/60%60<10?"0":"")+s/60%60+":"+(s%60<10?"0":"")+s%60;}
     private void buy(int n){
         Bd2World w=view.world;Bd2Catalog.Product p=w.offers[n];if(p==null)return;
         note=w.score<p.price?Texts.of("Za mało pieniędzy."):w.buy(n)?Texts.of("Kupione: ")+goods(p.name)[0]:Texts.of("Pas jest pełny.");view.sounds();
@@ -51,7 +75,7 @@ final class Bd2Pages {
     private void spin(){
         int before=view.world.won;int[] r=view.world.spin(stake);if(r==null){note=Texts.of("Za mało pieniędzy.");return;}reels=r;int gain=view.world.won-before;note=gain>0?Texts.of("Wygrana: ")+gain:Texts.of("Nic tym razem.");
     }
-    boolean back(){if(page==Page.NONE)return false;show(page==Page.SLOTS?Page.SHOP:Page.NONE);return true;}
+    boolean back(){if(page==Page.NONE)return false;if(page==Page.DONE||page==Page.HAPPY||page==Page.SCORES){next();return true;}show(page==Page.SLOTS?Page.SHOP:Page.NONE);return true;}
     void tap(float x,float y){for(int i=0;i<choices.size();i++)if(choices.get(i).at.contains(x,y)){selected=i;choices.get(i).act.run();break;}view.invalidate();}
     void key(KeyControls.Action a){
         if(a==KeyControls.Action.CANCEL||a==KeyControls.Action.PAUSE){back();return;}if(choices.isEmpty())return;
@@ -64,10 +88,10 @@ final class Bd2Pages {
     private void text(Canvas c,String s,float x,float y,int size,int colour,Paint.Align align){ink.setStyle(Paint.Style.FILL);ink.setTextAlign(align);ink.setTextSize(size);ink.setColor(colour);while(ink.measureText(s)>780&&size>8)ink.setTextSize(--size);c.drawText(s,x,y,ink);ink.setTextAlign(Paint.Align.LEFT);}
     private void fit(Canvas c,String s,float x,float y,int size,int width){ink.setTextSize(size);while(ink.measureText(s)>width&&size>8)ink.setTextSize(--size);ink.setStyle(Paint.Style.FILL);ink.setTextAlign(Paint.Align.CENTER);ink.setColor(0xff30200c);c.drawText(s,x,y,ink);ink.setTextAlign(Paint.Align.LEFT);}
     void draw(Canvas c){
-        Bd2World w=view.world;if(w==null)return;c.drawColor(0xb0000000);Bitmap scroll=view.picture("Data/Map/gamemap");if(scroll!=null)c.drawBitmap(scroll,0,10,ink);else{ink.setStyle(Paint.Style.FILL);ink.setColor(0xffe8d8a0);c.drawRect(40,20,760,500,ink);}
+        Bd2World w=view.world;if(w==null)return;c.drawColor(0xb0000000);Bitmap scroll=view.picture("Data/Map/gamemap");if(page==Page.HAPPY){Bitmap end=view.scene("Data/Pics/TheEnd.jpg");if(end!=null)c.drawBitmap(end,0,0,ink);}else if(scroll!=null)c.drawBitmap(scroll,0,10,ink);else{ink.setStyle(Paint.Style.FILL);ink.setColor(0xffe8d8a0);c.drawRect(40,20,760,500,ink);}
         switch(page){
             case PAUSE:
-                text(c,view.episode.name,400,62,28,0xff30200c,Paint.Align.CENTER);map(c,w);
+                text(c,view.landName(view.episode.folder),400,62,28,0xff30200c,Paint.Align.CENTER);map(c,w);
                 text(c,Texts.of("Klucze ")+w.keys+"/"+view.episode.mainKeys+"    "+Texts.of("Wynik ")+w.score+"    "+Texts.of("Życia ")+w.lives,400,480,20,0xff30200c,Paint.Align.CENTER);break;
             case SHOP:
                 text(c,Texts.of("Sklep. Pieniądze: ")+w.score,400,62,24,0xff30200c,Paint.Align.CENTER);
@@ -78,6 +102,18 @@ final class Bd2Pages {
                 text(c,Texts.of("Automat do gry. Pieniądze: ")+w.score,400,62,24,0xff30200c,Paint.Align.CENTER);
                 for(int i=0;i<3;i++){float x=235+i*115;ink.setStyle(Paint.Style.FILL);ink.setColor(0xff201408);c.drawRect(x-3,137,x+103,243,ink);if(reels==null)continue;Bitmap g=view.picture("Data/Shop/SlotMachine/pic0"+(reels[i]+1));if(g!=null)c.drawBitmap(g,x+50-g.getWidth()/2f,190-g.getHeight()/2f,ink);}
                 text(c,note,400,300,22,0xff30200c,Paint.Align.CENTER);text(c,Texts.of("Stawka: ")+stake+"    "+Texts.of("tylko za pieniądze z gry"),400,350,18,0xff30200c,Paint.Align.CENTER);break;
+            case DONE:
+                text(c,Texts.of("Kraina ukończona!"),400,62,28,0xff30200c,Paint.Align.CENTER);text(c,view.landName(view.episode.folder),400,130,26,0xff30200c,Paint.Align.CENTER);
+                text(c,Texts.of("Czas podróży: ")+time((int)(w.time()/1000)),400,190,20,0xff30200c,Paint.Align.CENTER);
+                if(view.total!=null){text(c,Texts.of("Zebrane skarby: ")+w.items+" / "+view.total[0],400,230,20,0xff30200c,Paint.Align.CENTER);if(view.total[1]>0)text(c,Texts.of("Ukryte klejnoty: ")+w.gems+" / "+view.total[1],400,270,20,0xff30200c,Paint.Align.CENTER);}
+                if(w.bet+w.won>0)text(c,Texts.of("Automat, postawione i wygrane: ")+w.bet+" / "+w.won,400,310,20,0xff30200c,Paint.Align.CENTER);
+                text(c,Texts.of("Wynik ")+w.score,400,370,26,0xff105010,Paint.Align.CENTER);break;
+            case HAPPY:
+                text(c,Texts.of("Znakomicie!"),400,60,34,0xff802000,Paint.Align.CENTER);text(c,Texts.of("Pokonujesz Mrocznego Rycerza i wszystkie jego sługi."),400,100,22,0xff20140c,Paint.Align.CENTER);text(c,Texts.of("Twoi przyjaciele świętują!"),400,132,22,0xff20140c,Paint.Align.CENTER);break;
+            case SCORES:
+                text(c,w.ended()?Texts.of("Najlepsze wyniki"):Texts.of("Koniec gry. Najlepsze wyniki"),400,62,26,0xff30200c,Paint.Align.CENTER);Bd2Scores all=view.scores();
+                for(int i=0;i<all.rows.size();i++){Bd2Scores.Row r=all.rows.get(i);int colour=i==place?0xffa02010:0xff30200c,y=112+i*33;text(c,(i+1)+".",110,y,19,colour,Paint.Align.RIGHT);text(c,view.landName(r.land)+(r.done?" *":""),130,y,19,colour,Paint.Align.LEFT);text(c,time(r.seconds),540,y,19,colour,Paint.Align.RIGHT);text(c,String.valueOf(r.score),690,y,19,colour,Paint.Align.RIGHT);}
+                text(c,Texts.of("* kraina ukończona")+(place<0?"      "+Texts.of("Twój wynik: ")+w.score:""),400,462,16,0xff30200c,Paint.Align.CENTER);break;
             default:
         }
         for(int i=0;i<choices.size();i++){Choice q=choices.get(i);if(q.label!=null){ink.setStyle(Paint.Style.FILL);ink.setColor(0xff4a3016);c.drawRoundRect(q.at,8,8,ink);text(c,q.label,q.at.centerX(),q.at.centerY()+7,20,0xfff3eddb,Paint.Align.CENTER);}

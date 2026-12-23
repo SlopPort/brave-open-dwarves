@@ -21,11 +21,11 @@ public final class Bd2World {
 
     /** One screen with what has changed on it. */
     public static final class Screen {
-        public final int a, b; public final Bd2Room room; public final boolean[] taken; public final long[] returns;
+        public final int a, b; public final Bd2Room room; public final boolean[] taken; final boolean[] picked; int[] wet; public final long[] returns;
         /** Hidden elements which have been found, and stones which have been broken. */
         public final boolean[] found, broken; final byte[] blows; public int changes; public final List<Gem> gems = new ArrayList<Gem>(); public boolean visited; long[] calls;
         final byte[] cells = new byte[COLUMNS * ROWS], water = new byte[COLUMNS * ROWS]; final int[] hostile = new int[COLUMNS * ROWS];
-        Screen(int a, int b, Bd2Room r) { this.a = a; this.b = b; room = r; int n = r == null ? 0 : r.items.length, e = r == null ? 0 : r.elements.length; taken = new boolean[n]; returns = new long[n]; found = new boolean[e]; broken = new boolean[e]; blows = new byte[e]; }
+        Screen(int a, int b, Bd2Room r) { this.a = a; this.b = b; room = r; int n = r == null ? 0 : r.items.length, e = r == null ? 0 : r.elements.length; taken = new boolean[n]; picked = new boolean[n]; returns = new long[n]; found = new boolean[e]; broken = new boolean[e]; blows = new byte[e]; }
         public boolean present(int element) { int f = room.elements[element].flags; return !broken[element] && ((f & Bd2Room.HIDDEN) == 0 || found[element]); }
     }
     /** A gem inside a rock (B0x40ad00); a shot which shows hidden things throws it out for half a minute (B0x40bbf0, B0x4086a0). */
@@ -50,6 +50,9 @@ public final class Bd2World {
     /** Things worn now: pin, greed, brave, water and fire rings (B0x425db0). */
     boolean silence, greed, brave, dry, fiery; private final Random dice = new Random(); private int gemKind = dice.nextInt(5);
     private static final String[] GEMS = {"GemWhite", "GemRed", "GemGreen", "GemBlue", "GemPurple"};
+    public final Bd2Dust dust = new Bd2Dust();
+    /** Things picked up for the first time and gems out of rock, for the page after a land (B0x40b210). */
+    public int items, gems;
     /** Sounds of the place which are due. */
     public final List<Bd2Room.Ambient> ambient = new ArrayList<Bd2Room.Ambient>();
 
@@ -75,11 +78,16 @@ public final class Bd2World {
         String n = episode.room(a, b); if (a < 0 || b < 0 || !source.contains(n)) return; Bd2Room r = new Bd2Room(source.read(n));
         for (Bd2Room.Element e : r.elements) if (catalog.element(e.name) != null) size(e.name); life.prepare(r); read.put(a * 1000 + b, r);
     }
-    public void enter(int a, int b, int px, int py) throws IOException { screen = screen(a, b); if (screen.room == null) throw new IOException("Brak ekranu " + a + "," + b); x = px; y = py; anchorX = x; anchorY = y; life.enter(screen); cleared = 0; screen.visited = true; }
+    public void enter(int a, int b, int px, int py) throws IOException { screen = screen(a, b); if (screen.room == null) throw new IOException("Brak ekranu " + a + "," + b); x = px; y = py; anchorX = x; anchorY = y; life.enter(screen); dust.clear(); cleared = 0; screen.visited = true; }
 
+    /** For the search of ways in the tests: the hero stands here, as after a rest; the screen keeps what has changed. */
+    void stand(int a, int b, int px, int py) throws IOException {
+        if (screen.a != a || screen.b != b) enter(a, b, px, py); x = px; y = py; state = WALK; saved = WALK; anchorX = x; anchorY = y; stairsWay = stairsSlope = 4; lift = 0; falling = 0; riding = null; striking = ended = false; teleportReady = 0; safeUntil = slowUntil = 0; lastX = lastY = -1; health = mostHealth; lives = 3; safeA = a; safeB = b; safeX = px; safeY = py;
+    }
+    Lift ridden() { return riding; }
     /** B0x409730: whole pictures of solid, ladder, wet and harmful elements fill cells of 16 pixels; masks play no part. */
     private void grid(Screen s) throws IOException {
-        Arrays.fill(s.cells, (byte) 0); Arrays.fill(s.water, (byte) 0); Arrays.fill(s.hostile, 0);
+        Arrays.fill(s.cells, (byte) 0); Arrays.fill(s.water, (byte) 0); Arrays.fill(s.hostile, 0); s.wet = null;
         for (int i = 0; i < s.room.elements.length; i++) {
             Bd2Room.Element e = s.room.elements[i]; Bd2Catalog.Element k = catalog.element(e.name); if (k == null) continue;
             boolean hidden = (e.flags & Bd2Room.HIDDEN) != 0, breakable = (e.flags & Bd2Room.BREAKABLE) != 0;
@@ -187,7 +195,7 @@ public final class Bd2World {
     /** One tick. "up" and "down" take the stairs, "down" also enters a gate. */
     public void step(boolean left, boolean right, boolean up, boolean down, boolean jump) throws IOException { step(left, right, up, down, jump, false); }
     public void step(boolean left, boolean right, boolean up, boolean down, boolean jump, boolean fire) throws IOException {
-        tick++; if (ended) return; places(); moveGems(); ambient(); hero(left, right, up, down, jump, fire); life.step();
+        tick++; if (ended) return; places(); moveGems(); ambient(); hero(left, right, up, down, jump, fire); life.step(); sparkle();
         if (screen.room.last && life.cleared()) { if (++cleared >= 600) ended = true; } else cleared = 0; // B0x425db0
     }
     private int cleared;
@@ -202,6 +210,20 @@ public final class Bd2World {
             }
             if (p.amount <= 0) { if (slot == i) slot = 0; p.name = null; p.thing = false; p.amount = 0; } }
         health = Math.min(health, mostHealth);
+    }
+    /** B0x40ad80: a star on every thing now and then. */
+    private void sparkle() throws IOException {
+        for (int i = 0; i < screen.room.items.length; i++) { if (screen.taken[i]) continue; Bd2Room.Item t = screen.room.items[i]; Bd2Catalog.Item k = catalog.item(t.name); if (k == null || k.shine <= 0 || (tick + i) % k.shine != 0) continue; int[] z = shape(k.animation); dust.star(t.x, t.y, z[0], z[1]); }
+        if (screen.wet == null) { int n = 0; for (byte w : screen.water) if (w != 0) n++; screen.wet = new int[n]; n = 0; for (int c = 0; c < screen.water.length; c++) if (screen.water[c] != 0) screen.wet[n++] = c; }
+        dust.step(tick, screen.cells, screen.water, screen.wet);
+    }
+    private int[] shape(String animation) throws IOException {
+        String n = "Data/Items/" + animation + ".anm"; int[] r = sizes.get(n); if (r == null) { r = new int[]{32, 32}; if (source.contains(n)) { SpriteScript s = new SpriteScript(source.read(n), true); r = new int[]{s.width, s.height}; } sizes.put(n, r); } return r;
+    }
+    /** What a land has: things without keys, and gems in rock (B0x408d90). */
+    public void count(Bd2Room r, int[] into) throws IOException {
+        for (Bd2Room.Item t : r.items) { Bd2Catalog.Item k = catalog.item(t.name); if (k != null && !k.untouchable && !"ADD_EPISODE_KEY".equals(k.effect)) into[0]++; }
+        int n = 0; for (Bd2Room.Element e : r.elements) { Bd2Catalog.Element k = catalog.element(e.name); if (k == null || !k.gem || n >= 256) continue; int[] z = size(e.name); if (z[0] > CELL && z[1] > CELL) n++; } into[1] += n;
     }
     private void ambient() {
         Bd2Room.Ambient[] all = screen.room.sounds; if (screen.calls == null) { screen.calls = new long[all.length]; for (int i = 0; i < all.length; i++) screen.calls[i] = due(all[i]); }
@@ -240,24 +262,24 @@ public final class Bd2World {
     private static final int SAVE = 0x42443253;
     /** T-36. As in the game the creatures are not kept (B0x427770); PORT: broken stones and found platforms are. */
     public void save(java.io.DataOutputStream o) throws IOException {
-        o.writeInt(SAVE); o.writeInt(1); o.writeUTF(episode.folder); o.writeInt(hero); o.writeInt(screen.a); o.writeInt(screen.b); o.writeInt(safeA); o.writeInt(safeB); o.writeInt(safeX); o.writeInt(safeY); o.writeInt(facing);
-        o.writeInt(score); o.writeInt(lives); o.writeFloat(health); o.writeInt(keys); o.writeBoolean(compass); o.writeBoolean(pendant); o.writeBoolean(map); o.writeInt(bet); o.writeInt(won); o.writeLong(tick); o.writeInt(slot);
+        o.writeInt(SAVE); o.writeInt(2); o.writeUTF(episode.folder); o.writeInt(hero); o.writeInt(screen.a); o.writeInt(screen.b); o.writeInt(safeA); o.writeInt(safeB); o.writeInt(safeX); o.writeInt(safeY); o.writeInt(facing);
+        o.writeInt(score); o.writeInt(lives); o.writeFloat(health); o.writeInt(keys); o.writeBoolean(compass); o.writeBoolean(pendant); o.writeBoolean(map); o.writeInt(bet); o.writeInt(won); o.writeInt(items); o.writeInt(gems); o.writeLong(tick); o.writeInt(slot);
         for (Place p : places) { o.writeUTF(p.name == null ? "" : p.name); o.writeBoolean(p.thing); o.writeInt(p.amount); }
         o.writeInt(lifts.size()); for (Lift l : lifts) { o.writeFloat(l.x); o.writeFloat(l.y); o.writeInt(l.next); }
         int n = 0; for (Screen s : screens.values()) if (s.room != null) n++; o.writeInt(n);
-        for (Screen s : screens.values()) if (s.room != null) { o.writeInt(s.a); o.writeInt(s.b); o.writeBoolean(s.visited); o.writeInt(s.taken.length); for (int i = 0; i < s.taken.length; i++) { o.writeBoolean(s.taken[i]); o.writeLong(s.returns[i]); } o.writeInt(s.found.length); for (int i = 0; i < s.found.length; i++) o.writeByte((s.found[i] ? 1 : 0) | (s.broken[i] ? 2 : 0) | s.blows[i] << 2); }
+        for (Screen s : screens.values()) if (s.room != null) { o.writeInt(s.a); o.writeInt(s.b); o.writeBoolean(s.visited); o.writeInt(s.taken.length); for (int i = 0; i < s.taken.length; i++) { o.writeByte((s.taken[i] ? 1 : 0) | (s.picked[i] ? 2 : 0)); o.writeLong(s.returns[i]); } o.writeInt(s.found.length); for (int i = 0; i < s.found.length; i++) o.writeByte((s.found[i] ? 1 : 0) | (s.broken[i] ? 2 : 0) | s.blows[i] << 2); }
         o.writeInt(SAVE);
     }
     /** Land and hero of a save, without the rest. */
-    public static String[] peek(java.io.DataInputStream i) throws IOException { if (i.readInt() != SAVE || i.readInt() != 1) throw new IOException("Nieznany zapis"); return new String[]{i.readUTF(), String.valueOf(i.readInt())}; }
+    public static String[] peek(java.io.DataInputStream i) throws IOException { if (i.readInt() != SAVE || i.readInt() != 2) throw new IOException("Nieznany zapis"); return new String[]{i.readUTF(), String.valueOf(i.readInt())}; }
     /** Continues after peek() on a fresh world of the same land and hero. */
     public void load(java.io.DataInputStream i) throws IOException {
         int a = i.readInt(), b = i.readInt(), sa = i.readInt(), sb = i.readInt(), sx = i.readInt(), sy = i.readInt(); facing = i.readInt() == 0 ? 0 : 1; score = i.readInt(); lives = i.readInt(); float h = i.readFloat(); keys = i.readInt();
-        compass = i.readBoolean(); pendant = i.readBoolean(); map = i.readBoolean(); bet = i.readInt(); won = i.readInt(); tick = i.readLong(); int s = i.readInt(); if (s < 0 || s > 5 || tick < 0 || lives < 0 || lives > 9999 || !(h >= 0 && h <= 200)) throw new IOException("Uszkodzony zapis"); slot = s;
+        compass = i.readBoolean(); pendant = i.readBoolean(); map = i.readBoolean(); bet = i.readInt(); won = i.readInt(); items = i.readInt(); gems = i.readInt(); tick = i.readLong(); int s = i.readInt(); if (s < 0 || s > 5 || tick < 0 || lives < 0 || lives > 9999 || !(h >= 0 && h <= 200)) throw new IOException("Uszkodzony zapis"); slot = s;
         for (Place p : places) { String n = i.readUTF(); p.thing = i.readBoolean(); p.amount = i.readInt(); p.name = n.isEmpty() ? null : n; if (p.name != null && !p.thing && !catalog.weapons.containsKey(n)) throw new IOException("Uszkodzony zapis"); }
         if (i.readInt() != lifts.size()) throw new IOException("Uszkodzony zapis"); for (Lift l : lifts) { l.x = i.readFloat(); l.y = i.readFloat(); l.next = i.readInt(); if (l.next < 0 || l.next >= l.route.route.length) throw new IOException("Uszkodzony zapis"); }
         for (int n = i.readInt(); n > 0; n--) { Screen q = screen(i.readInt(), i.readInt()); if (q.room == null) throw new IOException("Uszkodzony zapis"); q.visited = i.readBoolean(); if (i.readInt() != q.taken.length) throw new IOException("Uszkodzony zapis");
-            for (int k = 0; k < q.taken.length; k++) { q.taken[k] = i.readBoolean(); q.returns[k] = i.readLong(); } if (i.readInt() != q.found.length) throw new IOException("Uszkodzony zapis"); for (int k = 0; k < q.found.length; k++) { int v = i.readUnsignedByte(); q.found[k] = (v & 1) != 0; q.broken[k] = (v & 2) != 0; q.blows[k] = (byte) (v >> 2); } q.changes++; grid(q); }
+            for (int k = 0; k < q.taken.length; k++) { int v = i.readUnsignedByte(); q.taken[k] = (v & 1) != 0; q.picked[k] = (v & 2) != 0; q.returns[k] = i.readLong(); } if (i.readInt() != q.found.length) throw new IOException("Uszkodzony zapis"); for (int k = 0; k < q.found.length; k++) { int v = i.readUnsignedByte(); q.found[k] = (v & 1) != 0; q.broken[k] = (v & 2) != 0; q.blows[k] = (byte) (v >> 2); } q.changes++; grid(q); }
         if (i.readInt() != SAVE || screen(sa, sb).room == null || sx < 0 || sx >= WIDTH || sy < 0 || sy >= HEIGHT) throw new IOException("Uszkodzony zapis");
         enter(safeA = sa, safeB = sb, safeX = sx, safeY = sy); state = WALK; health = h > 0 ? h : 100; lastX = lastY = -1;
     }
@@ -362,11 +384,11 @@ public final class Bd2World {
     /** B0x40a900: a hidden platform appears when the point of the feet gets into its upper half. */
     private boolean reveal() throws IOException {
         for (int i = 0; i < screen.room.elements.length; i++) { Bd2Room.Element e = screen.room.elements[i]; if ((e.flags & Bd2Room.HIDDEN) == 0 || screen.found[i]) continue;
-            int[] s = size(e.name); if (x >= e.x && x < e.x + s[0] && y >= e.y && y < e.y + s[1] / 2) { screen.found[i] = true; screen.changes++; grid(screen); sounds.add("Level.BlockShow"); return true; } }
+            int[] s = size(e.name); if (x >= e.x && x < e.x + s[0] && y >= e.y && y < e.y + s[1] / 2) { screen.found[i] = true; screen.changes++; grid(screen); dust.block(e.x, e.y, s); sounds.add("Level.BlockShow"); return true; } }
         return false;
     }
     /** Takes a stone out; the weapons will decide when. */
-    public void breakStone(int element) throws IOException { if ((screen.room.elements[element].flags & Bd2Room.BREAKABLE) != 0 && !screen.broken[element]) { screen.broken[element] = true; screen.changes++; score += 50; grid(screen); sounds.add("Level.EmptyBlockBlow"); } }
+    public void breakStone(int element) throws IOException { if ((screen.room.elements[element].flags & Bd2Room.BREAKABLE) != 0 && !screen.broken[element]) { screen.broken[element] = true; screen.changes++; score += 50; grid(screen); Bd2Room.Element e = screen.room.elements[element]; dust.block(e.x, e.y, size(e.name)); dust.points(e.x, e.y, 50); sounds.add("Level.EmptyBlockBlow"); } }
     /** B0x40b210, B0x4084f0 */
     private void collect() throws IOException {
         for (int i = 0; i < screen.room.items.length; i++) {
@@ -376,9 +398,10 @@ public final class Bd2World {
             if ("HEALTH".equals(k.effect)) { if (health == mostHealth) continue; health = Math.min(mostHealth, health + k.effectValue); }
             else if ("ADD_EPISODE_KEY".equals(k.effect)) { keys += k.effectValue; sounds.add(keys >= episode.mainKeys ? "all keys" : "key"); }
             else if ("SURPRISE".equals(k.effect)) for (int n = 1 + dice.nextInt(4); n > 0; n--) life.summon(6, t.x, t.y, 1); // bats
+            if (!screen.picked[i] && !"ADD_EPISODE_KEY".equals(k.effect)) items++; screen.picked[i] = true; dust.points(t.x, t.y, t.value); if (greed) dust.points(t.x, t.y, t.value * 20 / 100);
             screen.taken[i] = true; if (k.respawn != 0) screen.returns[i] = tick + k.respawn * 1000L / TICK; score += t.value + (greed ? t.value * 20 / 100 : 0); if (k.sound != null) sounds.add(k.sound);
         }
-        for (Iterator<Gem> i = screen.gems.iterator(); i.hasNext();) { Gem g = i.next(); if (!g.free || g.x < x - REACH_WIDTH / 2 || g.x >= x + REACH_WIDTH / 2 || g.y < y - reachHeight || g.y >= y) continue; Bd2Catalog.Item k = catalog.item(g.name); if (k != null) { score += k.score + (greed ? k.score * 20 / 100 : 0); if (k.sound != null) sounds.add(k.sound); } i.remove(); }
+        for (Iterator<Gem> i = screen.gems.iterator(); i.hasNext();) { Gem g = i.next(); if (!g.free || g.x < x - REACH_WIDTH / 2 || g.x >= x + REACH_WIDTH / 2 || g.y < y - reachHeight || g.y >= y) continue; Bd2Catalog.Item k = catalog.item(g.name); if (k != null) { gems++; dust.points(g.x, g.y, k.score); if (greed) dust.points(g.x, g.y, k.score * 20 / 100); score += k.score + (greed ? k.score * 20 / 100 : 0); if (k.sound != null) sounds.add(k.sound); } i.remove(); }
     }
     /** B0x425db0: gates open for five seconds apart; kind 0 waits for "down", 1 takes at once, 2 is a shop, 3 needs all keys. */
     private boolean teleport(boolean down) throws IOException {

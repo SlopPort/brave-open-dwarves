@@ -75,25 +75,66 @@ public final class MainActivity extends Activity {
     private Bd2Catalog catalog;
     void showLands(){showLands(true);}
     private void showLands(final boolean play){
-        leaveGame();menu=null;ScrollView scroll=new ScrollView(this);scroll.setBackgroundColor(0xff111e2e);LinearLayout root=new LinearLayout(this);root.setOrientation(1);root.setPadding(60,20,60,20);scroll.addView(root);
-        root.addView(label(GameKind.BD2.title,25));root.addView(label(play?Texts.of("Wersja w budowie: działa walka, sklep, mapa i zapis. Nie ma jeszcze pomocy, wyników i zakończenia."):Texts.of("Na razie podgląd ekranów gry. Dotknij krawędzi albo przesuń palcem, aby iść dalej."),15));
+        landPage=false;leaveGame();menu=null;ScrollView scroll=new ScrollView(this);scroll.setBackgroundColor(0xff111e2e);LinearLayout root=new LinearLayout(this);root.setOrientation(1);root.setPadding(60,20,60,20);scroll.addView(root);
+        root.addView(label(GameKind.BD2.title,25));root.addView(label(play?Texts.of("Wersja próbna. Nikt nie przeszedł jeszcze tej gry w całości."):Texts.of("Na razie podgląd ekranów gry. Dotknij krawędzi albo przesuń palcem, aby iść dalej."),15));
         try{
             if(catalog==null)catalog=new Bd2Catalog(archive);
             if(play){
-                final byte[] save=landSave();if(save!=null)try{final String[] s=Bd2World.peek(new DataInputStream(new ByteArrayInputStream(save)));final int with=Integer.parseInt(s[1]);if(catalog.episodes.contains(s[0])&&(with==1||with==2))button(root,Texts.of("GRAJ DALEJ")+": "+new Bd2Episode(s[0],archive.read("Data/Levels/"+s[0]+"/episode.ini")).name,v->openLand(s[0],true,with,save));}catch(IOException e){android.util.Log.w("BraveOpenDwarves","Zapis Dwojki: "+e.getMessage());}
+                final byte[] save=landSave();if(save!=null)try{final String[] s=Bd2World.peek(new DataInputStream(new ByteArrayInputStream(save)));final int with=Integer.parseInt(s[1]);if(catalog.episodes.contains(s[0])&&(with==1||with==2))button(root,Texts.of("GRAJ DALEJ")+": "+Bd2Pages.land(s[0],s[0]),v->openLand(s[0],true,with,save));}catch(IOException e){android.util.Log.w("BraveOpenDwarves","Zapis Dwojki: "+e.getMessage());}
                 button(root,Texts.of("KRASNAL: ")+(landHero()==1?Texts.of("Z KOSTUREM"):Texts.of("Z TOPOREM")),v->{getSharedPreferences("bd2",MODE_PRIVATE).edit().putInt("hero",3-landHero()).apply();showLands(true);});
             }
-            for(final String land:catalog.episodes)button(root,new Bd2Episode(land,archive.read("Data/Levels/"+land+"/episode.ini")).name,v->{if(play)playLand(land);else showLand(land);});
+            // B0x41bcb0: a land opens when the one before it has been finished
+            final android.content.SharedPreferences bd2=getSharedPreferences("bd2",MODE_PRIVATE);final boolean all=bd2.getBoolean("open",false);Set<String> done=bd2.getStringSet("done",new HashSet<String>());boolean open=true;
+            for(final String land:catalog.episodes){
+                boolean finished=done.contains(land);button(root,Bd2Pages.land(land,land)+(finished?"  \u2713":play&&!open&&!all?"  ("+Texts.of("najpierw ukończ poprzednią")+")":""),v->{if(play)playLand(land);else showLand(land);});
+                if(play)root.getChildAt(root.getChildCount()-1).setEnabled(open||all||finished);open=finished;}
+            if(play){button(root,all?Texts.of("KRAINY: WSZYSTKIE OTWARTE"):Texts.of("KRAINY: PO KOLEI"),v->{bd2.edit().putBoolean("open",!all).apply();showLands(true);});
+                button(root,Texts.of("NAJLEPSZE WYNIKI"),v->showLandScores());button(root,Texts.of("JAK GRAĆ"),v->showLandHelp());button(root,Texts.of("TWÓRCY ORYGINAŁU"),v->showLandCredits());}
         }catch(IOException e){root.addView(label(Texts.error(e.getMessage()),17));}
         button(root,play?Texts.of("PRZEGLĄDAJ EKRANY"):Texts.of("GRAJ"),v->showLands(!play));button(root,Texts.of("OPCJE"),v->showOptions());setContentView(scroll);
     }
     void showLand(String land){openLand(land,false,1,null);}
     void playLand(String land){openLand(land,true,landHero(),null);}
+    private File scoreFile(){return saved("bd2-scores.txt");}
+    private static byte[] bytes(File f){if(!f.isFile())f=new File(f.getPath()+".bak");if(!f.isFile()||f.length()>8<<20)return null;byte[] b=new byte[(int)f.length()];try(DataInputStream in=new DataInputStream(new FileInputStream(f))){in.readFully(b);return b;}catch(IOException e){return null;}}
+    Bd2Scores landScores(){byte[] b=bytes(scoreFile());return b==null?new Bd2Scores():new Bd2Scores(b);}
+    /** Writes a result and opens the next land; gives the place in the table or -1. */
+    int landResult(String land,int score,int hero,int seconds,boolean done){
+        if(done){android.content.SharedPreferences p=getSharedPreferences("bd2",MODE_PRIVATE);Set<String> all=new HashSet<String>(p.getStringSet("done",new HashSet<String>()));all.add(land);p.edit().putStringSet("done",all).apply();}
+        Bd2Scores s=landScores();int at=s.add(score,land,hero,seconds,done);if(at>=0)try{RunState.store(scoreFile(),s.bytes());}catch(IOException e){android.util.Log.w("BraveOpenDwarves","Wyniki Dwojki: "+e.getMessage());}return at;
+    }
+    private boolean landPage;
+    private LinearLayout landPage(String title){
+        landPage=true;ScrollView scroll=new ScrollView(this);scroll.setBackgroundColor(0xff111e2e);LinearLayout root=new LinearLayout(this);root.setOrientation(1);root.setPadding(60,20,60,20);scroll.addView(root);root.addView(label(title,25));button(root,Texts.of("WRÓĆ"),v->showLands());setContentView(scroll);return root;
+    }
+    private void landPicture(LinearLayout root,String name){
+        try{byte[] b=archive.read(name);android.graphics.Bitmap g;if(BmpImage.jpeg(b))g=android.graphics.BitmapFactory.decodeByteArray(b,0,b.length);else{BmpImage i=BmpImage.decode(b,true);g=android.graphics.Bitmap.createBitmap(i.argb,i.width,i.height,android.graphics.Bitmap.Config.ARGB_8888);}
+            ImageView v=new ImageView(this);v.setImageBitmap(g);v.setAdjustViewBounds(true);v.setPadding(12,7,12,7);root.addView(v,new LinearLayout.LayoutParams(-2,-2));}catch(IOException|RuntimeException e){android.util.Log.w("BraveOpenDwarves",name+": "+e.getMessage());}
+    }
+    /** T-34: the port's own words with pictures from the player's file. */
+    private void showLandHelp(){
+        LinearLayout root=landPage(Texts.of("JAK GRAĆ"));
+        root.addView(label(Texts.of("Są dwaj krasnale. Czarodziej z kosturem korzysta z czarów, a wojownik z toporem z maszyn. Każdy znajdzie w sklepie coś innego."),16));landPicture(root,"Data/Pics/Help1.bmp");
+        root.addView(label(Texts.of("W każdej krainie zbierz tyle złotych kluczy, ile pokazuje licznik przy mapie. Wtedy otworzą się główne drzwi. Za nimi czeka strażnik, którego trzeba pokonać."),16));landPicture(root,"Data/Pics/Help9.bmp");
+        root.addView(label(Texts.of("Strzałki prowadzą krasnala, a w górę i w dół chodzi się po schodach. Strzałka w dół otwiera też drzwi, przejścia i sklep."),16));landPicture(root,"Data/Pics/help8.jpg");
+        root.addView(label(Texts.of("Pieniędzmi w sklepie jest wynik. Zakup zawsze leczy. Na pasie jest sześć miejsc, a przycisk BROŃ wybiera następną broń."),16));
+        root.addView(label(Texts.of("Pęknięte kamienie można rozbić strzałami. Niektóre pociski wyrzucają ze skał ukryte klejnoty."),16));
+        root.addView(label(Texts.of("Gra zapisuje się sama przy wyjściu i co jakiś czas po drodze."),16));
+    }
+    private void showLandScores(){
+        LinearLayout root=landPage(Texts.of("NAJLEPSZE WYNIKI"));Bd2Scores all=landScores();if(all.rows.isEmpty())root.addView(label(Texts.of("Nie ma jeszcze żadnego wyniku."),17));int n=0;
+        for(Bd2Scores.Row r:all.rows){String name=Bd2Pages.land(r.land,r.land);root.addView(label(++n+".  "+r.score+"   "+name+(r.done?"  \u2713":"")+"   "+Bd2Pages.time(r.seconds),17));}
+    }
+    /** The names of the authors as their own file gives them. */
+    private void showLandCredits(){
+        LinearLayout root=landPage(Texts.of("TWÓRCY ORYGINAŁU"));landPicture(root,"Data/Pics/credits.jpg");String shown="";
+        try{for(GogArchive.Entry e:archive.entries())if(e.name.toLowerCase(Locale.ROOT).matches("data/texts/.*credits.*\\.txt")){byte[] b=archive.read(e.name);boolean wide=b.length>1&&(b[0]&255)==0xff&&(b[1]&255)==0xfe;shown=new String(b,wide?"UTF-16":"windows-1252").replaceAll("<0x[0-9a-fA-F]+>","").replace("\r","");break;}}catch(IOException e){shown=e.getMessage();}
+        root.addView(label(shown,16));
+    }
     File landFile(){return saved("bd2-run.bod");}
     private int landHero(){return getSharedPreferences("bd2",MODE_PRIVATE).getInt("hero",1)==2?2:1;}
     private byte[] landSave(){
-        File f=landFile();if(!f.isFile())f=new File(f.getPath()+".bak");if(!f.isFile()||f.length()>8<<20)return null;byte[] b=new byte[(int)f.length()];
-        try(DataInputStream in=new DataInputStream(new FileInputStream(f))){in.readFully(b);return b;}catch(IOException e){return null;}
+        return bytes(landFile());
     }
     private Bd2Sounds landSounds;
     /** Sounds of Brave Dwarves 2 by name. */
@@ -338,6 +379,7 @@ public final class MainActivity extends Activity {
     @Override protected void onResume(){super.onResume();stopped=false;if(musicPlayer!=null)musicPlayer.setPaused(false);getWindow().getDecorView().setSystemUiVisibility(4102);if(original!=null)original.resume();if(preview!=null)preview.resume();if(lands!=null)lands.resume();}
     @Override public void onBackPressed(){
         if(menu!=null){if(!menu.back())super.onBackPressed();}
+        else if(landPage)showLands();
         else if(lands!=null&&lands.back())return;
         else if(archive!=null)showHome();else super.onBackPressed();
     }

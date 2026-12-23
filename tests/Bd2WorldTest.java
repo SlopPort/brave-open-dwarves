@@ -28,7 +28,7 @@ public final class Bd2WorldTest {
                     for(int i=0;i<60000;i++){if(i%50==0){fl=z.nextInt(10)<4;fj=z.nextInt(3)==0;}f.step(fl,!fl,fj,false,fj,i%30<15);if(f.health<before)blows++;before=f.health;
                         shots=Math.max(shots,f.life.shots.size());for(Bd2Life.Shot s:f.life.shots)used.add(s.weapon.name);check(f.life.shots.size()<=100,"shots are limited");
                         for(Bd2Life.Beast q:f.life.beasts){check(q.x>=0&&q.x<=800&&q.y>=0&&q.y<=544,land+" creature "+q.type+" inside the screen");if(known.add(q))met.merge(q.type,1,Integer::sum);if(q.dead()&&fallen.add(q))died.merge(q.type,1,Integer::sum);}
-                        if(f.state==Bd2World.DEAD){deaths++;f.lives=3;f.revive();before=f.health;}f.sounds.clear();f.life.bursts.clear();}
+                        if(f.state==Bd2World.DEAD){deaths++;f.lives=3;f.revive();before=f.health;}f.sounds.clear();}
                     fights+=blows;killed+=fallen.size();System.out.println("    fight: met "+met+" fell "+died+", blows taken "+blows+", deaths "+deaths+", most shots "+shots+", weapons "+used);}
                 if(land.equals(c.episodes.get(0)))for(int type=3;type<=23;type++){ // every kind with the hero beside it
                     if(c.creature(type)==null)continue;Bd2World f=new Bd2World(e,c,source);for(int i=0;i<150;i++)f.step(false,false,false,false,false);Set<String> used=new TreeSet<String>();int blows=0,most=0;float before=f.health;Bd2Life.Beast q=f.life.put(type,Math.min(700,f.x+150),f.y-5,0,500,true);

@@ -68,9 +68,12 @@ public final class DeviceTestRunner extends Instrumentation {
         Object view=get(activity,"lands");final int a=(Integer)get(view,"a"),b=(Integer)get(view,"b");main(()->{((View)view).dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN,KeyEvent.KEYCODE_DPAD_LEFT));((View)view).dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN,KeyEvent.KEYCODE_DPAD_RIGHT));});waitFor(view);
         check(Math.abs((Integer)get(view,"a")-a)<=1&&(Integer)get(view,"b")==b,"arrows go to neighbouring screens");
         final File runs=new File(activity.getFilesDir(),"bd2-run.bod");byte[] kept=null;if(runs.isFile()){kept=new byte[(int)runs.length()];try(DataInputStream in=new DataInputStream(new FileInputStream(runs))){in.readFully(kept);}}
-        try{ // the player's own save is put back at the end
+        final File results=new File(activity.getFilesDir(),"bd2-scores.txt");byte[] table=null;if(results.isFile()){table=new byte[(int)results.length()];try(DataInputStream in=new DataInputStream(new FileInputStream(results))){in.readFully(table);}}
+        final SharedPreferences progress=activity.getSharedPreferences("bd2",Context.MODE_PRIVATE);final Set<String> done=new HashSet<String>(progress.getStringSet("done",new HashSet<String>()));
+        try{ // the player's own save, scores and progress are put back at the end
         // T-21, T-22: the hero walks, jumps and crosses screens in every land
         final Method start=activity.getClass().getDeclaredMethod("playLand",String.class);start.setAccessible(true);
+        if(soak>0){landSoak(names,start);return;}
         for(Object land:names){
             main(()->start.invoke(activity,land));final Object game=get(activity,"lands");long since=System.currentTimeMillis();while(get(game,"world")==null&&System.currentTimeMillis()-since<20000)Thread.sleep(30);waitFor(game);Thread.sleep(1500);
             final Object world=get(game,"world");check(world!=null,"the hero stands in "+land);if(world==null)continue;screenshot("bd2-hero-"+land+".png");
@@ -84,7 +87,20 @@ public final class DeviceTestRunner extends Instrumentation {
             check(moved,"the hero moves in "+land);final double rate=(Long)get(game,"framesDrawn")/((System.nanoTime()-began)/1e9);main(()->report.append(String.format(Locale.ROOT,"MEASURE bd2 hero %s: %.1f fps%n",land,rate)));
         }
         shop(names.get(0));
-        } finally { final Method list=activity.getClass().getDeclaredMethod("showLands");list.setAccessible(true);main(()->list.invoke(activity));runs.delete();new File(runs.getPath()+".bak").delete();if(kept!=null)try(OutputStream o=new FileOutputStream(runs)){o.write(kept);} }
+        } finally { final Method list=activity.getClass().getDeclaredMethod("showLands");list.setAccessible(true);main(()->list.invoke(activity));runs.delete();new File(runs.getPath()+".bak").delete();if(kept!=null)try(OutputStream o=new FileOutputStream(runs)){o.write(kept);}results.delete();new File(results.getPath()+".bak").delete();if(table!=null)try(OutputStream o=new FileOutputStream(results)){o.write(table);}progress.edit().putStringSet("done",done).commit(); }
+    }
+    /** T-42: "-e game bd2 -e soak 120" plays random input, another land every minute, and reports memory and frame rate. */
+    private void landSoak(List<?> names,final Method start)throws Exception{
+        final Random random=new Random(7);final int[] keys={KeyEvent.KEYCODE_DPAD_LEFT,KeyEvent.KEYCODE_DPAD_RIGHT,KeyEvent.KEYCODE_DPAD_UP,KeyEvent.KEYCODE_DPAD_DOWN,KeyEvent.KEYCODE_SPACE,KeyEvent.KEYCODE_CTRL_LEFT};
+        for(int minute=0;minute<soak;minute++){
+            final Object land=names.get(minute%names.size());main(()->start.invoke(activity,land));final Object view=get(activity,"lands");long since=System.currentTimeMillis();while(get(view,"world")==null&&System.currentTimeMillis()-since<20000)Thread.sleep(30);waitFor(view);
+            final Object world=get(view,"world"),pages=get(view,"pages");check(world!=null,"soak: "+land+" opens");if(world==null)continue;final long first=(Long)get(world,"tick");final Set<Object> rooms=new HashSet<Object>();main(()->set(view,"framesDrawn",0L));long began=System.nanoTime();
+            for(int i=0;i<200;i++){main(()->{set(world,"health",100);rooms.add(get(world,"screen"));if(!"NONE".equals(String.valueOf(get(pages,"page"))))activity.onBackPressed();
+                int way=random.nextInt(5);boolean[] held={way==0||way==1,way>1,random.nextInt(4)==0,random.nextInt(6)==0,random.nextInt(2)==0,random.nextInt(3)==0};
+                for(int k=0;k<keys.length;k++)((View)view).dispatchKeyEvent(new KeyEvent(held[k]?KeyEvent.ACTION_DOWN:KeyEvent.ACTION_UP,keys[k]));});Thread.sleep(280);if(get(activity,"lands")!=view)break;}
+            Runtime.getRuntime().gc();double seconds=(System.nanoTime()-began)/1e9;String line=String.format(Locale.ROOT,"SOAK bd2 %d min, %s: %.1f fps, %d screens, java %d kB, native %d kB%n",minute+1,land,(Long)get(view,"framesDrawn")/seconds,rooms.size(),(Runtime.getRuntime().totalMemory()-Runtime.getRuntime().freeMemory())>>10,Debug.getNativeHeapAllocatedSize()>>10);
+            report.append(line);android.util.Log.i("BodSoak",line.trim());check((Long)get(world,"tick")>first+1000,"soak: the game of "+land+" runs: "+((Long)get(world,"tick")-first));waitFor(view);
+        }
     }
     private void press(final Object view,final int code)throws Exception{main(()->{((View)view).dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN,code));((View)view).dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_UP,code));});}
     private void tap(final Object view,final float x,final float y)throws Exception{final float s=((Number)get(view,"scale")).floatValue(),ox=((Number)get(view,"ox")).floatValue(),oy=((Number)get(view,"oy")).floatValue();main(()->{long t=SystemClock.uptimeMillis();for(int action=0;action<2;action++){MotionEvent e=MotionEvent.obtain(t,t,action,ox+x*s,oy+y*s,0);((View)view).dispatchTouchEvent(e);e.recycle();}});}
@@ -102,7 +118,13 @@ public final class DeviceTestRunner extends Instrumentation {
         tap(game,540,545);Thread.sleep(400);check(get(activity,"lands")==null,"back to the list of lands");screenshot("bd2-continue.png");
         final Method read=activity.getClass().getDeclaredMethod("landSave"),open=activity.getClass().getDeclaredMethod("openLand",String.class,boolean.class,int.class,byte[].class);read.setAccessible(true);open.setAccessible(true);final Object save=read.invoke(activity);check(save!=null,"the land is saved");
         main(()->open.invoke(activity,land,true,1,save));final Object again=get(activity,"lands");since=System.currentTimeMillis();while(get(again,"world")==null&&System.currentTimeMillis()-since<20000)Thread.sleep(30);waitFor(again);Thread.sleep(500);
-        check((Integer)get(get(again,"world"),"score")>=money&&(Boolean)get(get(again,"world"),"map"),"the save brings back the score and the map");press(again,KeyEvent.KEYCODE_BACK);Thread.sleep(200);
+        check((Integer)get(get(again,"world"),"score")>=money&&(Boolean)get(get(again,"world"),"map"),"the save brings back the score and the map");
+        final Object live=get(again,"world"),sheet=get(again,"pages"),dust=get(live,"dust");final Method blast=dust.getClass().getDeclaredMethod("explosion",float.class,float.class);blast.setAccessible(true);main(()->blast.invoke(dust,400f,250f));Thread.sleep(200);screenshot("bd2-dust.png");
+        main(()->set(live,"ended",true));Thread.sleep(500);check("DONE".equals(String.valueOf(get(sheet,"page"))),"the page of a finished land");screenshot("bd2-done.png");tap(again,400,545);Thread.sleep(400);check("SCORES".equals(String.valueOf(get(sheet,"page"))),"the scores follow");screenshot("bd2-scores.png");check(!new File(activity.getFilesDir(),"bd2-run.bod").exists(),"a finished land leaves no save");
+        final Object pageNames=sheet.getClass().getDeclaredClasses();for(Class<?> k:(Class<?>[])pageNames)if(k.isEnum()){final Object happy=k.getEnumConstants()[5];final Method show=sheet.getClass().getDeclaredMethod("show",k);show.setAccessible(true);main(()->show.invoke(sheet,happy));Thread.sleep(400);screenshot("bd2-happy.png");}
+        tap(again,400,560);Thread.sleep(200);tap(again,400,545);Thread.sleep(400);check(get(activity,"lands")==null,"back to the lands after the scores");
+        for(String page:new String[]{"showLandHelp","showLandScores","showLandCredits"}){final Method m=activity.getClass().getDeclaredMethod(page);m.setAccessible(true);main(()->m.invoke(activity));Thread.sleep(400);screenshot("bd2-"+page+".png");}
+        main(()->activity.onBackPressed());Thread.sleep(200);
     }
     private void waitFor(Object view)throws Exception{
         final Method ready=view.getClass().getDeclaredMethod("ready"),error=view.getClass().getDeclaredMethod("error");ready.setAccessible(true);error.setAccessible(true);long since=System.currentTimeMillis();final boolean[] done={false};

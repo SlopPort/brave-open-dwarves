@@ -36,6 +36,7 @@ public final class Bd2Catalog {
             else if (n.matches("data/levels/[^/]+/episode\\.ini")) episodes.add(e.name.split("/")[2]);
         }
         Collections.sort(episodes);
+        if (a.contains("Data/Levels/Levels.txt")) { int at = 0; for (Bd2Script.Block b : new Bd2Script(a.read("Data/Levels/Levels.txt")).all("EPISODE")) for (int i = at; b.has("PATH") && i < episodes.size(); i++) if (episodes.get(i).equalsIgnoreCase(b.text("PATH").trim())) { episodes.add(at++, episodes.remove(i)); break; } } // the order in which lands open
         for (String t : texts) elements(a.read(t));
         for (Bd2Script.Block b : new Bd2Script(a.read("Data/Items/Items.ini")).all("ITEM")) {
             Item i = new Item(); i.name = b.name; i.animation = b.text("ANIMATION_FILE"); i.sound = b.text("SOUND"); i.score = b.number("SCORE", 0); i.shine = b.number("SHINE", 0); i.fly = b.number("FLY", 0); i.respawn = b.number("RESPAWNTIME", 0); i.untouchable = b.has("NOT_TOUCH");
@@ -49,7 +50,7 @@ public final class Bd2Catalog {
         for (Map<String, String> s : Bd2Script.sections(a.read("Data/Creatures/CreaturesHP.ini")).values()) for (Map.Entry<String, String> e : s.entrySet()) try { health.put(e.getKey(), Integer.parseInt(e.getValue())); } catch (NumberFormatException x) { throw new IOException("Bledne zdrowie stwora: " + e.getKey()); }
         for (GogArchive.Entry e : a.entries()) if (e.name.toLowerCase(Locale.ROOT).matches("data/music/[^/]+\\.ini")) for (Bd2Script.Block b : new Bd2Script(a.read(e.name)).all("MUSIC")) if (b.has("FILE")) songs.put(key(b.name), "Data/Music/" + b.text("FILE"));
         if (episodes.isEmpty()) throw new IOException("Brak krain BD2");
-        for (Map<String, String> s : Bd2Script.sections(a.read("Data/Levels/" + episodes.get(0) + "/Monsters.ini")).values()) creatures.addAll(s.keySet());
+        for (String land : episodes) { List<String> kinds = new ArrayList<String>(); for (Map<String, String> s : Bd2Script.sections(a.read("Data/Levels/" + land + "/Monsters.ini")).values()) kinds.addAll(s.keySet()); if (kinds.size() > creatures.size()) { creatures.clear(); creatures.addAll(kinds); } } // the same order everywhere, some lists end earlier
     }
     private void elements(byte[] text) throws IOException {
         Bd2Script s = new Bd2Script(text); Map<String, Bd2Script.Block> groups = new HashMap<String, Bd2Script.Block>();
